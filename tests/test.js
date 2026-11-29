@@ -31,6 +31,10 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
           opts.onText({ text: '{"ports":[{"connector":"HDMI"},{"connector":"RJ45"}', delta: '' });
           await new Promise(r => setTimeout(r, 1500));
         }
+        if (/There are no documents/.test(input) && /MXA920/.test(input))   // nothing to read: what Claude already knows
+          return { fromSources: {}, fromKnowledge: { role: 'Microphone', system: 'Shure', coverage: { micRadiusM: 4.6, micAreaM2: 85 }, power: { source: 'PoE', poeClass: 'Class 2 (7 W)' },
+            ports: [{ label: 'Network', connector: 'RJ45', signals: ['Network', 'PoE power', 'Dante'], direction: 'Both', purpose: 'Network uplink', count: 1 }] } };
+        if (/There are no documents/.test(input)) return { fromSources: {}, fromKnowledge: {} };
         if (!/TESTSHEET-123/.test(input)) return {};
         return { maker: 'Ignored Maker', size: { w: 960, h: 140, d: 115, kg: '5.2 kg' }, role: 'Video bar', alsoRoles: ['Camera', 'Microphone', 'Speaker'], system: 'Cisco',
           power: { source: 'Mains', plug: 'IEC C7 lead' },
@@ -78,8 +82,33 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.fill('[data-p="size.w"]', '961'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => !window.__avel.EDIT.claude.includes('size.w') && !document.querySelector('[data-wrap="size.w"]').classList.contains('cl')), 'changing a yellow field makes it yours');
   // a second fill does not replace ports
+  await p.evaluate(() => { window.__avel.EDIT.ports[0].label = 'HDMI 1 (renamed)'; });
   await p.click('[data-act="claude"]'); await p.waitForFunction(() => /weren.t changed/.test(document.getElementById('claudebox').textContent), null, { timeout: 30000 });
-  ok(await p.evaluate(() => window.__avel.EDIT.ports.length === 2), 'filling again leaves ports that are already there');
+  ok(await p.evaluate(() => window.__avel.EDIT.ports.length === 2 && window.__avel.EDIT.ports[0].label === 'HDMI 1 (renamed)' && !!document.querySelector('[data-act="useports"]')), 'filling again leaves ports that are already there, and offers Claude\'s instead');
+  await p.click('[data-act="useports"]'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => window.__avel.EDIT.ports[0].label === 'HDMI in' && window.__avel.EDIT.ports.every(x => x._claude) && !document.querySelector('[data-act="useports"]')), '"Use Claude\'s ports instead" swaps them in, marked for checking');
+
+  // with no files at all, Claude uses what it already knows, and those fields get a dashed outline
+  await p.click('#addbtn'); await p.fill('#amaker', 'Shure'); await p.fill('#amodel', 'MXA920'); await p.click('#addform button[type=submit]'); await p.waitForTimeout(300);
+  await p.click('[data-act="addport"]'); await p.selectOption('[data-port="0"][data-k="purpose"]', 'Network uplink'); await p.waitForTimeout(100);
+  await p.click('[data-act="claude"]'); await p.waitForFunction(() => !!document.querySelector('#claudebox .job.ok, #claudebox .job.bad'), null, { timeout: 30000 });
+  const kn = await p.evaluate(() => ({ e: window.__avel.EDIT, msg: document.getElementById('claudebox').textContent, dashed: !!document.querySelector('[data-wrap="coverage.micRadiusM"].ck'), prow: !!document.querySelector('#s_ports .prow.ck'), note: /dashed outline/.test(document.querySelector('.flagnote').textContent) }));
+  ok(kn.e.coverage.micRadiusM === 4.6 && kn.e.coverage.micAreaM2 === 85 && kn.e.role === 'Microphone', 'with no data sheet, Claude fills the mic\'s pickup radius and area from what it knows');
+  ok(kn.e.claudeKnown.includes('coverage.micRadiusM') && kn.dashed && kn.prow && kn.note && /already knows/.test(kn.msg), 'those fields and ports get a dashed outline, and the page says to check them against the maker\'s website');
+  ok(kn.e.ports.length === 1 && kn.e.ports[0].connector === 'RJ45' && kn.e.ports[0]._known, 'a placeholder port row with no connector or name is replaced by Claude\'s ports');
+  await p.fill('[data-p="coverage.micRadiusM"]', '4.5'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => !window.__avel.EDIT.claudeKnown.includes('coverage.micRadiusM') && !document.querySelector('[data-wrap="coverage.micRadiusM"].ck')), 'changing one of them makes it yours');
+  await p.click('[data-act="delete"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(300);
+  await p.click('#rows tr[data-id="cisco-room-bar-pro"]'); await p.waitForTimeout(200);
+
+  // Mark with nothing to mark on says what to do
+  await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => document.getElementById('infodlg').open && /photo or port drawing/.test(document.getElementById('infotext').textContent)), 'Mark with no photo or drawing explains what to add first');
+  await p.click('#infodlg [data-close]');
+  // a photo the page can't use (iPhone HEIC) is refused with a clear reason
+  await p.setInputFiles('input[data-photo="Front"]', { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: Buffer.from('not really a picture') }); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => document.getElementById('infodlg').open && /HEIC/.test(document.getElementById('infotext').textContent)), 'an iPhone HEIC photo is refused, saying how to fix it');
+  await p.click('#infodlg [data-close]');
 
   // ports: add one and describe it four ways
   await p.click('[data-act="addport"]');
@@ -136,6 +165,19 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.mouse.click(box.x, box.y); await p.waitForTimeout(150);
   const pos = await p.evaluate(() => window.__avel.EDIT.ports[0].pos), dot = await p.evaluate(() => !!document.querySelector('#stage .dot'));
   ok(pos && pos.side === 'Back' && Math.abs(pos.x - 0.25) < 0.02 && Math.abs(pos.y - 0.5) < 0.02 && dot, 'tapping the photo marks where port 1 is (' + JSON.stringify(pos) + ')');
+
+  // a prompt for ChatGPT or Gemini to turn the photo into a port drawing
+  await p.click('[data-act="drawprompt"][data-side="Back"]'); await p.waitForTimeout(150);
+  const dp = await p.evaluate(() => ({ open: document.getElementById('drawdlg').open, t: document.getElementById('drawtext').value, photo: getComputedStyle(document.getElementById('drawphoto')).display !== 'none' }));
+  ok(!dp.photo, 'Save the photo is hidden where files can\'t be saved (hidden buttons stay hidden)');
+  ok(dp.open && /BACK of the Cisco Room Bar Pro/.test(dp.t) && /961 mm wide and 140 mm tall/.test(dp.t) && /HDMI in \(HDMI ×2\)/.test(dp.t) && /Leave out every brand logo/.test(dp.t) && /dead straight on/.test(dp.t), 'Drawing prompt gives the words for that side: the product, its size and shape, its ports, and the same style every time');
+  await p.click('#drawcopy'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => /Copied|copy it yourself/.test(document.getElementById('drawmsg').textContent)), 'Copy prompt copies it, or selects it to copy by hand');
+  await p.click('#drawdlg [data-close]');
+  // the drawing comes back and is used for marking ports
+  await p.setInputFiles('input[data-drawing="Back"]', { name: 'back-drawing.png', mimeType: 'image/png', buffer: png });
+  await p.waitForFunction(() => window.__avel.EDIT.files.drawings.some(x => x.side === 'Back'), null, { timeout: 15000 }).catch(() => {});
+  ok(await p.evaluate(() => !!document.querySelector('.ph img.drw') && /Back \(drawing\)/.test(document.querySelector('.markbox').textContent) && document.getElementById('markimg').classList.contains('drw')), 'the uploaded port drawing shows on its card and is what ports are marked on');
 
   // mark it checked
   await p.click('[data-act="check"]'); await p.waitForTimeout(200);
