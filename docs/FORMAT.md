@@ -1,0 +1,98 @@
+# The equipment list format
+
+One JSON document per product. The page saves them in its database under `products/<id>`, and in this repo as
+`data/products/<id>.json`. Export files hold `{format: "av-equipment-list", version: 1, exported, words, products: [...]}`.
+
+## Why it looks like this
+
+The room design algorithm will be built from **what a product is**, not what it is called. The code knows a fixed set of
+words (the word lists in `data/words.json`), and every product is just data written in those words. A new product is new
+data, not new code. A new kind of connector, signal or role is one new line in a word list.
+
+Each product gives the algorithm five things:
+
+1. **Role**: what it is in the room. A video bar is a `Video bar` that also works as a `Camera`, `Microphone` and `Speaker`.
+2. **Ports**: every socket, each described four ways (below).
+3. **Limits**: what it can handle that the ports don't show.
+4. **Coverage**: how much of a room it covers (cameras, mics, speakers, screens).
+5. **System**: the brand family it plugs straight into, and any maker lock-ins.
+
+From those the algorithm will:
+
+- turn a room's needs into roles, and pick products for each role
+- connect them: two ports can connect when a signal matches and the directions fit
+- add a bridge when nothing matches. For example, a Shure ceiling mic sends Dante and a Cisco codec has no Dante input,
+  so it finds a DSP with Dante in and USB out. Distance works the same way: HDMI that runs too far gets an extender.
+- check the result against every product's limits, then lay out the board and route the cables
+
+The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras only".
+
+## Fields
+
+| Field | What it is |
+| --- | --- |
+| `id` | Made from maker and model when the product is added (`cisco-room-bar-pro`). Never changes. |
+| `maker`, `model` | As the maker writes them |
+| `partNumbers` | List of the maker's part numbers or SKUs |
+| `variants` | Colours, sizes |
+| `role` | One word from `roles` |
+| `alsoRoles` | More words from `roles`, for products that do several jobs |
+| `lifecycle` | `Current`, `End of sale` or `End of life` |
+| `replacedBy` | The model that replaces it |
+| `link` | The maker's product page (https) |
+| `size` | `w` side to side, `h` top to bottom, `d` front to back, in mm, as installed; `kg` weight |
+| `mounting` | Words from `mounting` |
+| `vesa`, `rackU`, `clearance` | VESA pattern (`400 × 400`), rack units, space needed for air or cables |
+| `power` | `source` (`Mains`, `PoE`, `DC`, `USB-C`, `Passive (no power)`, `Other`), `poeClass`, `wattsTyp` and `wattsMax` in W, `plug` (from `plugs`), `brick` (external supply), `leadM` in m, `heatBtu` in BTU/h |
+| `ports` | List of ports (below) |
+| `limits` | List of limits (below) |
+| `coverage` | Camera: `camHFov`, `camVFov` (°), `camZoom` (×), `camRangeM` (m), `camRes`. Mic: `micRadiusM` (m), `micAreaM2` (m²), `micPattern`. Speaker: `spkAngle` (°), `spkAreaM2` (m²), `spkSpl` (dB SPL), `spkTaps`. Screen: `screenIn` (in), `screenRes`, `screenNits` |
+| `system` | One word from `systems` |
+| `platforms` | Words from `platforms` (Teams Rooms, Zoom Rooms…) |
+| `lockins` | Maker lock-ins, in words |
+| `worksNote` | Anything else about what it works with |
+| `commercial` | `priceAud` (ex GST), `priceDate`, `supplier`, `warrantyYears`, `availableAu` (`Yes`, `No`, `Not sure`) |
+| `files` | `datasheet` and `manual`: `{name, asset}` for an upload or `{name, url}` for a link. `photos`: `[{side, name, asset}]`. `cad`: a list like `datasheet`. An `asset` id only opens inside the page, at `/_blob/<id>`. |
+| `notes` | Free text |
+| `claude` | Paths of fields filled by Claude (or brought across from the old builder) that nobody has checked yet, e.g. `size.w` |
+| `checked` | `{by, at}` once someone has checked the product, or `null` |
+| `createdBy`, `updatedBy`, `createdAt`, `updatedAt` | Who and when. `by` values are Claude user ids, only comparable inside the page. |
+
+### A port
+
+| Key | What it is |
+| --- | --- |
+| `label` | The name printed by the socket |
+| `connector` | One word from `connectors` |
+| `signals` | Words from `signals`. One socket can carry several: an RJ45 with `Network` and `PoE power` |
+| `direction` | `In`, `Out` or `Both` |
+| `purpose` | One word from `purposes` |
+| `count` | Identical sockets can share one entry |
+| `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
+| `pos` | Where it is on that side's photo: `{side, x, y}`, as fractions of the photo's width and height |
+| `note` | Free text |
+| `_claude` | `true` until someone checks it |
+
+### A limit
+
+| Key | What it is |
+| --- | --- |
+| `what` | A role or signal word, or plain words (`Camera`, `PoE power`, `AEC channels`) |
+| `max` | The number |
+| `unit` | One word from `units` |
+| `via` | The signal it goes through, if it matters (`Camera` up to 3 `via` `Network`) |
+| `note` | Free text |
+| `_claude` | `true` until someone checks it |
+
+## Status
+
+The page works out a status for each product. It isn't stored.
+
+- **Needs checking**: something filled by Claude (or brought across) hasn't been checked
+- **Checked**: someone pressed Mark as checked, and nothing is waiting
+- **Complete**: every key fact is there, but nobody has checked it
+- **Needs ports**: most facts are there, but no ports yet
+- **Draft**: anything else
+
+"Done %" counts the key facts: maker, model, role, system, the four sizes, power source (and PoE class for PoE gear),
+the data sheet, price, warranty, the first coverage figure for each coverage group, and ports with all four descriptions.

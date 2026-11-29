@@ -1,0 +1,8063 @@
+{
+ "format": "av-equipment-list",
+ "version": 1,
+ "exported": "2026-11-29T05:33:26.000Z",
+ "products": [
+  {
+   "id": "cisco-room-bar",
+   "maker": "Cisco",
+   "model": "Room Bar",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Video bar",
+   "alsoRoles": [
+    "Camera",
+    "Microphone",
+    "Speaker"
+   ],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 534,
+    "h": 82,
+    "d": 64,
+    "kg": 1.5
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "DC",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "External power supply",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Microphone",
+     "max": 1,
+     "unit": "devices",
+     "via": "",
+     "note": "Table mics of its own brand",
+     "_claude": true
+    },
+    {
+     "what": "Camera",
+     "max": 0,
+     "unit": "devices",
+     "via": "Video (HDMI)",
+     "note": "PTZ cameras over HDMI",
+     "_claude": true
+    },
+    {
+     "what": "Camera",
+     "max": 0,
+     "unit": "devices",
+     "via": "Network",
+     "note": "PTZ cameras over the network",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Cisco",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "alsoRoles",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.brick"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "cisco-room-bar-pro",
+   "maker": "Cisco",
+   "model": "Room Bar Pro",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Video bar",
+   "alsoRoles": [
+    "Camera",
+    "Microphone",
+    "Speaker"
+   ],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 960,
+    "h": 110,
+    "d": 90,
+    "kg": 4.47
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [
+    {
+     "label": "Power in",
+     "connector": "IEC C14 (C13 lead)",
+     "signals": [
+      "Mains power"
+     ],
+     "direction": "In",
+     "purpose": "Power in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI out 1",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "Out",
+     "purpose": "Screen out",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI out 2",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "Out",
+     "purpose": "Screen out",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI out 3",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "Out",
+     "purpose": "Screen out",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI in",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "In",
+     "purpose": "Content in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-C",
+     "connector": "USB-C",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Both",
+     "purpose": "USB to computer",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-A 1",
+     "connector": "USB-A",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Out",
+     "purpose": "USB to peripheral",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-A 2",
+     "connector": "USB-A",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Out",
+     "purpose": "USB to peripheral",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "LAN",
+     "connector": "RJ45",
+     "signals": [
+      "Network"
+     ],
+     "direction": "Both",
+     "purpose": "Network uplink",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Navigator (PoE)",
+     "connector": "RJ45",
+     "signals": [
+      "Network",
+      "PoE power"
+     ],
+     "direction": "Out",
+     "purpose": "Touch panel link",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "PoE 1",
+     "connector": "RJ45",
+     "signals": [
+      "Network",
+      "PoE power"
+     ],
+     "direction": "Out",
+     "purpose": "Network to a device",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "PoE 2",
+     "connector": "RJ45",
+     "signals": [
+      "Network",
+      "PoE power"
+     ],
+     "direction": "Out",
+     "purpose": "Network to a device",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Line out",
+     "connector": "3.5 mm jack",
+     "signals": [
+      "Analogue audio (line)"
+     ],
+     "direction": "Out",
+     "purpose": "Audio out",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Line in 1",
+     "connector": "3.5 mm jack",
+     "signals": [
+      "Analogue audio (line)"
+     ],
+     "direction": "In",
+     "purpose": "Audio in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Line in 2",
+     "connector": "3.5 mm jack",
+     "signals": [
+      "Analogue audio (line)"
+     ],
+     "direction": "In",
+     "purpose": "Audio in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Service (micro USB)",
+     "connector": "Micro USB",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Both",
+     "purpose": "Control",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "limits": [
+    {
+     "what": "Screen",
+     "max": 3,
+     "unit": "screens",
+     "via": "Video (HDMI)",
+     "note": "Screens it drives",
+     "_claude": true
+    },
+    {
+     "what": "Microphone",
+     "max": 3,
+     "unit": "devices",
+     "via": "",
+     "note": "Table mics of its own brand",
+     "_claude": true
+    },
+    {
+     "what": "Microphone",
+     "max": 8,
+     "unit": "devices",
+     "via": "Network",
+     "note": "Ceiling or network mics",
+     "_claude": true
+    },
+    {
+     "what": "Camera",
+     "max": 2,
+     "unit": "devices",
+     "via": "Video (HDMI)",
+     "note": "PTZ cameras over HDMI",
+     "_claude": true
+    },
+    {
+     "what": "Camera",
+     "max": 1,
+     "unit": "devices",
+     "via": "Network",
+     "note": "PTZ cameras over the network",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Cisco",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "alsoRoles",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "cisco-quad-camera",
+   "maker": "Cisco",
+   "model": "Quad Camera",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Camera",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 950,
+    "h": 120,
+    "d": 103,
+    "kg": 4.8
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "DC",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "External power supply",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [
+    {
+     "label": "Subwoofer out",
+     "connector": "RCA",
+     "signals": [
+      "Analogue audio (line)"
+     ],
+     "direction": "Out",
+     "purpose": "Audio out",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Line in",
+     "connector": "3.5 mm jack",
+     "signals": [
+      "Analogue audio (line)"
+     ],
+     "direction": "In",
+     "purpose": "Audio in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Service (micro USB)",
+     "connector": "Micro USB",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Both",
+     "purpose": "Control",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-A",
+     "connector": "USB-A",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Out",
+     "purpose": "USB to peripheral",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI 1",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "",
+     "purpose": "",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI 2",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "",
+     "purpose": "",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Camera control",
+     "connector": "RJ45",
+     "signals": [
+      "RS-232 control"
+     ],
+     "direction": "Out",
+     "purpose": "Control",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Power in (12 V DC)",
+     "connector": "DC barrel",
+     "signals": [
+      "DC power"
+     ],
+     "direction": "In",
+     "purpose": "Power in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "limits": [],
+   "coverage": {},
+   "system": "Cisco",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.brick"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "cisco-codec-eq",
+   "maker": "Cisco",
+   "model": "Codec EQ",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Codec",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 473,
+    "h": 202,
+    "d": 44,
+    "kg": 2.33
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [
+    {
+     "label": "Power",
+     "connector": "IEC C14 (C13 lead)",
+     "signals": [
+      "Mains power"
+     ],
+     "direction": "In",
+     "purpose": "Power in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Peripherals 1",
+     "connector": "RJ45",
+     "signals": [
+      "Network"
+     ],
+     "direction": "",
+     "purpose": "",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Peripherals 2",
+     "connector": "RJ45",
+     "signals": [
+      "Network"
+     ],
+     "direction": "",
+     "purpose": "",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Peripherals 3",
+     "connector": "RJ45",
+     "signals": [
+      "Network"
+     ],
+     "direction": "",
+     "purpose": "",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Touch Panel",
+     "connector": "RJ45",
+     "signals": [
+      "Network",
+      "PoE power"
+     ],
+     "direction": "Out",
+     "purpose": "Touch panel link",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Ethernet",
+     "connector": "RJ45",
+     "signals": [
+      "Network"
+     ],
+     "direction": "Both",
+     "purpose": "Network uplink",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI Out 1",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "Out",
+     "purpose": "Screen out",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI Out 2",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "Out",
+     "purpose": "Screen out",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI Out 3",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "Out",
+     "purpose": "Screen out",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI In 1, camera",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "In",
+     "purpose": "Camera in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI In 2, camera",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "In",
+     "purpose": "Camera in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI In 3, laptop",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "In",
+     "purpose": "Content in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-C",
+     "connector": "USB-C",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Both",
+     "purpose": "USB to computer",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-A 1",
+     "connector": "USB-A",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Out",
+     "purpose": "USB to peripheral",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-A 2",
+     "connector": "USB-A",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Out",
+     "purpose": "USB to peripheral",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-A 3",
+     "connector": "USB-A",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Out",
+     "purpose": "USB to peripheral",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-A 4",
+     "connector": "USB-A",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Out",
+     "purpose": "USB to peripheral",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Mic In 1",
+     "connector": "3.5 mm jack",
+     "signals": [
+      "Analogue mic"
+     ],
+     "direction": "In",
+     "purpose": "Mic in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Mic In 2",
+     "connector": "3.5 mm jack",
+     "signals": [
+      "Analogue mic"
+     ],
+     "direction": "In",
+     "purpose": "Mic in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Mic In 3",
+     "connector": "3.5 mm jack",
+     "signals": [
+      "Analogue mic"
+     ],
+     "direction": "In",
+     "purpose": "Mic in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Audio Out",
+     "connector": "3.5 mm jack",
+     "signals": [
+      "Analogue audio (line)"
+     ],
+     "direction": "Out",
+     "purpose": "Audio out",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "limits": [
+    {
+     "what": "Screen",
+     "max": 3,
+     "unit": "screens",
+     "via": "Video (HDMI)",
+     "note": "Screens it drives",
+     "_claude": true
+    },
+    {
+     "what": "Microphone",
+     "max": 8,
+     "unit": "devices",
+     "via": "",
+     "note": "Table mics of its own brand",
+     "_claude": true
+    },
+    {
+     "what": "Microphone",
+     "max": 8,
+     "unit": "devices",
+     "via": "Network",
+     "note": "Ceiling or network mics",
+     "_claude": true
+    },
+    {
+     "what": "Camera",
+     "max": 3,
+     "unit": "devices",
+     "via": "Video (HDMI)",
+     "note": "PTZ cameras over HDMI",
+     "_claude": true
+    },
+    {
+     "what": "Camera",
+     "max": 3,
+     "unit": "devices",
+     "via": "Network",
+     "note": "PTZ cameras over the network",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Cisco",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "poly-studio-v12",
+   "maker": "Poly",
+   "model": "Studio V12",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Video bar",
+   "alsoRoles": [
+    "Camera",
+    "Microphone",
+    "Speaker"
+   ],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 577,
+    "h": 78,
+    "d": 67,
+    "kg": 0.82
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen",
+     "max": 0,
+     "unit": "screens",
+     "via": "Video (HDMI)",
+     "note": "Screens it drives",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Poly",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "alsoRoles",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "poly-studio-x32",
+   "maker": "Poly",
+   "model": "Studio X32",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Video bar",
+   "alsoRoles": [
+    "Camera",
+    "Microphone",
+    "Speaker"
+   ],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 560,
+    "h": 95,
+    "d": 90,
+    "kg": 2
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Poly",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "alsoRoles",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "poly-studio-x52",
+   "maker": "Poly",
+   "model": "Studio X52",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Video bar",
+   "alsoRoles": [
+    "Camera",
+    "Microphone",
+    "Speaker"
+   ],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 770,
+    "h": 115,
+    "d": 103,
+    "kg": 2.54
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "DC",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "External power supply",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen",
+     "max": 2,
+     "unit": "screens",
+     "via": "Video (HDMI)",
+     "note": "Screens it drives",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Poly",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "alsoRoles",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.brick"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "poly-studio-x72",
+   "maker": "Poly",
+   "model": "Studio X72",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Video bar",
+   "alsoRoles": [
+    "Camera",
+    "Microphone",
+    "Speaker"
+   ],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 840,
+    "h": 118,
+    "d": 135,
+    "kg": 3.3
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "DC",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "External power supply",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen",
+     "max": 2,
+     "unit": "screens",
+     "via": "Video (HDMI)",
+     "note": "Screens it drives",
+     "_claude": true
+    },
+    {
+     "what": "Microphone",
+     "max": 3,
+     "unit": "devices",
+     "via": "",
+     "note": "Table mics of its own brand",
+     "_claude": true
+    },
+    {
+     "what": "Microphone",
+     "max": 3,
+     "unit": "devices",
+     "via": "Network",
+     "note": "Ceiling or network mics",
+     "_claude": true
+    },
+    {
+     "what": "Camera",
+     "max": 2,
+     "unit": "devices",
+     "via": "Video (HDMI)",
+     "note": "PTZ cameras over HDMI",
+     "_claude": true
+    },
+    {
+     "what": "Camera",
+     "max": 2,
+     "unit": "devices",
+     "via": "Network",
+     "note": "PTZ cameras over the network",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Poly",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "alsoRoles",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.brick"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "poly-studio-g62",
+   "maker": "Poly",
+   "model": "Studio G62",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Codec",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 248,
+    "h": 152,
+    "d": 35,
+    "kg": 0.8
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [
+    {
+     "label": "Line out",
+     "connector": "3.5 mm jack",
+     "signals": [
+      "Analogue audio (line)"
+     ],
+     "direction": "Out",
+     "purpose": "Audio out",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Line in",
+     "connector": "3.5 mm jack",
+     "signals": [
+      "Analogue audio (line)"
+     ],
+     "direction": "In",
+     "purpose": "Audio in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-A 1",
+     "connector": "USB-A",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Out",
+     "purpose": "USB to peripheral",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-A 2",
+     "connector": "USB-A",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Out",
+     "purpose": "USB to peripheral",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI in",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "In",
+     "purpose": "Content in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-C in",
+     "connector": "USB-C",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Both",
+     "purpose": "USB to computer",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI out 2",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "Out",
+     "purpose": "Screen out",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI out 1",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "Out",
+     "purpose": "Screen out",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "LLN",
+     "connector": "RJ45",
+     "signals": [
+      "Network"
+     ],
+     "direction": "",
+     "purpose": "",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "LAN (PoE+ in)",
+     "connector": "RJ45",
+     "signals": [
+      "Network",
+      "PoE power"
+     ],
+     "direction": "In",
+     "purpose": "Network uplink",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "limits": [],
+   "coverage": {},
+   "system": "Poly",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Modular codec, the Poly answer to the Cisco Codec EQ. Powered over the network by PoE+ (802.3at): no mains lead. 2x HDMI out, 1x HDMI in, USB-C. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "poly-studio-e70",
+   "maker": "Poly",
+   "model": "Studio E70",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Camera",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 321,
+    "h": 89,
+    "d": 102,
+    "kg": 0.9
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": 15.4,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Poly",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Dual 4K smart camera. PoE 802.3af (15.4 W) or a 12 V DC adapter. Connects to the codec over USB-C or IP. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsMax"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "yealink-meetingbar-a40",
+   "maker": "Yealink",
+   "model": "MeetingBar A40",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Video bar",
+   "alsoRoles": [
+    "Camera",
+    "Microphone",
+    "Speaker"
+   ],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 650,
+    "h": 80,
+    "d": 62,
+    "kg": 5.5
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "DC",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "External power supply",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Microphone",
+     "max": 2,
+     "unit": "devices",
+     "via": "",
+     "note": "Table mics of its own brand",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Yealink",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "alsoRoles",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.brick"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "yealink-meetingbar-a50",
+   "maker": "Yealink",
+   "model": "MeetingBar A50",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Video bar",
+   "alsoRoles": [
+    "Camera",
+    "Microphone",
+    "Speaker"
+   ],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 910,
+    "h": 102,
+    "d": 88,
+    "kg": 8.5
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "DC",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "External power supply",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen",
+     "max": 2,
+     "unit": "screens",
+     "via": "Video (HDMI)",
+     "note": "Screens it drives",
+     "_claude": true
+    },
+    {
+     "what": "Microphone",
+     "max": 3,
+     "unit": "devices",
+     "via": "",
+     "note": "Table mics of its own brand",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Yealink",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "alsoRoles",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.brick"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "lenovo-mini-pc-teams-rooms",
+   "maker": "Lenovo",
+   "model": "mini PC (Teams Rooms)",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Room PC",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 179,
+    "h": 183,
+    "d": 37,
+    "kg": 1.3
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Small form factor PC running Teams Rooms on Windows. The model is not on the drawing: size and weight are a typical Lenovo Tiny. Four USB-A, two HDMI out, two USB-C, LAN, DC power brick. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "blustream-sp12cs-splitter-2-way",
+   "maker": "Blustream",
+   "model": "SP12CS splitter, 2-way",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Splitter",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 158,
+    "h": 64,
+    "d": 23,
+    "kg": 0.7
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen",
+     "max": 2,
+     "unit": "screens",
+     "via": "Video (HDMI)",
+     "note": "Outputs",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "blustream-sp14cs-splitter-4-way",
+   "maker": "Blustream",
+   "model": "SP14CS splitter, 4-way",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Splitter",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 203,
+    "h": 84,
+    "d": 23,
+    "kg": 0.8
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen",
+     "max": 4,
+     "unit": "screens",
+     "via": "Video (HDMI)",
+     "note": "Outputs",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "blustream-sp18cs-splitter-8-way",
+   "maker": "Blustream",
+   "model": "SP18CS splitter, 8-way",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Splitter",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 300,
+    "h": 100,
+    "d": 25,
+    "kg": 1
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen",
+     "max": 8,
+     "unit": "screens",
+     "via": "Video (HDMI)",
+     "note": "Outputs",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "q-sys-core-24f",
+   "maker": "Q-SYS",
+   "model": "Core 24f",
+   "partNumbers": [],
+   "variants": "",
+   "role": "DSP",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 483,
+    "h": 311,
+    "d": 44,
+    "kg": 5.44
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "AEC channels",
+     "max": 24,
+     "unit": "channels",
+     "via": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Q-SYS",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "q-sys-core-8-flex",
+   "maker": "Q-SYS",
+   "model": "Core 8 Flex",
+   "partNumbers": [],
+   "variants": "",
+   "role": "DSP",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 220,
+    "h": 287,
+    "d": 44,
+    "kg": 1.8
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "AEC channels",
+     "max": 8,
+     "unit": "channels",
+     "via": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Q-SYS",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "q-sys-nv-32-h-core-capable",
+   "maker": "Q-SYS",
+   "model": "NV-32-H (Core Capable)",
+   "partNumbers": [],
+   "variants": "",
+   "role": "DSP",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 220,
+    "h": 287,
+    "d": 44,
+    "kg": 1.81
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "AEC channels",
+     "max": 8,
+     "unit": "channels",
+     "via": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Q-SYS",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "q-sys-server-core-x10",
+   "maker": "Q-SYS",
+   "model": "Server Core X10",
+   "partNumbers": [],
+   "variants": "",
+   "role": "DSP",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 438,
+    "h": 460,
+    "d": 44,
+    "kg": 8.5
+   },
+   "mounting": [
+    "Rack"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "AEC channels",
+     "max": 64,
+     "unit": "channels",
+     "via": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Q-SYS",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "q-sys-server-core-x20r",
+   "maker": "Q-SYS",
+   "model": "Server Core X20r",
+   "partNumbers": [],
+   "variants": "",
+   "role": "DSP",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 482,
+    "h": 599,
+    "d": 43,
+    "kg": 13.23
+   },
+   "mounting": [
+    "Rack"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "AEC channels",
+     "max": 128,
+     "unit": "channels",
+     "via": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Q-SYS",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "q-sys-server-core-x50r",
+   "maker": "Q-SYS",
+   "model": "Server Core X50r",
+   "partNumbers": [],
+   "variants": "",
+   "role": "DSP",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 482,
+    "h": 815,
+    "d": 87,
+    "kg": 18.1
+   },
+   "mounting": [
+    "Rack"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "AEC channels",
+     "max": 256,
+     "unit": "channels",
+     "via": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Q-SYS",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "qsc-spa2-60-amplifier",
+   "maker": "QSC",
+   "model": "SPA2-60 amplifier",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Amplifier",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 220,
+    "h": 241,
+    "d": 43,
+    "kg": 1.6
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Amplifier channels",
+     "max": 2,
+     "unit": "channels",
+     "via": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Q-SYS",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "qsc-spa4-60-amplifier",
+   "maker": "QSC",
+   "model": "SPA4-60 amplifier",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Amplifier",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 220,
+    "h": 241,
+    "d": 43,
+    "kg": 1.6
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Amplifier channels",
+     "max": 4,
+     "unit": "channels",
+     "via": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Q-SYS",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "qsc-spa2-200-amplifier",
+   "maker": "QSC",
+   "model": "SPA2-200 amplifier",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Amplifier",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 220,
+    "h": 241,
+    "d": 43,
+    "kg": 1.4
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Amplifier channels",
+     "max": 2,
+     "unit": "channels",
+     "via": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Q-SYS",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "qsc-spa4-100-amplifier",
+   "maker": "QSC",
+   "model": "SPA4-100 amplifier",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Amplifier",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 220,
+    "h": 241,
+    "d": 43,
+    "kg": 1.8
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Amplifier channels",
+     "max": 4,
+     "unit": "channels",
+     "via": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Q-SYS",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "williams-sound-ir-t2",
+   "maker": "Williams Sound",
+   "model": "IR T2",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Hearing assistance",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 229,
+    "h": 97,
+    "d": 36,
+    "kg": 0.38
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Medium-area infrared transmitter for assistive listening (hearing augmentation). Fed from the DSP or codec line out. 48 V DC plug pack. IR radiators mount in the room, not on the board. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "biamp-tesiraforte-avb-ci",
+   "maker": "Biamp",
+   "model": "TesiraFORTE AVB CI",
+   "partNumbers": [],
+   "variants": "",
+   "role": "DSP",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 483,
+    "h": 267,
+    "d": 44,
+    "kg": 3.63
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "AEC channels",
+     "max": 12,
+     "unit": "channels",
+     "via": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Biamp",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Fixed I/O DSP: 12 mic/line inputs with echo cancelling on all 12, 8 outputs, up to 8 channels of USB audio, AVB. An EX-UBT or other Tesira expander only talks to it through its AVB port. 1RU rack, internal supply. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "extron-xpa-2001-100v-amplifier",
+   "maker": "Extron",
+   "model": "XPA 2001-100V amplifier",
+   "partNumbers": [
+    "60-850-11"
+   ],
+   "variants": "",
+   "role": "Amplifier",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 221,
+    "h": 241,
+    "d": 43,
+    "kg": 1.1
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Amplifier channels",
+     "max": 1,
+     "unit": "channels",
+     "via": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Mono 200 W amplifier for 100 V line speakers. Its left and right inputs are summed, so one DSP output is enough. Half rack, 1U, no fan. The 70 V version is 60-850-01. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "partNumbers",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "williams-sound-ir-t1",
+   "maker": "Williams Sound",
+   "model": "IR T1",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Hearing assistance",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 144,
+    "h": 93,
+    "d": 29,
+    "kg": 0.235
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.8,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Small-area infrared transmitter (up to about 120 m²) for assistive listening. 3.5 mm audio in from a DSP line out. 5 V over micro USB from its plug pack or a display USB port. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "shure-mxa920-ceiling-mic",
+   "maker": "Shure",
+   "model": "MXA920 ceiling mic",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Microphone",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 604,
+    "h": 604,
+    "d": 55,
+    "kg": 5.4
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": 10.1,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Shure",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Square Dante/AES67 ceiling array (MXA920-S). PoE Class 0, 10.1 W. Lands on the patch panel; on a Cisco codec room it can patch into the codec Peripherals ports. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsMax"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "quest-mx6c-ceiling-speaker",
+   "maker": "Quest",
+   "model": "MX6C ceiling speaker",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Speaker",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 276,
+    "h": 276,
+    "d": 160,
+    "kg": 2.9
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "6.5 in ceiling speaker, 254 mm cut-out. Passive: 70/100 V tapped or 16 ohm, no power of its own. Driven from the amplifier. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "poly-tc10-touch-controller",
+   "maker": "Poly",
+   "model": "TC10 touch controller",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Touch panel",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 260,
+    "h": 184,
+    "d": 64,
+    "kg": 1.27
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Poly",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "10.1 in touch panel for in-room control, or outside the door as a room scheduler. PoE 802.3at Class 0. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "cisco-room-navigator",
+   "maker": "Cisco",
+   "model": "Room Navigator",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Touch panel",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 242,
+    "h": 163,
+    "d": 71,
+    "kg": 0.63
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Cisco",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Table-stand touch controller (CS-T10-TS), the Cisco answer to the Poly TC10. 10.1 in 1920×1200 capacitive touch, PoE 802.3af Class 0 over one RJ45. Also runs as a room booking panel at the door. Dimensions, weight and PoE confirmed from the Cisco data sheet. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "logitech-tap-touch-controller",
+   "maker": "Logitech",
+   "model": "Tap touch controller",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Touch panel",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 244,
+    "h": 179,
+    "d": 58,
+    "kg": 1.25
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Logitech",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "10.1 in USB touch controller for Teams, Zoom or Google Meet rooms. With the Cat5e kit it takes power and USB over one category cable, up to 40 m, point to point: never through a switch. HDMI in for content sharing. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "clockaudio-c-303-rf-hanging-mic",
+   "maker": "Clockaudio",
+   "model": "C 303-RF hanging mic",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Microphone",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 110,
+    "h": 110,
+    "d": 60,
+    "kg": 0.4
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Hanging three-capsule array covering 360°. RJ45 out; the supplied link cable breaks it out to three Phoenix plugs, one DSP input each. Needs phantom power from the DSP. Size and weight not confirmed. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "logitech-rally-camera",
+   "maker": "Logitech",
+   "model": "Rally Camera",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Camera",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 152,
+    "h": 182.5,
+    "d": 152,
+    "kg": 1.52
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Logitech",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "USB PTZ camera, 4K over USB 3.0. Takes its power through the Rally power splitter, which also carries the USB to the PC. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "netgear-m4250-10g2f-poe",
+   "maker": "Netgear",
+   "model": "M4250-10G2F-PoE+",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Network switch",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 440,
+    "h": 200,
+    "d": 43,
+    "kg": 2.85
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [
+    {
+     "label": "OOB (management)",
+     "connector": "RJ45",
+     "signals": [
+      "Network"
+     ],
+     "direction": "Both",
+     "purpose": "Control",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Console (RJ45)",
+     "connector": "RJ45",
+     "signals": [
+      "RS-232 control"
+     ],
+     "direction": "Both",
+     "purpose": "Control",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Console (USB-C)",
+     "connector": "USB-C",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Both",
+     "purpose": "Control",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Ports 1–10",
+     "connector": "RJ45",
+     "signals": [
+      "Network"
+     ],
+     "direction": "Both",
+     "purpose": "Network to a device",
+     "count": 10,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Ports 11–12",
+     "connector": "SFP",
+     "signals": [
+      "Network"
+     ],
+     "direction": "Both",
+     "purpose": "Network uplink",
+     "count": 2,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Power in",
+     "connector": "IEC C14 (C13 lead)",
+     "signals": [
+      "Mains power"
+     ],
+     "direction": "In",
+     "purpose": "Power in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "limits": [],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Check which ports carry PoE and add PoE power to their signals. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "netgear-m4250-26g4f-poe",
+   "maker": "Netgear",
+   "model": "M4250-26G4F-PoE+",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Network switch",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 440,
+    "h": 257,
+    "d": 43,
+    "kg": 4.3
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [
+    {
+     "label": "OOB (management)",
+     "connector": "RJ45",
+     "signals": [
+      "Network"
+     ],
+     "direction": "Both",
+     "purpose": "Control",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Console (RJ45)",
+     "connector": "RJ45",
+     "signals": [
+      "RS-232 control"
+     ],
+     "direction": "Both",
+     "purpose": "Control",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Console (USB-C)",
+     "connector": "USB-C",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Both",
+     "purpose": "Control",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Ports 1–26",
+     "connector": "RJ45",
+     "signals": [
+      "Network"
+     ],
+     "direction": "Both",
+     "purpose": "Network to a device",
+     "count": 26,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "SFP 27–30",
+     "connector": "SFP",
+     "signals": [
+      "Network"
+     ],
+     "direction": "Both",
+     "purpose": "Network uplink",
+     "count": 4,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Power in",
+     "connector": "IEC C14 (C13 lead)",
+     "signals": [
+      "Mains power"
+     ],
+     "direction": "In",
+     "purpose": "Power in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "limits": [],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Check which ports carry PoE and add PoE power to their signals. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "netgear-m4250-9g1f-poe",
+   "maker": "Netgear",
+   "model": "M4250-9G1F-PoE+",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Network switch",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 210,
+    "h": 140,
+    "d": 40,
+    "kg": 0.965
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+   },
+   "ports": [
+    {
+     "label": "USB-A (storage)",
+     "connector": "USB-A",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Out",
+     "purpose": "USB to peripheral",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "OOB (management)",
+     "connector": "RJ45",
+     "signals": [
+      "Network"
+     ],
+     "direction": "Both",
+     "purpose": "Control",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Power in (54 V DC)",
+     "connector": "DC barrel",
+     "signals": [
+      "DC power"
+     ],
+     "direction": "In",
+     "purpose": "Power in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Console (USB-C)",
+     "connector": "USB-C",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Both",
+     "purpose": "Control",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Ports 1–9",
+     "connector": "RJ45",
+     "signals": [
+      "Network"
+     ],
+     "direction": "Both",
+     "purpose": "Network to a device",
+     "count": 9,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Port 10 (SFP)",
+     "connector": "SFP",
+     "signals": [
+      "Network"
+     ],
+     "direction": "Both",
+     "purpose": "Network uplink",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "limits": [],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "8 x 1G PoE+ (110 W), 1 x 1G, 1 x SFP. Fanless desktop unit, external power adapter. Check which ports carry PoE and add PoE power to their signals. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "poly-poe-injector-65-w",
+   "maker": "Poly",
+   "model": "PoE++ injector 65 W",
+   "partNumbers": [
+    "B5NH6AA"
+   ],
+   "variants": "",
+   "role": "PoE injector",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 140,
+    "h": 60,
+    "d": 35,
+    "kg": 0.25
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Poly",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "partNumbers",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "logitech-tap-poe-injector-cat5e-kit",
+   "maker": "Logitech",
+   "model": "Tap PoE injector (Cat5e kit)",
+   "partNumbers": [],
+   "variants": "",
+   "role": "PoE injector",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 91,
+    "h": 60,
+    "d": 36,
+    "kg": 0.2
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Logitech",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Part of the Tap Cat5e kit. Data in from the Tap Receiver, PoE out to the Tap. Weight not confirmed. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "logitech-extend-receiver-display-side",
+   "maker": "Logitech",
+   "model": "Extend receiver (display side)",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Extender",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 143,
+    "h": 143,
+    "d": 35,
+    "kg": 0.5
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+   },
+   "ports": [
+    {
+     "label": "RJ45 to the TX",
+     "connector": "RJ45",
+     "signals": [
+      "HDBaseT"
+     ],
+     "direction": "Both",
+     "purpose": "Link to its own kit",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "HDMI out",
+     "connector": "HDMI",
+     "signals": [
+      "Video (HDMI)"
+     ],
+     "direction": "Out",
+     "purpose": "Screen out",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-A 1",
+     "connector": "USB-A",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Out",
+     "purpose": "USB to peripheral",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "USB-A 2",
+     "connector": "USB-A",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Out",
+     "purpose": "USB to peripheral",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Micro USB (management)",
+     "connector": "Micro USB",
+     "signals": [
+      "USB data"
+     ],
+     "direction": "Both",
+     "purpose": "Control",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    },
+    {
+     "label": "Power in",
+     "connector": "DC barrel",
+     "signals": [
+      "DC power"
+     ],
+     "direction": "In",
+     "purpose": "Power in",
+     "count": 1,
+     "side": "",
+     "note": "",
+     "_claude": true
+    }
+   ],
+   "limits": [],
+   "coverage": {},
+   "system": "Logitech",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "crestron-hd-rxc-4kz-101-dm-receiver",
+   "maker": "Crestron",
+   "model": "HD-RXC-4KZ-101 (DM receiver)",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Extender",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 106,
+    "h": 105,
+    "d": 27,
+    "kg": 0.34
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Crestron",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "crestron-hd-txc-4kz-101-dm-transmitter",
+   "maker": "Crestron",
+   "model": "HD-TXC-4KZ-101 (DM transmitter)",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Extender",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 106,
+    "h": 105,
+    "d": 27,
+    "kg": 0.34
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Crestron",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "crestron-hd-da2-4kz-e-1-2-hdmi-da",
+   "maker": "Crestron",
+   "model": "HD-DA2-4KZ-E (1:2 HDMI DA)",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Splitter",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 145,
+    "h": 104,
+    "d": 23,
+    "kg": 0.35
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen",
+     "max": 2,
+     "unit": "screens",
+     "via": "Video (HDMI)",
+     "note": "Outputs",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Crestron",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "icron-usb-2-0-ranger-2311-lex",
+   "maker": "Icron",
+   "model": "USB 2.0 Ranger 2311 (LEX)",
+   "partNumbers": [],
+   "variants": "",
+   "role": "USB extender",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 88,
+    "h": 65,
+    "d": 30,
+    "kg": 0.15
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "logitech-tap-receiver-cat5e-kit",
+   "maker": "Logitech",
+   "model": "Tap Receiver (Cat5e kit)",
+   "partNumbers": [],
+   "variants": "",
+   "role": "USB extender",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 83,
+    "h": 85,
+    "d": 29,
+    "kg": 0.15
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Logitech",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "PC end of the Tap Cat5e kit: USB to the PC, RJ45 to the kit's PoE injector data in. USB 2.0. Weight not confirmed. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "biamp-tesira-ex-ubt",
+   "maker": "Biamp",
+   "model": "Tesira EX-UBT",
+   "partNumbers": [],
+   "variants": "",
+   "role": "USB extender",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 64,
+    "h": 106,
+    "d": 24,
+    "kg": 0.1
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": 7,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Biamp",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "USB and Bluetooth audio expander for Tesira. Only works on the Tesira's AVB network: run it to the DSP's AVB port through a 1 Gbps PoE+ injector, or a TesiraCONNECT. Powered by PoE+ (Class 2, 7 W). Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsMax"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "crestron-rmc4-control-processor",
+   "maker": "Crestron",
+   "model": "RMC4 control processor",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Control processor",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 110,
+    "h": 100,
+    "d": 25,
+    "kg": 0.3
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Crestron",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "crestron-iv-cam-p20-ptz-camera",
+   "maker": "Crestron",
+   "model": "IV-CAM-P20 PTZ camera",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Camera",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 226,
+    "h": 165,
+    "d": 149,
+    "kg": 1.9
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Crestron",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "crestron-iv-cam-i20-intelligent-ptz-camera",
+   "maker": "Crestron",
+   "model": "IV-CAM-I20 intelligent PTZ camera",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Camera",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 226,
+    "h": 165,
+    "d": 149,
+    "kg": 1.9
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Crestron",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Presenter tracking: a wide reference camera steers the PTZ (Crestron). Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "epson-eb-l890u-laser-projector",
+   "maker": "Epson",
+   "model": "EB-L890U laser projector",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Projector",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 440,
+    "h": 138,
+    "d": 340,
+    "kg": 8.5
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "8,000 lm WUXGA laser, HDBaseT input, throw ratio 1.35 to 2.20:1. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "logitech-rally-camera-power-splitter",
+   "maker": "Logitech",
+   "model": "Rally Camera power splitter",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Power supply",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 81,
+    "h": 60.5,
+    "d": 21.4,
+    "kg": 0.1
+   },
+   "mounting": [],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 3,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {},
+   "system": "Logitech",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Comes with the Rally Camera: USB-C to the camera (power and data), USB to the PC, DC in from its plug pack. Weight not confirmed. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "lg-55ur640s",
+   "maker": "LG",
+   "model": "55UR640S",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 1235,
+    "h": 715,
+    "d": 57.5,
+    "kg": 14
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "300 × 300",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 55
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "coverage.screenIn"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "lg-65ur640s",
+   "maker": "LG",
+   "model": "65UR640S",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 1454,
+    "h": 838,
+    "d": 57.7,
+    "kg": 21.5
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "300 × 300",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 65
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "coverage.screenIn"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "lg-75ur640s",
+   "maker": "LG",
+   "model": "75UR640S",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 1678,
+    "h": 964,
+    "d": 59.9,
+    "kg": 31.4
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "400 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 75
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "coverage.screenIn"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "lg-86ur640s",
+   "maker": "LG",
+   "model": "86UR640S",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 1927,
+    "h": 1104,
+    "d": 59.9,
+    "kg": 45.2
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "600 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 86
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "coverage.screenIn"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "lg-98-in-display",
+   "maker": "LG",
+   "model": "98 in display",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 2190,
+    "h": 1245,
+    "d": 70,
+    "kg": 68
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "600 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 98
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Not a real model. Every figure is an estimate. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "coverage.screenIn"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "lg-55ul5q-m",
+   "maker": "LG",
+   "model": "55UL5Q-M",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.lg.com/au/business/information-display/digital-signage/standard/55ul5q-m/",
+   "size": {
+    "w": 1234.2,
+    "h": 706.7,
+    "d": 58.9,
+    "kg": 12
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "300 × 300",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 124,
+    "wattsMax": 190,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 55,
+    "screenNits": 500
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "power.wattsMax",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "lg-55uh7q-e",
+   "maker": "LG",
+   "model": "55UH7Q-E",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.lg.com/au/business/information-display/digital-signage/standard/55uh7q-e/",
+   "size": {
+    "w": null,
+    "h": null,
+    "d": null,
+    "kg": null
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 55,
+    "screenNits": 700
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "link",
+    "power.source",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "lg-75uh7q-e",
+   "maker": "LG",
+   "model": "75UH7Q-E",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.lg.com/au/business/information-display/digital-signage/standard/75uh7q-e/",
+   "size": {
+    "w": 1679.5,
+    "h": 958.7,
+    "d": 29.7,
+    "kg": null
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 160,
+    "wattsMax": 247,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 75,
+    "screenNits": 700
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "power.source",
+    "power.wattsTyp",
+    "power.wattsMax",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "lg-86uh7q-e",
+   "maker": "LG",
+   "model": "86UH7Q-E",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.lg.com/au/business/information-display/digital-signage/standard/86uh7q-e/",
+   "size": {
+    "w": null,
+    "h": null,
+    "d": null,
+    "kg": null
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 86,
+    "screenNits": 700
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "link",
+    "power.source",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "samsung-qm55c",
+   "maker": "Samsung",
+   "model": "QM55C",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.samsung.com/au/business/smart-signage/uhd-4k-signage/crystal-uhd-signage-qmc-lh55qmcebgcxxy/",
+   "size": {
+    "w": 1237.9,
+    "h": 708.8,
+    "d": 28.5,
+    "kg": 15.7
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "200 × 200",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 55,
+    "screenNits": 500
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "The imported row had one field too many. Its 154 W figure could be typical or maximum, so both power fields are left empty. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "samsung-qm65c",
+   "maker": "Samsung",
+   "model": "QM65C",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 1457,
+    "h": 832,
+    "d": 28.5,
+    "kg": 21.2
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "400 × 300",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 65
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Not in the November 2026 import. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "coverage.screenIn"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "samsung-qm75c",
+   "maker": "Samsung",
+   "model": "QM75C",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 1682,
+    "h": 960,
+    "d": 28.5,
+    "kg": 33
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "400 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 75
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Not in the November 2026 import. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "coverage.screenIn"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "samsung-qm85c",
+   "maker": "Samsung",
+   "model": "QM85C",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.samsung.com/au/business/smart-signage/uhd-4k-signage/crystal-uhd-signage-qmc-lh85qmcebgcxxy/",
+   "size": {
+    "w": 1904.3,
+    "h": 1085.3,
+    "d": 28.5,
+    "kg": 41.9
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "600 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 330,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 85,
+    "screenNits": 500
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "samsung-qm98c",
+   "maker": "Samsung",
+   "model": "QM98C",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.samsung.com/au/business/smart-signage/uhd-4k-signage/98inch-uhd-signage-qm98c-lh98qmcebgcxxy/",
+   "size": {
+    "w": 2193.2,
+    "h": 1248.8,
+    "d": 48.1,
+    "kg": 56.3
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "600 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 363,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 98,
+    "screenNits": 500
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "samsung-qh55c",
+   "maker": "Samsung",
+   "model": "QH55C",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.samsung.com/au/business/smart-signage/uhd-4k-signage/crystal-uhd-signage-qhc-lh55qhcebgcxxy/",
+   "size": {
+    "w": 1237.9,
+    "h": 708.8,
+    "d": 28.5,
+    "kg": 16.9
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "200 × 200",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 187,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 55,
+    "screenNits": 700
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "samsung-qh65c",
+   "maker": "Samsung",
+   "model": "QH65C",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.samsung.com/au/business/smart-signage/uhd-4k-signage/crystal-uhd-signage-qhc-lh65qhcebgcxxy/",
+   "size": {
+    "w": null,
+    "h": null,
+    "d": null,
+    "kg": null
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 65,
+    "screenNits": 700
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "link",
+    "power.source",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "samsung-qb65c",
+   "maker": "Samsung",
+   "model": "QB65C",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.samsung.com/au/business/smart-signage/uhd-4k-signage/crystal-uhd-signage-qbc-lh65qbcebgcxxy/",
+   "size": {
+    "w": 1456.8,
+    "h": 831.9,
+    "d": 28.5,
+    "kg": 21.5
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "400 × 300",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 187,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 65,
+    "screenNits": 350
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "samsung-qh75c",
+   "maker": "Samsung",
+   "model": "QH75C",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.samsung.com/au/business/smart-signage/uhd-4k-signage/crystal-uhd-signage-qhc-lh75qhcebgcxxy/",
+   "size": {
+    "w": 1682.3,
+    "h": 960.4,
+    "d": 28.5,
+    "kg": 34.6
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "400 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 275,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 75,
+    "screenNits": 700
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "samsung-qh98c",
+   "maker": "Samsung",
+   "model": "QH98C",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.samsung.com/au/business/smart-signage/uhd-4k-signage/98inch-uhd-signage-qh98c-lh98qhcebgcxxy/",
+   "size": {
+    "w": 2193.2,
+    "h": 1248.8,
+    "d": 48.1,
+    "kg": 56.3
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "600 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 517,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 98,
+    "screenNits": 700
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "sharp-pn-m552",
+   "maker": "Sharp",
+   "model": "PN-M552",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.sharp.net.au/products/pn-m552-m-55in-uhd-550nits-24-7-m552-display",
+   "size": {
+    "w": 1235.6,
+    "h": 709.3,
+    "d": 59.5,
+    "kg": 20.5
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "300 × 300",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 105,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 55,
+    "screenNits": 550
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "sharp-pn-m652",
+   "maker": "Sharp",
+   "model": "PN-M652",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 1454.5,
+    "h": 832.4,
+    "d": 59.5,
+    "kg": 26
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "400 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 65
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Not in the November 2026 import. Size, weight and mounting holes are from Sharp's PN-M spec sheet. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "coverage.screenIn"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "sharp-pn-m752",
+   "maker": "Sharp",
+   "model": "PN-M752",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://sharp.net.au/products/pn-m752-m-75in-uhd-550nits-24-7-m752-display-4b29",
+   "size": {
+    "w": 1682.3,
+    "h": 961.1,
+    "d": 83.2,
+    "kg": 38
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "600 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 140,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 75,
+    "screenNits": 550
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "sharp-pn-m862",
+   "maker": "Sharp",
+   "model": "PN-M862",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://sharp.net.au/products/pn-m862-m-86in-uhd-550nits-24-7-m862-display-b79f",
+   "size": {
+    "w": 1927.6,
+    "h": 1099.1,
+    "d": 83.2,
+    "kg": 47
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "600 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 190,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 86,
+    "screenNits": 550
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "sharp-pn-m982",
+   "maker": "Sharp",
+   "model": "PN-M982",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 2194.7,
+    "h": 1250.2,
+    "d": 84.3,
+    "kg": 68
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "600 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 98
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Not in the November 2026 import. Size, weight and mounting holes are from Sharp's PN-M spec sheet. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "coverage.screenIn"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "sharp-pn-me552",
+   "maker": "Sharp",
+   "model": "PN-ME552",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://sharp.net.au/products/pn-me552-me-55in-uhd-400nits-18-7-display-me552",
+   "size": {
+    "w": 1233,
+    "h": 703.5,
+    "d": 62,
+    "kg": 13.2
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "400 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 55,
+    "screenNits": 450
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "The import says 450 nits. The address of the maker's page says 400. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "sharp-pn-me652",
+   "maker": "Sharp",
+   "model": "PN-ME652",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://sharp.net.au/products/pn-me652-me-65in-uhd-400nits-18-7-display-me652",
+   "size": {
+    "w": null,
+    "h": null,
+    "d": null,
+    "kg": null
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 65,
+    "screenNits": 450
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Power was given as a range, 140 to 240 W, so no single figure is stored. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "link",
+    "power.source",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "sharp-pn-e759",
+   "maker": "Sharp",
+   "model": "PN-E759",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.sharp.net.au/products/pn-e759-entry-75in-uhd-350nits-16-7-display-150a",
+   "size": {
+    "w": 1680,
+    "h": 959,
+    "d": 58.5,
+    "kg": 24
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "600 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 170,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 75,
+    "screenNits": 350
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "sharp-nec-multisync-e658",
+   "maker": "Sharp",
+   "model": "NEC MultiSync E658",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://res.cloudinary.com/hvpkbqgt9/raw/upload/v1721806227/media/E658-Datasheet-0724.pdf",
+   "size": {
+    "w": 1457.5,
+    "h": 833.9,
+    "d": 73,
+    "kg": 23.8
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "600 × 400",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 144,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 65
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "coverage.screenIn"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "sharp-pn-me982",
+   "maker": "Sharp",
+   "model": "PN-ME982",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Screen",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "https://www.sharp.net.au/products/pn-me982-me-98in-uhd-450nits-18-7-display-me982",
+   "size": {
+    "w": null,
+    "h": null,
+    "d": null,
+    "kg": null
+   },
+   "mounting": [
+    "VESA (screen)",
+    "Wall"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [],
+   "coverage": {
+    "screenIn": 98,
+    "screenNits": 450
+   },
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "link",
+    "power.source",
+    "coverage.screenIn",
+    "coverage.screenNits"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "ezymount-slt-320",
+   "maker": "EzyMount",
+   "model": "SLT-320",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Bracket or mount",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 280,
+    "h": 240,
+    "d": 79,
+    "kg": 2.5
+   },
+   "mounting": [
+    "Wall"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen weight",
+     "max": 30,
+     "unit": "kg",
+     "via": "",
+     "note": "Load rating",
+     "_claude": true
+    },
+    {
+     "what": "Screen size",
+     "max": 55,
+     "unit": "in",
+     "via": "",
+     "note": "From 23 in",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Its wall footprint is an estimate, so measure the wall plate and folded arm before cutting a board. It swings the screen out on one arm, so leave a loop in every screen cable. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "ezymount-slt-360",
+   "maker": "EzyMount",
+   "model": "SLT-360",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Bracket or mount",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 480,
+    "h": 300,
+    "d": 60,
+    "kg": 5
+   },
+   "mounting": [
+    "Wall"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen weight",
+     "max": 50,
+     "unit": "kg",
+     "via": "",
+     "note": "Load rating",
+     "_claude": true
+    },
+    {
+     "what": "Screen size",
+     "max": 70,
+     "unit": "in",
+     "via": "",
+     "note": "From 37 in",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Its wall footprint is an estimate, so measure the wall plate and folded arm before cutting a board. Leave a loop in every screen cable. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "ezymount-vlm-5500b",
+   "maker": "EzyMount",
+   "model": "VLM-5500B",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Bracket or mount",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 680,
+    "h": 300,
+    "d": 63,
+    "kg": 8
+   },
+   "mounting": [
+    "Wall"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen weight",
+     "max": 60,
+     "unit": "kg",
+     "via": "",
+     "note": "Load rating",
+     "_claude": true
+    },
+    {
+     "what": "Screen size",
+     "max": 80,
+     "unit": "in",
+     "via": "",
+     "note": "From 37 in",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Its wall footprint is an estimate, so measure the wall plate and folded arms before cutting a board. Sellers list 60 kg and 65 kg. This uses 60. Leave a loop in every screen cable. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "ezymount-slt-6850b",
+   "maker": "EzyMount",
+   "model": "SLT-6850B",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Bracket or mount",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 660,
+    "h": 430,
+    "d": 90,
+    "kg": 12
+   },
+   "mounting": [
+    "Wall"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen weight",
+     "max": 80,
+     "unit": "kg",
+     "via": "",
+     "note": "Load rating",
+     "_claude": true
+    },
+    {
+     "what": "Screen size",
+     "max": 86,
+     "unit": "in",
+     "via": "",
+     "note": "From 55 in",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Its wall footprint is an estimate, so measure the wall plate and folded arms before cutting a board. It swings the screen out on arms, so leave a loop in every screen cable. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "atdec-ad-wf-5060",
+   "maker": "Atdec",
+   "model": "AD-WF-5060",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Bracket or mount",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 620,
+    "h": 405,
+    "d": 25,
+    "kg": 2
+   },
+   "mounting": [
+    "Wall"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen weight",
+     "max": 50,
+     "unit": "kg",
+     "via": "",
+     "note": "Load rating",
+     "_claude": true
+    },
+    {
+     "what": "Screen size",
+     "max": 80,
+     "unit": "in",
+     "via": "",
+     "note": "From 40 in",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Fixed, 25 mm off the wall, displays to 50 kg, VESA 100 x 100 to 600 x 400. Its footprint is an estimate, so measure the wall plate before cutting a board. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "atdec-ad-wf-8060",
+   "maker": "Atdec",
+   "model": "AD-WF-8060",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Bracket or mount",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 701,
+    "h": 677,
+    "d": 21,
+    "kg": 4
+   },
+   "mounting": [
+    "Wall"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen weight",
+     "max": 80,
+     "unit": "kg",
+     "via": "",
+     "note": "Load rating",
+     "_claude": true
+    },
+    {
+     "what": "Screen size",
+     "max": 98,
+     "unit": "in",
+     "via": "",
+     "note": "From 55 in",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "Fixed, 21 mm off the wall, displays to 80 kg, VESA 200 x 200 to 600 x 400, lockable security bar. Its footprint is an estimate, so measure the wall plate before cutting a board. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  },
+  {
+   "id": "chief-xsm1u-fcaxv1u",
+   "maker": "Chief",
+   "model": "XSM1U + FCAXV1U",
+   "partNumbers": [],
+   "variants": "",
+   "role": "Bracket or mount",
+   "alsoRoles": [],
+   "lifecycle": "Current",
+   "replacedBy": "",
+   "link": "",
+   "size": {
+    "w": 1086,
+    "h": 667,
+    "d": 96,
+    "kg": 18
+   },
+   "mounting": [
+    "Wall"
+   ],
+   "vesa": "",
+   "rackU": null,
+   "clearance": "",
+   "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+   },
+   "ports": [],
+   "limits": [
+    {
+     "what": "Screen weight",
+     "max": 90,
+     "unit": "kg",
+     "via": "",
+     "note": "Load rating",
+     "_claude": true
+    },
+    {
+     "what": "Screen size",
+     "max": 100,
+     "unit": "in",
+     "via": "",
+     "note": "From 80 in",
+     "_claude": true
+    }
+   ],
+   "coverage": {},
+   "system": "Any (standard connections)",
+   "platforms": [],
+   "lockins": "",
+   "worksNote": "",
+   "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+   },
+   "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+   },
+   "notes": "The footprint drawn is the overall size of the fixed mount. Check the wall plate of the pull-out before cutting a board. The 90 kg rating depends on the wall type. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+   "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+   ],
+   "checked": null,
+   "createdBy": null,
+   "createdAt": "2026-11-29T05:33:26.000Z",
+   "updatedBy": null,
+   "updatedAt": "2026-11-29T05:33:26.000Z"
+  }
+ ]
+}
