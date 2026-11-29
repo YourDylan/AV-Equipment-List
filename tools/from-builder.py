@@ -25,7 +25,7 @@ MAKERS = ['Williams Sound', 'Q-SYS', 'Cisco', 'Poly', 'Yealink', 'Lenovo', 'Blus
 SYSTEM = {'Cisco': 'Cisco', 'Poly': 'Poly', 'Yealink': 'Yealink', 'Logitech': 'Logitech', 'Q-SYS': 'Q-SYS', 'QSC': 'Q-SYS',
           'Biamp': 'Biamp', 'Crestron': 'Crestron', 'Shure': 'Shure'}
 CONN = {'rj45': 'RJ45', 'hdmi': 'HDMI', 'usba': 'USB-A', 'usbc': 'USB-C', 'jack': '3.5 mm jack', 'sfp': 'SFP',
-        'iec': 'IEC C14 (C13 lead)', 'micro': 'Micro USB', 'dc': 'DC barrel', 'rca': 'RCA'}
+        'iec': 'IEC C14 inlet (standard IEC)', 'micro': 'Micro USB', 'dc': 'DC barrel', 'rca': 'RCA'}
 BRAND = {'lg': 'LG', 'samsung': 'Samsung', 'sharp': 'Sharp'}
 
 

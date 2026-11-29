@@ -141,7 +141,7 @@
    "ports": [
     {
      "label": "Power in",
-     "connector": "IEC C14 (C13 lead)",
+     "connector": "IEC C14 inlet (standard IEC)",
      "signals": [
       "Mains power"
      ],
@@ -639,7 +639,7 @@
    "ports": [
     {
      "label": "Power",
-     "connector": "IEC C14 (C13 lead)",
+     "connector": "IEC C14 inlet (standard IEC)",
      "signals": [
       "Mains power"
      ],
@@ -3761,7 +3761,7 @@
     },
     {
      "label": "Power in",
-     "connector": "IEC C14 (C13 lead)",
+     "connector": "IEC C14 inlet (standard IEC)",
      "signals": [
       "Mains power"
      ],
@@ -3908,7 +3908,7 @@
     },
     {
      "label": "Power in",
-     "connector": "IEC C14 (C13 lead)",
+     "connector": "IEC C14 inlet (standard IEC)",
      "signals": [
       "Mains power"
      ],
