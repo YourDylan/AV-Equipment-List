@@ -58,12 +58,12 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `lockins` | Maker lock-ins, in words |
 | `worksNote` | Anything else about what it works with |
 | `commercial` | `priceAud` (ex GST), `priceDate`, `supplier`, `warrantyYears`, `availableAu` (`Yes`, `No`, `Not sure`). Claude only fills a price from a seller's page it was given or found (an online look-up), never from memory |
-| `files` | `datasheet` and `manual`: `{name, asset}` for an upload or `{name, url}` for a link. `photos`: `[{side, colour, name, asset}]`, real photos; `colour` is one of the product's `colours`, or left out when it has none (a photo with no colour counts as the first colour's). `drawings`: `[{side, name, asset}]`, port drawings (below). `cad`: a list like `datasheet`. An `asset` id only opens inside the page, at `/_blob/<id>`. |
+| `files` | `datasheet` and `manual`: `{name, asset}` for an upload or `{name, url}` for a link. `views`: `[{side, colour, name, asset}]`, port views (below), one per side and colour; `colour` is one of the product's `colours`, or left out when it has none (a view with no colour counts as the first colour's). `fromPhoto: true` marks one that was added as a photo before port views, to be replaced. Older `photos` and `drawings` lists are read as `views`. `cad`: a list like `datasheet`. An `asset` id only opens inside the page, at `/_blob/<id>`. |
 | `notes` | Free text |
 | `claude` | Paths of fields filled by Claude (or brought across from the old builder) that nobody has checked yet, e.g. `size.w` |
 | `claudeKnown` | The ones of those that Claude filled from what it already knows about the product, not from a file in the page. Shown with a dashed outline: check them against the maker's website |
 | `specs` | The role's own specs (`ROLE_SPECS` in `app/index.html`): a splitter's or switcher's `inputs`, `outputs`, `maxRes` (`1080p60`, `4K30`, `4K60 4:2:0`, `4K60 4:4:4`, `8K60`), `hdcp`, `hdr`, `bandwidth` (Gbps), `edid`, `scaling`, `audioOut`, `cascade` or `autoSwitch`; an extender's `maxDistM`, `cable`, `hdbt`, `maxRes`, `hdcp`, `hdr`, `bandwidth`, `poh`, `usbOver`, `irOver`, `rs232Over`. Yes/no ones are `Yes` or `No` |
-| `colours` | Colour options it's sold in, each with its own part number: `[{name, part}]`, e.g. `[{"name": "Carbon", "part": "CS-BARPRO-K9"}]`. Empty if it comes in one colour. Each colour has its own photo of each side; the port drawing and marks are shared |
+| `colours` | Colour options it's sold in, each with its own part number: `[{name, part}]`, e.g. `[{"name": "Carbon", "part": "CS-BARPRO-K9"}]`. Empty if it comes in one colour. Each colour can have its own port view of each side; the marks are shared |
 | `est` | Figures that are estimates, not published: `{path: how it was worked out}`, e.g. `{"coverage.camVFov": "Worked out from the 113° horizontal view, for a 4:3 sensor"}`. Shown with a dashed box and the reason. Typing over one makes it a real figure |
 | `na` | Paths of figures the maker doesn't publish, or that don't apply (`coverage.spkSpl`, `rackU`). Shown as N/A, and counted as done |
 | `checked` | `{by, at}` once someone has checked the product, or `null` |
@@ -81,7 +81,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `purpose` | One word from `purposes` |
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
-| `pos` | Where it is on that side's picture: `{side, on, x, y}`. `on` is `drawing` or `photo`, whichever it was marked on; `x` and `y` are fractions of that picture's width and height. A row with a `count` above 1 has a list instead, one mark per socket in order (shown as 3.1, 3.2…), with `null` for one not marked yet |
+| `pos` | Where it is on that side's picture: `{side, on, x, y}`. `on` is `view` (older marks say `drawing` or `photo`); `x` and `y` are fractions of that picture's width and height. A row with a `count` above 1 has a list instead, one mark per socket in order (shown as 3.1, 3.2…), with `null` for one not marked yet |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
 | `_known` | `true` if Claude added it from what it already knows (see `claudeKnown`) |
@@ -104,13 +104,17 @@ contradicts count as a change; filling a gap or adding a signal just shows yello
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
 
-## Port drawings
+## Port views
 
-Each side of a product can have a real photo and a **port drawing**: a clean, straight-on picture of that side, made
-from the photo by ChatGPT or Gemini, so every product looks alike in the builder. The page writes the prompt for each
-side (**Drawing prompt**): the product, that side's size and shape, its ports, and a fixed style that is the same for
-every product. Brand logos and names are left out of the drawings on purpose. Ports are marked on the drawing when
-there is one, otherwise on the photo.
+The only pictures of a product are **port views**: a clean, straight-on render of one side, made from your own photo by
+ChatGPT or Gemini, with no logos, brand names or model names on it. Whoever adds one says which side it is. Maker photos
+and logos are never kept, so nothing on the website is the maker's artwork, and every product looks alike.
+
+The page writes the prompt for each side (**Port view prompt**): the product, that side's size and shape, its ports,
+and a fixed catalogue style (even lighting, detailed sockets, white printed labels, white background). Video bars get a
+line about showing the whole connection panel. `settings/viewstyle` (`{asset, name, type, from, side}`) is the **style
+example**, a port view everyone matches: the prompt asks for it to be attached too, and **Save the style example**
+downloads it. Any port view's **Use as the style example** button sets it. Ports are marked on the port views.
 
 ## Status
 

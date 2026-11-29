@@ -23,9 +23,9 @@ can use it without any new code.
 The page is a Claude artifact called **AV Equipment List**. The shared list lives in the page's own database, so everyone
 it's shared with sees the same list:
 
-- Share it with people from its Share menu as **Editors**, so they can add products and upload photos and data sheets.
+- Share it with people from its Share menu as **Editors**, so they can add products and upload port views and data sheets.
 - Everyone needs to be signed in to Claude.
-- **Fill with Claude** reads the data sheet PDF and photos and fills in empty fields, then adds what it already knows
+- **Fill with Claude** reads the data sheet PDF and port views and fills in empty fields, then adds what it already knows
   about the product for anything still missing (dashed outline). What it fills shows yellow until someone checks it and
   presses **Mark as checked**. Its list of every port replaces the old one: ports keep their marks on the pictures, a
   port it changed shows orange with what it was, and an old port it didn't find gets a red outline.
@@ -33,11 +33,13 @@ it's shared with sees the same list:
   web from inside the page, so it starts a Claude task that can. It finds the maker's data sheet and guides,
   certifications and an Australian price, and fills the product in the same way, in a few minutes. Only the Claude
   account that set up that task can start it; anyone else gets the page's own fill.
-- **Colour options** (e.g. Carbon or First Light) stay on one product, each with its part number and its own photo of
-  each side. Files shows Front and Back; the other sides are a press away.
+- **Colour options** (e.g. Carbon or First Light) stay on one product, each with its part number and its own port view of
+  each side.
 - **Add product** asks what it is (the role), so the page opens with the right sections. Splitters, switchers and
   extenders have their own specs (outputs, max resolution, HDCP, HDR, EDID, distance and so on).
-- **Drawing prompt** gives the words to turn a photo of each side into a port drawing with ChatGPT or Gemini.
+- **Port views** are the only pictures: a clean render of each side with sockets, made from your own photo with
+  ChatGPT or Gemini (**Port view prompt**), with no logos or brand names, all in the style of one example (the Neat Bar
+  Pro's back). Pick which side each one is when adding it.
 
 ## Saving to GitHub
 
