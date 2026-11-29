@@ -1007,13 +1007,15 @@ function prompt(p, text, parts){
     ' "ports": [{"label": string, "connector": one of connectors, "signals": [signals], "direction": "In"|"Out"|"Both", "purpose": one of purposes, "count": number, "side": one of sides, "note": string}],',
     ' "limits": [{"what": string, "max": number, "unit": one of limit units, "via": one of signals or "", "note": string}],',
     ' "coverage": {' + cov + '},',
-    ' "system": one of systems, "platforms": [platforms], "lockins": string, "worksNote": string, "commercial": {"warrantyYears": number}}'
+    ' "system": one of systems, "platforms": [platforms], "lockins": string, "worksNote": string,',
+    ' "commercial": {"warrantyYears": number, "priceAud": number (Australian dollars, ex GST), "priceDate": string (e.g. "Nov 2026"), "supplier": string, "availableAu": "Yes"|"No"|"Not sure"}}',
+    'Only give a price that a document or page you were given states, with its supplier and date. Never give a price from what you already know.'
   ].join('\n');
 }
 const SCALARS = ['maker','model','variants','role','lifecycle','replacedBy','vesa','rackU','clearance','system','lockins','worksNote',
-  'size.w','size.h','size.d','size.kg','power.source','power.poeClass','power.wattsTyp','power.wattsMax','power.plug','power.brick','power.leadM','commercial.warrantyYears']
+  'size.w','size.h','size.d','size.kg','power.source','power.poeClass','power.wattsTyp','power.wattsMax','power.plug','power.brick','power.leadM','commercial.warrantyYears','commercial.priceAud','commercial.priceDate','commercial.supplier','commercial.availableAu']
   .concat(Object.values(COVER).flat().map(f => f.p));
-const NUMERIC = new Set(['rackU','size.w','size.h','size.d','size.kg','power.wattsTyp','power.wattsMax','power.leadM','commercial.warrantyYears'].concat(Object.values(COVER).flat().filter(f => f.t !== 'text').map(f => f.p)));
+const NUMERIC = new Set(['rackU','size.w','size.h','size.d','size.kg','power.wattsTyp','power.wattsMax','power.leadM','commercial.warrantyYears','commercial.priceAud'].concat(Object.values(COVER).flat().filter(f => f.t !== 'text').map(f => f.p)));
 const LISTS = ['partNumbers','alsoRoles','mounting','platforms'];
 function merge(p, r){
   const out = {fields:0, ports:0, filled:0, changed:0, missing:0, limits:0, known:0, total:0};
@@ -1040,7 +1042,9 @@ function mergeOne(p, r, known, out){
   SCALARS.forEach(k => { let v = get(r,k); if (v == null || v === '') return;
     v = NUMERIC.has(k) ? num(v) : String(v).trim(); if (v == null || v === '') return;
     if (empty(get(p,k))) { set(p,k,v); mark(k); } });
-  LISTS.forEach(k => { const v = get(r,k); if (!Array.isArray(v) || !v.length) return; if (empty(get(p,k))) { set(p,k,v.map(String).filter(Boolean)); mark(k); } });
+  /* lists (certifications, mounting, part numbers): fill an empty one, or add what's missing from ours */
+  LISTS.forEach(k => { const v = get(r,k); if (!Array.isArray(v) || !v.length) return; const cur = get(p,k) || [], add = v.map(x => String(x).trim()).filter(x => x && !cur.includes(x));
+    if (add.length) { set(p,k,cur.concat([...new Set(add)])); mark(k); } });
   const flags = known ? {_claude:true, _known:true} : {_claude:true};
   if (Array.isArray(r.limits) && r.limits.length && !p.limits.length) { p.limits = r.limits.map(x => Object.assign({what:String(x.what || ''), max:num(x.max), unit:String(x.unit || ''), via:String(x.via || ''), note:String(x.note || '')}, flags)); out.limits = p.limits.length; if (known) out.known += p.limits.length; }
 }
