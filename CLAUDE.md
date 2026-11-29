@@ -13,13 +13,16 @@ at a time.
 - `app/index.html` is the whole page: plain HTML, CSS and JavaScript in one file, no framework, no build step.
 - It's published as a Claude artifact: **AV Equipment List**, slug `c0478373-38ef-4a0d-8d29-aad2218829c3`, files
   `index.html`, `vendor/pdf.min.js`, `vendor/pdf.worker.min.js` and `seed/builder-parts.json`. It declares the
-  capabilities `db`, `user` (scopes: profile), `assets`, `sample` (images: true) and `downloads`.
+  capabilities `db`, `user` (scopes: profile), `assets`, `sample` (images: true), `downloads` and `mcp` (the
+  `Claude Code Remote` connector's `list_triggers` and `fire_trigger`, for the look-up times and **Look up now**).
 - To publish: run the tests, read the artifact's current version, then publish the changed files over it.
 - Shared data lives in the page's database: `products/<id>` (one document per product), `settings/words` (the word
   lists, once anyone has edited them; until then the page uses its built-in lists, the same as `data/words.json`) and
-  `lookups/<id>` (products waiting for an online look-up).
+  `lookups/<id>` (products waiting for an online look-up). `settings/lookups` says which scheduled task does the
+  look-ups (`triggerId`) and when it runs (`from` and `to` hours, `tz`), so the page can say when the next check is.
 - A scheduled task, "AV Equipment List online look-ups", runs hourly from 7 am to 10 pm Melbourne time and does the
-  look-ups below. Its steps are these ones, so change them here.
+  look-ups below. Its steps are these ones, so change them here. If its schedule changes, change `settings/lookups`
+  to match.
 - Without a database (opened as a file, or signed out) the page keeps the list in that browser only, and says so.
 - `window.__avel` is the hook the tests use.
 

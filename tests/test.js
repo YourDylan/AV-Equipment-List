@@ -160,6 +160,25 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(/about every hour/.test(lk.line), 'the page says the look-up happens about every hour, or now from a chat');
   await p.selectOption('#fstatus', 'lookup'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => document.querySelectorAll('#rows tr').length === 1 && !!document.querySelector('#rows tr[data-id="shure-mxa920"]')), 'the list can show only the products waiting for a look-up');
+  // when the next look-up is, and starting one now
+  const nx = await p.evaluate(() => { const A = window.__avel, c = { tz: 'Australia/Melbourne', from: 7, to: 22 }, w = (iso, now) => A.whenLabel(A.lookNext(new Date(iso), c), new Date(now || iso), c.tz);
+    return [w('2026-11-29T08:30:00Z'), w('2026-11-29T11:30:00Z'), w('2026-11-29T19:30:00Z'), A.whenLabel(new Date('2026-11-29T09:01:00Z'), new Date('2026-11-29T09:30:00Z'), c.tz)]; });
+  ok(nx.join('|') === '8 pm|7 am tomorrow|7 am|8:01 pm', 'the next check is the next whole hour from 7 am to 10 pm Melbourne time (' + nx.join(', ') + ')');
+  await p.evaluate(() => { window.__calls = []; window.__avel.setLook({ triggerId: 'trig_test', tz: 'Australia/Melbourne', from: 7, to: 22 }, { callTool: async (s, t, i) => { window.__calls.push([s, t, i]);
+    if (window.__mcpFail) throw { code: window.__mcpFail };
+    if (t === 'list_triggers') return { payload: { data: [{ id: 'trig_test', next_run_at: new Date(Date.now() + 1800e3).toISOString(), last_run: { status: 'SUCCEEDED', fired_at: new Date(Date.now() - 600e3).toISOString() } }] } };
+    return { payload: { ok: true } }; } }); });
+  const st = await p.evaluate(() => ({ strip: document.getElementById('lookstrip').textContent, hidden: document.getElementById('lookstrip').hidden, line: document.getElementById('lookline').textContent, btns: document.querySelectorAll('[data-looknow]').length }));
+  ok(!st.hidden && /1 waiting for an online look-up/.test(st.strip) && /Next check about/.test(st.strip) && /Next check about/.test(st.line) && /from 7 am to 10 pm/.test(st.line) && st.btns === 2, 'the list and the product say how many are waiting and when the next check is, with Look up now');
+  await p.click('#lookstrip [data-looknow]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(200);
+  const fired = await p.evaluate(() => ({ calls: window.__calls, strip: document.getElementById('lookstrip').textContent, btns: document.querySelectorAll('[data-looknow]').length }));
+  ok(fired.calls.some(c => c[0] === 'Claude Code Remote' && c[1] === 'fire_trigger' && c[2].trigger_id === 'trig_test') && /You started it/.test(fired.strip) && fired.btns === 0, 'Look up now starts the scheduled task straight away, and says it\'s started');
+  await p.evaluate(() => window.__avel.readRun(true)); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => window.__calls.some(c => c[1] === 'list_triggers')), 'once allowed, the page asks the scheduler for the real next and last run');
+  await p.evaluate(() => { window.__mcpFail = 'server_not_connected'; window.__avel.setLook({ triggerId: 'trig_test' }, { callTool: async () => { throw { code: 'server_not_connected' }; } }); });
+  await p.click('#lookstrip [data-looknow]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => document.getElementById('infodlg').open && /Only the account that set up the look-up task/.test(document.getElementById('infotext').textContent) && /in a chat/.test(document.getElementById('infotext').textContent)), 'when it can\'t be started from this account, it says why and what to do instead');
+  await p.click('#infodlg [data-close]'); await p.evaluate(() => window.__avel.setLook(null, null));
   await p.selectOption('#fstatus', ''); await p.click('[data-act="lookup"]'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => !window.__avel.EDIT.lookup && document.querySelector('[data-act="lookup"]').textContent === 'Ask for an online look-up'), 'pressing it again cancels it');
   await p.waitForTimeout(900);   // let the cancel save first

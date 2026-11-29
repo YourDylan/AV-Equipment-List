@@ -111,6 +111,8 @@ section.sec h3{margin-bottom:12px}
 .prow.cl{background:var(--cl)}.prow.cg,.prow.cg input,.prow.cg select{background:var(--cg)!important}.prow.cm{outline:2px solid var(--bad);outline-offset:-2px}
 .pflag{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}.prow.cm .pflag b{color:var(--bad)}
 .pill.look{color:var(--ink);border-style:dashed;margin-left:4px}
+.lookstrip{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;margin-bottom:10px}
+.lookline .btn{margin-left:6px}
 .rolenote{font-size:13px;color:var(--mute);margin:0 0 12px}
 .lookline{font-size:13px;margin:0 0 12px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px}
 .pnum{flex:none;width:26px;height:26px;border-radius:13px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:16px}
@@ -188,6 +190,7 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
 <p class="note" id="banner" hidden></p>
 <main id="main" class="solo">
   <div class="listpane">
+    <div class="lookstrip" id="lookstrip" hidden></div>
     <div class="filters">
       <input id="q" type="search" placeholder="Search maker, model or part number" aria-label="Search">
       <select id="frole" aria-label="Role"><option value="">All roles</option></select>
@@ -394,7 +397,11 @@ let P = {};          /* id -> product, as stored */
 let OPEN = null, EDIT = null, dirty = false, saveTimer = null, saveChain = Promise.resolve();
 let MODE = 'full';
 try { MODE = localStorage.getItem('avel.mode') || 'full'; } catch (e) {}
-let DB = null, ASSETS = null, USER = null, SAMPLE = null, DL = null, ME = null, CANWRITE = true, LOCAL = true;
+let DB = null, ASSETS = null, USER = null, SAMPLE = null, DL = null, MCP = null, ME = null, CANWRITE = true, LOCAL = true;
+/* the online look-ups: run by a scheduled Claude task. settings/lookups says when it runs and which task it is;
+   LOOKRUN is what the scheduler itself says (next and last run), read through the viewer's Claude Code Remote connector */
+const MCP_SERVER = 'Claude Code Remote';
+let LOOKCFG = null, LOOKRUN = null, LOOKSTARTED = 0;
 let NAMES = {};
 let MARKSIDE = null, MARKPORT = null;
 const FILECACHE = new Map();   /* asset id -> Blob picked this visit, so Claude can read it without fetching */
@@ -415,7 +422,7 @@ async function putWords(w){ if (LOCAL) { WORDS = w; localSave(); return; } await
 async function start(){
   const C = window.claude;
   if (C && typeof C.use === 'function') {
-    [DB, ASSETS, USER, SAMPLE, DL] = await Promise.all(['db','assets','user','sample','downloads'].map(n => C.use(n).catch(() => null)));
+    [DB, ASSETS, USER, SAMPLE, DL, MCP] = await Promise.all(['db','assets','user','sample','downloads','mcp'].map(n => C.use(n).catch(() => null)));
   }
   if (USER) { try { ME = await USER.id(); } catch (e) {} try { const w = await USER.can('data.write'); if (w === false) CANWRITE = false; } catch (e) {} }
   if (DB) {
@@ -430,6 +437,8 @@ async function start(){
       if (OPEN && !P[OPEN] && !dirty) closeEditor();
       renderAll(); resolveNames();
     }, e => { clearTimeout(timer); banner('The shared list stopped answering (' + (e && e.code) + '). Reload the page to reconnect.'); });
+    DB.doc('settings/lookups').onSnapshot(s => { LOOKCFG = s.exists ? s.data() : null; renderLookStrip(); renderLook(); readRun(); }, () => {});
+    setInterval(() => { renderLookStrip(); if (!editorFocused()) renderLook(); }, 60000);
     DB.doc('settings/words').onSnapshot(s => { WORDS = s.exists ? mergeWords(s.data()) : clone(DEFAULT_WORDS); fillFilters(); if (EDIT && !editorFocused()) renderEditor(); }, () => {});
     if (!CANWRITE) banner('You can look but not change anything. Ask the owner to share it with you as an Editor.');
     else if (!ASSETS) banner('You can edit, but only Editors can upload photos and data sheets. Ask the owner to share it with you as an Editor.');
@@ -461,7 +470,7 @@ function fillFilters(){
   $('#makerlist').innerHTML = makers.map(m => '<option value="' + esc(m) + '"></option>').join('');
   $('#frole').value = keep.r; $('#fmaker').value = keep.m; $('#fstatus').value = keep.s;
 }
-function renderAll(){ renderProgress(); renderList(); }
+function renderAll(){ renderProgress(); renderList(); renderLookStrip(); }
 function renderProgress(){
   const all = Object.values(P).map(norm), n = all.length, ck = all.filter(p => status(p) === 'Checked').length, cl = all.filter(flagged).length;
   $('#progfill').style.width = Math.min(100, 100 * ck / TARGET) + '%';
@@ -555,6 +564,59 @@ function renderHead(){
     + '<button class="btn quiet" type="button" data-act="close">Close</button></div>';
   renderLook();
 }
+/* when the look-ups run: the next whole hour inside the task's hours, in its time zone */
+function cfgOf(c){ c = c || LOOKCFG || {}; return {tz:c.tz || 'Australia/Melbourne', from:c.from == null ? 7 : c.from, to:c.to == null ? 22 : c.to, triggerId:c.triggerId || ''}; }
+function hourIn(d, tz){ return +new Intl.DateTimeFormat('en-AU', {timeZone:tz, hour:'numeric', hourCycle:'h23'}).format(d) % 24; }
+function lookNext(now, c){ c = cfgOf(c); const t = new Date(now); t.setUTCMinutes(0, 0, 0);
+  for (let i = 1; i <= 48; i++) { const d = new Date(t.getTime() + i * 3600e3), h = hourIn(d, c.tz); if (h >= c.from && h <= c.to) return d; }
+  return null; }
+function hourWord(h){ return (h % 12 || 12) + (h < 12 ? ' am' : ' pm'); }
+/* "8 pm", "8:01 pm", "7 am tomorrow" or "9 pm yesterday", in the task's time zone */
+function whenLabel(d, now, tz){ tz = tz || cfgOf().tz; now = now || new Date();
+  const day = x => new Intl.DateTimeFormat('en-AU', {timeZone:tz, year:'numeric', month:'2-digit', day:'2-digit'}).format(x);
+  const t = new Intl.DateTimeFormat('en-AU', {timeZone:tz, hour:'numeric', minute:'2-digit', hour12:true}).format(d).replace(/[\u202f\u00a0]/g, ' ').replace(/\s*([ap])\.?m\.?$/i, ' $1m').toLowerCase().replace(':00 ', ' ');
+  return t + (day(d) === day(now) ? '' : day(d) === day(new Date(now.getTime() + 864e5)) ? ' tomorrow' : day(d) === day(new Date(now.getTime() - 864e5)) ? ' yesterday' : ' on ' + new Date(d).toLocaleDateString('en-AU')); }
+const STARTED_FOR = 15 * 60e3;
+function lookWhen(){
+  if (Date.now() - LOOKSTARTED < STARTED_FOR) return 'You started it ' + whenLabel(new Date(LOOKSTARTED)) + ': it takes a few minutes.';
+  const now = new Date(), exact = LOOKRUN && LOOKRUN.next && new Date(LOOKRUN.next) > now, next = exact ? new Date(LOOKRUN.next) : lookNext(now);
+  const last = LOOKRUN && LOOKRUN.last && LOOKRUN.last.fired_at ? ' Last check ' + whenLabel(new Date(LOOKRUN.last.fired_at)) + (/FAIL/.test(LOOKRUN.last.status || '') ? ' (it didn\'t finish)' : '') + '.' : '';
+  return (next ? 'Next check ' + (exact ? 'at ' : 'about ') + whenLabel(next) + '.' : '') + last; }
+function lookNowBtn(){ return CANWRITE && LOOKCFG && Date.now() - LOOKSTARTED >= STARTED_FOR ? '<button class="btn small" type="button" data-looknow="1">Look up now</button>' : ''; }
+function renderLookStrip(){
+  const e = $('#lookstrip'); if (!e) return;
+  if (!LOOKCFG) { e.hidden = true; return; }
+  const n = Object.values(P).map(norm).filter(lookWaiting).length;
+  e.hidden = false;
+  e.innerHTML = '<span>' + (n ? '<b>' + n + ' waiting</b> for an online look-up. ' : 'Online look-ups: none waiting. ') + lookWhen() + '</span>' + (n ? lookNowBtn() : '');
+}
+/* the scheduler's own next and last run, once this viewer has allowed the page to use Claude Code Remote */
+async function readRun(force){
+  if (!MCP || !LOOKCFG || !LOOKCFG.triggerId) return;
+  let ok = force; try { ok = ok || localStorage.getItem('avel.mcpOk') === '1'; } catch (e) {} if (!ok) return;
+  try { const r = await MCP.callTool(MCP_SERVER, 'list_triggers', {limit:100}, {cache:false});
+    const list = (r && r.payload && (r.payload.data || r.payload.triggers)) || [], t = list.find(x => x && x.id === LOOKCFG.triggerId);
+    LOOKRUN = t ? {next:t.next_run_at, last:t.last_run || null} : null; }
+  catch (e) { LOOKRUN = null; if (e && /not_in_manifest|approval_required|server_not_connected|needs_reauth|not_granted|consent_required/.test(e.code || '')) { try { localStorage.removeItem('avel.mcpOk'); } catch (x) {} } }
+  renderLookStrip(); renderLook();
+}
+async function lookupNow(){
+  const n = Object.values(P).map(norm).filter(lookWaiting).length;
+  const chat = ' You can still say "Do the online look-ups in the AV Equipment List" in a chat with Claude, or wait for the next check.';
+  if (!MCP || !LOOKCFG || !LOOKCFG.triggerId) { info('This page can\'t start the look-up from here.' + chat, 'Look up now'); return; }
+  if (!await ask('Start the online look-up now? Claude looks up the ' + n + ' waiting product' + (n === 1 ? '' : 's') + ' in the background. It takes a few minutes, and uses your Claude usage.')) return;
+  try { await MCP.callTool(MCP_SERVER, 'fire_trigger', {trigger_id:LOOKCFG.triggerId}, {cache:false});
+    LOOKSTARTED = Date.now(); try { localStorage.setItem('avel.mcpOk', '1'); } catch (e) {}
+    renderLookStrip(); renderLook(); setTimeout(() => readRun(true), 8000); }
+  catch (e) { const c = e && e.code;
+    info((c === 'server_not_connected' || c === 'server_not_found' ? 'The look-up is started through Claude Code Remote, which isn\'t connected for your account. Only the account that set up the look-up task can start it early.'
+      : c === 'needs_reauth' ? 'Claude Code Remote needs reconnecting: claude.ai Settings, Connectors. Then try again.'
+      : c === 'not_in_manifest' || c === 'approval_required' || c === 'not_granted' || c === 'consent_required' ? 'Starting the look-up from this page needs your OK, and it wasn\'t given. Press Look up now again to be asked.'
+      : c === 'tool_error' ? 'Claude Code Remote said no. Only the account that set up the look-up task can start it early.'
+      : c === 'server_unavailable' || c === 'upstream_error' || c === 'cancelled' ? 'Claude didn\'t answer, so it may or may not have started. Check the list in a few minutes before pressing it again.'
+      : 'It couldn\'t be started (' + (c || 'unknown problem') + ').') + chat, 'Look up now'); }
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-looknow]')) lookupNow(); });
 /* the look-up queue: one small document per product waiting, so the hourly look-up task can check it cheaply */
 async function queueLookup(id, on, db){ db = db || DB; if (!db) return;
   const d = db.collection('lookups').doc(id); if (on) await d.set({by:ME, at:today()}); else await d.delete(); }
@@ -564,7 +626,8 @@ function renderLook(){
   if (!l) { e.innerHTML = ''; return; }
   const d = t => new Date(t).toLocaleDateString('en-AU');
   e.innerHTML = lookWaiting(EDIT)
-    ? '<p class="lookline"><b>Waiting for an online look-up</b> (asked by ' + esc(who(l.by)) + ' on ' + d(l.at) + '). Claude on this page can\'t search the web, so a scheduled Claude task does these, about every hour through the day. It finds the maker\'s data sheet, fills in the ports and anything empty, and flags what it changed. To have it done now, open a chat with Claude and say <b>"Do the online look-ups in the AV Equipment List"</b>. Press <b>Look-up asked ✓</b> to cancel.</p>'
+    ? '<p class="lookline"><b>Waiting for an online look-up</b> (asked by ' + esc(who(l.by)) + ' on ' + d(l.at) + '). ' + lookWhen() + lookNowBtn()
+      + ' Claude on this page can\'t search the web, so a scheduled Claude task does these, about every hour from ' + hourWord(cfgOf().from) + ' to ' + hourWord(cfgOf().to) + '. It finds the maker\'s data sheet, fills in the ports and anything empty, and flags what it changed. You can also say <b>"Do the online look-ups in the AV Equipment List"</b> in a chat with Claude. Press <b>Look-up asked ✓</b> to cancel.</p>'
     : '<p class="lookline"><b>Looked up online</b> by Claude in a chat on ' + d(l.doneAt) + '.' + (l.note ? ' ' + esc(l.note) : '') + (l.source && /^https:\/\//.test(l.source) ? ' <a href="' + esc(l.source) + '" target="_blank" rel="noopener">Where it came from</a>' : '') + '</p>';
 }
 function filesHtml(){
@@ -1158,7 +1221,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, queueLookup, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, queueLookup, lookNext, whenLabel, lookupNow, setLook:(cfg, mcp) => { LOOKCFG = cfg; MCP = mcp; LOOKSTARTED = 0; LOOKRUN = null; renderLookStrip(); renderLook(); }, readRun, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
