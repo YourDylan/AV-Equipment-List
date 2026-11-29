@@ -54,6 +54,8 @@ When asked to fill in products from data sheets, or to **do the online look-ups*
      the ones already there.
    - **Price**: an Australian seller's current price for that exact part number, ex GST, in `fromKnowledge` with
      `priceDate` (month and year) and `supplier`. Prefer the maker's Australian distributor, then a big seller.
+   - **Not published**: list the keys of figures the maker doesn't publish in `notPublished` (e.g. `coverage.spkSpl`),
+     so they're marked N/A. Don't estimate anything yourself: the page works out estimates (see FORMAT.md).
 4. Run `node tools/merge-answer.js product.json answer.json --source <url> [--datasheet <pdf url>] --note "<what
    couldn't be found>"` with the product as `db_get` gave it. It uses the page's own code, so it works the same as Fill
    with Claude: empty fields are filled and flagged, Claude's ports replace the old ones but keep their marks on the
