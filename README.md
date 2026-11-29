@@ -27,7 +27,11 @@ it's shared with sees the same list:
 - Everyone needs to be signed in to Claude.
 - **Fill with Claude** reads the data sheet PDF and photos and fills in empty fields, then adds what it already knows
   about the product for anything still missing (dashed outline). What it fills shows yellow until someone checks it and
-  presses **Mark as checked**. It can't search the web from inside the page; for that, ask Claude in a chat.
+  presses **Mark as checked**. Its list of every port replaces the old one: ports keep their marks on the pictures, a
+  port it changed shows orange with what it was, and an old port it didn't find gets a red outline.
+- **Ask for an online look-up** marks a product for Claude in a chat, since Claude can't search the web from inside the
+  page. In a chat, say "Do the online look-ups in the AV Equipment List": it finds each maker's data sheet and fills the
+  products in the same way.
 - **Drawing prompt** gives the words to turn a photo of each side into a port drawing with ChatGPT or Gemini.
 
 ## Saving to GitHub
