@@ -33,14 +33,24 @@ Photos and data sheets stay in the page: their `asset` ids only open there.
 
 ## Filling in products
 
-When asked to fill in products from data sheets:
+When asked to fill in products from data sheets, or to **do the online look-ups**:
 
-- Find the maker's own data sheet or product page. Only record what it says, and never guess.
-- Fill **empty fields only**. Add each field you fill to the product's `claude` list, and set `_claude: true` on each
-  port or limit you add, so it shows yellow until someone checks it.
-- Use the exact words from the word lists. If none fits, use `Other` and say why in a note.
-- Sizes in mm as installed, weight in kg, power in W.
-- Write with `db_write` (`merge` with `ifVersion` from your read), one product per op, and say what couldn't be found.
+1. Find the products. For the look-ups, they're the ones the page marks "Waiting for an online look-up": `db_list`
+   `products` (page by page) and pick those with `lookup.at` set and no `lookup.doneAt`. Otherwise, the ones asked for.
+2. For each one, find the maker's own data sheet or product page. Only record what it says, and never guess.
+3. Write what you found as an answer in the page's own shape (see `prompt()` in `app/index.html`), using the exact
+   words from the word lists (if none fits, `Other`, with why in a note):
+   `{"fromSources": {...what the maker's own sheet or page says...}, "fromKnowledge": {...anything from elsewhere...}}`.
+   List **every** socket in `ports`, as the page asks: your list replaces the product's ports.
+4. Run `node tools/merge-answer.js product.json answer.json --source <url> [--datasheet <pdf url>] --note "<what
+   couldn't be found>"` with the product as `db_get` gave it. It uses the page's own code, so it works the same as Fill
+   with Claude: empty fields are filled and flagged, Claude's ports replace the old ones but keep their marks on the
+   pictures, a port it changed keeps what it was (`_changed`, `_was`), and an old port Claude didn't list stays,
+   flagged (`_missing`). It marks the look-up done.
+5. Write the printed product back with `db_write` (`set`, `ifVersion` from your read), one product per op.
+6. Tell the owner, per product, what was added, what changed, and what couldn't be found.
+
+Sizes in mm as installed, weight in kg, power in W.
 
 ## Rules that are easy to break
 

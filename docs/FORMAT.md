@@ -57,7 +57,8 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `claude` | Paths of fields filled by Claude (or brought across from the old builder) that nobody has checked yet, e.g. `size.w` |
 | `claudeKnown` | The ones of those that Claude filled from what it already knows about the product, not from a file in the page. Shown with a dashed outline: check them against the maker's website |
 | `checked` | `{by, at}` once someone has checked the product, or `null` |
-| `createdBy`, `updatedBy`, `createdAt`, `updatedAt` | Who and when. `by` values are Claude user ids, only comparable inside the page. |
+| `lookup` | `{by, at}` once someone presses **Ask for an online look-up**; Claude in a chat adds `doneAt`, `note` (what it couldn't find) and `source` (where the facts came from) when it has done it. `null` if nobody has asked |
+| `createdBy`, `updatedBy`, `createdAt`, `updatedAt` | Who and when. `by` values are Claude user ids, only comparable inside the page; `claude` means Claude in a chat. |
 
 ### A port
 
@@ -74,6 +75,13 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
 | `_known` | `true` if Claude added it from what it already knows (see `claudeKnown`) |
+| `_changed`, `_was` | Claude changed a port someone had entered: `_was` holds what the changed facts were (e.g. `{"label": "LAN"}`), so it can be put back. Shown orange |
+| `_missing` | A port someone had entered that Claude didn't find on the product. Shown with a red outline, to keep or delete |
+
+When Claude fills a product, its list of ports replaces the old one. A port that matches an old one (same name, or same
+connector and direction) keeps the old one's mark on the picture, its note, and its name if that's more exact ("HDMI Out
+1" for "HDMI out"). One of Claude's rows with a count can match several old rows, one per socket. Only facts Claude
+contradicts count as a change; filling a gap or adding a signal just shows yellow. Rows with nothing in them are dropped.
 
 ### A limit
 

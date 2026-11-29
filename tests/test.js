@@ -81,12 +81,57 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   // editing a yellow field clears it
   await p.fill('[data-p="size.w"]', '961'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => !window.__avel.EDIT.claude.includes('size.w') && !document.querySelector('[data-wrap="size.w"]').classList.contains('cl')), 'changing a yellow field makes it yours');
-  // a second fill does not replace ports
-  await p.evaluate(() => { window.__avel.EDIT.ports[0].label = 'HDMI 1 (renamed)'; });
-  await p.click('[data-act="claude"]'); await p.waitForFunction(() => /weren.t changed/.test(document.getElementById('claudebox').textContent), null, { timeout: 30000 });
-  ok(await p.evaluate(() => window.__avel.EDIT.ports.length === 2 && window.__avel.EDIT.ports[0].label === 'HDMI 1 (renamed)' && !!document.querySelector('[data-act="useports"]')), 'filling again leaves ports that are already there, and offers Claude\'s instead');
-  await p.click('[data-act="useports"]'); await p.waitForTimeout(200);
-  ok(await p.evaluate(() => window.__avel.EDIT.ports[0].label === 'HDMI in' && window.__avel.EDIT.ports.every(x => x._claude) && !document.querySelector('[data-act="useports"]')), '"Use Claude\'s ports instead" swaps them in, marked for checking');
+  // Claude is asked for every socket, and sent our ports without marks or flags
+  ok(/list EVERY socket/.test(asked.input) && /Your list replaces ours/.test(asked.input), 'Claude is asked for every port on the product, since its list replaces ours');
+  // a second fill: Claude's ports replace ours, keep marks, and flag what changed or is missing
+  await p.evaluate(() => { const E = window.__avel.EDIT;
+    E.ports[0].label = 'HDMI 1 (renamed)'; E.ports[0].count = 3; delete E.ports[0]._claude;
+    E.ports[1].purpose = 'Network to a device'; E.ports[1].pos = { side: 'Back', on: 'photo', x: 0.4, y: 0.6 }; E.ports[1].note = 'my note'; delete E.ports[1]._claude;
+    E.ports.push({ label: 'RS-232', connector: 'RS-232 (DB9)', signals: ['Control (RS-232)'], direction: 'Both', purpose: 'Control', count: 1, side: 'Back', note: '' });
+    E.ports.push({ label: '', connector: '', signals: [], direction: '', purpose: '', count: 1, side: '', note: '' }); });
+  const sent = await p.evaluate(() => JSON.parse(window.__avel.prompt(window.__avel.EDIT, '', []).split('What we have so far (keep it in mind; you may add to it):\n')[1].split('\n')[0]).ports);
+  ok(sent.length === 3 && sent.every(x => !('pos' in x) && !('_claude' in x)), 'our ports go to Claude without their marks, flags or empty rows');
+  await p.click('[data-act="claude"]'); await p.waitForFunction(() => /changed 2 ports/.test(document.getElementById('claudebox').textContent), null, { timeout: 30000 }).catch(() => {});
+  const r2 = await p.evaluate(() => ({ e: window.__avel.EDIT, msg: document.getElementById('claudebox').textContent, orange: document.querySelectorAll('#s_ports .prow.cg').length, red: document.querySelectorAll('#s_ports .prow.cm').length, flag: [...document.querySelectorAll('#s_ports .pflag')].map(x => x.textContent).join(' | '), note: document.querySelector('.flagnote').textContent }));
+  ok(r2.e.ports.length === 3 && r2.e.ports[0].label === 'HDMI in' && r2.e.ports[0].count === 2 && r2.e.ports[1].purpose === 'Network uplink', 'filling again puts Claude\'s ports over the ones you typed (an empty row is dropped)');
+  ok(r2.e.ports[0]._changed && r2.e.ports[0]._was.label === 'HDMI 1 (renamed)' && r2.e.ports[0]._was.count === 3 && r2.e.ports[1]._was.purpose === 'Network to a device', 'each port it changed remembers what it was');
+  ok(r2.e.ports[1].pos && r2.e.ports[1].pos.x === 0.4 && r2.e.ports[1].note === 'my note', 'a port you marked on the picture keeps its mark and your note');
+  ok(r2.e.ports[2].label === 'RS-232' && r2.e.ports[2]._missing, 'a port of yours that Claude didn\'t list stays, flagged');
+  ok(r2.orange === 2 && r2.red === 1 && /name was "HDMI 1 \(renamed\)", count was "3"/.test(r2.flag) && /didn.t find this port/.test(r2.flag), 'changed ports show orange with what they were, and the missing one has a red outline');
+  ok(/changed 2 ports you had/.test(r2.msg) && /One port you had isn.t in its list/.test(r2.msg) && /keep their marks/.test(r2.msg) && /orange/.test(r2.note) && /red outline/.test(r2.note), 'the message and the note say what changed');
+  ok(await p.evaluate(() => /Needs checking/.test(document.querySelector('#rows tr[data-id="cisco-room-bar-pro"]').textContent)), 'it needs checking again');
+  await p.click('#s_ports [data-act="portkeep"][data-i="0"]'); await p.waitForTimeout(150);
+  await p.click('#s_ports [data-act="portundo"][data-i="1"]'); await p.waitForTimeout(150);
+  await p.click('#s_ports [data-act="portkeep"][data-i="2"]'); await p.waitForTimeout(150);
+  const r3 = await p.evaluate(() => ({ e: window.__avel.EDIT, n: document.querySelectorAll('#s_ports .pflag, #s_ports .prow.cg, #s_ports .prow.cm').length }));
+  ok(r3.e.ports[0].label === 'HDMI in' && !r3.e.ports[0]._changed && r3.e.ports[1].purpose === 'Network to a device' && !r3.e.ports[1]._was && r3.e.ports[1].pos && !r3.e.ports[2]._missing && r3.n === 0, '"Keep Claude\'s", "Put mine back" and "Keep it" each settle a port');
+  // matching Claude's ports to ours
+  const mt = await p.evaluate(() => { const A = window.__avel, mk = ports => A.norm({ maker: 'T', model: 'M', ports });
+    const a = mk([{ label: 'LAN', connector: 'RJ45', signals: ['Network'], direction: 'Both', purpose: 'Network uplink', count: 1, pos: { side: 'Back', on: 'photo', x: 0.1, y: 0.5 } },
+      { label: 'HDMI in', connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'In', purpose: 'Content in', count: 1 }]);
+    const n = A.merge(a, { fromSources: { ports: [{ label: 'Auxiliary', connector: 'RJ45', signals: ['Network'], direction: 'Both', purpose: 'Other', count: 1 },
+      { label: 'Ethernet', connector: 'RJ45', signals: ['Network'], direction: 'Both', purpose: 'Network uplink', count: 1 },
+      { label: 'HDMI out', connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'Out', purpose: 'Screen out', count: 3 }] },
+      fromKnowledge: { ports: [{ label: 'Ethernet', connector: 'RJ45', signals: ['Network'], direction: 'Both', purpose: 'Network uplink' }, { label: 'USB-C', connector: 'USB-C', signals: ['USB audio'], direction: 'Both', purpose: 'USB to peripheral' }] } });
+    return { n, ports: a.ports }; });
+  ok(mt.ports[1].label === 'Ethernet' && mt.ports[1].pos && mt.ports[1]._was.label === 'LAN' && !mt.ports[0].pos, 'of two RJ45s, your "LAN" is matched to Claude\'s Ethernet, not the auxiliary one, and keeps its mark');
+  ok(mt.ports[2].label === 'HDMI out' && mt.ports[mt.ports.length - 1].label === 'HDMI in' && mt.ports[mt.ports.length - 1]._missing, 'an HDMI out is never taken for your HDMI in');
+  ok(mt.ports.filter(x => x.label === 'Ethernet').length === 1 && mt.ports.some(x => x.label === 'USB-C' && x._known), 'a port Claude knows of that the data sheet doesn\'t show is added, without doubling one it does');
+  // one row per socket (so each can be marked) against Claude's "HDMI out ×3"
+  const sp = await p.evaluate(() => { const A = window.__avel, h = (n, x) => ({ label: 'HDMI Out ' + n, connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'Out', purpose: 'Screen out', count: 1, side: 'Back', pos: { side: 'Back', on: 'drawing', x, y: 0.34 } });
+    const a = A.norm({ maker: 'T', model: 'Bar', ports: [h(1, 0.44), h(2, 0.35), h(3, 0.25),
+      { label: 'HDMI In', connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'In', purpose: 'Content in', count: 1, side: 'Back' },
+      { label: 'Ethernet Port', connector: 'RJ45', signals: ['Network'], direction: 'Both', purpose: '', count: 1, side: '' }] });
+    const n = A.merge(a, { fromSources: { ports: [{ label: 'HDMI out', connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'Out', purpose: 'Screen out', count: 3 },
+      { label: 'HDMI in', connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'In', purpose: 'Content in', count: 2 },
+      { label: 'Ethernet', connector: 'RJ45', signals: ['Network', 'PoE power'], direction: 'Both', purpose: 'Network uplink', count: 1 },
+      { label: 'Auxiliary', connector: 'RJ45', signals: ['Other'], direction: 'Both', purpose: 'Other', count: 1 }] } });
+    return { n, ports: a.ports }; });
+  const outs = sp.ports.filter(x => /^HDMI Out \d$/.test(x.label));
+  ok(outs.length === 3 && outs.every(x => x.pos && x.count === 1 && !x._changed) && !sp.ports.some(x => x._missing), 'Claude\'s "HDMI out ×3" covers your three HDMI Out rows: names and marks kept, nothing flagged as changed');
+  const eth = sp.ports.find(x => x.connector === 'RJ45' && x.purpose === 'Network uplink');
+  ok(eth && eth.label === 'Ethernet Port' && eth._claude && !eth._changed && eth.signals.includes('PoE power'), 'filling a gap in your port (its purpose, an extra signal) shows yellow, not as a change, and your more exact name stays');
+  ok(sp.ports.filter(x => /HDMI in/i.test(x.label)).length === 2 && sp.n.ports === 2 && sp.n.changed === 0, 'an extra socket Claude found (a second HDMI in) is added as its own row, as is the auxiliary port');
 
   // with no files at all, Claude uses what it already knows, and those fields get a dashed outline
   await p.click('#addbtn'); await p.fill('#amaker', 'Shure'); await p.fill('#amodel', 'MXA920'); await p.click('#addform button[type=submit]'); await p.waitForTimeout(300);
@@ -95,7 +140,20 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const kn = await p.evaluate(() => ({ e: window.__avel.EDIT, msg: document.getElementById('claudebox').textContent, dashed: !!document.querySelector('[data-wrap="coverage.micRadiusM"].ck'), prow: !!document.querySelector('#s_ports .prow.ck'), note: /dashed outline/.test(document.querySelector('.flagnote').textContent) }));
   ok(kn.e.coverage.micRadiusM === 4.6 && kn.e.coverage.micAreaM2 === 85 && kn.e.role === 'Microphone', 'with no data sheet, Claude fills the mic\'s pickup radius and area from what it knows');
   ok(kn.e.claudeKnown.includes('coverage.micRadiusM') && kn.dashed && kn.prow && kn.note && /already knows/.test(kn.msg), 'those fields and ports get a dashed outline, and the page says to check them against the maker\'s website');
-  ok(kn.e.ports.length === 1 && kn.e.ports[0].connector === 'RJ45' && kn.e.ports[0]._known, 'a placeholder port row with no connector or name is replaced by Claude\'s ports');
+  ok(kn.e.ports.length === 1 && kn.e.ports[0].connector === 'RJ45' && kn.e.ports[0]._known && !kn.e.ports[0]._changed, 'a placeholder port row with no connector or name is replaced by Claude\'s ports');
+  ok(/Ask for an online look-up/.test(kn.msg), 'with no data sheet, it says Claude in a chat can look it up online');
+  // asking for an online look-up
+  await p.click('[data-act="lookup"]'); await p.waitForTimeout(150);
+  const lk = await p.evaluate(() => ({ l: window.__avel.EDIT.lookup, line: document.getElementById('lookline').textContent, btn: document.querySelector('[data-act="lookup"]').textContent, pill: /Look-up/.test(document.querySelector('#rows tr[data-id="shure-mxa920"]').textContent) }));
+  ok(lk.l && lk.l.at && /Waiting for an online look-up/.test(lk.line) && /Do the online look-ups in the AV Equipment List/.test(lk.line) && lk.btn === 'Look-up asked ✓' && lk.pill, 'Ask for an online look-up records it, says what to say in a chat, and marks it in the list');
+  await p.selectOption('#fstatus', 'lookup'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => document.querySelectorAll('#rows tr').length === 1 && !!document.querySelector('#rows tr[data-id="shure-mxa920"]')), 'the list can show only the products waiting for a look-up');
+  await p.selectOption('#fstatus', ''); await p.click('[data-act="lookup"]'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => !window.__avel.EDIT.lookup && document.querySelector('[data-act="lookup"]').textContent === 'Ask for an online look-up'), 'pressing it again cancels it');
+  await p.waitForTimeout(900);   // let the cancel save first
+  await p.evaluate(() => { window.__avel.P['shure-mxa920'].lookup = { by: 'claude', at: '2026-11-29T01:00:00Z', doneAt: '2026-11-29T02:00:00Z', note: 'Couldn\'t confirm the PoE class.', source: 'https://example.com/sheet.pdf' }; });
+  await p.click('#rows tr[data-id="shure-mxa920"]'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => /Looked up online by Claude in a chat/.test(document.getElementById('lookline').textContent) && /PoE class/.test(document.getElementById('lookline').textContent) && !!document.querySelector('#lookline a[href="https://example.com/sheet.pdf"]')), 'a finished look-up says when, what couldn\'t be found, and where it came from');
   await p.fill('[data-p="coverage.micRadiusM"]', '4.5'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => !window.__avel.EDIT.claudeKnown.includes('coverage.micRadiusM') && !document.querySelector('[data-wrap="coverage.micRadiusM"].ck')), 'changing one of them makes it yours');
   await p.click('[data-act="delete"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(300);
@@ -196,7 +254,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
 
   // saved in this browser, and back after a reload
   await p.waitForTimeout(1000); await p.reload(); await p.waitForTimeout(600);
-  ok(await p.evaluate(() => { const x = window.__avel.P['cisco-room-bar-pro']; return x && x.size.w === 961 && x.ports.length === 3 && x.checked; }), 'everything is still there after a reload');
+  ok(await p.evaluate(() => { const x = window.__avel.P['cisco-room-bar-pro']; return x && x.size.w === 961 && x.ports.length === 4 && x.checked; }), 'everything is still there after a reload');
   ok(await p.evaluate(() => !!document.getElementById('ehead')), 'the product from the address opens again after a reload');
 
   // export (no downloads here: the page offers the text to copy)
@@ -242,6 +300,17 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(await m.evaluate(() => getComputedStyle(document.querySelector('.listpane')).display === 'none' && !!document.getElementById('ehead') && document.documentElement.scrollWidth <= innerWidth + 1), 'on a narrow window the product page takes the whole width, with a way back');
   await m.screenshot({ path: '/tmp/avel-narrow.png', fullPage: false });
   await p.click('#rows tr[data-id="cisco-room-bar-pro"]'); await p.waitForTimeout(200); await p.screenshot({ path: '/tmp/avel-wide.png', fullPage: false });
+
+  // a look-up done in a chat goes in the same way, through the page's own code
+  { const dir = fs.mkdtempSync('/tmp/avel-merge-'), pf = path.join(dir, 'p.json'), af = path.join(dir, 'a.json');
+    fs.writeFileSync(pf, JSON.stringify({ id: 'x', maker: 'Neat', model: 'Bar Pro', lookup: { by: 'u1', at: '2026-11-29T01:00:00Z' },
+      ports: [{ label: 'LAN', connector: 'RJ45', signals: ['Network'], direction: 'Both', purpose: 'Network to a device', count: 1, side: 'Back', pos: { side: 'Back', on: 'photo', x: 0.3, y: 0.5 } }] }));
+    fs.writeFileSync(af, JSON.stringify({ fromSources: { size: { w: 890 }, ports: [{ label: 'Ethernet', connector: 'RJ45', signals: ['Network'], direction: 'Both', purpose: 'Network uplink', count: 1, side: 'Back' },
+      { label: 'Auxiliary', connector: 'RJ45', signals: ['Network'], direction: 'Both', purpose: 'Other', count: 1, side: 'Back' }] }, fromKnowledge: {} }));
+    let mp = null; try { mp = JSON.parse(require('child_process').execFileSync('node', [path.resolve(__dirname, '../tools/merge-answer.js'), pf, af, '--source', 'https://example.com/bar', '--note', 'Speed not stated'], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 90000 }).toString()); } catch (e) {}
+    ok(mp && mp.size.w === 890 && mp.claude.includes('size.w') && mp.ports.length === 2 && mp.ports[0]._was.label === 'LAN' && mp.ports[0].pos && mp.ports[1]._claude
+      && mp.lookup.doneAt && mp.lookup.by === 'u1' && mp.lookup.note === 'Speed not stated' && mp.link === 'https://example.com/bar' && mp.updatedBy === 'claude',
+      'tools/merge-answer.js fills a product from a chat look-up exactly like the page, and marks the look-up done'); }
 
   ok(errs.length === 0, 'no page errors: ' + errs.join(' | '));
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');

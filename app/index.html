@@ -16,7 +16,7 @@
 :root{color-scheme:light dark;
   --bg:light-dark(#ffffff,#0d0d0d);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#5c5c5c,#a6a6a6);
   --line:light-dark(#e3e3e3,#2b2b2b);--soft:light-dark(#f5f5f5,#171717);--mint:#b8f5d0;--mintink:light-dark(#0b5d36,#b8f5d0);
-  --cl:light-dark(#fff1a8,#4a4119);--warn:light-dark(#9a3b00,#ffb27a);--focus:light-dark(#111,#b8f5d0)}
+  --cl:light-dark(#fff1a8,#4a4119);--cg:light-dark(#ffd6b0,#5b3517);--bad:light-dark(#b3261e,#ff8a80);--warn:light-dark(#9a3b00,#ffb27a);--focus:light-dark(#111,#b8f5d0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -108,7 +108,10 @@ section.sec h3{margin-bottom:12px}
 .ports input,.ports select{min-height:34px;padding:4px 6px;font-size:13px}
 .ports tr.cl td{background:var(--cl)}
 .prow{display:flex;gap:10px;padding:10px 8px;border-top:1px solid var(--line);border-radius:6px}
-.prow.cl{background:var(--cl)}
+.prow.cl{background:var(--cl)}.prow.cg,.prow.cg input,.prow.cg select{background:var(--cg)!important}.prow.cm{outline:2px solid var(--bad);outline-offset:-2px}
+.pflag{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}.prow.cm .pflag b{color:var(--bad)}
+.pill.look{color:var(--ink);border-style:dashed;margin-left:4px}
+.lookline{font-size:13px;margin:0 0 12px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px}
 .pnum{flex:none;width:26px;height:26px;border-radius:13px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:16px}
 .pg{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px 10px}
 .pg .f label,.pg .flab{font-size:11px;margin-bottom:2px}
@@ -330,7 +333,7 @@ function blank(maker, model, part){
     power:{source:'',poeClass:'',wattsTyp:null,wattsMax:null,plug:'',brick:'',leadM:null,heatBtu:null},
     ports:[], limits:[], coverage:{}, system:'', platforms:[], lockins:'', worksNote:'',
     commercial:{priceAud:null,priceDate:'',supplier:'',warrantyYears:null,availableAu:''},
-    files:{datasheet:null,manual:null,photos:[],drawings:[],cad:[]}, notes:'', claude:[], claudeKnown:[], checked:null,
+    files:{datasheet:null,manual:null,photos:[],drawings:[],cad:[]}, notes:'', claude:[], claudeKnown:[], checked:null, lookup:null,
     createdBy:null, createdAt:today(), updatedBy:null, updatedAt:today()};
 }
 /* fill in any keys an older or imported product is missing */
@@ -343,7 +346,10 @@ function norm(p){ const b = blank(); const o = Object.assign(b, clone(p));
 function rolesOf(p){ return [p.role].concat(p.alsoRoles || []).filter(Boolean); }
 function coverGroups(p){ const r = rolesOf(p); if (!r.length) return Object.keys(COVER);
   const g = new Set(); r.forEach(x => (ROLE_COVER[x] || []).forEach(y => g.add(y))); return [...g]; }
-function flagged(p){ return (p.claude && p.claude.length) || p.ports.some(x => x._claude) || p.limits.some(x => x._claude); }
+function flagged(p){ return (p.claude && p.claude.length) || p.ports.some(x => x._claude || x._changed || x._missing) || p.limits.some(x => x._claude); }
+const lookWaiting = p => !!(p.lookup && !p.lookup.doneAt);
+/* a port row someone has looked at: no longer Claude's */
+function unflagPort(x){ ['_claude','_known','_changed','_was','_missing'].forEach(k => delete x[k]); }
 /* how complete a product is: the facts the room design needs */
 function needs(p){
   const r = ['maker','model','role','system','size.w','size.h','size.d','size.kg','power.source','files.datasheet','commercial.priceAud','commercial.warrantyYears'];
@@ -425,7 +431,7 @@ async function resolveNames(){
   const need = [...ids].filter(i => !(i in NAMES)); if (!need.length) return;
   try { const ps = await USER.profiles(need); need.forEach(i => { NAMES[i] = (ps && ps[i] && ps[i].name) || 'Someone'; }); if (OPEN) renderHead(); } catch (e) {}
 }
-const who = id => (!id && LOCAL) || (id && id === ME) ? 'you' : (NAMES[id] || 'Someone');
+const who = id => id === 'claude' ? 'Claude in a chat' : (!id && LOCAL) || (id && id === ME) ? 'you' : (NAMES[id] || 'Someone');
 
 /* ---------------- list ---------------- */
 function fillFilters(){
@@ -433,7 +439,7 @@ function fillFilters(){
   $('#frole').innerHTML = '<option value="">All roles</option>' + WORDS.roles.map(r => '<option>' + esc(r) + '</option>').join('');
   const makers = [...new Set(Object.values(P).map(p => p.maker).filter(Boolean))].sort((a,b) => a.localeCompare(b));
   $('#fmaker').innerHTML = '<option value="">All makers</option>' + makers.map(m => '<option>' + esc(m) + '</option>').join('');
-  $('#fstatus').innerHTML = '<option value="">Any status</option>' + STATUSES.map(s => '<option>' + esc(s) + '</option>').join('');
+  $('#fstatus').innerHTML = '<option value="">Any status</option>' + STATUSES.map(s => '<option>' + esc(s) + '</option>').join('') + '<option value="lookup">Waiting for an online look-up</option>';
   $('#makerlist').innerHTML = makers.map(m => '<option value="' + esc(m) + '"></option>').join('');
   $('#frole').value = keep.r; $('#fmaker').value = keep.m; $('#fstatus').value = keep.s;
 }
@@ -449,11 +455,11 @@ function renderList(){
   const list = Object.values(P).map(norm).filter(p => {
     if (fr && p.role !== fr && !(p.alsoRoles || []).includes(fr)) return false;
     if (fm && p.maker !== fm) return false;
-    if (fs && status(p) !== fs) return false;
+    if (fs === 'lookup' ? !lookWaiting(p) : fs && status(p) !== fs) return false;
     if (q && !(p.maker + ' ' + p.model + ' ' + p.partNumbers.join(' ')).toLowerCase().includes(q)) return false;
     return true; }).sort((a,b) => (a.maker + ' ' + a.model).localeCompare(b.maker + ' ' + b.model));
   $('#rows').innerHTML = list.map(p => { const s = status(p), sc = score(p);
-    const j = JOBS[p.id], pill = j && !j.done ? '<span class="pill working"><i class="spin" aria-hidden="true"></i>Claude working <span data-jobtime="' + esc(p.id) + '">' + elapsed(j) + '</span></span>' : '<span class="pill ' + s.replace(/ /g,'-') + '">' + esc(s) + '</span>';
+    const j = JOBS[p.id], pill = j && !j.done ? '<span class="pill working"><i class="spin" aria-hidden="true"></i>Claude working <span data-jobtime="' + esc(p.id) + '">' + elapsed(j) + '</span></span>' : '<span class="pill ' + s.replace(/ /g,'-') + '">' + esc(s) + '</span>' + (lookWaiting(p) ? '<span class="pill look" title="Waiting for Claude in a chat to look it up online">Look-up</span>' : '');
     return '<tr class="row' + (p.id === OPEN ? ' on' : '') + '" data-id="' + esc(p.id) + '" tabindex="0"><td>' + esc(p.maker) + '</td><td class="model">' + esc(p.model) + '</td><td>' + esc(p.role) + '</td><td class="sys">' + esc(p.system.replace(/ \(.*\)$/, '')) + '</td><td class="done" title="' + sc + '% done"><span class="meter"><i style="width:' + sc + '%"></i></span></td><td>' + pill + '</td></tr>'; }).join('');
   const total = Object.keys(P).length;
   $('#emptymsg').hidden = !!list.length;
@@ -500,7 +506,10 @@ function renderEditor(){
   const simple = MODE === 'simple';
   let h = '<div class="ehead" id="ehead"></div>';
   h += '<div class="claudebox" id="claudebox" hidden></div>';
-  if (flagged(EDIT)) h += '<p class="flagnote">Yellow fields and rows were filled by Claude. Check them against the data sheet, fix anything wrong, then press <b>Mark as checked</b>.' + (EDIT.claudeKnown.length || EDIT.ports.some(x => x._known) || EDIT.limits.some(x => x._known) ? ' A <b>dashed outline</b> means Claude filled it from what it already knows about the product, not from a file here: check those against the maker\'s website.' : '') + '</p>';
+  h += '<div id="lookline"></div>';
+  if (flagged(EDIT)) h += '<p class="flagnote">Yellow fields and rows were filled by Claude. Check them against the data sheet, fix anything wrong, then press <b>Mark as checked</b>.' + (EDIT.claudeKnown.length || EDIT.ports.some(x => x._known) || EDIT.limits.some(x => x._known) ? ' A <b>dashed outline</b> means Claude filled it from what it already knows about the product, not from a file here: check those against the maker\'s website.' : '')
+    + (EDIT.ports.some(x => x._changed) ? ' An <b>orange</b> port is one of yours that Claude changed: it says what it was, so you can put yours back.' : '')
+    + (EDIT.ports.some(x => x._missing) ? ' A port with a <b>red outline</b> is one of yours that Claude didn\'t find on the product: keep it or delete it.' : '') + '</p>';
   SECTIONS.forEach(s => {
     if (simple && !s.simple) return;
     h += '<section class="sec" id="s_' + s.id + '"><h3>' + esc(s.t) + '</h3>';
@@ -520,8 +529,19 @@ function renderHead(){
   e.innerHTML = '<div><button class="btn small quiet back" type="button" data-act="back">← All products</button><h2>' + esc((p.maker + ' ' + p.model).trim() || 'New product') + '</h2>'
     + '<div class="who"><span class="pill ' + s.replace(/ /g,'-') + '">' + esc(s) + '</span> ' + score(p) + '% done · ' + esc(chk) + ' · last change by ' + esc(who(p.updatedBy)) + ' <span class="saving" id="savestate"></span></div></div>'
     + '<div class="acts">' + (SAMPLE && CANWRITE ? '<button class="btn mint" type="button" data-act="claude"' + (JOBS[p.id] && !JOBS[p.id].done ? ' disabled>Claude is working…' : '>Fill with Claude') + '</button>' : '')
+    + (CANWRITE ? '<button class="btn" type="button" data-act="lookup">' + (lookWaiting(p) ? 'Look-up asked ✓' : 'Ask for an online look-up') + '</button>' : '')
     + (CANWRITE ? '<button class="btn main" type="button" data-act="check">Mark as checked</button><button class="btn quiet" type="button" data-act="delete">Delete</button>' : '')
     + '<button class="btn quiet" type="button" data-act="close">Close</button></div>';
+  renderLook();
+}
+/* the look-up line: Claude on this page can't search the web, so a chat with Claude does it */
+function renderLook(){
+  const e = $('#lookline'); if (!e || !EDIT) return; const l = EDIT.lookup;
+  if (!l) { e.innerHTML = ''; return; }
+  const d = t => new Date(t).toLocaleDateString('en-AU');
+  e.innerHTML = lookWaiting(EDIT)
+    ? '<p class="lookline"><b>Waiting for an online look-up</b> (asked by ' + esc(who(l.by)) + ' on ' + d(l.at) + '). Claude on this page can\'t search the web, so Claude in a chat does these: open a chat with Claude and say <b>"Do the online look-ups in the AV Equipment List"</b>. It finds the maker\'s data sheet, fills in the ports and anything empty, and flags what it changed. Press <b>Look-up asked ✓</b> to cancel.</p>'
+    : '<p class="lookline"><b>Looked up online</b> by Claude in a chat on ' + d(l.doneAt) + '.' + (l.note ? ' ' + esc(l.note) : '') + (l.source && /^https:\/\//.test(l.source) ? ' <a href="' + esc(l.source) + '" target="_blank" rel="noopener">Where it came from</a>' : '') + '</p>';
 }
 function filesHtml(){
   const f = EDIT.files, up = !!ASSETS || LOCAL;
@@ -552,7 +572,7 @@ function portsHtml(){
   let h = '<p class="hint" style="font-size:13px;color:var(--mute);margin:0 0 8px">Every socket, described four ways: the <b>connector</b>, the <b>signals</b> it carries, the <b>direction</b>, and what it is <b>for</b>. Identical sockets can share one row with a count.</p>';
   const lab = (i, k, t) => '<label for="pt' + i + k + '">' + t + '</label>';
   EDIT.ports.forEach((x,i) => {
-    h += '<div class="prow' + (x._claude ? ' cl' : '') + (x._known ? ' ck' : '') + '"><span class="pnum" aria-hidden="true">' + (i + 1) + '</span><div class="pg">'
+    h += '<div class="prow' + (x._changed ? ' cg' : x._claude ? ' cl' : '') + (x._known ? ' ck' : '') + (x._missing ? ' cm' : '') + '"><span class="pnum" aria-hidden="true">' + (i + 1) + '</span><div class="pg">' + portFlag(x, i)
       + '<div class="f">' + lab(i,'label','Name on the unit') + '<input id="pt' + i + 'label" data-port="' + i + '" data-k="label" value="' + esc(x.label) + '"' + dis + '></div>'
       + '<div class="f">' + lab(i,'connector','Connector') + sel(WORDS.connectors, x.connector, 'id="pt' + i + 'connector" data-port="' + i + '" data-k="connector"') + '</div>'
       + '<div class="f sig"><span class="flab">Signals</span><div class="chips">' + (x.signals || []).map((g,j) => '<span class="chip">' + esc(g) + (CANWRITE ? '<button type="button" data-act="unsig" data-i="' + i + '" data-j="' + j + '" aria-label="Remove ' + esc(g) + '">×</button>' : '') + '</span>').join('')
@@ -573,6 +593,15 @@ function portsHtml(){
       + sides.map(x => '<label><input type="radio" name="markside" value="' + esc(x.side) + '"' + ((MARKSIDE || sides[0].side) === x.side ? ' checked' : '') + '>' + esc(x.side) + ' (' + x.kind + ')</label>').join('') + '</div><div class="stage" id="stage"></div><p class="hint" id="markhint" style="font-size:12px;color:var(--mute)"></p></div>';
   } else h += '<p class="hint" style="font-size:12px;color:var(--mute)">To mark where each port is, first add a photo or port drawing of that side under Files.</p>';
   return h;
+}
+const PORT_WORDS = {label:'name', connector:'connector', signals:'signals', direction:'direction', purpose:'for', count:'count', side:'side'};
+function portFlag(x, i){
+  const btn = (a, t) => CANWRITE ? '<button class="btn small" type="button" data-act="' + a + '" data-i="' + i + '">' + t + '</button>' : '';
+  if (x._changed && x._was) {
+    const w = Object.keys(x._was).filter(k => PORT_WORDS[k]).map(k => { const v = x._was[k]; return PORT_WORDS[k] + ' was "' + esc(Array.isArray(v) ? v.join(', ') : v) + '"'; });
+    return '<div class="pflag"><span><b>Claude changed this port.</b> ' + (w.length ? 'Its ' + w.join(', ') + '.' : '') + '</span>' + btn('portkeep', 'Keep Claude\'s') + btn('portundo', 'Put mine back') + '</div>'; }
+  if (x._missing) return '<div class="pflag"><span><b>Claude didn\'t find this port</b> on the product. Check it\'s really there.</span>' + btn('portkeep', 'Keep it') + btn('delport', 'Delete it') + '</div>';
+  return '';
 }
 /* the picture of each side to mark ports on: its port drawing if there is one, otherwise its photo */
 function sideImages(){ if (!EDIT) return [];
@@ -635,7 +664,7 @@ const ed = $('#editor');
 ed.addEventListener('input', e => {
   const el = e.target; if (!EDIT || !CANWRITE) return;
   if (el.dataset.p && el.dataset.t !== 'multi' && el.tagName !== 'SELECT') { set(EDIT, el.dataset.p, readInput(el)); unflag(el.dataset.p); touch(); if (el.dataset.p === 'maker' || el.dataset.p === 'model') renderHead(); return; }
-  if (el.dataset.port != null && el.tagName === 'INPUT') { const x = EDIT.ports[+el.dataset.port]; x[el.dataset.k] = el.dataset.k === 'count' ? (num(el.value) || 1) : el.value; delete x._claude; delete x._known; el.closest('.prow').classList.remove('cl','ck'); touch(); return; }
+  if (el.dataset.port != null && el.tagName === 'INPUT') { const x = EDIT.ports[+el.dataset.port]; x[el.dataset.k] = el.dataset.k === 'count' ? (num(el.value) || 1) : el.value; const row = el.closest('.prow'); unflagPort(x); row.classList.remove('cl','ck','cg','cm'); const fl = row.querySelector('.pflag'); if (fl) fl.remove(); touch(); return; }
   if (el.dataset.lim != null && el.tagName === 'INPUT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.dataset.k === 'max' ? num(el.value) : el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
 });
 ed.addEventListener('change', async e => {
@@ -649,7 +678,7 @@ ed.addEventListener('change', async e => {
   if (el.dataset.port != null && el.tagName === 'SELECT') { const i = +el.dataset.port, x = EDIT.ports[i];
     if (el.dataset.k === 'addsig') { if (el.value) { x.signals = (x.signals || []).concat([el.value]); } }
     else x[el.dataset.k] = el.value;
-    delete x._claude; delete x._known; touch(); rerenderSection('ports'); return; }
+    unflagPort(x); touch(); rerenderSection('ports'); return; }
   if (el.dataset.lim != null && el.tagName === 'SELECT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
   if (el.dataset.link) { const v = el.value.trim(); if (!/^https:\/\//.test(v)) { info('That link needs to start with https://'); return; }
     const name = decodeURIComponent(v.split('/').pop().split('?')[0] || 'Link');
@@ -680,14 +709,16 @@ ed.addEventListener('click', async e => {
   if (a === 'addport') { EDIT.ports.push({label:'',connector:'',signals:[],direction:'',purpose:'',count:1,side:'',note:''}); touch(); rerenderSection('ports'); return; }
   if (a === 'dupport') { EDIT.ports.splice(i + 1, 0, Object.assign(clone(EDIT.ports[i]), {pos:null})); touch(); rerenderSection('ports'); return; }
   if (a === 'delport') { EDIT.ports.splice(i,1); MARKPORT = null; touch(); rerenderSection('ports'); return; }
-  if (a === 'unsig') { const x = EDIT.ports[i]; x.signals.splice(+b.dataset.j,1); delete x._claude; delete x._known; touch(); rerenderSection('ports'); return; }
+  if (a === 'unsig') { const x = EDIT.ports[i]; x.signals.splice(+b.dataset.j,1); unflagPort(x); touch(); rerenderSection('ports'); return; }
   if (a === 'markport') { const im = sideImages();
     if (!im.length) { info('First add a photo or port drawing of the side this port is on, under Files. Then press Mark and tap where the port is on the picture.', 'Nothing to mark on yet'); return; }
     MARKPORT = i; const ps = EDIT.ports[i].side; if (ps && im.some(x => x.side === ps)) MARKSIDE = ps; else if (!im.some(x => x.side === MARKSIDE)) MARKSIDE = im[0].side;
     rerenderSection('ports'); const st = $('#stage'); if (st) st.scrollIntoView({block:'nearest'}); return; }
   if (a === 'drawprompt') { drawPrompt(b.dataset.side); return; }
   if (a === 'undrawing') { EDIT.files.drawings = EDIT.files.drawings.filter(x => x.side !== b.dataset.side); touch(); rerenderSection('files'); rerenderSection('ports'); return; }
-  if (a === 'useports') { const j = JOBS[EDIT.id]; if (j && j.suggest) { EDIT.ports = j.suggest; delete j.suggest; j.msg = j.msg.replace(/ <button[^>]*data-act="useports"[^>]*>.*?<\/button>/, '') + ' Its ports are in now, yellow until checked.'; touch(); rerenderSection('ports'); renderHead(); showJob(); } return; }
+  if (a === 'portkeep') { unflagPort(EDIT.ports[i]); touch(); renderEditorKeep(); return; }
+  if (a === 'portundo') { const x = EDIT.ports[i]; Object.assign(x, clone(x._was || {})); unflagPort(x); touch(); renderEditorKeep(); return; }
+  if (a === 'lookup') { EDIT.lookup = lookWaiting(EDIT) ? null : {by:ME, at:today()}; touch(); flush(); renderHead(); return; }
   if (a === 'addlim') { EDIT.limits.push({what:'',max:null,unit:'devices',via:'',note:''}); touch(); rerenderSection('limits'); return; }
   if (a === 'dellim') { EDIT.limits.splice(i,1); touch(); rerenderSection('limits'); return; }
   if (a === 'unfile') { EDIT.files[b.dataset.k] = null; touch(); rerenderSection('files'); return; }
@@ -700,7 +731,9 @@ function rerenderSection(id){
   const body = id === 'files' ? filesHtml() : id === 'ports' ? portsHtml() : id === 'limits' ? limitsHtml() : id === 'coverage' ? coverHtml() : '';
   s.innerHTML = '<h3>' + esc(t.t) + '</h3>' + body; if (id === 'ports') drawMarks(); renderHead();
 }
-function flagsOff(){ EDIT.claude = []; EDIT.claudeKnown = []; EDIT.ports.forEach(x => { delete x._claude; delete x._known; }); EDIT.limits.forEach(x => { delete x._claude; delete x._known; }); }
+/* re-draw the product page where it is, e.g. when the last orange or red port is dealt with and the note above changes */
+function renderEditorKeep(){ const y = window.scrollY; renderEditor(); window.scrollTo(0, y); }
+function flagsOff(){ EDIT.claude = []; EDIT.claudeKnown = []; EDIT.ports.forEach(unflagPort); EDIT.limits.forEach(x => { delete x._claude; delete x._known; }); }
 
 /* files: photos are shrunk to 1600 px JPEG before they are stored */
 async function shrink(file, max){
@@ -833,31 +866,37 @@ async function fillWithClaude(id){
     const here = OPEN === id && EDIT;
     const base = here ? EDIT : norm(P[id]);
     const n = merge(base, r || {});
-    if (n.suggest) j.suggest = n.suggest;
     const knownTxt = n.known ? ' ' + n.known + ' of these came from what Claude already knows, not a file here (dashed outline): check those against the maker\'s website.' : '';
-    const sugTxt = n.suggest ? ' It also found ' + n.suggest.length + ' port' + (n.suggest.length === 1 ? '' : 's') + ', but this product already has ports, so they weren\'t changed. <button class="btn small" type="button" data-act="useports">Use Claude\'s ports instead</button>' : '';
+    const pl = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
+    const portTxt = (n.changed ? ' It changed ' + pl(n.changed, 'port') + ' you had (orange: each says what it was, so you can put yours back).' : '')
+      + (n.missing ? ' ' + (n.missing === 1 ? 'One port you had isn\'t' : n.missing + ' ports you had aren\'t') + ' in its list (red outline): keep or delete ' + (n.missing === 1 ? 'it' : 'them') + '.' : '')
+      + (r && (n.ports || n.changed || n.filled || n.missing) && base.ports.some(x => x.pos) ? ' Ports you\'d marked on a picture keep their marks.' : '');
+    const webTxt = j.knowOnly || !base.ports.length ? ' Claude here can\'t search the web: press <b>Ask for an online look-up</b> and Claude in a chat will check the maker\'s website.' : '';
     if (n.total) {
       if (here) { touch(); flush(); renderEditor(); }
       else { base.updatedAt = today(); base.updatedBy = ME; P[id] = base; renderAll(); try { await putProduct(clone(base)); } catch (e) {} }
-      finish(true, 'filled in ' + n.fields + ' field' + (n.fields === 1 ? '' : 's') + (n.ports ? ', ' + n.ports + ' ports' : '') + (n.limits ? ', ' + n.limits + ' limits' : '') + '. They\'re yellow until someone checks them.' + knownTxt + sugTxt);
-    } else finish(true, (j.knowOnly ? 'Claude doesn\'t know enough about this product to add anything. Upload its data sheet and try again.' : 'nothing new to add.') + sugTxt);
+      finish(true, 'filled in ' + pl(n.fields, 'field') + (n.ports ? ', added ' + pl(n.ports, 'port') : '') + (n.filled ? ', filled gaps in ' + pl(n.filled, 'port') : '') + (n.limits ? ', ' + pl(n.limits, 'limit') : '') + '. They\'re yellow until someone checks them.' + portTxt + knownTxt + webTxt);
+    } else finish(true, (j.knowOnly ? 'Claude doesn\'t know enough about this product to add anything. Upload its data sheet and try again.' : 'nothing new to add.') + portTxt + webTxt);
   } catch (e) {
     const c = e && e.code;
     finish(false, c === 'cancelled' ? 'stopped.' : c === 'not_granted' || c === 'sampling_disabled' ? 'Claude isn\'t allowed to help on this page for your account.' : c === 'rate_limited' ? 'Claude is busy or you\'ve reached your usage limit. Try again later.' : c === 'invalid_json' ? 'its answer couldn\'t be read. Try again.' : c === 'image_rejected' ? 'one of the pictures couldn\'t be sent. Try a smaller photo.' : 'that didn\'t work: ' + esc((e && (e.message || c)) || 'unknown problem') + '.');
   }
 }
 function prompt(p, text, parts){
-  const now = clone(p); delete now.files; delete now.claude; delete now.checked; delete now.createdBy; delete now.updatedBy; delete now.createdAt; delete now.updatedAt;
+  const now = clone(p); ['files','claude','claudeKnown','checked','lookup','createdBy','updatedBy','createdAt','updatedAt'].forEach(k => delete now[k]);
+  now.ports = now.ports.map(x => { const y = {}; PORT_FACTS.concat(['note']).forEach(k => { if (!empty(x[k])) y[k] = x[k]; }); return y; }).filter(y => y.connector || y.label);
+  now.limits = now.limits.map(x => { const y = clone(x); delete y._claude; delete y._known; return y; });
   const cov = Object.values(COVER).flat().map(f => '"' + f.p.split('.')[1] + '": ' + (f.t === 'text' ? 'string' : 'number (' + f.u + ')') + ' — ' + f.l).join(', ');
   return [
     'You are filling in one product in an equipment list that AV integrators use to design meeting rooms. Return facts about this exact product, from two places, kept apart:',
     '1. fromSources: what the documents and pictures below state or plainly show.',
-    '2. fromKnowledge: for anything the sources do not cover, what you reliably know about this exact model from the maker\'s published specifications. Check the maker, model and part number match. Only give a figure you are confident is the maker\'s own. If you do not know this product, or are not sure of a figure, leave it out. Never estimate or guess.',
+    '2. fromKnowledge: for anything the sources do not cover, including ports they do not show, what you reliably know about this exact model from the maker\'s published specifications. Check the maker, model and part number match. Only give a figure you are confident is the maker\'s own. If you do not know this product, or are not sure of a figure, leave it out. Never estimate or guess.',
     'Rules:',
     '- Coverage matters most for microphones, speakers and cameras, including the mics, speakers and cameras built into video bars: give the mic pickup radius or area, the speaker coverage angle or area, and the camera fields of view and recommended distance, whenever you have them.',
     '- Use the exact words from the word lists below wherever one fits. If none fits, use "Other" and explain in a note.',
     '- Sizes in millimetres (width side to side, height top to bottom, depth front to back, as installed), weight in kilograms, power in watts. Convert inches and pounds.',
-    '- Ports: one entry per socket, or one entry with a count for identical sockets. Describe each four ways: connector, signals (a list: one socket can carry several, e.g. an RJ45 with Network and PoE power), direction (In, Out or Both) and what it is for. Use the name printed on the unit as the label. Say which side it is on if you can tell.',
+    '- Ports: list EVERY socket on the product, including the ones in "What we have so far". Your list replaces ours, so a socket you leave out is treated as not there. That means every network RJ45 (auxiliary and expansion ones too), every USB socket (service and debug ones too), every video, audio and control socket, and the power inlet. Leave out buttons, lights and security slots.',
+    '- One entry per socket, or one entry with a count for identical sockets. Describe each four ways: connector, signals (a list: one socket can carry several, e.g. an RJ45 with Network and PoE power), direction (In, Out or Both) and what it is for. Use the name printed on the unit as the label, and the same name we already use for a socket if ours is right. Say which side it is on if you can tell. If a socket is there but not working yet, or is only for service, say so in its note.',
     '- Limits: things it can handle that the ports do not show, e.g. how many cameras or mics it takes and over which signal, a PoE budget, Dante channels.',
     '- Coverage only applies to cameras, mics, speakers and screens.',
     '',
@@ -886,10 +925,18 @@ const SCALARS = ['maker','model','variants','role','lifecycle','replacedBy','ves
 const NUMERIC = new Set(['rackU','size.w','size.h','size.d','size.kg','power.wattsTyp','power.wattsMax','power.leadM','power.heatBtu','commercial.warrantyYears'].concat(Object.values(COVER).flat().filter(f => f.t !== 'text').map(f => f.p)));
 const LISTS = ['partNumbers','alsoRoles','mounting','platforms'];
 function merge(p, r){
-  const out = {fields:0, ports:0, limits:0, known:0, total:0, suggest:null};
+  const out = {fields:0, ports:0, filled:0, changed:0, missing:0, limits:0, known:0, total:0};
   const two = r && typeof r === 'object' && (r.fromSources || r.fromKnowledge);
-  (two ? [[r.fromSources, false], [r.fromKnowledge, true]] : [[r, false]]).forEach(([x, known]) => { if (x && typeof x === 'object') mergeOne(p, x, known, out); });
-  out.total = out.fields + out.ports + out.limits; return out;
+  const list = [];
+  (two ? [[r.fromSources, false], [r.fromKnowledge, true]] : [[r, false]]).forEach(([x, known]) => { if (!x || typeof x !== 'object') return;
+    mergeOne(p, x, known, out);
+    /* ports from what Claude knows only add to the ones the documents show */
+    if (Array.isArray(x.ports)) x.ports.forEach(y => { const c = cleanPort(y, known ? {_claude:true, _known:true} : {_claude:true});
+      if (!c.connector && !c.label) return;
+      if (known && list.some(z => !z._known && z.connector === c.connector && (lc(z.label) === lc(c.label) || (z.purpose && z.purpose === c.purpose)))) return;
+      list.push(c); }); });
+  if (list.length) mergePorts(p, list, out);
+  out.total = out.fields + out.ports + out.filled + out.changed + out.limits; return out;
 }
 /* one part of Claude's answer: fill empty fields only, and mark what came from what Claude already knows */
 function mergeOne(p, r, known, out){
@@ -900,15 +947,68 @@ function mergeOne(p, r, known, out){
     if (empty(get(p,k))) { set(p,k,v); mark(k); } });
   LISTS.forEach(k => { const v = get(r,k); if (!Array.isArray(v) || !v.length) return; if (empty(get(p,k))) { set(p,k,v.map(String).filter(Boolean)); mark(k); } });
   const flags = known ? {_claude:true, _known:true} : {_claude:true};
-  if (Array.isArray(r.ports) && r.ports.length && !out.ports) {
-    const list = r.ports.map(x => Object.assign({label:String(x.label || ''), connector:String(x.connector || ''), signals:Array.isArray(x.signals) ? x.signals.map(String) : (x.signals ? [String(x.signals)] : []),
-      direction:String(x.direction || ''), purpose:String(x.purpose || ''), count:num(x.count) || 1, side:String(x.side || ''), note:String(x.note || '')}, flags));
-    /* rows with no connector, name or signal are placeholders: Claude's ports replace them */
-    const blank = p.ports.every(x => !x.connector && !x.label && !(x.signals || []).length);
-    if (blank) { p.ports = list; out.ports = list.length; if (known) out.known += list.length; }
-    else if (!out.suggest) out.suggest = list;
-  }
   if (Array.isArray(r.limits) && r.limits.length && !p.limits.length) { p.limits = r.limits.map(x => Object.assign({what:String(x.what || ''), max:num(x.max), unit:String(x.unit || ''), via:String(x.via || ''), note:String(x.note || '')}, flags)); out.limits = p.limits.length; if (known) out.known += p.limits.length; }
+}
+const lc = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+function cleanPort(x, flags){ return Object.assign({label:String(x.label || '').trim(), connector:String(x.connector || ''), signals:Array.isArray(x.signals) ? x.signals.map(String).filter(Boolean) : (x.signals ? [String(x.signals)] : []),
+  direction:String(x.direction || ''), purpose:String(x.purpose || ''), count:num(x.count) || 1, side:String(x.side || ''), note:String(x.note || '').trim()}, flags); }
+/* how alike one of our ports (a) and one of Claude's (b) are: 0 means they can't be the same socket */
+function portMatch(a, b){
+  const la = lc(a.label), lb = lc(b.label), sameName = !!la && la === lb;
+  const dirs = [a.direction, b.direction]; if (!sameName && dirs.every(d => d && d !== 'Both') && dirs[0] !== dirs[1]) return 0;
+  let s = sameName ? 4 : (la && lb && (la.includes(lb) || lb.includes(la)) ? 2 : 0);
+  if (a.connector && a.connector === b.connector) s += 3;
+  if (a.purpose && a.purpose === b.purpose) s += 1;
+  if ((a.signals || []).some(g => (b.signals || []).includes(g))) s += 1;
+  if (a.side && a.side === b.side) s += 0.5;
+  return s;
+}
+const PORT_FACTS = ['label','connector','signals','direction','purpose','count','side'];
+const sameVal = (k, a, b) => k === 'signals' ? [...a].sort().join('|') === [...b].sort().join('|') : k === 'label' ? lc(a) === lc(b) : String(a) === String(b);
+/* Claude's list of every port replaces ours. A port of ours that matches one of Claude's keeps its mark on the picture
+   (and its note); if Claude changed anything we had, the row is flagged with what it was. Ours that Claude didn't list
+   stay, flagged, for someone to keep or delete. Rows with nothing in them are dropped. */
+function mergePorts(p, list, out){
+  const old = p.ports.filter(x => x.connector || x.label || (x.signals || []).length || x.pos);
+  const pairs = [];
+  old.forEach((a, i) => list.forEach((b, j) => { const s = portMatch(a, b); if (s >= 3) pairs.push([s, i, j]); }));
+  pairs.sort((x, y) => y[0] - x[0] || x[1] - y[1] || x[2] - y[2]);
+  const ours = new Map(), theirs = new Map();   /* our row -> Claude's row; Claude's row -> our rows */
+  pairs.forEach(([s, i, j]) => { if (!ours.has(i) && !theirs.has(j)) { ours.set(i, j); theirs.set(j, [i]); } });
+  /* one of Claude's rows with a count (HDMI out ×3) can stand for several of ours, one per socket, each with its own mark */
+  const used = j => theirs.get(j).reduce((t, i) => t + (old[i].count || 1), 0);
+  pairs.forEach(([s, i, j]) => { if (!ours.has(i) && theirs.has(j) && used(j) + (old[i].count || 1) <= (list[j].count || 1)) { ours.set(i, j); theirs.get(j).push(i); } });
+  const res = [];
+  list.forEach((b, j) => {
+    if (!theirs.has(j)) { out.ports++; if (b._known) out.known++; res.push(b); return; }
+    const group = theirs.get(j), split = used(j) <= (b.count || 1);
+    group.forEach(i => res.push(onePort(old[i], Object.assign(clone(b), split ? {count:old[i].count || 1} : {}), out)));
+    const rest = (b.count || 1) - used(j);
+    if (rest > 0) { out.ports++; if (b._known) out.known++; res.push(Object.assign(clone(b), {count:rest})); }
+  });
+  const gone = old.filter((a, i) => !ours.has(i)).map(a => Object.assign(clone(a), {_missing:true}));
+  out.missing = gone.length;
+  p.ports = res.concat(gone);
+}
+/* one of our ports (a) with Claude's facts about it (n) */
+function onePort(a, n, out){
+  const was = {}; let filled = 0;
+  PORT_FACTS.forEach(k => { const av = a[k], bv = n[k];
+    if (empty(bv)) { if (!empty(av)) n[k] = clone(av); return; }
+    if (empty(av)) { filled++; return; }
+    if (sameVal(k, av, bv)) { n[k] = clone(av); return; }
+    /* our name is just more exact ("HDMI Out 1" for "HDMI out"): keep ours */
+    if (k === 'label' && lc(av).includes(lc(bv))) { n[k] = av; return; }
+    /* Claude only added signals to ours: that's filling in, not a change */
+    if (k === 'signals' && av.every(g => bv.includes(g))) { filled++; return; }
+    was[k] = clone(av); });
+  /* a port Claude changed before and nobody has checked: keep what it first was */
+  if (a._was) Object.keys(a._was).forEach(k => { if (sameVal(k, a._was[k], n[k])) delete was[k]; else was[k] = clone(a._was[k]); });
+  if (a.note) n.note = a.note;
+  if (a.pos) n.pos = clone(a.pos);
+  if (Object.keys(was).length) { n._changed = true; n._was = was; out.changed++; return n; }
+  if (filled) { out.filled++; return n; }
+  const keep = clone(a); delete keep._missing; return keep;
 }
 
 /* ---------------- port drawings: a prompt for ChatGPT or Gemini to turn a photo into a drawing ----------------
@@ -1026,7 +1126,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, norm, status, score, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, norm, status, score, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
