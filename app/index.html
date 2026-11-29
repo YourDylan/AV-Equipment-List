@@ -25,7 +25,7 @@ h1{font-size:30px}h2{font-size:24px}h3{font-size:17px}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.btn{min-height:40px;padding:0 14px;border:1px solid var(--ink);border-radius:8px;background:var(--bg);font-weight:600;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:0 14px;border:1px solid var(--ink);border-radius:8px;background:var(--bg);font-weight:600;white-space:nowrap}
 .btn.main{background:var(--ink);color:var(--bg)}
 .btn.mint{background:var(--mint);border-color:var(--mint);color:#0b2e1c}
 .btn.small{min-height:32px;padding:0 10px;font-size:13px;font-weight:500}
@@ -48,14 +48,14 @@ input,select,textarea{min-height:40px;border:1px solid var(--line);border-radius
 textarea{min-height:80px;resize:vertical}
 input[type=checkbox]{width:18px;min-height:18px;height:18px;accent-color:var(--ink)}
 table{border-collapse:collapse;width:100%}
-.plist th{text-align:left;font-size:12px;color:var(--mute);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line)}
-.plist td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.plist th{text-align:left;font-size:12px;color:var(--mute);font-weight:500;padding:6px;border-bottom:1px solid var(--line)}
+.plist td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
 .plist tr.row{cursor:pointer}
 .plist tr.row:hover td{background:var(--soft)}
 .plist tr.on td{background:var(--soft);box-shadow:inset 0 0 0 0 var(--ink)}
 .plist tr.on td:first-child{box-shadow:inset 3px 0 0 var(--ink)}
 .plist .model{font-weight:600}.plist .done{white-space:nowrap}
-.meter{width:64px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
+.meter{width:48px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}
 .meter i{display:block;height:100%;background:var(--ink)}
 .pill{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
 .pill.Checked{background:var(--ink);color:var(--mint);border-color:var(--ink)}
@@ -69,6 +69,26 @@ table{border-collapse:collapse;width:100%}
 .back{display:none}
 .claudebox{margin:12px 0;padding:12px 14px;border-radius:8px;background:var(--soft);border:1px solid var(--line);font-size:14px}
 .claudebox[hidden]{display:none}
+.job .steps{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0 0 8px;padding:0;font-size:13px;color:var(--mute)}
+.job .steps li.past{color:var(--ink)}
+.job .steps li.now{color:var(--ink);font-weight:600}
+.jbar{height:10px;border-radius:5px;background:var(--bg);border:1px solid var(--line);overflow:hidden;position:relative}
+.jbar i{display:block;height:100%;background:var(--mint)}
+.jbar.wait i{background:repeating-linear-gradient(-45deg,var(--mint) 0 10px,#8fe3b2 10px 20px);background-size:28px 28px}
+.job.bad .jbar i{background:var(--cl)}
+.jline{display:flex;justify-content:space-between;gap:12px;margin:8px 0;font-size:14px}
+.jtime{font-variant-numeric:tabular-nums;color:var(--mute);white-space:nowrap}
+.pill.working{display:inline-flex;align-items:center;gap:5px;background:var(--mint);color:#0b2e1c;border-color:var(--mint)}
+.spin{width:9px;height:9px;border-radius:50%;border:2px solid #0b2e1c;border-right-color:transparent;display:inline-block}
+.jobnote{color:var(--mintink);font-weight:600}
+.jobnote[hidden]{display:none}
+.toasts{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;gap:8px;z-index:20;max-width:min(440px,calc(100vw - 32px))}
+.toast{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:14px;box-shadow:0 6px 24px rgb(0 0 0/.25)}
+.toast span{flex:1}
+.toast .btn{background:var(--mint);color:#0b2e1c;border-color:var(--mint)}
+.toast .btn.quiet{background:transparent;color:var(--bg);border-color:transparent}
+.toast.bad{background:var(--cl);color:#3a2f00}
+.toast.bad .btn.quiet{color:#3a2f00}
 .flagnote{margin:12px 0;padding:10px 14px;border-radius:8px;background:var(--cl);font-size:14px}
 section.sec{border-bottom:1px solid var(--line);padding:18px 0}
 section.sec h3{margin-bottom:12px}
@@ -116,6 +136,7 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-height:60vh;overflow:auto}
 .words textarea{min-height:150px;font-size:13px}
 .saving{font-size:12px;color:var(--mute)}
+@media (max-width:1500px){.plist .sys{display:none}}
 @media (max-width:1100px){
   main{grid-template-columns:minmax(0,1fr)}
   main.open .listpane{display:none}
@@ -127,7 +148,10 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
   h1{font-size:24px}
   .plist .sys,.plist .done{display:none}
 }
-@media (prefers-reduced-motion:no-preference){.prog .bar i{transition:width .6s ease}}
+@media (prefers-reduced-motion:no-preference){.prog .bar i,.jbar i{transition:width .6s ease}
+  .jbar.wait i{animation:barber 1s linear infinite}.spin{animation:turn .8s linear infinite}}
+@keyframes barber{to{background-position:28px 0}}
+@keyframes turn{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -135,6 +159,7 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
   <div>
     <h1>AV Equipment List</h1>
     <div class="saving" id="conn">Connecting…</div>
+    <div class="saving jobnote" id="jobnote" hidden></div>
   </div>
   <div class="prog" aria-live="polite">
     <div class="bar" role="progressbar" aria-label="Checked towards the first 300 parts" aria-valuemin="0" aria-valuemax="300" id="progbar"><i id="progfill" style="width:0"></i></div>
@@ -164,6 +189,7 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
   <div class="editor" id="editor"></div>
 </main>
 
+<div class="toasts" id="toasts" aria-live="polite"></div>
 <dialog id="adddlg" aria-labelledby="addtitle">
   <form id="addform">
     <h2 id="addtitle">Add a product</h2>
@@ -407,7 +433,8 @@ function renderList(){
     if (q && !(p.maker + ' ' + p.model + ' ' + p.partNumbers.join(' ')).toLowerCase().includes(q)) return false;
     return true; }).sort((a,b) => (a.maker + ' ' + a.model).localeCompare(b.maker + ' ' + b.model));
   $('#rows').innerHTML = list.map(p => { const s = status(p), sc = score(p);
-    return '<tr class="row' + (p.id === OPEN ? ' on' : '') + '" data-id="' + esc(p.id) + '" tabindex="0"><td>' + esc(p.maker) + '</td><td class="model">' + esc(p.model) + '</td><td>' + esc(p.role) + '</td><td class="sys">' + esc(p.system) + '</td><td class="done"><span class="meter"><i style="width:' + sc + '%"></i></span>' + sc + '%</td><td><span class="pill ' + s.replace(/ /g,'-') + '">' + esc(s) + '</span></td></tr>'; }).join('');
+    const j = JOBS[p.id], pill = j && !j.done ? '<span class="pill working"><i class="spin" aria-hidden="true"></i>Claude working <span data-jobtime="' + esc(p.id) + '">' + elapsed(j) + '</span></span>' : '<span class="pill ' + s.replace(/ /g,'-') + '">' + esc(s) + '</span>';
+    return '<tr class="row' + (p.id === OPEN ? ' on' : '') + '" data-id="' + esc(p.id) + '" tabindex="0"><td>' + esc(p.maker) + '</td><td class="model">' + esc(p.model) + '</td><td>' + esc(p.role) + '</td><td class="sys">' + esc(p.system.replace(/ \(.*\)$/, '')) + '</td><td class="done" title="' + sc + '% done"><span class="meter"><i style="width:' + sc + '%"></i></span></td><td>' + pill + '</td></tr>'; }).join('');
   const total = Object.keys(P).length;
   $('#emptymsg').hidden = !!list.length;
   if (!list.length) { const m = $('#emptymsg');
@@ -465,14 +492,14 @@ function renderEditor(){
     h += '</section>';
   });
   if (simple) h += '<p class="hint" style="font-size:13px;color:var(--mute)">Simple mode shows the basics. Add the data sheet and photos, then press Fill with Claude, and someone checks the rest in full mode.</p>';
-  $('#editor').innerHTML = h; renderHead(); drawMarks();
+  $('#editor').innerHTML = h; renderHead(); drawMarks(); showJob();
 }
 function renderHead(){
   const e = $('#ehead'); if (!e || !EDIT) return; const p = EDIT, s = status(p);
   const chk = p.checked ? 'Checked by ' + who(p.checked.by) + ' on ' + new Date(p.checked.at).toLocaleDateString('en-AU') : 'Not checked yet';
   e.innerHTML = '<div><button class="btn small quiet back" type="button" data-act="back">← All products</button><h2>' + esc((p.maker + ' ' + p.model).trim() || 'New product') + '</h2>'
     + '<div class="who"><span class="pill ' + s.replace(/ /g,'-') + '">' + esc(s) + '</span> ' + score(p) + '% done · ' + esc(chk) + ' · last change by ' + esc(who(p.updatedBy)) + ' <span class="saving" id="savestate"></span></div></div>'
-    + '<div class="acts">' + (SAMPLE && CANWRITE ? '<button class="btn mint" type="button" data-act="claude">Fill with Claude</button>' : '')
+    + '<div class="acts">' + (SAMPLE && CANWRITE ? '<button class="btn mint" type="button" data-act="claude"' + (JOBS[p.id] && !JOBS[p.id].done ? ' disabled>Claude is working…' : '>Fill with Claude') + '</button>' : '')
     + (CANWRITE ? '<button class="btn main" type="button" data-act="check">Mark as checked</button><button class="btn quiet" type="button" data-act="delete">Delete</button>' : '')
     + '<button class="btn quiet" type="button" data-act="close">Close</button></div>';
 }
@@ -614,7 +641,9 @@ ed.addEventListener('click', async e => {
     EDIT.ports[MARKPORT].side = EDIT.ports[MARKPORT].side || MARKSIDE; MARKPORT = null; touch(); rerenderSection('ports'); return; }
   const b = e.target.closest('[data-act]'); if (!b || !EDIT) return; const a = b.dataset.act, i = +b.dataset.i;
   if (a === 'back' || a === 'close') { closeEditor(); return; }
-  if (a === 'claude') { fillWithClaude(); return; }
+  if (a === 'claude') { fillWithClaude(EDIT.id); return; }
+  if (a === 'stopclaude') { const j = JOBS[EDIT.id]; if (j && !j.done) j.ctl.abort(); return; }
+  if (a === 'jobclear') { if (JOBS[EDIT.id] && JOBS[EDIT.id].done) delete JOBS[EDIT.id]; const b = $('#claudebox'); if (b) { b.hidden = true; b.innerHTML = ''; } return; }
   if (!CANWRITE) return;
   if (a === 'check') { flagsOff(); EDIT.checked = {by:ME, at:today()}; touch(); flush(); renderEditor(); return; }
   if (a === 'delete') { if (await ask('Delete ' + (EDIT.maker + ' ' + EDIT.model).trim() + ' from the list for everyone? This can\'t be undone.')) { const id = EDIT.id; dirty = false; OPEN = null; EDIT = null; closeEditor(); try { await delProduct(id); delete P[id]; renderAll(); } catch (err) { info('Could not delete it: ' + (err.message || err.code)); } } return; }
@@ -682,44 +711,99 @@ async function readPdf(blob, maxImages){
   }
   return {text:text.slice(0, 90000), images:images.filter(Boolean), pages:doc.numPages};
 }
-function claudeMsg(h, stop){ const b = $('#claudebox'); if (!b) return; b.hidden = false; b.innerHTML = h + (stop ? ' <button class="btn small quiet" type="button" id="claudestop">Stop</button>' : ''); }
-let claudeCtl = null;
-async function fillWithClaude(){
-  if (!SAMPLE || !EDIT || claudeCtl) return;
-  flush();
-  const p = EDIT, f = p.files;
+/* Claude's work on each product, so it can be shown wherever you are: in that product's page (a bar with the stages
+   and a timer), as a marker in the list, and as a note when it finishes. Several products can be filled at once, and
+   the answer always goes to the product it was asked about, even if you've opened another one meanwhile. */
+const JOBS = {};   /* product id -> {stage, started, chars, ports, ctl, done, msg, ok} */
+const STAGES = [['read','Reading files'],['think','Claude thinking'],['write','Writing the answer'],['done','Done']];
+let jobTimer = null;
+function jobsRunning(){ return Object.values(JOBS).filter(j => !j.done).length; }
+function elapsed(j){ const s = Math.max(0, Math.round(((j.ended || Date.now()) - j.started) / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2,'0'); }
+function jobPct(j){
+  if (j.done) return 100;
+  if (j.stage === 'read') return 5 + Math.min(10, 10 * (j.read || 0));
+  if (j.stage === 'think') return 18;
+  return Math.min(96, 30 + 66 * j.chars / 5000);
+}
+function jobHtml(j){
+  const at = STAGES.findIndex(x => x[0] === j.stage);
+  const steps = STAGES.map((x,i) => '<li class="' + (i < at || j.done && j.ok ? 'past' : i === at && !j.done ? 'now' : '') + '">' + (i < at || j.done && j.ok ? '✓ ' : '') + esc(x[1]) + '</li>').join('');
+  const line = j.done ? j.msg
+    : j.stage === 'read' ? 'Reading the ' + esc(j.reading || 'files') + '…'
+    : j.stage === 'think' ? 'Claude is reading it all and thinking. This is the long part, usually a minute or two.'
+    : 'Claude is writing its answer' + (j.ports ? ': ' + j.ports + ' port' + (j.ports === 1 ? '' : 's') + ' so far' : '') + '…';
+  return '<div class="job' + (j.done ? (j.ok ? ' ok' : ' bad') : '') + '"><ol class="steps">' + steps + '</ol>'
+    + '<div class="jbar' + (!j.done && j.stage === 'think' ? ' wait' : '') + '" role="progressbar" aria-label="Fill with Claude" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(jobPct(j)) + '"><i style="width:' + jobPct(j) + '%"></i></div>'
+    + '<p class="jline"><span>' + line + '</span><span class="jtime">' + elapsed(j) + '</span></p>'
+    + (j.done ? '<button class="btn small quiet" type="button" data-act="jobclear">OK</button>' : '<button class="btn small quiet" type="button" data-act="stopclaude">Stop</button>') + '</div>';
+}
+function showJob(){
+  const b = $('#claudebox'); if (!b || !OPEN) return;
+  const j = JOBS[OPEN]; b.hidden = !j; b.innerHTML = j ? jobHtml(j) : '';
+  const btn = document.querySelector('[data-act="claude"]'); if (btn) { const run = j && !j.done; btn.disabled = !!run; btn.textContent = run ? 'Claude is working…' : 'Fill with Claude'; }
+}
+function claudeMsg(h){ const b = $('#claudebox'); if (!b) return; b.hidden = false; b.innerHTML = '<div class="job"><p class="jline"><span>' + h + '</span></p><button class="btn small quiet" type="button" data-act="jobclear">OK</button></div>'; }
+function tick(){
+  showJob();
+  document.querySelectorAll('[data-jobtime]').forEach(el => { const j = JOBS[el.dataset.jobtime]; if (j) el.textContent = elapsed(j); });
+  const n = jobsRunning(); $('#jobnote').hidden = !n; $('#jobnote').textContent = 'Claude is filling ' + n + ' product' + (n === 1 ? '' : 's') + '…';
+  if (!n && jobTimer) { clearInterval(jobTimer); jobTimer = null; }
+}
+function toast(id, text, good){
+  const t = document.createElement('div'); t.className = 'toast' + (good ? '' : ' bad'); t.setAttribute('role','status');
+  t.innerHTML = '<span></span><button class="btn small" type="button">Open</button><button class="btn small quiet" type="button" aria-label="Close">×</button>';
+  t.firstChild.textContent = text;
+  t.children[1].onclick = () => { openProduct(id); t.remove(); }; t.children[2].onclick = () => t.remove();
+  $('#toasts').appendChild(t);
+}
+async function fillWithClaude(id){
+  if (!SAMPLE || !P[id] || (JOBS[id] && !JOBS[id].done)) return;
+  if (OPEN === id) flush();
+  const p0 = OPEN === id && EDIT ? EDIT : norm(P[id]), f = p0.files, name = (p0.maker + ' ' + p0.model).trim();
   let lim = null; try { lim = await SAMPLE.limits(); } catch (e) {}
   const maxImg = (lim && lim.images && lim.images.maxCount) || 0;
   const photos = f.photos.filter(x => x.asset || x.data);
   const ds = f.datasheet, man = f.manual;
   if (!(ds && (ds.asset || ds.data)) && !(man && (man.asset || man.data)) && !photos.length) {
-    claudeMsg('Claude needs something to read: upload the data sheet (PDF or a picture of it) or some photos under Files. It can\'t open links from inside this page.'); return; }
-  claudeCtl = new AbortController();
-  document.addEventListener('click', stopClick);
+    delete JOBS[id]; claudeMsg('Claude needs something to read: upload the data sheet (PDF or a picture of it) or some photos under Files. It can\'t open links from inside this page.'); return; }
+  const j = JOBS[id] = {stage:'read', started:Date.now(), chars:0, ports:0, read:0, ctl:new AbortController(), done:false};
+  if (!jobTimer) jobTimer = setInterval(tick, 1000);
+  tick(); renderList();
   const images = [], parts = []; let text = '';
+  const finish = (ok, msg) => { j.done = true; j.ok = ok; j.msg = msg; j.ended = Date.now(); j.stage = ok ? 'done' : j.stage;
+    renderList(); tick(); if (OPEN !== id) toast(id, (ok ? 'Claude finished ' : 'Claude stopped on ') + name + ': ' + msg.replace(/<[^>]*>/g,''), ok); };
   try {
-    for (const [k, file] of [['data sheet', ds], ['manual', man]]) {
-      if (!file || !(file.asset || file.data)) continue;
-      claudeMsg('Reading the ' + k + '…', true);
+    const docs = [['data sheet', ds], ['manual', man]].filter(x => x[1] && (x[1].asset || x[1].data));
+    for (const [k, file] of docs) {
+      j.reading = k; tick();
       const blob = await fileBlob(file);
       if (/pdf/.test((file.type || blob.type || '')) || /\.pdf$/i.test(file.name || '')) {
         const room = Math.max(0, Math.min(k === 'data sheet' ? 4 : 2, maxImg - images.length - Math.min(photos.length, 2)));
         const r = await readPdf(blob, room); text += '\n\n=== ' + k.toUpperCase() + ' (' + (file.name || '') + ', ' + r.pages + ' pages) ===' + r.text;
         r.images.forEach((im,i) => { images.push(im); parts.push(k + ' page ' + (i + 1)); });
       } else if (maxImg > images.length) { images.push(blob); parts.push('a picture of the ' + k); }
+      j.read += 1 / docs.length;
     }
+    if (photos.length) { j.reading = 'photos'; tick(); }
     for (const ph of photos) { if (images.length >= maxImg) break; images.push(await fileBlob(ph)); parts.push('photo of the ' + ph.side.toLowerCase() + ' of the product'); }
-    claudeMsg('Asking Claude… this usually takes a minute or two.', true);
-    const r = await SAMPLE.json(prompt(p, text, parts), Object.assign({signal:claudeCtl.signal, modelTier:'complex', cache:false}, images.length ? {images} : {}));
-    const n = merge(EDIT, r || {});
-    if (n.total) { touch(); flush(); renderEditor(); claudeMsg('Claude filled in ' + n.fields + ' field' + (n.fields === 1 ? '' : 's') + (n.ports ? ', ' + n.ports + ' ports' : '') + (n.limits ? ', ' + n.limits + ' limits' : '') + '. They\'re yellow until someone checks them.' + (n.skipped ? ' It also found ' + n.skipped + ' port' + (n.skipped === 1 ? '' : 's') + ', but this product already has ports, so they weren\'t changed.' : '')); }
-    else claudeMsg('Claude didn\'t find anything new to add' + (n.skipped ? ' (it found ports, but this product already has some, so they weren\'t changed)' : '') + '.');
+    j.stage = 'think'; tick();
+    const r = await SAMPLE.json(prompt(p0, text, parts), Object.assign({signal:j.ctl.signal, modelTier:'complex', cache:false,
+      onText:({text}) => { j.stage = 'write'; j.chars = text.length; j.ports = (text.match(/"connector"/g) || []).length; }}, images.length ? {images} : {}));
+    if (!P[id]) { finish(false, 'the product was deleted while Claude was working.'); return; }
+    /* the answer goes to this product as it is now: the open copy if it's open, otherwise the saved one */
+    const here = OPEN === id && EDIT;
+    const base = here ? EDIT : norm(P[id]);
+    const n = merge(base, r || {});
+    if (n.total) {
+      if (here) { touch(); flush(); renderEditor(); }
+      else { base.updatedAt = today(); base.updatedBy = ME; P[id] = base; renderAll(); try { await putProduct(clone(base)); } catch (e) {} }
+      finish(true, 'filled in ' + n.fields + ' field' + (n.fields === 1 ? '' : 's') + (n.ports ? ', ' + n.ports + ' ports' : '') + (n.limits ? ', ' + n.limits + ' limits' : '') + '. They\'re yellow until someone checks them.' + (n.skipped ? ' It also found ' + n.skipped + ' port' + (n.skipped === 1 ? '' : 's') + ', but this product already has ports, so they weren\'t changed.' : ''));
+    } else finish(true, 'nothing new to add' + (n.skipped ? ' (it found ports, but this product already has some, so they weren\'t changed)' : '') + '.');
   } catch (e) {
     const c = e && e.code;
-    claudeMsg(c === 'cancelled' ? 'Stopped.' : c === 'not_granted' || c === 'sampling_disabled' ? 'Claude isn\'t allowed to help on this page for your account.' : c === 'rate_limited' ? 'Claude is busy or you\'ve reached your usage limit. Try again later.' : c === 'invalid_json' ? 'Claude\'s answer couldn\'t be read. Try again.' : c === 'image_rejected' ? 'One of the pictures couldn\'t be sent. Try a smaller photo.' : 'That didn\'t work: ' + esc((e && (e.message || c)) || 'unknown problem') + '.');
-  } finally { claudeCtl = null; document.removeEventListener('click', stopClick); }
+    finish(false, c === 'cancelled' ? 'stopped.' : c === 'not_granted' || c === 'sampling_disabled' ? 'Claude isn\'t allowed to help on this page for your account.' : c === 'rate_limited' ? 'Claude is busy or you\'ve reached your usage limit. Try again later.' : c === 'invalid_json' ? 'its answer couldn\'t be read. Try again.' : c === 'image_rejected' ? 'one of the pictures couldn\'t be sent. Try a smaller photo.' : 'that didn\'t work: ' + esc((e && (e.message || c)) || 'unknown problem') + '.');
+  }
 }
-function stopClick(e){ if (e.target && e.target.id === 'claudestop' && claudeCtl) claudeCtl.abort(); }
 function prompt(p, text, parts){
   const now = clone(p); delete now.files; delete now.claude; delete now.checked; delete now.createdBy; delete now.updatedBy; delete now.createdAt; delete now.updatedAt;
   const cov = Object.values(COVER).flat().map(f => '"' + f.p.split('.')[1] + '": ' + (f.t === 'text' ? 'string' : 'number (' + f.u + ')') + ' — ' + f.l).join(', ');

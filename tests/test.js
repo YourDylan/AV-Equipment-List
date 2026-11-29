@@ -26,6 +26,11 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
       f.limits = async () => ({ maxPromptBytes: 262144, images: { maxCount: 8, maxInputBytes: 20e6, mediaTypes: ['image/jpeg', 'image/png'] } });
       f.json = async (input, opts) => {
         window.__asked = { input, images: opts && opts.images ? opts.images.length : 0, tier: opts && opts.modelTier };
+        if (window.__hold) {   // a slow answer: wait to be released (or stopped), writing part of it on the way
+          await new Promise((res, rej) => { window.__release = res; opts.signal.addEventListener('abort', () => rej({ code: 'cancelled' })); });
+          opts.onText({ text: '{"ports":[{"connector":"HDMI"},{"connector":"RJ45"}', delta: '' });
+          await new Promise(r => setTimeout(r, 1500));
+        }
         if (!/TESTSHEET-123/.test(input)) return {};
         return { maker: 'Ignored Maker', size: { w: 960, h: 140, d: 115, kg: '5.2 kg' }, role: 'Video bar', alsoRoles: ['Camera', 'Microphone', 'Speaker'], system: 'Cisco',
           power: { source: 'Mains', plug: 'IEC C7 lead' },
@@ -56,7 +61,8 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.setInputFiles('input[data-up="datasheet"]', pdfPath); await p.waitForTimeout(400);
   ok(await p.evaluate(() => !!window.__avel.EDIT.files.datasheet && /pdf/.test(window.__avel.EDIT.files.datasheet.type)), 'the data sheet PDF is kept on the product');
   await p.click('[data-act="claude"]');
-  await p.waitForFunction(() => /Claude filled in|didn.t|That didn/.test((document.getElementById('claudebox') || {}).textContent || ''), null, { timeout: 30000 });
+  await p.waitForFunction(() => !!document.querySelector('#claudebox .job.ok, #claudebox .job.bad'), null, { timeout: 30000 });
+  ok(await p.evaluate(() => /filled in \d+ fields/.test(document.getElementById('claudebox').textContent) && document.querySelector('#claudebox .jbar i').style.width === '100%'), 'when Claude is done the bar is full and it says what it filled');
   const asked = await p.evaluate(() => window.__asked);
   ok(asked && /TESTSHEET-123/.test(asked.input) && asked.images >= 1 && asked.tier === 'complex', 'Claude is sent the data sheet text and its page as a picture (' + (asked && asked.images) + ' image)');
   ok(asked && /Word lists:/.test(asked.input) && /connectors: HDMI/.test(asked.input), 'Claude is told to use the word lists');
@@ -87,10 +93,44 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const np = await p.evaluate(i => window.__avel.EDIT.ports[i], pi);
   ok(np.connector === 'USB-C' && np.signals.join() === 'USB video (camera),USB audio' && np.direction === 'Out' && np.purpose === 'USB to computer', 'a port records connector, signals (several), direction and purpose');
 
+  // while Claude works: a bar with the stages and a timer, a marker in the list, and the button can't be pressed twice
+  await p.click('#addbtn'); await p.fill('#amaker', 'Test'); await p.fill('#amodel', 'Slow One'); await p.click('#addform button[type=submit]'); await p.waitForTimeout(300);
+  await p.setInputFiles('input[data-up="datasheet"]', pdfPath); await p.waitForTimeout(400);
+  await p.evaluate(() => { window.__hold = true; }); await p.click('[data-act="claude"]');
+  await p.waitForFunction(() => !!document.querySelector('#claudebox .jbar.wait'), null, { timeout: 20000 });
+  const w1 = await p.evaluate(() => ({ now: (document.querySelector('#claudebox .steps li.now') || {}).textContent, btn: document.querySelector('[data-act="claude"]').disabled,
+    row: /Claude working/.test(document.querySelector('#rows tr[data-id="test-slow-one"]').textContent), note: !document.getElementById('jobnote').hidden && /filling 1 product/.test(document.getElementById('jobnote').textContent),
+    past: [...document.querySelectorAll('#claudebox .steps li.past')].map(x => x.textContent) }));
+  ok(w1.now === 'Claude thinking' && w1.past.join() === '✓ Reading files', 'while Claude thinks, the bar shows the stage it is at (' + w1.now + ')');
+  ok(w1.btn && w1.row && w1.note, 'the list marks the product "Claude working", the top says how many are being filled, and Fill with Claude can\'t be pressed twice');
+  await p.waitForTimeout(1200);
+  ok(await p.evaluate(() => /0:0[1-9]/.test(document.querySelector('#claudebox .jtime').textContent)), 'a timer counts up while it works');
+  // open another product while it works: the answer still goes to the right one, and a note says it's done
+  await p.click('#rows tr[data-id="cisco-room-bar-pro"]'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => !document.querySelector('#claudebox .jbar.wait') && !document.querySelector('[data-act="claude"]').disabled), 'another product\'s page doesn\'t show the work going on elsewhere');
+  await p.evaluate(() => window.__release()); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => /Writing the answer/.test(document.querySelector('#rows tr[data-id="test-slow-one"]').textContent) || /Claude working/.test(document.querySelector('#rows tr[data-id="test-slow-one"]').textContent)), 'it keeps working in the background');
+  await p.waitForFunction(() => !!document.querySelector('#toasts .toast'), null, { timeout: 20000 });
+  const w2 = await p.evaluate(() => ({ toast: document.querySelector('#toasts .toast').textContent, slow: window.__avel.P['test-slow-one'], open: window.__avel.EDIT.id, barW: window.__avel.EDIT.size.w }));
+  ok(/Claude finished Test Slow One/.test(w2.toast) && w2.slow.size.w === 960 && w2.slow.ports.length === 2 && w2.open === 'cisco-room-bar-pro' && w2.barW === 961, 'the answer went to the product it was asked about, not the one open now, and a note says it\'s finished');
+  await p.click('#toasts .toast .btn:not(.quiet)'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => window.__avel.EDIT.id === 'test-slow-one' && !!document.querySelector('#claudebox .job.ok') && document.querySelectorAll('#s_ports .prow.cl').length === 2), 'Open on the note goes to it, showing what Claude filled');
+  // Stop
+  await p.click('[data-act="jobclear"]');
+  await p.evaluate(() => { window.__hold = true; }); await p.click('[data-act="claude"]');
+  await p.waitForFunction(() => !!document.querySelector('#claudebox .jbar.wait'), null, { timeout: 20000 });
+  await p.click('[data-act="stopclaude"]'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => !!document.querySelector('#claudebox .job.bad') && /stopped/.test(document.getElementById('claudebox').textContent) && !document.querySelector('[data-act="claude"]').disabled), 'Stop stops it, and it can be started again');
+  await p.evaluate(() => { window.__hold = false; });
+  await p.click('[data-act="delete"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(300);
+  await p.click('#rows tr[data-id="cisco-room-bar-pro"]'); await p.waitForTimeout(200);
+
   // a photo of the back, and port 1 marked on it
   const png = await (await browser.newPage()).screenshot({ clip: { x: 0, y: 0, width: 400, height: 200 } });
-  await p.setInputFiles('input[data-photo="Back"]', { name: 'back.png', mimeType: 'image/png', buffer: png }); await p.waitForTimeout(500);
-  ok(await p.evaluate(() => window.__avel.EDIT.files.photos.some(x => x.side === 'Back') && !!document.getElementById('markimg')), 'a photo of the back is kept, ready to mark ports on');
+  await p.setInputFiles('input[data-photo="Back"]', { name: 'back.png', mimeType: 'image/png', buffer: png });
+  await p.waitForFunction(() => window.__avel.EDIT.files.photos.some(x => x.side === 'Back') && !!document.getElementById('markimg'), null, { timeout: 15000 }).catch(() => {});
+  const ph = await p.evaluate(() => ({ photos: window.__avel.EDIT && window.__avel.EDIT.files.photos.map(x => x.side), img: !!document.getElementById('markimg') }));
+  ok(ph.photos && ph.photos.includes('Back') && ph.img, 'a photo of the back is kept, ready to mark ports on');
   await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
   const box = await p.$eval('#markimg', i => { const r = i.getBoundingClientRect(); return { x: r.left + r.width * 0.25, y: r.top + r.height * 0.5 }; });
   await p.mouse.click(box.x, box.y); await p.waitForTimeout(150);
