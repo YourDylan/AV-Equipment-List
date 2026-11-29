@@ -1,0 +1,80 @@
+{
+  "id": "lg-75uh7q-e",
+  "maker": "LG",
+  "model": "75UH7Q-E",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Screen",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "https://www.lg.com/au/business/information-display/digital-signage/standard/75uh7q-e/",
+  "size": {
+    "w": 1679.5,
+    "h": 958.7,
+    "d": 29.7,
+    "kg": null
+  },
+  "mounting": [
+    "VESA (screen)",
+    "Wall"
+  ],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 160,
+    "wattsMax": 247,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [],
+  "coverage": {
+    "screenIn": 75,
+    "screenNits": 700
+  },
+  "system": "Any (standard connections)",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "power.source",
+    "power.wattsTyp",
+    "power.wattsMax",
+    "coverage.screenIn",
+    "coverage.screenNits"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

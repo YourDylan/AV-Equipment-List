@@ -1,0 +1,77 @@
+{
+  "id": "samsung-qm75c",
+  "maker": "Samsung",
+  "model": "QM75C",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Screen",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 1682,
+    "h": 960,
+    "d": 28.5,
+    "kg": 33
+  },
+  "mounting": [
+    "VESA (screen)",
+    "Wall"
+  ],
+  "vesa": "400 × 400",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [],
+  "coverage": {
+    "screenIn": 75
+  },
+  "system": "Any (standard connections)",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Not in the November 2026 import. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "coverage.screenIn"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

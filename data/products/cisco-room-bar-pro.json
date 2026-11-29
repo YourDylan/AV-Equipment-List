@@ -1,0 +1,327 @@
+{
+  "id": "cisco-room-bar-pro",
+  "maker": "Cisco",
+  "model": "Room Bar Pro",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Video bar",
+  "alsoRoles": [
+    "Camera",
+    "Microphone",
+    "Speaker"
+  ],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 960,
+    "h": 110,
+    "d": 90,
+    "kg": 4.47
+  },
+  "mounting": [],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [
+    {
+      "label": "Power in",
+      "connector": "IEC C14 (C13 lead)",
+      "signals": [
+        "Mains power"
+      ],
+      "direction": "In",
+      "purpose": "Power in",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "HDMI out 1",
+      "connector": "HDMI",
+      "signals": [
+        "Video (HDMI)"
+      ],
+      "direction": "Out",
+      "purpose": "Screen out",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "HDMI out 2",
+      "connector": "HDMI",
+      "signals": [
+        "Video (HDMI)"
+      ],
+      "direction": "Out",
+      "purpose": "Screen out",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "HDMI out 3",
+      "connector": "HDMI",
+      "signals": [
+        "Video (HDMI)"
+      ],
+      "direction": "Out",
+      "purpose": "Screen out",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "HDMI in",
+      "connector": "HDMI",
+      "signals": [
+        "Video (HDMI)"
+      ],
+      "direction": "In",
+      "purpose": "Content in",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "USB-C",
+      "connector": "USB-C",
+      "signals": [
+        "USB data"
+      ],
+      "direction": "Both",
+      "purpose": "USB to computer",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "USB-A 1",
+      "connector": "USB-A",
+      "signals": [
+        "USB data"
+      ],
+      "direction": "Out",
+      "purpose": "USB to peripheral",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "USB-A 2",
+      "connector": "USB-A",
+      "signals": [
+        "USB data"
+      ],
+      "direction": "Out",
+      "purpose": "USB to peripheral",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "LAN",
+      "connector": "RJ45",
+      "signals": [
+        "Network"
+      ],
+      "direction": "Both",
+      "purpose": "Network uplink",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "Navigator (PoE)",
+      "connector": "RJ45",
+      "signals": [
+        "Network",
+        "PoE power"
+      ],
+      "direction": "Out",
+      "purpose": "Touch panel link",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "PoE 1",
+      "connector": "RJ45",
+      "signals": [
+        "Network",
+        "PoE power"
+      ],
+      "direction": "Out",
+      "purpose": "Network to a device",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "PoE 2",
+      "connector": "RJ45",
+      "signals": [
+        "Network",
+        "PoE power"
+      ],
+      "direction": "Out",
+      "purpose": "Network to a device",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "Line out",
+      "connector": "3.5 mm jack",
+      "signals": [
+        "Analogue audio (line)"
+      ],
+      "direction": "Out",
+      "purpose": "Audio out",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "Line in 1",
+      "connector": "3.5 mm jack",
+      "signals": [
+        "Analogue audio (line)"
+      ],
+      "direction": "In",
+      "purpose": "Audio in",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "Line in 2",
+      "connector": "3.5 mm jack",
+      "signals": [
+        "Analogue audio (line)"
+      ],
+      "direction": "In",
+      "purpose": "Audio in",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "Service (micro USB)",
+      "connector": "Micro USB",
+      "signals": [
+        "USB data"
+      ],
+      "direction": "Both",
+      "purpose": "Control",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    }
+  ],
+  "limits": [
+    {
+      "what": "Screen",
+      "max": 3,
+      "unit": "screens",
+      "via": "Video (HDMI)",
+      "note": "Screens it drives",
+      "_claude": true
+    },
+    {
+      "what": "Microphone",
+      "max": 3,
+      "unit": "devices",
+      "via": "",
+      "note": "Table mics of its own brand",
+      "_claude": true
+    },
+    {
+      "what": "Microphone",
+      "max": 8,
+      "unit": "devices",
+      "via": "Network",
+      "note": "Ceiling or network mics",
+      "_claude": true
+    },
+    {
+      "what": "Camera",
+      "max": 2,
+      "unit": "devices",
+      "via": "Video (HDMI)",
+      "note": "PTZ cameras over HDMI",
+      "_claude": true
+    },
+    {
+      "what": "Camera",
+      "max": 1,
+      "unit": "devices",
+      "via": "Network",
+      "note": "PTZ cameras over the network",
+      "_claude": true
+    }
+  ],
+  "coverage": {},
+  "system": "Cisco",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "alsoRoles",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

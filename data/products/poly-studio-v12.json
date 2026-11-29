@@ -1,0 +1,83 @@
+{
+  "id": "poly-studio-v12",
+  "maker": "Poly",
+  "model": "Studio V12",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Video bar",
+  "alsoRoles": [
+    "Camera",
+    "Microphone",
+    "Speaker"
+  ],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 577,
+    "h": 78,
+    "d": 67,
+    "kg": 0.82
+  },
+  "mounting": [],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [
+    {
+      "what": "Screen",
+      "max": 0,
+      "unit": "screens",
+      "via": "Video (HDMI)",
+      "note": "Screens it drives",
+      "_claude": true
+    }
+  ],
+  "coverage": {},
+  "system": "Poly",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "alsoRoles",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

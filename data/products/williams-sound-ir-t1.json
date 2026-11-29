@@ -1,0 +1,69 @@
+{
+  "id": "williams-sound-ir-t1",
+  "maker": "Williams Sound",
+  "model": "IR T1",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Hearing assistance",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 144,
+    "h": 93,
+    "d": 29,
+    "kg": 0.235
+  },
+  "mounting": [],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.8,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [],
+  "coverage": {},
+  "system": "",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Small-area infrared transmitter (up to about 120 m²) for assistive listening. 3.5 mm audio in from a DSP line out. 5 V over micro USB from its plug pack or a display USB port. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

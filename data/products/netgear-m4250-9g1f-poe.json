@@ -1,0 +1,148 @@
+{
+  "id": "netgear-m4250-9g1f-poe",
+  "maker": "Netgear",
+  "model": "M4250-9G1F-PoE+",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Network switch",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 210,
+    "h": 140,
+    "d": 40,
+    "kg": 0.965
+  },
+  "mounting": [],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+  },
+  "ports": [
+    {
+      "label": "USB-A (storage)",
+      "connector": "USB-A",
+      "signals": [
+        "USB data"
+      ],
+      "direction": "Out",
+      "purpose": "USB to peripheral",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "OOB (management)",
+      "connector": "RJ45",
+      "signals": [
+        "Network"
+      ],
+      "direction": "Both",
+      "purpose": "Control",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "Power in (54 V DC)",
+      "connector": "DC barrel",
+      "signals": [
+        "DC power"
+      ],
+      "direction": "In",
+      "purpose": "Power in",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "Console (USB-C)",
+      "connector": "USB-C",
+      "signals": [
+        "USB data"
+      ],
+      "direction": "Both",
+      "purpose": "Control",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "Ports 1–9",
+      "connector": "RJ45",
+      "signals": [
+        "Network"
+      ],
+      "direction": "Both",
+      "purpose": "Network to a device",
+      "count": 9,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "Port 10 (SFP)",
+      "connector": "SFP",
+      "signals": [
+        "Network"
+      ],
+      "direction": "Both",
+      "purpose": "Network uplink",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    }
+  ],
+  "limits": [],
+  "coverage": {},
+  "system": "",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "8 x 1G PoE+ (110 W), 1 x 1G, 1 x SFP. Fanless desktop unit, external power adapter. Check which ports carry PoE and add PoE power to their signals. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

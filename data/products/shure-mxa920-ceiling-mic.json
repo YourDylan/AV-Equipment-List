@@ -1,0 +1,70 @@
+{
+  "id": "shure-mxa920-ceiling-mic",
+  "maker": "Shure",
+  "model": "MXA920 ceiling mic",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Microphone",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 604,
+    "h": 604,
+    "d": 55,
+    "kg": 5.4
+  },
+  "mounting": [],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": 10.1,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [],
+  "coverage": {},
+  "system": "Shure",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Square Dante/AES67 ceiling array (MXA920-S). PoE Class 0, 10.1 W. Lands on the patch panel; on a Cisco codec room it can patch into the codec Peripherals ports. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsMax"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

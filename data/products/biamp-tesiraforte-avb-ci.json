@@ -1,0 +1,78 @@
+{
+  "id": "biamp-tesiraforte-avb-ci",
+  "maker": "Biamp",
+  "model": "TesiraFORTE AVB CI",
+  "partNumbers": [],
+  "variants": "",
+  "role": "DSP",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 483,
+    "h": 267,
+    "d": 44,
+    "kg": 3.63
+  },
+  "mounting": [],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [
+    {
+      "what": "AEC channels",
+      "max": 12,
+      "unit": "channels",
+      "via": "",
+      "note": "",
+      "_claude": true
+    }
+  ],
+  "coverage": {},
+  "system": "Biamp",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Fixed I/O DSP: 12 mic/line inputs with echo cancelling on all 12, 8 outputs, up to 8 channels of USB audio, AVB. An EX-UBT or other Tesira expander only talks to it through its AVB port. 1RU rack, internal supply. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

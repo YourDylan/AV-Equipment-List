@@ -1,0 +1,149 @@
+{
+  "id": "logitech-extend-receiver-display-side",
+  "maker": "Logitech",
+  "model": "Extend receiver (display side)",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Extender",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 143,
+    "h": 143,
+    "d": 35,
+    "kg": 0.5
+  },
+  "mounting": [],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+  },
+  "ports": [
+    {
+      "label": "RJ45 to the TX",
+      "connector": "RJ45",
+      "signals": [
+        "HDBaseT"
+      ],
+      "direction": "Both",
+      "purpose": "Link to its own kit",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "HDMI out",
+      "connector": "HDMI",
+      "signals": [
+        "Video (HDMI)"
+      ],
+      "direction": "Out",
+      "purpose": "Screen out",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "USB-A 1",
+      "connector": "USB-A",
+      "signals": [
+        "USB data"
+      ],
+      "direction": "Out",
+      "purpose": "USB to peripheral",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "USB-A 2",
+      "connector": "USB-A",
+      "signals": [
+        "USB data"
+      ],
+      "direction": "Out",
+      "purpose": "USB to peripheral",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "Micro USB (management)",
+      "connector": "Micro USB",
+      "signals": [
+        "USB data"
+      ],
+      "direction": "Both",
+      "purpose": "Control",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    },
+    {
+      "label": "Power in",
+      "connector": "DC barrel",
+      "signals": [
+        "DC power"
+      ],
+      "direction": "In",
+      "purpose": "Power in",
+      "count": 1,
+      "side": "",
+      "note": "",
+      "_claude": true
+    }
+  ],
+  "limits": [],
+  "coverage": {},
+  "system": "Logitech",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}
