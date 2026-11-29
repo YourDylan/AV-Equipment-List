@@ -9,6 +9,12 @@ The room design algorithm will be built from **what a product is**, not what it 
 words (the word lists in `data/words.json`), and every product is just data written in those words. A new product is new
 data, not new code. A new kind of connector, signal or role is one new line in a word list.
 
+When a word is renamed, the old one goes in `RENAMED` in `app/index.html`, so products and word lists saved with the
+old word are brought up to date when they're read. Power connectors use their IEC 60320 names, with the everyday name
+after: on the unit it's the inlet (`IEC C14 inlet (standard IEC)`, `IEC C8 inlet (figure 8)`, `IEC C6 inlet
+(cloverleaf)`, `IEC C20 inlet (16 A)`), and the lead that plugs into it is one number lower (`IEC C13 lead (standard
+IEC)`, `IEC C7 lead (figure 8)`, `IEC C5 lead (cloverleaf)`, `IEC C19 lead (16 A)`).
+
 Each product gives the algorithm five things:
 
 1. **Role**: what it is in the room. A video bar is a `Video bar` that also works as a `Camera`, `Microphone` and `Speaker`.

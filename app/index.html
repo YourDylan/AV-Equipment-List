@@ -254,15 +254,19 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
 /* ---------------- words ---------------- */
 const DEFAULT_WORDS = {
   roles: ['Codec','Video bar','Room PC','Camera','Microphone','Speaker','Screen','Projector','Touch panel','Booking panel','DSP','Amplifier','Network switch','PoE injector','Extender','Switcher','Splitter','USB extender','Content input','Wireless presentation','Control processor','Hearing assistance','Patch panel','Power supply','Power board','Bracket or mount','Cable or adapter','Other'],
-  connectors: ['HDMI','HDMI (micro)','DisplayPort','USB-A','USB-B','USB-C','Micro USB','RJ45','SFP','XLR','3.5 mm jack','6.35 mm jack','Phoenix (Euroblock)','Speaker terminal','RCA','BNC','Fibre (LC)','RS-232 (DB9)','IR','Coax (F)','Optical (Toslink)','IEC C14 (C13 lead)','IEC C8 (C7 lead)','IEC C6 (C5 lead)','DC barrel','AU 3-pin plug','Terminal block','Other'],
+  connectors: ['HDMI','HDMI (micro)','DisplayPort','USB-A','USB-B','USB-C','Micro USB','RJ45','SFP','XLR','3.5 mm jack','6.35 mm jack','Phoenix (Euroblock)','Speaker terminal','RCA','BNC','Fibre (LC)','RS-232 (DB9)','IR','Coax (F)','Optical (Toslink)','IEC C14 inlet (standard IEC)','IEC C8 inlet (figure 8)','IEC C6 inlet (cloverleaf)','IEC C20 inlet (16 A)','DC barrel','AU 3-pin plug (AS/NZS 3112)','AU 3-pin outlet (GPO)','Terminal block','Other'],
   signals: ['Video (HDMI)','Video (DisplayPort)','Network','PoE power','Dante','AES67','USB audio','USB video (camera)','USB data','USB-C (video + USB + power)','HDBaseT','AV over IP','Analogue audio (line)','Analogue mic','Speaker level (low impedance)','Speaker 100 V line','RS-232 control','IR control','Contact closure / GPIO','Mains power','DC power','RF (antenna)','Other'],
   purposes: ['Camera in','Content in','Screen out','Mic in','Audio in','Audio out','Speaker out','Network uplink','Network to a device','Power in','Power out','Control','Touch panel link','USB to computer','USB to peripheral','Link to its own kit','Other'],
   systems: ['Cisco','Poly','Yealink','Logitech','Neat','Microsoft','Crestron','Biamp','Q-SYS','Shure','Sennheiser','Barco','Any (standard connections)'],
   platforms: ['Microsoft Teams Rooms','Zoom Rooms','Webex','Google Meet','BYOD (laptop)'],
   mounting: ['Rack','VESA (screen)','Wall','Ceiling','Under table','On table','On or under screen','Pole','Floor stand'],
-  plugs: ['AU 3-pin plug','IEC C13 lead','IEC C7 lead','IEC C5 lead','DC barrel','PoE (no plug)','USB-C','Terminal block','Hard-wired'],
+  plugs: ['AU 3-pin plug (AS/NZS 3112)','IEC C13 lead (standard IEC)','IEC C7 lead (figure 8)','IEC C5 lead (cloverleaf)','IEC C19 lead (16 A)','DC barrel','PoE (no plug)','USB-C','Terminal block','Hard-wired'],
   units: ['devices','channels','screens','ports','W','kg','in','m']
 };
+/* words that have been renamed: old products and saved word lists are brought up to date when they're read */
+const RENAMED = {
+  connectors:{'IEC C14 (C13 lead)':'IEC C14 inlet (standard IEC)', 'IEC C8 (C7 lead)':'IEC C8 inlet (figure 8)', 'IEC C6 (C5 lead)':'IEC C6 inlet (cloverleaf)', 'AU 3-pin plug':'AU 3-pin plug (AS/NZS 3112)'},
+  plugs:{'IEC C13 lead':'IEC C13 lead (standard IEC)', 'IEC C7 lead':'IEC C7 lead (figure 8)', 'IEC C5 lead':'IEC C5 lead (cloverleaf)', 'AU 3-pin plug':'AU 3-pin plug (AS/NZS 3112)'}};
 const WORD_LABELS = {roles:'Roles',connectors:'Connectors',signals:'Signals',purposes:'Purposes',systems:'Systems',platforms:'Platforms',mounting:'Mounting',plugs:'Plugs and leads',units:'Limit units'};
 const SIDES = ['Front','Back','Left','Right','Top','Bottom'];
 const DIRS = ['In','Out','Both'];
@@ -299,7 +303,7 @@ const SECTIONS = [
   {id:'power',t:'Power',f:[
     {p:'power.source',l:'Powered by',t:'select',o:POWER},{p:'power.poeClass',l:'PoE class',t:'select',o:POE},
     {p:'power.wattsTyp',l:'Power, typical',t:'num',u:'W'},{p:'power.wattsMax',l:'Power, max',t:'num',u:'W'},
-    {p:'power.plug',l:'Plug or lead',t:'select',w:'plugs',h:'Figure 8 is IEC C7, cloverleaf is IEC C5, kettle lead is IEC C13'},{p:'power.brick',l:'External power supply',h:'Size, or "none"'},
+    {p:'power.plug',l:'Plug or lead',t:'select',w:'plugs',h:'The lead it takes. The socket on the unit goes under Ports'},{p:'power.brick',l:'External power supply',h:'Size, or "none"'},
     {p:'power.leadM',l:'Power lead in the box',t:'num',u:'m',h:'The length it comes with, so the builder can keep the power point within reach'}]},
   {id:'ports',t:'Ports',custom:'ports'},
   {id:'limits',t:'Limits',custom:'limits'},
@@ -343,7 +347,8 @@ function norm(p){ const b = blank(); const o = Object.assign(b, clone(p));
   delete o.power.heatBtu;   /* heat output isn't recorded any more */
   ['partNumbers','alsoRoles','mounting','ports','limits','platforms','claude','claudeKnown'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
   ['photos','drawings','cad'].forEach(k => { if (!Array.isArray(o.files[k])) o.files[k] = []; });
-  o.ports.forEach(x => { if (!Array.isArray(x.signals)) x.signals = x.signals ? [x.signals] : []; });
+  o.ports.forEach(x => { if (!Array.isArray(x.signals)) x.signals = x.signals ? [x.signals] : []; if (RENAMED.connectors[x.connector]) x.connector = RENAMED.connectors[x.connector]; });
+  if (RENAMED.plugs[o.power.plug]) o.power.plug = RENAMED.plugs[o.power.plug];
   return o; }
 function rolesOf(p){ return [p.role].concat(p.alsoRoles || []).filter(Boolean); }
 function coverGroups(p){ const r = rolesOf(p); if (!r.length) return Object.keys(COVER);
@@ -399,7 +404,7 @@ let LOADED = false;
 const LKEY = 'avel.v1';
 function localLoad(){ try { const o = JSON.parse(localStorage.getItem(LKEY) || '{}'); P = o.products || {}; if (o.words) WORDS = mergeWords(o.words); } catch (e) { P = {}; } }
 function localSave(){ try { localStorage.setItem(LKEY, JSON.stringify({products:P, words:WORDS})); return true; } catch (e) { return false; } }
-function mergeWords(w){ const o = clone(DEFAULT_WORDS); Object.keys(o).forEach(k => { if (Array.isArray(w && w[k]) && w[k].length) o[k] = w[k].map(String); }); return o; }
+function mergeWords(w){ const o = clone(DEFAULT_WORDS); Object.keys(o).forEach(k => { if (Array.isArray(w && w[k]) && w[k].length) o[k] = [...new Set(w[k].map(x => (RENAMED[k] || {})[x] || String(x)))]; }); return o; }
 async function putProduct(doc){
   if (LOCAL) { P[doc.id] = doc; if (!localSave()) throw {code:'quota', message:'This browser is out of room'}; return; }
   await DB.collection('products').doc(doc.id).set(doc);
@@ -915,7 +920,7 @@ function prompt(p, text, parts){
     '- Coverage matters most for microphones, speakers and cameras, including the mics, speakers and cameras built into video bars: give the mic pickup radius or area, the speaker coverage angle or area, and the camera fields of view and recommended distance, whenever you have them.',
     '- Use the exact words from the word lists below wherever one fits. If none fits, use "Other" and explain in a note.',
     '- Sizes in millimetres (width side to side, height top to bottom, depth front to back, as installed), weight in kilograms, power in watts. Convert inches and pounds.',
-    '- leadM is the length of the power lead that comes in the box, in metres. plug is the lead it takes: an IEC C7 lead is a figure 8, an IEC C5 lead a cloverleaf, an IEC C13 lead a kettle lead. The power inlet port uses the matching connector: IEC C8 (C7 lead), IEC C6 (C5 lead) or IEC C14 (C13 lead).',
+    '- leadM is the length of the power lead that comes in the box, in metres. plug is the lead it takes, and its power inlet port uses the matching inlet: standard IEC (IEC C13 lead, IEC C14 inlet), figure 8 (IEC C7 lead, IEC C8 inlet), cloverleaf (IEC C5 lead, IEC C6 inlet), 16 A IEC (IEC C19 lead, IEC C20 inlet).',
     '- Ports: list EVERY socket on the product, including the ones in "What we have so far". Your list replaces ours, so a socket you leave out is treated as not there. That means every network RJ45 (auxiliary and expansion ones too), every USB socket (service and debug ones too), every video, audio and control socket, and the power inlet. Leave out buttons, lights and security slots.',
     '- One entry per socket, or one entry with a count for identical sockets. Describe each four ways: connector, signals (a list: one socket can carry several, e.g. an RJ45 with Network and PoE power), direction (In, Out or Both) and what it is for. Use the name printed on the unit as the label, and the same name we already use for a socket if ours is right. Say which side it is on if you can tell. If a socket is there but not working yet, or is only for service, say so in its note.',
     '- Limits: things it can handle that the ports do not show, e.g. how many cameras or mics it takes and over which signal, a PoE budget, Dante channels.',
