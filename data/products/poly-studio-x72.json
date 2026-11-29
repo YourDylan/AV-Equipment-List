@@ -1,0 +1,116 @@
+{
+  "id": "poly-studio-x72",
+  "maker": "Poly",
+  "model": "Studio X72",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Video bar",
+  "alsoRoles": [
+    "Camera",
+    "Microphone",
+    "Speaker"
+  ],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 840,
+    "h": 118,
+    "d": 135,
+    "kg": 3.3
+  },
+  "mounting": [],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "DC",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "External power supply",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [
+    {
+      "what": "Screen",
+      "max": 2,
+      "unit": "screens",
+      "via": "Video (HDMI)",
+      "note": "Screens it drives",
+      "_claude": true
+    },
+    {
+      "what": "Microphone",
+      "max": 3,
+      "unit": "devices",
+      "via": "",
+      "note": "Table mics of its own brand",
+      "_claude": true
+    },
+    {
+      "what": "Microphone",
+      "max": 3,
+      "unit": "devices",
+      "via": "Network",
+      "note": "Ceiling or network mics",
+      "_claude": true
+    },
+    {
+      "what": "Camera",
+      "max": 2,
+      "unit": "devices",
+      "via": "Video (HDMI)",
+      "note": "PTZ cameras over HDMI",
+      "_claude": true
+    },
+    {
+      "what": "Camera",
+      "max": 2,
+      "unit": "devices",
+      "via": "Network",
+      "note": "PTZ cameras over the network",
+      "_claude": true
+    }
+  ],
+  "coverage": {},
+  "system": "Poly",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "alsoRoles",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.brick"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

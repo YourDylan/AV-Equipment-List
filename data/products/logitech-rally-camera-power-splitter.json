@@ -1,0 +1,70 @@
+{
+  "id": "logitech-rally-camera-power-splitter",
+  "maker": "Logitech",
+  "model": "Rally Camera power splitter",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Power supply",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 81,
+    "h": 60.5,
+    "d": 21.4,
+    "kg": 0.1
+  },
+  "mounting": [],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 3,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [],
+  "coverage": {},
+  "system": "Logitech",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Comes with the Rally Camera: USB-C to the camera (power and data), USB to the PC, DC in from its plug pack. Weight not confirmed. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

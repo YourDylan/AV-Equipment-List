@@ -1,0 +1,77 @@
+{
+  "id": "lg-65ur640s",
+  "maker": "LG",
+  "model": "65UR640S",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Screen",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 1454,
+    "h": 838,
+    "d": 57.7,
+    "kg": 21.5
+  },
+  "mounting": [
+    "VESA (screen)",
+    "Wall"
+  ],
+  "vesa": "300 × 300",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [],
+  "coverage": {
+    "screenIn": 65
+  },
+  "system": "Any (standard connections)",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "coverage.screenIn"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

@@ -1,0 +1,78 @@
+{
+  "id": "blustream-sp14cs-splitter-4-way",
+  "maker": "Blustream",
+  "model": "SP14CS splitter, 4-way",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Splitter",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 203,
+    "h": 84,
+    "d": 23,
+    "kg": 0.8
+  },
+  "mounting": [],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": 1.5,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [
+    {
+      "what": "Screen",
+      "max": 4,
+      "unit": "screens",
+      "via": "Video (HDMI)",
+      "note": "Outputs",
+      "_claude": true
+    }
+  ],
+  "coverage": {},
+  "system": "",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.leadM"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

@@ -1,0 +1,81 @@
+{
+  "id": "samsung-qh75c",
+  "maker": "Samsung",
+  "model": "QH75C",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Screen",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "https://www.samsung.com/au/business/smart-signage/uhd-4k-signage/crystal-uhd-signage-qhc-lh75qhcebgcxxy/",
+  "size": {
+    "w": 1682.3,
+    "h": 960.4,
+    "d": 28.5,
+    "kg": 34.6
+  },
+  "mounting": [
+    "VESA (screen)",
+    "Wall"
+  ],
+  "vesa": "400 × 400",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": 275,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [],
+  "coverage": {
+    "screenIn": 75,
+    "screenNits": 700
+  },
+  "system": "Any (standard connections)",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "coverage.screenIn",
+    "coverage.screenNits"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

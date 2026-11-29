@@ -1,0 +1,88 @@
+{
+  "id": "ezymount-slt-360",
+  "maker": "EzyMount",
+  "model": "SLT-360",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Bracket or mount",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 480,
+    "h": 300,
+    "d": 60,
+    "kg": 5
+  },
+  "mounting": [
+    "Wall"
+  ],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [
+    {
+      "what": "Screen weight",
+      "max": 50,
+      "unit": "kg",
+      "via": "",
+      "note": "Load rating",
+      "_claude": true
+    },
+    {
+      "what": "Screen size",
+      "max": 70,
+      "unit": "in",
+      "via": "",
+      "note": "From 37 in",
+      "_claude": true
+    }
+  ],
+  "coverage": {},
+  "system": "Any (standard connections)",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Its wall footprint is an estimate, so measure the wall plate and folded arm before cutting a board. Leave a loop in every screen cable. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

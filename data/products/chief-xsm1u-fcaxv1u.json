@@ -1,0 +1,88 @@
+{
+  "id": "chief-xsm1u-fcaxv1u",
+  "maker": "Chief",
+  "model": "XSM1U + FCAXV1U",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Bracket or mount",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 1086,
+    "h": 667,
+    "d": 96,
+    "kg": 18
+  },
+  "mounting": [
+    "Wall"
+  ],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [
+    {
+      "what": "Screen weight",
+      "max": 90,
+      "unit": "kg",
+      "via": "",
+      "note": "Load rating",
+      "_claude": true
+    },
+    {
+      "what": "Screen size",
+      "max": 100,
+      "unit": "in",
+      "via": "",
+      "note": "From 80 in",
+      "_claude": true
+    }
+  ],
+  "coverage": {},
+  "system": "Any (standard connections)",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "The footprint drawn is the overall size of the fixed mount. Check the wall plate of the pull-out before cutting a board. The 90 kg rating depends on the wall type. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}
