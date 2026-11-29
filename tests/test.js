@@ -314,8 +314,15 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
   const box = await p.$eval('#markimg', i => { const r = i.getBoundingClientRect(); return { x: r.left + r.width * 0.25, y: r.top + r.height * 0.5 }; });
   await p.mouse.click(box.x, box.y); await p.waitForTimeout(150);
-  const pos = await p.evaluate(() => window.__avel.EDIT.ports[0].pos), dot = await p.evaluate(() => !!document.querySelector('#stage .dot'));
-  ok(pos && pos.side === 'Back' && Math.abs(pos.x - 0.25) < 0.02 && Math.abs(pos.y - 0.5) < 0.02 && dot, 'tapping the photo marks where port 1 is (' + JSON.stringify(pos) + ')');
+  const mid = await p.evaluate(() => ({ c: window.__avel.EDIT.ports[0].count, hint: document.getElementById('markhint').textContent, btn: document.querySelector('#s_ports [data-act="markport"][data-i="0"]').textContent }));
+  ok(mid.c === 2 && /socket 1\.2/.test(mid.hint) && /2 of 2/.test(mid.hint) && mid.btn === 'Stop marking', 'a port with a count of 2 moves straight on to its second socket (1.2)');
+  await p.mouse.click(box.x + 40, box.y); await p.waitForTimeout(150);
+  const pos = await p.evaluate(() => window.__avel.EDIT.ports[0].pos), dots = await p.evaluate(() => [...document.querySelectorAll('#stage .dot')].map(d => d.textContent));
+  ok(Array.isArray(pos) && pos.length === 2 && pos[0].side === 'Back' && Math.abs(pos[0].x - 0.25) < 0.02 && Math.abs(pos[0].y - 0.5) < 0.02 && pos[1].x > pos[0].x && dots.includes('1.1') && dots.includes('1.2'), 'each socket gets its own mark, numbered 1.1 and 1.2 (' + JSON.stringify(pos) + ')');
+  ok(await p.evaluate(() => document.querySelector('#s_ports [data-act="markport"][data-i="0"]').textContent === 'Marked all 2 ✓'), 'the button says they\'re all marked');
+  await p.fill('[data-port="0"][data-k="count"]', '1'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => { const x = window.__avel.EDIT.ports[0]; return x.pos && !Array.isArray(x.pos) && Math.abs(x.pos.x - 0.25) < 0.02; }), 'dropping the count to 1 keeps the first mark');
+  await p.fill('[data-port="0"][data-k="count"]', '2'); await p.waitForTimeout(100);
 
   // a prompt for ChatGPT or Gemini to turn the photo into a port drawing
   await p.click('[data-act="drawprompt"][data-side="Back"]'); await p.waitForTimeout(150);

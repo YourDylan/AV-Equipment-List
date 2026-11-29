@@ -467,7 +467,7 @@ let LOOKCFG = null;
 const ONLINE = {};
 const SLOW = 20 * 60e3;
 let NAMES = {};
-let MARKSIDE = null, MARKPORT = null;
+let MARKSIDE = null, MARKPORT = null, MARKSUB = 0;
 const FILECACHE = new Map();   /* asset id -> Blob picked this visit, so Claude can read it without fetching */
 let LOADED = false;
 
@@ -724,7 +724,7 @@ function portsHtml(){
       + '<div class="f">' + lab(i,'count','Count') + '<input id="pt' + i + 'count" data-port="' + i + '" data-k="count" inputmode="numeric" value="' + esc(x.count || 1) + '"' + dis + '></div>'
       + '<div class="f">' + lab(i,'side','Side') + sel(SIDES, x.side, 'id="pt' + i + 'side" data-port="' + i + '" data-k="side"') + '</div>'
       + '<div class="f pnote">' + lab(i,'note','Note') + '<input id="pt' + i + 'note" data-port="' + i + '" data-k="note" value="' + esc(x.note) + '"' + dis + '></div>'
-      + (CANWRITE ? '<div class="pbtn"><button class="btn small quiet" type="button" data-act="markport" data-i="' + i + '">' + (x.pos ? 'Marked ✓' : 'Mark on photo') + '</button><button class="btn small quiet" type="button" data-act="dupport" data-i="' + i + '">Copy</button><button class="btn small quiet" type="button" data-act="delport" data-i="' + i + '" aria-label="Delete port ' + (i + 1) + '">Delete</button></div>' : '')
+      + (CANWRITE ? '<div class="pbtn"><button class="btn small quiet" type="button" data-act="markport" data-i="' + i + '">' + markLabel(x, i) + '</button><button class="btn small quiet" type="button" data-act="dupport" data-i="' + i + '">Copy</button><button class="btn small quiet" type="button" data-act="delport" data-i="' + i + '" aria-label="Delete port ' + (i + 1) + '">Delete</button></div>' : '')
       + '</div></div>';
   });
   if (!EDIT.ports.length) h += '<p class="empty" style="padding:8px 0">No ports yet.</p>';
@@ -745,6 +745,14 @@ function portFlag(x, i){
   if (x._missing) return '<div class="pflag"><span><b>Claude didn\'t find this port</b> on the product. Check it\'s really there.</span>' + btn('portkeep', 'Keep it') + btn('delport', 'Delete it') + '</div>';
   return '';
 }
+/* where a port's sockets are on the pictures: pos is one mark {side, on, x, y} for a single socket, or a list with one
+   mark per socket (named 3.1, 3.2, 3.3…) when the row has a count */
+function marksOf(x){ const n = Math.max(1, x.count || 1), a = Array.isArray(x.pos) ? x.pos : x.pos ? [x.pos] : []; return Array.from({length:n}, (_, k) => a[k] || null); }
+function setMarks(x, a){ const n = Math.max(1, x.count || 1); a = a.slice(0, n); x.pos = n === 1 ? (a[0] || null) : (a.some(Boolean) ? a.map(m => m || null) : null); }
+const markName = (i, k, x) => (i + 1) + ((x.count || 1) > 1 ? '.' + (k + 1) : '');
+function markLabel(x, i){ const m = marksOf(x), n = m.length, done = m.filter(Boolean).length;
+  if (i === MARKPORT) return 'Stop marking';
+  return n === 1 ? (done ? 'Marked ✓' : 'Mark on photo') : done === n ? 'Marked all ' + n + ' ✓' : done ? 'Marked ' + done + ' of ' + n : 'Mark all ' + n + ' on photo'; }
 /* the picture of each side to mark ports on: its port drawing if there is one, otherwise its photo */
 function sideImages(){ if (!EDIT) return [];
   return SIDES.map(sd => { const d = EDIT.files.drawings.find(x => x.side === sd && blobUrl(x)), ph = EDIT.files.photos.find(x => x.side === sd && blobUrl(x));
@@ -755,8 +763,10 @@ function drawMarks(){
   const sd = MARKSIDE && sides.find(x => x.side === MARKSIDE) ? MARKSIDE : sides[0].side; MARKSIDE = sd;
   const ph = sides.find(x => x.side === sd);
   st.innerHTML = '<img src="' + esc(blobUrl(ph.img)) + '" alt="' + esc(sd) + ' of the product, for marking ports" id="markimg"' + (ph.kind === 'drawing' ? ' class="drw"' : '') + '>'
-    + EDIT.ports.map((x,i) => x.pos && x.pos.side === sd ? '<span class="dot' + (i === MARKPORT ? ' act' : '') + '" style="left:' + (x.pos.x * 100) + '%;top:' + (x.pos.y * 100) + '%">' + (i + 1) + '</span>' : '').join('');
-  $('#markhint').textContent = MARKPORT != null ? 'Now tap where port ' + (MARKPORT + 1) + ' (' + (EDIT.ports[MARKPORT].label || EDIT.ports[MARKPORT].connector || 'port') + ') is on the ' + sd.toLowerCase() + ' ' + ph.kind + '.' : 'Numbers match the rows in the table above.';
+    + EDIT.ports.map((x,i) => marksOf(x).map((m,k) => m && m.side === sd ? '<span class="dot' + (i === MARKPORT ? ' act' : '') + '" style="left:' + (m.x * 100) + '%;top:' + (m.y * 100) + '%">' + markName(i, k, x) + '</span>' : '').join('')).join('');
+  const mp = MARKPORT != null && EDIT.ports[MARKPORT], n = mp ? marksOf(mp).length : 0;
+  $('#markhint').textContent = mp ? 'Now tap where ' + (n > 1 ? 'socket ' : 'port ') + markName(MARKPORT, MARKSUB, mp) + ' (' + (mp.label || mp.connector || 'port') + ') is on the ' + sd.toLowerCase() + ' ' + ph.kind + '.' + (n > 1 ? ' That\'s ' + (MARKSUB + 1) + ' of ' + n + ': it moves on to the next one by itself.' : '')
+    : 'Numbers match the rows above. A row with a count gets one mark per socket: 3.1, 3.2 and so on.';
 }
 function limitsHtml(){
   const dis = CANWRITE ? '' : ' disabled';
@@ -816,7 +826,7 @@ const ed = $('#editor');
 ed.addEventListener('input', e => {
   const el = e.target; if (!EDIT || !CANWRITE) return;
   if (el.dataset.p && el.dataset.t !== 'multi' && el.tagName !== 'SELECT') { set(EDIT, el.dataset.p, readInput(el)); unflag(el.dataset.p); touch(); if (el.dataset.p === 'maker' || el.dataset.p === 'model') renderHead(); return; }
-  if (el.dataset.port != null && el.tagName === 'INPUT') { const x = EDIT.ports[+el.dataset.port]; x[el.dataset.k] = el.dataset.k === 'count' ? (num(el.value) || 1) : el.value; const row = el.closest('.prow'); unflagPort(x); row.classList.remove('cl','ck','cg','cm'); const fl = row.querySelector('.pflag'); if (fl) fl.remove(); touch(); return; }
+  if (el.dataset.port != null && el.tagName === 'INPUT') { const x = EDIT.ports[+el.dataset.port]; x[el.dataset.k] = el.dataset.k === 'count' ? (num(el.value) || 1) : el.value; if (el.dataset.k === 'count') { setMarks(x, marksOf(x)); if (MARKPORT === +el.dataset.port) MARKPORT = null; drawMarks(); } const row = el.closest('.prow'); unflagPort(x); row.classList.remove('cl','ck','cg','cm'); const fl = row.querySelector('.pflag'); if (fl) fl.remove(); touch(); return; }
   if (el.dataset.lim != null && el.tagName === 'INPUT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.dataset.k === 'max' ? num(el.value) : el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
 });
 ed.addEventListener('change', async e => {
@@ -849,8 +859,11 @@ ed.addEventListener('change', async e => {
 ed.addEventListener('click', async e => {
   const img = e.target.closest('#markimg');
   if (img && MARKPORT != null && EDIT.ports[MARKPORT]) { const r = img.getBoundingClientRect();
-    EDIT.ports[MARKPORT].pos = {side:MARKSIDE, on:(sideImages().find(x => x.side === MARKSIDE) || {}).kind || 'photo', x:Math.round(1000 * (e.clientX - r.left) / r.width) / 1000, y:Math.round(1000 * (e.clientY - r.top) / r.height) / 1000};
-    EDIT.ports[MARKPORT].side = EDIT.ports[MARKPORT].side || MARKSIDE; MARKPORT = null; touch(); rerenderSection('ports'); return; }
+    const x = EDIT.ports[MARKPORT], m = marksOf(x);
+    m[MARKSUB] = {side:MARKSIDE, on:(sideImages().find(y => y.side === MARKSIDE) || {}).kind || 'photo', x:Math.round(1000 * (e.clientX - r.left) / r.width) / 1000, y:Math.round(1000 * (e.clientY - r.top) / r.height) / 1000};
+    setMarks(x, m); x.side = x.side || MARKSIDE;
+    if (MARKSUB + 1 < m.length) MARKSUB++; else MARKPORT = null;
+    touch(); rerenderSection('ports'); return; }
   const nb = e.target.closest('[data-na],[data-unna]');
   if (nb && EDIT && CANWRITE) { e.preventDefault(); const k = nb.dataset.na || nb.dataset.unna, sec = (SECTIONS.find(s => s.f && s.f.some(f => f.p === k)) || {id:'coverage'}).id;
     if (nb.dataset.na) { unflag(k); if (!EDIT.na.includes(k)) EDIT.na.push(k); } else EDIT.na = EDIT.na.filter(x => x !== k);
@@ -869,7 +882,9 @@ ed.addEventListener('click', async e => {
   if (a === 'unsig') { const x = EDIT.ports[i]; x.signals.splice(+b.dataset.j,1); unflagPort(x); touch(); rerenderSection('ports'); return; }
   if (a === 'markport') { const im = sideImages();
     if (!im.length) { info('First add a photo or port drawing of the side this port is on, under Files. Then press Mark and tap where the port is on the picture.', 'Nothing to mark on yet'); return; }
-    MARKPORT = i; const ps = EDIT.ports[i].side; if (ps && im.some(x => x.side === ps)) MARKSIDE = ps; else if (!im.some(x => x.side === MARKSIDE)) MARKSIDE = im[0].side;
+    if (MARKPORT === i) { MARKPORT = null; rerenderSection('ports'); return; }
+    const mk = marksOf(EDIT.ports[i]), free = mk.findIndex(m => !m);
+    MARKPORT = i; MARKSUB = free < 0 ? 0 : free; const ps = EDIT.ports[i].side; if (ps && im.some(x => x.side === ps)) MARKSIDE = ps; else if (!im.some(x => x.side === MARKSIDE)) MARKSIDE = im[0].side;
     rerenderSection('ports'); const st = $('#stage'); if (st) st.scrollIntoView({block:'nearest'}); return; }
   if (a === 'drawprompt') { drawPrompt(b.dataset.side); return; }
   if (a === 'undrawing') { EDIT.files.drawings = EDIT.files.drawings.filter(x => x.side !== b.dataset.side); touch(); rerenderSection('files'); rerenderSection('ports'); return; }
@@ -1184,7 +1199,7 @@ function onePort(a, n, out){
   /* a port Claude changed before and nobody has checked: keep what it first was */
   if (a._was) Object.keys(a._was).forEach(k => { if (sameVal(k, a._was[k], n[k])) delete was[k]; else was[k] = clone(a._was[k]); });
   if (a.note) n.note = a.note;
-  if (a.pos) n.pos = clone(a.pos);
+  if (a.pos) { n.pos = clone(a.pos); setMarks(n, marksOf(n)); }
   if (Object.keys(was).length) { n._changed = true; n._was = was; out.changed++; return n; }
   if (filled) { out.filled++; return n; }
   const keep = clone(a); delete keep._missing; return keep;
@@ -1307,7 +1322,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }

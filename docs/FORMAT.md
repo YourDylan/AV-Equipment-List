@@ -80,7 +80,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `purpose` | One word from `purposes` |
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
-| `pos` | Where it is on that side's picture: `{side, on, x, y}`. `on` is `drawing` or `photo`, whichever it was marked on; `x` and `y` are fractions of that picture's width and height |
+| `pos` | Where it is on that side's picture: `{side, on, x, y}`. `on` is `drawing` or `photo`, whichever it was marked on; `x` and `y` are fractions of that picture's width and height. A row with a `count` above 1 has a list instead, one mark per socket in order (shown as 3.1, 3.2…), with `null` for one not marked yet |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
 | `_known` | `true` if Claude added it from what it already knows (see `claudeKnown`) |
