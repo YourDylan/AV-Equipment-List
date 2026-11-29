@@ -412,6 +412,23 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
       && mp.lookup.doneAt && mp.lookup.by === 'u1' && mp.lookup.note === 'Speed not stated' && mp.link === 'https://example.com/bar' && mp.updatedBy === 'claude',
       'tools/merge-answer.js fills a product from a chat look-up exactly like the page, and marks the look-up done'); }
 
+  // dark mode: text stays readable
+  { const dctx = await browser.newContext({ viewport: { width: 1300, height: 900 }, colorScheme: 'dark' });
+    await dctx.addInitScript(() => { localStorage.setItem('avel.v1', JSON.stringify({ products: {
+      'x-checked': { id: 'x-checked', maker: 'A', model: 'Checked', role: 'Microphone', checked: { by: null, at: '2026-11-29T08:00:00Z' } },
+      'x-flag': { id: 'x-flag', maker: 'B', model: 'Flagged', role: 'Video bar', claude: ['size.w'], size: { w: 890 }, coverage: { camHFov: 113, camVFov: 97 }, est: { 'coverage.camVFov': 'Worked out' },
+        lookup: { by: 'claude', at: '2026-11-29T08:00:00Z', doneAt: '2026-11-29T08:05:00Z', note: 'n', source: 'https://example.com/a' } } } })); });
+    const d = await dctx.newPage(); d.on('pageerror', e => errs.push('dark: ' + e.message)); await d.goto(url + '#p-x-flag'); await d.waitForTimeout(600);
+    await d.evaluate(() => { const t = document.createElement('div'); t.className = 'toast bad'; t.innerHTML = '<span id="badtoast">Claude stopped</span>'; document.getElementById('toasts').appendChild(t); });
+    const cr = await d.evaluate(() => {
+      const rgb = c => (c.match(/[\d.]+/g) || []).map(Number), lum = c => { const v = rgb(c).slice(0, 3).map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
+      const bg = el => { for (let e = el; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (rgb(b).length && (rgb(b)[3] === undefined || rgb(b)[3] > 0.5)) return b; } return getComputedStyle(document.body).backgroundColor; };
+      const ratio = el => { if (!el) return 0; const a = lum(getComputedStyle(el).color), b = lum(bg(el)); return Math.round(100 * (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) / 100; };
+      return { checked: ratio(document.querySelector('#rows tr[data-id="x-checked"] .pill')), flagged: ratio(document.querySelector('#rows tr[data-id="x-flag"] .pill')), toast: ratio(document.getElementById('badtoast')),
+        note: ratio(document.querySelector('.flagnote')), label: ratio(document.querySelector('[data-wrap="size.w"] label')), est: ratio(document.querySelector('.estnote')), link: ratio(document.querySelector('#lookline a')), dark: getComputedStyle(document.body).backgroundColor }; });
+    ok(Object.entries(cr).filter(([k]) => k !== 'dark').every(([, v]) => v >= 4.5) && /\b13\b/.test(cr.dark), 'in dark mode the status pills, warnings, labels, estimate notes and links are all easy to read (' + JSON.stringify(cr) + ')');
+    await dctx.close(); }
+
   ok(errs.length === 0, 'no page errors: ' + errs.join(' | '));
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');
   await browser.close(); server.close(); process.exit(fails ? 1 : 0);
