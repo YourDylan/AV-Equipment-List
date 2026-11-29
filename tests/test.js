@@ -167,6 +167,27 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('[data-act="delete"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(300);
   await p.click('#rows tr[data-id="cisco-room-bar-pro"]'); await p.waitForTimeout(200);
 
+  // the role decides what a product has: a bracket has no ports or power
+  const br = await p.evaluate(() => { const A = window.__avel, b = A.norm({ maker: 'Atdec', model: 'Test arm', role: 'Bracket or mount' });
+    const pr = A.prompt(b, '', []);
+    const n = A.merge(b, { fromSources: { size: { w: 500 }, power: { source: 'Mains' }, ports: [{ label: 'HDMI', connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'In', purpose: 'Content in' }],
+      limits: [{ what: 'Screen weight', max: 45, unit: 'kg', via: '' }] } });
+    const both = A.norm({ maker: 'X', model: 'Y', role: 'Bracket or mount', alsoRoles: ['Screen'] }), cable = A.norm({ maker: 'X', model: 'C', role: 'Cable or adapter' });
+    return { pr, b, n, st: A.status(A.norm({ maker: 'A', model: 'B', role: 'Bracket or mount' })), flaggedHidden: A.status(A.norm({ maker: 'A', model: 'B', role: 'Bracket or mount', claude: ['power.source'] })),
+      both: A.partsOf(both).ports, cableNeeds: A.needs(cable), tvNeeds: A.needs(A.norm({ maker: 'X', model: 'T', role: 'Screen' })) }; });
+  ok(/has no ports and no power: leave those out/.test(br.pr) && /as limits/.test(br.pr), 'Claude is told a bracket has no ports or power, and to give what it holds as limits');
+  ok(br.b.size.w === 500 && !br.b.ports.length && !br.b.power.source && br.b.limits.length === 1 && br.b.claude.includes('size.w') && !br.b.claude.some(k => /^power/.test(k)), 'for a bracket, Claude\'s ports and power are left out, and its size and limits go in');
+  ok(!br.cableNeeds.includes('power.source') && br.tvNeeds.includes('power.source'), 'power is optional for a cable or adapter, and still needed for a screen');
+  ok(br.st !== 'Needs ports' && br.flaggedHidden !== 'Needs checking' && br.both === 'need', 'a bracket never "needs ports", a hidden yellow flag doesn\'t hold it up, and a bracket that is also a screen still needs ports');
+  await p.click('#addbtn'); await p.fill('#amaker', 'Atdec'); await p.fill('#amodel', 'Bracket Test'); await p.click('#addform button[type=submit]'); await p.waitForTimeout(300);
+  await p.selectOption('[data-p="role"]', 'Bracket or mount'); await p.waitForTimeout(200);
+  const bp = await p.evaluate(() => ({ ports: !!document.getElementById('s_ports'), power: !!document.getElementById('s_power'), cover: !!document.getElementById('s_coverage'), limits: !!document.getElementById('s_limits'), size: !!document.getElementById('s_size'), note: (document.querySelector('.rolenote') || {}).textContent || '' }));
+  ok(!bp.ports && !bp.power && !bp.cover && bp.limits && bp.size && /Ports and Power aren.t shown, because a bracket or mount doesn.t have them/.test(bp.note), 'a bracket\'s page has no Ports, Power or Coverage, and says why (' + bp.note + ')');
+  await p.selectOption('[data-p="role"]', 'Cable or adapter'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => !!document.getElementById('s_ports') && !!document.getElementById('s_power') && !document.querySelector('.rolenote')), 'a cable or adapter shows its ports (its ends) and power');
+  await p.click('[data-act="delete"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(300);
+  await p.click('#rows tr[data-id="cisco-room-bar-pro"]'); await p.waitForTimeout(200);
+
   // Mark with nothing to mark on says what to do
   await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => document.getElementById('infodlg').open && /photo or port drawing/.test(document.getElementById('infotext').textContent)), 'Mark with no photo or drawing explains what to add first');
