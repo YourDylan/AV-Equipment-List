@@ -36,7 +36,11 @@ When asked to save the list:
 3. Read `settings/words`. If it exists, write it to `data/words.json`.
 4. Commit on a branch ("Save the equipment list: N products, M checked") and open a pull request, or as the owner asks.
 
-Photos and data sheets stay in the page: their `asset` ids only open there.
+Port views and data sheets stay in the page: their `asset` ids only open there.
+
+## Pictures
+
+Products only have port views (see FORMAT.md): never add a maker's photo, logo or marketing image to a product.
 
 ## Filling in products
 

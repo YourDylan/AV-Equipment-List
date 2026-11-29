@@ -122,7 +122,7 @@ def blank():
             'clearance': '', 'power': {'source': '', 'poeClass': '', 'wattsTyp': None, 'wattsMax': None, 'plug': '', 'brick': '', 'leadM': None},
             'ports': [], 'limits': [], 'coverage': {}, 'system': '', 'platforms': [], 'lockins': '', 'worksNote': '',
             'commercial': {'priceAud': None, 'priceDate': '', 'supplier': '', 'warrantyYears': None, 'availableAu': ''},
-            'files': {'datasheet': None, 'manual': None, 'photos': [], 'cad': []}, 'notes': '', 'claude': [], 'checked': None,
+            'files': {'datasheet': None, 'manual': None, 'views': [], 'cad': []}, 'notes': '', 'claude': [], 'checked': None,
             'createdBy': None, 'createdAt': now, 'updatedBy': None, 'updatedAt': now}
 
 
