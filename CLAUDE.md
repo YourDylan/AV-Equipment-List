@@ -28,7 +28,8 @@ at a time.
 When asked to save the list:
 
 1. Read every document in `products` with `db_list` (slug above), page by page.
-2. Write each one to `data/products/<id>.json` (two-space JSON), and delete files for products that are gone.
+2. Write each one to `data/products/<id>.json` (two-space JSON), and delete files for products that are gone. Rename
+   any old words on the way, using `RENAMED` in `app/index.html` (the page does the same when it reads them).
 3. Read `settings/words`. If it exists, write it to `data/words.json`.
 4. Commit on a branch ("Save the equipment list: N products, M checked") and open a pull request, or as the owner asks.
 
