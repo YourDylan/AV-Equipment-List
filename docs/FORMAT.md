@@ -58,11 +58,12 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `lockins` | Maker lock-ins, in words |
 | `worksNote` | Anything else about what it works with |
 | `commercial` | `priceAud` (ex GST), `priceDate`, `supplier`, `warrantyYears`, `availableAu` (`Yes`, `No`, `Not sure`). Claude only fills a price from a seller's page it was given or found (an online look-up), never from memory |
-| `files` | `datasheet` and `manual`: `{name, asset}` for an upload or `{name, url}` for a link. `photos`: `[{side, name, asset}]`, real photos. `drawings`: `[{side, name, asset}]`, port drawings (below). `cad`: a list like `datasheet`. An `asset` id only opens inside the page, at `/_blob/<id>`. |
+| `files` | `datasheet` and `manual`: `{name, asset}` for an upload or `{name, url}` for a link. `photos`: `[{side, colour, name, asset}]`, real photos; `colour` is one of the product's `colours`, or left out when it has none (a photo with no colour counts as the first colour's). `drawings`: `[{side, name, asset}]`, port drawings (below). `cad`: a list like `datasheet`. An `asset` id only opens inside the page, at `/_blob/<id>`. |
 | `notes` | Free text |
 | `claude` | Paths of fields filled by Claude (or brought across from the old builder) that nobody has checked yet, e.g. `size.w` |
 | `claudeKnown` | The ones of those that Claude filled from what it already knows about the product, not from a file in the page. Shown with a dashed outline: check them against the maker's website |
 | `specs` | The role's own specs (`ROLE_SPECS` in `app/index.html`): a splitter's or switcher's `inputs`, `outputs`, `maxRes` (`1080p60`, `4K30`, `4K60 4:2:0`, `4K60 4:4:4`, `8K60`), `hdcp`, `hdr`, `bandwidth` (Gbps), `edid`, `scaling`, `audioOut`, `cascade` or `autoSwitch`; an extender's `maxDistM`, `cable`, `hdbt`, `maxRes`, `hdcp`, `hdr`, `bandwidth`, `poh`, `usbOver`, `irOver`, `rs232Over`. Yes/no ones are `Yes` or `No` |
+| `colours` | Colour options it's sold in, each with its own part number: `[{name, part}]`, e.g. `[{"name": "Carbon", "part": "CS-BARPRO-K9"}]`. Empty if it comes in one colour. Each colour has its own photo of each side; the port drawing and marks are shared |
 | `est` | Figures that are estimates, not published: `{path: how it was worked out}`, e.g. `{"coverage.camVFov": "Worked out from the 113° horizontal view, for a 4:3 sensor"}`. Shown with a dashed box and the reason. Typing over one makes it a real figure |
 | `na` | Paths of figures the maker doesn't publish, or that don't apply (`coverage.spkSpl`, `rackU`). Shown as N/A, and counted as done |
 | `checked` | `{by, at}` once someone has checked the product, or `null` |

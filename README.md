@@ -33,6 +33,8 @@ it's shared with sees the same list:
   web from inside the page, so it starts a Claude task that can. It finds the maker's data sheet and guides,
   certifications and an Australian price, and fills the product in the same way, in a few minutes. Only the Claude
   account that set up that task can start it; anyone else gets the page's own fill.
+- **Colour options** (e.g. Carbon or First Light) stay on one product, each with its part number and its own photo of
+  each side. Files shows Front and Back; the other sides are a press away.
 - **Add product** asks what it is (the role), so the page opens with the right sections. Splitters, switchers and
   extenders have their own specs (outputs, max resolution, HDCP, HDR, EDID, distance and so on).
 - **Drawing prompt** gives the words to turn a photo of each side into a port drawing with ChatGPT or Gemini.

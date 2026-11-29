@@ -324,6 +324,29 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(await p.evaluate(() => { const x = window.__avel.EDIT.ports[0]; return x.pos && !Array.isArray(x.pos) && Math.abs(x.pos.x - 0.25) < 0.02; }), 'dropping the count to 1 keeps the first mark');
   await p.fill('[data-port="0"][data-k="count"]', '2'); await p.waitForTimeout(100);
 
+  // colour options: each colour has its own photo of each side
+  ok(await p.evaluate(() => { const sides = [...document.querySelectorAll('#s_files .ph b')].map(b => b.textContent); return sides.join() === 'Front,Back' && !!document.querySelector('[data-act="allsides"]'); }), 'Files shows Front and Back, with a button for the other sides');
+  await p.click('[data-act="allsides"]'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => document.querySelectorAll('#s_files .ph').length === 6), 'and the button shows all six');
+  await p.click('[data-act="allsides"]'); await p.waitForTimeout(100);
+  await p.click('[data-act="addcolour"]'); await p.waitForTimeout(100); await p.fill('[data-col="0"][data-k="name"]', 'Carbon'); await p.fill('[data-col="0"][data-k="part"]', 'CS-BARPRO-K9');
+  await p.click('[data-act="addcolour"]'); await p.waitForTimeout(100); await p.fill('[data-col="1"][data-k="name"]', 'First Light'); await p.click('#s_identity h3'); await p.waitForTimeout(150);
+  const co = await p.evaluate(() => ({ c: window.__avel.EDIT.colours, slots: [...document.querySelectorAll('#s_files input[data-photo="Front"]')].map(x => x.dataset.colour), back: document.querySelectorAll('#s_files [data-side="Back"][data-act="unphoto"]').length }));
+  ok(co.c.length === 2 && co.c[0].name === 'Carbon' && co.c[0].part === 'CS-BARPRO-K9' && co.slots.join() === 'Carbon,First Light', 'colour options are added on the product page, each with its part number, and the Front gets a photo slot for each');
+  ok(co.back === 1 && await p.evaluate(() => /Photo \(Carbon\)/.test(document.querySelector('#s_files .ph:nth-child(2)').textContent)), 'the back photo taken before is now the first colour\'s');
+  await p.setInputFiles('input[data-photo="Front"][data-colour="First Light"]', { name: 'front-white.png', mimeType: 'image/png', buffer: png });
+  await p.waitForFunction(() => window.__avel.EDIT.files.photos.some(x => x.side === 'Front'), null, { timeout: 15000 }).catch(() => {});
+  ok(await p.evaluate(() => { const f = window.__avel.EDIT.files.photos.filter(x => x.side === 'Front'); return f.length === 1 && f[0].colour === 'First Light' && !!document.querySelector('#s_files [data-act="unphoto"][data-side="Front"][data-colour="First Light"]'); }), 'a front photo goes to its own colour');
+  await p.fill('[data-col="1"][data-k="name"]', 'White'); await p.click('#s_identity h3'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => window.__avel.EDIT.files.photos.some(x => x.side === 'Front' && x.colour === 'White')), 'renaming a colour takes its photos with it');
+  const mc = await p.evaluate(() => { const A = window.__avel, x = A.norm({ maker: 'Cisco', model: 'Desk', colours: [{ name: 'Carbon', part: '' }] }); A.merge(x, { fromSources: { colours: [{ name: 'carbon', part: 'A' }, { name: 'First Light', part: 'B' }] } }); return x; });
+  ok(mc.colours.length === 2 && mc.colours[1].name === 'First Light' && mc.colours[1].part === 'B' && mc.claude.includes('colours'), 'Claude adds colour options it finds, without doubling one already there');
+  await p.click('[data-act="delcolour"][data-i="1"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => window.__avel.EDIT.colours.length === 1 && !window.__avel.EDIT.files.photos.some(x => x.colour === 'White')), 'removing a colour (after asking) removes its photos');
+  await p.click('[data-act="delcolour"][data-i="0"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(150);
+  await p.setInputFiles('input[data-photo="Back"]', { name: 'back.png', mimeType: 'image/png', buffer: png });
+  await p.waitForFunction(() => window.__avel.EDIT.files.photos.some(x => x.side === 'Back') && !!document.getElementById('markimg'), null, { timeout: 15000 }).catch(() => {});
+
   // a prompt for ChatGPT or Gemini to turn the photo into a port drawing
   await p.click('[data-act="drawprompt"][data-side="Back"]'); await p.waitForTimeout(150);
   const dp = await p.evaluate(() => ({ open: document.getElementById('drawdlg').open, t: document.getElementById('drawtext').value, photo: getComputedStyle(document.getElementById('drawphoto')).display !== 'none' }));
