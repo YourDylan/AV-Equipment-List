@@ -535,13 +535,16 @@ function renderHead(){
     + '<button class="btn quiet" type="button" data-act="close">Close</button></div>';
   renderLook();
 }
-/* the look-up line: Claude on this page can't search the web, so a chat with Claude does it */
+/* the look-up queue: one small document per product waiting, so the hourly look-up task can check it cheaply */
+async function queueLookup(id, on, db){ db = db || DB; if (!db) return;
+  const d = db.collection('lookups').doc(id); if (on) await d.set({by:ME, at:today()}); else await d.delete(); }
+/* the look-up line: Claude on this page can't search the web, so Claude in a scheduled task or a chat does it */
 function renderLook(){
   const e = $('#lookline'); if (!e || !EDIT) return; const l = EDIT.lookup;
   if (!l) { e.innerHTML = ''; return; }
   const d = t => new Date(t).toLocaleDateString('en-AU');
   e.innerHTML = lookWaiting(EDIT)
-    ? '<p class="lookline"><b>Waiting for an online look-up</b> (asked by ' + esc(who(l.by)) + ' on ' + d(l.at) + '). Claude on this page can\'t search the web, so Claude in a chat does these: open a chat with Claude and say <b>"Do the online look-ups in the AV Equipment List"</b>. It finds the maker\'s data sheet, fills in the ports and anything empty, and flags what it changed. Press <b>Look-up asked ✓</b> to cancel.</p>'
+    ? '<p class="lookline"><b>Waiting for an online look-up</b> (asked by ' + esc(who(l.by)) + ' on ' + d(l.at) + '). Claude on this page can\'t search the web, so a scheduled Claude task does these, about every hour through the day. It finds the maker\'s data sheet, fills in the ports and anything empty, and flags what it changed. To have it done now, open a chat with Claude and say <b>"Do the online look-ups in the AV Equipment List"</b>. Press <b>Look-up asked ✓</b> to cancel.</p>'
     : '<p class="lookline"><b>Looked up online</b> by Claude in a chat on ' + d(l.doneAt) + '.' + (l.note ? ' ' + esc(l.note) : '') + (l.source && /^https:\/\//.test(l.source) ? ' <a href="' + esc(l.source) + '" target="_blank" rel="noopener">Where it came from</a>' : '') + '</p>';
 }
 function filesHtml(){
@@ -719,7 +722,8 @@ ed.addEventListener('click', async e => {
   if (a === 'undrawing') { EDIT.files.drawings = EDIT.files.drawings.filter(x => x.side !== b.dataset.side); touch(); rerenderSection('files'); rerenderSection('ports'); return; }
   if (a === 'portkeep') { unflagPort(EDIT.ports[i]); touch(); renderEditorKeep(); return; }
   if (a === 'portundo') { const x = EDIT.ports[i]; Object.assign(x, clone(x._was || {})); unflagPort(x); touch(); renderEditorKeep(); return; }
-  if (a === 'lookup') { EDIT.lookup = lookWaiting(EDIT) ? null : {by:ME, at:today()}; touch(); flush(); renderHead(); return; }
+  if (a === 'lookup') { const on = !lookWaiting(EDIT); EDIT.lookup = on ? {by:ME, at:today()} : null; touch(); flush(); renderHead();
+    queueLookup(EDIT.id, on).catch(err => info('The look-up couldn\'t be added to the queue: ' + ((err && (err.message || err.code)) || 'unknown problem') + '. Try again, or ask Claude in a chat.')); return; }
   if (a === 'addlim') { EDIT.limits.push({what:'',max:null,unit:'devices',via:'',note:''}); touch(); rerenderSection('limits'); return; }
   if (a === 'dellim') { EDIT.limits.splice(i,1); touch(); rerenderSection('limits'); return; }
   if (a === 'unfile') { EDIT.files[b.dataset.k] = null; touch(); rerenderSection('files'); return; }
@@ -872,7 +876,7 @@ async function fillWithClaude(id){
     const portTxt = (n.changed ? ' It changed ' + pl(n.changed, 'port') + ' you had (orange: each says what it was, so you can put yours back).' : '')
       + (n.missing ? ' ' + (n.missing === 1 ? 'One port you had isn\'t' : n.missing + ' ports you had aren\'t') + ' in its list (red outline): keep or delete ' + (n.missing === 1 ? 'it' : 'them') + '.' : '')
       + (r && (n.ports || n.changed || n.filled || n.missing) && base.ports.some(x => x.pos) ? ' Ports you\'d marked on a picture keep their marks.' : '');
-    const webTxt = j.knowOnly || !base.ports.length ? ' Claude here can\'t search the web: press <b>Ask for an online look-up</b> and Claude in a chat will check the maker\'s website.' : '';
+    const webTxt = j.knowOnly || !base.ports.length ? ' Claude here can\'t search the web: press <b>Ask for an online look-up</b> and Claude will check the maker\'s website within about an hour.' : '';
     if (n.total) {
       if (here) { touch(); flush(); renderEditor(); }
       else { base.updatedAt = today(); base.updatedBy = ME; P[id] = base; renderAll(); try { await putProduct(clone(base)); } catch (e) {} }
@@ -1129,7 +1133,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, norm, status, score, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, queueLookup, norm, status, score, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }

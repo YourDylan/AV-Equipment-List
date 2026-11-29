@@ -150,6 +150,10 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('[data-act="lookup"]'); await p.waitForTimeout(150);
   const lk = await p.evaluate(() => ({ l: window.__avel.EDIT.lookup, line: document.getElementById('lookline').textContent, btn: document.querySelector('[data-act="lookup"]').textContent, pill: /Look-up/.test(document.querySelector('#rows tr[data-id="shure-mxa920"]').textContent) }));
   ok(lk.l && lk.l.at && /Waiting for an online look-up/.test(lk.line) && /Do the online look-ups in the AV Equipment List/.test(lk.line) && lk.btn === 'Look-up asked ✓' && lk.pill, 'Ask for an online look-up records it, says what to say in a chat, and marks it in the list');
+  const q = await p.evaluate(async () => { const log = [], db = { collection: c => ({ doc: id => ({ set: async v => log.push(['set', c + '/' + id, v]), delete: async () => log.push(['delete', c + '/' + id]) }) }) };
+    await window.__avel.queueLookup('shure-mxa920', true, db); await window.__avel.queueLookup('shure-mxa920', false, db); return log; });
+  ok(q.length === 2 && q[0][0] === 'set' && q[0][1] === 'lookups/shure-mxa920' && q[0][2].at && q[1][0] === 'delete', 'asking puts a small note in the look-up queue (lookups/<id>) for the hourly task, and cancelling takes it out');
+  ok(/about every hour/.test(lk.line), 'the page says the look-up happens about every hour, or now from a chat');
   await p.selectOption('#fstatus', 'lookup'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => document.querySelectorAll('#rows tr').length === 1 && !!document.querySelector('#rows tr[data-id="shure-mxa920"]')), 'the list can show only the products waiting for a look-up');
   await p.selectOption('#fstatus', ''); await p.click('[data-act="lookup"]'); await p.waitForTimeout(150);
