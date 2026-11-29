@@ -48,7 +48,12 @@ When asked to fill in products from data sheets, or to **do the online look-ups*
 3. Write what you found as an answer in the page's own shape (see `prompt()` in `app/index.html`), using the exact
    words from the word lists (if none fits, `Other`, with why in a note):
    `{"fromSources": {...what the maker's own sheet or page says...}, "fromKnowledge": {...anything from elsewhere...}}`.
-   List **every** socket in `ports`, as the page asks: your list replaces the product's ports.
+   List **every** socket in `ports`, as the page asks: your list replaces the product's ports. Also:
+   - **Coverage**: look in the maker's design or room guides too (mic pickup range, camera reach, speaker coverage).
+   - **Certified for**: check Zoom's, Microsoft's and Google's own certified-device lists. Any you find are added to
+     the ones already there.
+   - **Price**: an Australian seller's current price for that exact part number, ex GST, in `fromKnowledge` with
+     `priceDate` (month and year) and `supplier`. Prefer the maker's Australian distributor, then a big seller.
 4. Run `node tools/merge-answer.js product.json answer.json --source <url> [--datasheet <pdf url>] --note "<what
    couldn't be found>"` with the product as `db_get` gave it. It uses the page's own code, so it works the same as Fill
    with Claude: empty fields are filled and flagged, Claude's ports replace the old ones but keep their marks on the

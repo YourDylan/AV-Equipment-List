@@ -125,6 +125,13 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(mt.ports[1].label === 'Ethernet' && mt.ports[1].pos && mt.ports[1]._was.label === 'LAN' && !mt.ports[0].pos, 'of two RJ45s, your "LAN" is matched to Claude\'s Ethernet, not the auxiliary one, and keeps its mark');
   ok(mt.ports[2].label === 'HDMI out' && mt.ports[mt.ports.length - 1].label === 'HDMI in' && mt.ports[mt.ports.length - 1]._missing, 'an HDMI out is never taken for your HDMI in');
   ok(mt.ports.filter(x => x.label === 'Ethernet').length === 1 && mt.ports.some(x => x.label === 'USB-C' && x._known), 'a port Claude knows of that the data sheet doesn\'t show is added, without doubling one it does');
+  // prices and certifications
+  const pc = await p.evaluate(() => { const A = window.__avel, x = A.norm({ maker: 'Neat', model: 'Bar Pro', platforms: ['Zoom Rooms', 'Microsoft Teams Rooms'], commercial: { warrantyYears: 2 } });
+    A.merge(x, { fromSources: { platforms: ['Zoom Rooms', 'Google Meet'] }, fromKnowledge: { commercial: { priceAud: '7,983.99', priceDate: 'Nov 2026', supplier: 'PB Tech', warrantyYears: 1 } } });
+    return { x, pr: A.prompt(x, '', []) }; });
+  ok(pc.x.platforms.join() === 'Zoom Rooms,Microsoft Teams Rooms,Google Meet' && pc.x.claude.includes('platforms'), 'a certification Claude finds is added to the ones already there, and flagged');
+  ok(pc.x.commercial.priceAud === 7983.99 && pc.x.commercial.supplier === 'PB Tech' && pc.x.commercial.priceDate === 'Nov 2026' && pc.x.claudeKnown.includes('commercial.priceAud') && pc.x.commercial.warrantyYears === 2, 'a price from a seller goes in with its supplier and date (dashed), and a warranty you typed stays');
+  ok(/Never give a price from what you already know/.test(pc.pr), 'Claude is told never to give a price from memory');
   // one row per socket (so each can be marked) against Claude's "HDMI out ×3"
   const sp = await p.evaluate(() => { const A = window.__avel, h = (n, x) => ({ label: 'HDMI Out ' + n, connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'Out', purpose: 'Screen out', count: 1, side: 'Back', pos: { side: 'Back', on: 'drawing', x, y: 0.34 } });
     const a = A.norm({ maker: 'T', model: 'Bar', ports: [h(1, 0.44), h(2, 0.35), h(3, 0.25),

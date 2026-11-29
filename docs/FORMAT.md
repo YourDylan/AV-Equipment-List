@@ -57,7 +57,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `platforms` | Words from `platforms` (Teams Rooms, Zoom Rooms…) |
 | `lockins` | Maker lock-ins, in words |
 | `worksNote` | Anything else about what it works with |
-| `commercial` | `priceAud` (ex GST), `priceDate`, `supplier`, `warrantyYears`, `availableAu` (`Yes`, `No`, `Not sure`) |
+| `commercial` | `priceAud` (ex GST), `priceDate`, `supplier`, `warrantyYears`, `availableAu` (`Yes`, `No`, `Not sure`). Claude only fills a price from a seller's page it was given or found (an online look-up), never from memory |
 | `files` | `datasheet` and `manual`: `{name, asset}` for an upload or `{name, url}` for a link. `photos`: `[{side, name, asset}]`, real photos. `drawings`: `[{side, name, asset}]`, port drawings (below). `cad`: a list like `datasheet`. An `asset` id only opens inside the page, at `/_blob/<id>`. |
 | `notes` | Free text |
 | `claude` | Paths of fields filled by Claude (or brought across from the old builder) that nobody has checked yet, e.g. `size.w` |
