@@ -109,8 +109,23 @@ The page works out a status for each product. It isn't stored.
 - **Needs checking**: something filled by Claude (or brought across) hasn't been checked
 - **Checked**: someone pressed Mark as checked, and nothing is waiting
 - **Complete**: every key fact is there, but nobody has checked it
-- **Needs ports**: most facts are there, but no ports yet
+- **Needs ports**: most facts are there, but no ports yet (only for roles that have ports)
 - **Draft**: anything else
 
 "Done %" counts the key facts: maker, model, role, system, the four sizes, power source (and PoE class for PoE gear),
 the data sheet, price, warranty, the first coverage figure for each coverage group, and ports with all four descriptions.
+
+## What each role has
+
+The role decides which parts a product has (`ROLE_PARTS` in `app/index.html`):
+
+| Role | Ports | Power |
+| --- | --- | --- |
+| Bracket or mount | none | none |
+| Patch panel | yes | none |
+| Cable or adapter | yes (its ends) | optional |
+| Everything else | yes | yes |
+
+A part a role doesn't have is hidden on the page, left out of "Done %" and Needs ports, and Claude isn't asked for it.
+Coverage only shows for cameras, mics, speakers and screens. With several roles, the one that needs the most wins.
+A bracket's load and the screen sizes it takes go in its limits.

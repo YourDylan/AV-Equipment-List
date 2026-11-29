@@ -111,6 +111,7 @@ section.sec h3{margin-bottom:12px}
 .prow.cl{background:var(--cl)}.prow.cg,.prow.cg input,.prow.cg select{background:var(--cg)!important}.prow.cm{outline:2px solid var(--bad);outline-offset:-2px}
 .pflag{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}.prow.cm .pflag b{color:var(--bad)}
 .pill.look{color:var(--ink);border-style:dashed;margin-left:4px}
+.rolenote{font-size:13px;color:var(--mute);margin:0 0 12px}
 .lookline{font-size:13px;margin:0 0 12px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px}
 .pnum{flex:none;width:26px;height:26px;border-radius:13px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:16px}
 .pg{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px 10px}
@@ -347,14 +348,25 @@ function norm(p){ const b = blank(); const o = Object.assign(b, clone(p));
 function rolesOf(p){ return [p.role].concat(p.alsoRoles || []).filter(Boolean); }
 function coverGroups(p){ const r = rolesOf(p); if (!r.length) return Object.keys(COVER);
   const g = new Set(); r.forEach(x => (ROLE_COVER[x] || []).forEach(y => g.add(y))); return [...g]; }
-function flagged(p){ return (p.claude && p.claude.length) || p.ports.some(x => x._claude || x._changed || x._missing) || p.limits.some(x => x._claude); }
+/* what a product has, from its role(s): 'need' (shown and counted in % done), 'opt' (shown, not counted) or 'no' (hidden).
+   A bracket has no ports or power; a cable has ports (its ends) and maybe power; a patch panel has no power.
+   With several roles, the one that needs the most wins. With no role yet, everything shows. */
+const ROLE_PARTS = {'Bracket or mount':{ports:'no', power:'no'}, 'Cable or adapter':{power:'opt'}, 'Patch panel':{power:'no'}};
+const PART_RANK = {no:0, opt:1, need:2};
+function partsOf(p){ const r = rolesOf(p), out = {};
+  ['ports','power'].forEach(k => { out[k] = !r.length ? 'need' : r.map(x => (ROLE_PARTS[x] || {})[k] || 'need').reduce((a, b) => PART_RANK[b] > PART_RANK[a] ? b : a, 'no'); });
+  return out; }
+const PART_SECTION = {ports:'Ports', power:'Power'};
+/* Claude's flags on parts the role doesn't have don't count: nobody can see them to check */
+function flagged(p){ const pt = partsOf(p);
+  return (p.claude || []).some(k => !(pt.power === 'no' && /^power\./.test(k))) || (pt.ports !== 'no' && p.ports.some(x => x._claude || x._changed || x._missing)) || p.limits.some(x => x._claude); }
 const lookWaiting = p => !!(p.lookup && !p.lookup.doneAt);
 /* a port row someone has looked at: no longer Claude's */
 function unflagPort(x){ ['_claude','_known','_changed','_was','_missing'].forEach(k => delete x[k]); }
 /* how complete a product is: the facts the room design needs */
 function needs(p){
-  const r = ['maker','model','role','system','size.w','size.h','size.d','size.kg','power.source','files.datasheet','commercial.priceAud','commercial.warrantyYears'];
-  if (p.power && p.power.source === 'PoE') r.push('power.poeClass');
+  const r = ['maker','model','role','system','size.w','size.h','size.d','size.kg','files.datasheet','commercial.priceAud','commercial.warrantyYears'];
+  if (partsOf(p).power === 'need') { r.push('power.source'); if (p.power && p.power.source === 'PoE') r.push('power.poeClass'); }
   coverGroups(p).forEach(g => r.push('cover:' + g)); return r; }
 function has(p,k){
   if (k === 'cover:Camera') return !empty(get(p,'coverage.camHFov'));
@@ -362,13 +374,13 @@ function has(p,k){
   if (k === 'cover:Speaker') return !empty(get(p,'coverage.spkAngle')) || !empty(get(p,'coverage.spkAreaM2'));
   if (k === 'cover:Screen') return !empty(get(p,'coverage.screenIn'));
   return !empty(get(p,k)); }
-function portsOk(p){ return p.ports.length > 0 && p.ports.every(x => x.connector && x.signals && x.signals.length && x.direction && x.purpose); }
+function portsOk(p){ if (partsOf(p).ports !== 'need') return true; return p.ports.length > 0 && p.ports.every(x => x.connector && x.signals && x.signals.length && x.direction && x.purpose); }
 function score(p){ const n = needs(p); const got = n.filter(k => has(p,k)).length + (portsOk(p) ? 1 : 0); return Math.round(100 * got / (n.length + 1)); }
 function status(p){
   if (flagged(p)) return 'Needs checking';
   if (p.checked) return 'Checked';
   const s = score(p);
-  if (!p.ports.length) return s >= 40 ? 'Needs ports' : 'Draft';
+  if (!p.ports.length && partsOf(p).ports === 'need') return s >= 40 ? 'Needs ports' : 'Draft';
   return s === 100 ? 'Complete' : 'Draft'; }
 
 /* ---------------- state ---------------- */
@@ -511,8 +523,11 @@ function renderEditor(){
   if (flagged(EDIT)) h += '<p class="flagnote">Yellow fields and rows were filled by Claude. Check them against the data sheet, fix anything wrong, then press <b>Mark as checked</b>.' + (EDIT.claudeKnown.length || EDIT.ports.some(x => x._known) || EDIT.limits.some(x => x._known) ? ' A <b>dashed outline</b> means Claude filled it from what it already knows about the product, not from a file here: check those against the maker\'s website.' : '')
     + (EDIT.ports.some(x => x._changed) ? ' An <b>orange</b> port is one of yours that Claude changed: it says what it was, so you can put yours back.' : '')
     + (EDIT.ports.some(x => x._missing) ? ' A port with a <b>red outline</b> is one of yours that Claude didn\'t find on the product: keep it or delete it.' : '') + '</p>';
+  const pt = partsOf(EDIT), gone = Object.keys(PART_SECTION).filter(k => pt[k] === 'no');
+  if (gone.length && !simple) h += '<p class="hint rolenote">' + gone.map(k => PART_SECTION[k]).join(' and ') + (gone.length > 1 ? ' aren\'t' : ' isn\'t') + ' shown, because ' + (EDIT.alsoRoles.length ? 'none of its roles has ' + (gone.length > 1 ? 'them' : 'it') : 'a ' + esc(EDIT.role.toLowerCase()) + ' doesn\'t have ' + (gone.length > 1 ? 'them' : 'it')) + '. Change the role if that\'s wrong.</p>';
   SECTIONS.forEach(s => {
     if (simple && !s.simple) return;
+    if (pt[s.id] === 'no' || (s.id === 'coverage' && rolesOf(EDIT).length && !coverGroups(EDIT).length)) return;
     h += '<section class="sec" id="s_' + s.id + '"><h3>' + esc(s.t) + '</h3>';
     if (s.custom === 'files') h += filesHtml();
     else if (s.custom === 'ports') h += portsHtml();
@@ -911,6 +926,7 @@ function prompt(p, text, parts){
     Object.keys(WORDS).filter(k => k !== 'units').map(k => k + ': ' + WORDS[k].join(' | ')).join('\n'),
     'sides: ' + SIDES.join(' | '), 'power sources: ' + POWER.join(' | '), 'PoE classes: ' + POE.join(' | '), 'limit units: ' + WORDS.units.join(' | '),
     '',
+    (() => { const pt = partsOf(p), no = Object.keys(PART_SECTION).filter(k => pt[k] === 'no'); return no.length ? 'This product is a ' + rolesOf(p).join(' and ').toLowerCase() + ', which has no ' + no.map(k => PART_SECTION[k].toLowerCase()).join(' and no ') + ': leave ' + (no.length > 1 ? 'those' : 'that') + ' out.' + (rolesOf(p).includes('Bracket or mount') ? ' Give what it holds (screen sizes, VESA patterns, weight) as limits.' : '') : ''; })(),
     'What we have so far (keep it in mind; you may add to it):', JSON.stringify(now),
     '',
     parts.length ? 'The images are, in order: ' + parts.join('; ') + '.' : 'There are no images.',
@@ -934,8 +950,12 @@ const LISTS = ['partNumbers','alsoRoles','mounting','platforms'];
 function merge(p, r){
   const out = {fields:0, ports:0, filled:0, changed:0, missing:0, limits:0, known:0, total:0};
   const two = r && typeof r === 'object' && (r.fromSources || r.fromKnowledge);
-  const list = [];
-  (two ? [[r.fromSources, false], [r.fromKnowledge, true]] : [[r, false]]).forEach(([x, known]) => { if (!x || typeof x !== 'object') return;
+  const list = [], parts = two ? [[r.fromSources, false], [r.fromKnowledge, true]] : [[r, false]];
+  /* the role decides what it has: use ours, or the one Claude gives if we have none */
+  const role = p.role || (parts.map(([x]) => x && typeof x === 'object' && typeof x.role === 'string' ? x.role.trim() : '').find(Boolean) || '');
+  const pt = partsOf({role, alsoRoles:p.alsoRoles.length ? p.alsoRoles : (parts.map(([x]) => x && Array.isArray(x.alsoRoles) ? x.alsoRoles : null).find(Boolean) || [])});
+  parts.forEach(([x, known]) => { if (!x || typeof x !== 'object') return;
+    if (pt.power === 'no' || pt.ports === 'no') { x = Object.assign({}, x); if (pt.power === 'no') delete x.power; if (pt.ports === 'no') delete x.ports; }
     mergeOne(p, x, known, out);
     /* ports from what Claude knows only add to the ones the documents show */
     if (Array.isArray(x.ports)) x.ports.forEach(y => { const c = cleanPort(y, known ? {_claude:true, _known:true} : {_claude:true});
@@ -1133,7 +1153,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, queueLookup, norm, status, score, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, queueLookup, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
