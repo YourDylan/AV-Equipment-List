@@ -153,6 +153,24 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(await p.evaluate(() => window.__avel.EDIT.na.includes('power.wattsTyp') && /N\/A/.test(document.querySelector('[data-wrap="power.wattsTyp"]').textContent)), 'N/A works in the power section too');
   await p.click('[data-act="delete"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(300);
   await p.click('#rows tr[data-id="cisco-room-bar-pro"]'); await p.waitForTimeout(200);
+  // a splitter's own specs
+  const sx = await p.evaluate(() => { const A = window.__avel, x = A.norm({ maker: 'Lindy', model: '1x4', role: 'Splitter' });
+    const pr = A.prompt(x, '', []); A.merge(x, { fromSources: { specs: { outputs: '4', maxRes: '4K60 4:4:4', hdcp: '2.2', maxDistM: 100 } } });
+    return { x, pr, needs: A.needs(x), dsp: A.needs(A.norm({ maker: 'A', model: 'B', role: 'DSP' })) }; });
+  ok(/"specs": \{"inputs": number/.test(sx.pr) && /"maxRes": one of 1080p60\|4K30/.test(sx.pr) && /what matters about a splitter/.test(sx.pr), 'Claude is asked for a splitter\'s own specs, with the options to pick from');
+  ok(sx.x.specs.outputs === 4 && sx.x.specs.maxRes === '4K60 4:4:4' && sx.x.specs.hdcp === '2.2' && !('maxDistM' in sx.x.specs) && sx.x.claude.includes('specs.outputs'), 'they fill in, flagged, and an extender\'s spec (max distance) doesn\'t land on a splitter');
+  ok(sx.needs.includes('specs.outputs') && sx.needs.includes('specs.maxRes') && !sx.dsp.some(k => /^specs\./.test(k)), 'a splitter\'s outputs, max resolution and HDCP count towards % done');
+  await p.click('#addbtn'); await p.fill('#amaker', 'Lindy'); await p.fill('#amodel', 'Splitter Test'); await p.selectOption('#arole', 'Splitter'); await p.click('#addform button[type=submit]'); await p.waitForTimeout(300);
+  const spp = await p.evaluate(() => ({ h: (document.querySelector('#s_specs h3') || {}).textContent, fields: [...document.querySelectorAll('#s_specs [data-wrap]')].map(x => x.dataset.wrap) }));
+  ok(spp.h === 'Splitter specs' && spp.fields.includes('specs.outputs') && spp.fields.includes('specs.hdcp') && spp.fields.includes('specs.edid') && !spp.fields.includes('specs.maxDistM'), 'a splitter\'s page has a Splitter specs section (outputs, max resolution, HDCP, HDR, EDID…)');
+  await p.selectOption('[data-p="specs.maxRes"]', '4K60 4:2:0'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => window.__avel.EDIT.specs.maxRes === '4K60 4:2:0'), 'a spec can be picked on the page');
+  await p.selectOption('[data-p="role"]', 'Extender'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => /Extender specs/.test(document.querySelector('#s_specs h3').textContent) && !!document.querySelector('[data-wrap="specs.maxDistM"]') && !!document.querySelector('[data-wrap="specs.cable"]')), 'an extender gets its own: max distance, cable, HDBaseT, what goes over it');
+  await p.selectOption('[data-p="role"]', 'Camera'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => !document.getElementById('s_specs')), 'roles without their own specs have no specs section');
+  await p.click('[data-act="delete"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(300);
+  await p.click('#rows tr[data-id="cisco-room-bar-pro"]'); await p.waitForTimeout(200);
   // prices and certifications
   const pc = await p.evaluate(() => { const A = window.__avel, x = A.norm({ maker: 'Neat', model: 'Bar Pro', platforms: ['Zoom Rooms', 'Microsoft Teams Rooms'], commercial: { warrantyYears: 2 } });
     A.merge(x, { fromSources: { platforms: ['Zoom Rooms', 'Google Meet'] }, fromKnowledge: { commercial: { priceAud: '7,983.99', priceDate: 'Nov 2026', supplier: 'PB Tech', warrantyYears: 1 } } });
@@ -184,42 +202,30 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(kn.e.coverage.micRadiusM === 4.6 && kn.e.coverage.micAreaM2 === 85 && kn.e.role === 'Microphone', 'with no data sheet, Claude fills the mic\'s pickup radius and area from what it knows');
   ok(kn.e.claudeKnown.includes('coverage.micRadiusM') && kn.dashed && kn.prow && kn.note && /already knows/.test(kn.msg), 'those fields and ports get a dashed outline, and the page says to check them against the maker\'s website');
   ok(kn.e.ports.length === 1 && kn.e.ports[0].connector === 'RJ45' && kn.e.ports[0]._known && !kn.e.ports[0]._changed, 'a placeholder port row with no connector or name is replaced by Claude\'s ports');
-  ok(/Ask for an online look-up/.test(kn.msg), 'with no data sheet, it says Claude in a chat can look it up online');
-  // asking for an online look-up
-  await p.click('[data-act="lookup"]'); await p.waitForTimeout(150);
-  const lk = await p.evaluate(() => ({ l: window.__avel.EDIT.lookup, line: document.getElementById('lookline').textContent, btn: document.querySelector('[data-act="lookup"]').textContent, pill: /Look-up/.test(document.querySelector('#rows tr[data-id="shure-mxa920"]').textContent) }));
-  ok(lk.l && lk.l.at && /Waiting for an online look-up/.test(lk.line) && /Do the online look-ups in the AV Equipment List/.test(lk.line) && lk.btn === 'Look-up asked ✓' && lk.pill, 'Ask for an online look-up records it, says what to say in a chat, and marks it in the list');
+  ok(/can\'t search the web/.test(kn.msg) && /in a chat/.test(kn.msg), 'with no data sheet and no online look-up here, it says how to have it looked up online');
+  // the look-up queue
   const q = await p.evaluate(async () => { const log = [], db = { collection: c => ({ doc: id => ({ set: async v => log.push(['set', c + '/' + id, v]), delete: async () => log.push(['delete', c + '/' + id]) }) }) };
     await window.__avel.queueLookup('shure-mxa920', true, db); await window.__avel.queueLookup('shure-mxa920', false, db); return log; });
-  ok(q.length === 2 && q[0][0] === 'set' && q[0][1] === 'lookups/shure-mxa920' && q[0][2].at && q[1][0] === 'delete', 'asking puts a small note in the look-up queue (lookups/<id>) for the hourly task, and cancelling takes it out');
-  ok(/about every hour/.test(lk.line), 'the page says the look-up happens about every hour, or now from a chat');
-  await p.selectOption('#fstatus', 'lookup'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => document.querySelectorAll('#rows tr').length === 1 && !!document.querySelector('#rows tr[data-id="shure-mxa920"]')), 'the list can show only the products waiting for a look-up');
-  // when the next look-up is, and starting one now
-  const nx = await p.evaluate(() => { const A = window.__avel, c = { tz: 'Australia/Melbourne', from: 7, to: 22 }, w = (iso, now) => A.whenLabel(A.lookNext(new Date(iso), c), new Date(now || iso), c.tz);
-    return [w('2026-11-29T08:30:00Z'), w('2026-11-29T11:30:00Z'), w('2026-11-29T19:30:00Z'), A.whenLabel(new Date('2026-11-29T09:01:00Z'), new Date('2026-11-29T09:30:00Z'), c.tz)]; });
-  ok(nx.join('|') === '8 pm|7 am tomorrow|7 am|8:01 pm', 'the next check is the next whole hour from 7 am to 10 pm Melbourne time (' + nx.join(', ') + ')');
-  await p.evaluate(() => { window.__calls = []; window.__avel.setLook({ triggerId: 'trig_test', tz: 'Australia/Melbourne', from: 7, to: 22 }, { callTool: async (s, t, i) => { window.__calls.push([s, t, i]);
-    if (window.__mcpFail) throw { code: window.__mcpFail };
-    if (t === 'list_triggers') return { payload: { data: [{ id: 'trig_test', next_run_at: new Date(Date.now() + 1800e3).toISOString(), last_run: { status: 'SUCCEEDED', fired_at: new Date(Date.now() - 600e3).toISOString() } }] } };
-    return { payload: { ok: true } }; } }); });
-  const st = await p.evaluate(() => ({ strip: document.getElementById('lookstrip').textContent, hidden: document.getElementById('lookstrip').hidden, line: document.getElementById('lookline').textContent, btns: document.querySelectorAll('[data-looknow]').length }));
-  ok(!st.hidden && /1 waiting for an online look-up/.test(st.strip) && /Next check about/.test(st.strip) && /Next check about/.test(st.line) && /from 7 am to 10 pm/.test(st.line) && st.btns === 2, 'the list and the product say how many are waiting and when the next check is, with Look up now');
-  await p.click('#lookstrip [data-looknow]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(200);
-  const fired = await p.evaluate(() => ({ calls: window.__calls, strip: document.getElementById('lookstrip').textContent, btns: document.querySelectorAll('[data-looknow]').length }));
-  ok(fired.calls.some(c => c[0] === 'Claude Code Remote' && c[1] === 'fire_trigger' && c[2].trigger_id === 'trig_test') && /You started it/.test(fired.strip) && fired.btns === 0, 'Look up now starts the scheduled task straight away, and says it\'s started');
-  await p.evaluate(() => window.__avel.readRun(true)); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => window.__calls.some(c => c[1] === 'list_triggers')), 'once allowed, the page asks the scheduler for the real next and last run');
-  await p.evaluate(() => { window.__mcpFail = 'server_not_connected'; window.__avel.setLook({ triggerId: 'trig_test' }, { callTool: async () => { throw { code: 'server_not_connected' }; } }); });
-  await p.click('#lookstrip [data-looknow]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(200);
-  ok(await p.evaluate(() => document.getElementById('infodlg').open && /Only the account that set up the look-up task/.test(document.getElementById('infotext').textContent) && /in a chat/.test(document.getElementById('infotext').textContent)), 'when it can\'t be started from this account, it says why and what to do instead');
-  await p.click('#infodlg [data-close]'); await p.evaluate(() => window.__avel.setLook(null, null));
-  await p.selectOption('#fstatus', ''); await p.click('[data-act="lookup"]'); await p.waitForTimeout(150);
-  ok(await p.evaluate(() => !window.__avel.EDIT.lookup && document.querySelector('[data-act="lookup"]').textContent === 'Ask for an online look-up'), 'pressing it again cancels it');
-  await p.waitForTimeout(900);   // let the cancel save first
-  await p.evaluate(() => { window.__avel.P['shure-mxa920'].lookup = { by: 'claude', at: '2026-11-29T01:00:00Z', doneAt: '2026-11-29T02:00:00Z', note: 'Couldn\'t confirm the PoE class.', source: 'https://example.com/sheet.pdf' }; });
+  ok(q.length === 2 && q[0][0] === 'set' && q[0][1] === 'lookups/shure-mxa920' && q[0][2].at && q[1][0] === 'delete', 'a look-up puts a small note in the queue (lookups/<id>) for the look-up task, and a failed start takes it out');
+  ok(await p.evaluate(() => !document.querySelector('[data-act="lookup"]') && !document.getElementById('lookstrip') && ![...document.querySelectorAll('#fstatus option')].some(o => o.value === 'lookup')), 'there is no "Ask for an online look-up" button, waiting list or schedule any more');
+  // Fill with Claude starts the online look-up, after asking
+  const fake = () => { window.__calls = []; window.__db = []; const db = { collection: c => ({ doc: id => ({ set: async v => window.__db.push(['set', c + '/' + id, v]), delete: async () => window.__db.push(['delete', c + '/' + id]) }) }) };
+    return db; };
+  await p.evaluate(fk => { const db = eval('(' + fk + ')')(); window.__avel.setLook({ triggerId: 'trig_test' }, { callTool: async (s, t, i) => { window.__calls.push([s, t, i]); if (window.__mcpFail) throw { code: window.__mcpFail }; return { payload: { ok: true } }; } }, db); }, fake.toString());
+  await p.click('[data-act="claude"]'); await p.waitForTimeout(150);
+  const dl = await p.evaluate(() => ({ open: document.getElementById('filldlg').open, text: document.getElementById('filltext').textContent, here: document.getElementById('fillhere').textContent }));
+  ok(dl.open && /looks Shure MXA920 up online/.test(dl.text) && /uses your Claude usage/.test(dl.text) && dl.here === 'Only what Claude already knows', 'Fill with Claude first asks whether to look it up online too, and says it uses Claude usage');
+  await p.click('#fillboth'); await p.waitForTimeout(300);
+  const on = await p.evaluate(() => ({ calls: window.__calls, db: window.__db, l: window.__avel.EDIT.lookup, line: document.getElementById('lookline').textContent, btn: { disabled: document.querySelector('[data-act="claude"]').disabled, textContent: document.querySelector('[data-act="claude"]').textContent }, pill: document.querySelector('#rows tr[data-id="shure-mxa920"]').textContent }));
+  ok(on.calls.some(c => c[0] === 'Claude Code Remote' && c[1] === 'fire_trigger' && c[2].trigger_id === 'trig_test' && /products\/shure-mxa920/.test(c[2].text)) && on.db.some(x => x[0] === 'set' && x[1] === 'lookups/shure-mxa920'), 'choosing it queues the product and starts the look-up task straight away');
+  ok(on.l && on.l.at && /Claude is looking it up online/.test(on.line) && on.btn.disabled && /Looking it up online/.test(on.btn.textContent) && /Looking up/.test(on.pill), 'while it runs, the product and the list say so, and Fill with Claude waits');
+  await p.evaluate(() => { const x = window.__avel.P['shure-mxa920']; x.lookup = Object.assign({}, x.lookup, { doneAt: new Date(Date.now() + 1000).toISOString(), note: 'Couldn\'t confirm the PoE class.', source: 'https://example.com/sheet.pdf' }); window.__avel.onlineDone(); });
   await p.click('#rows tr[data-id="shure-mxa920"]'); await p.waitForTimeout(150);
-  ok(await p.evaluate(() => /Looked up online by Claude in a chat/.test(document.getElementById('lookline').textContent) && /PoE class/.test(document.getElementById('lookline').textContent) && !!document.querySelector('#lookline a[href="https://example.com/sheet.pdf"]')), 'a finished look-up says when, what couldn\'t be found, and where it came from');
+  ok(await p.evaluate(() => /Looked up online by Claude/.test(document.getElementById('lookline').textContent) && /PoE class/.test(document.getElementById('lookline').textContent) && !!document.querySelector('#lookline a[href="https://example.com/sheet.pdf"]') && !document.querySelector('[data-act="claude"]').disabled), 'when it\'s done, the product says what couldn\'t be found and where it came from');
+  await p.evaluate(() => { window.__mcpFail = 'server_not_connected'; });
+  await p.click('[data-act="claude"]'); await p.waitForTimeout(100); await p.click('#fillboth'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => document.getElementById('infodlg').open && /only be started from the Claude account that set it up/.test(document.getElementById('infotext').textContent) && !!window.__avel.EDIT.lookup.doneAt && window.__db.some(x => x[0] === 'delete')), 'from another account it says the look-up can only start from the one that set it up, takes it out of the queue, and keeps the last look-up');
+  await p.click('#infodlg [data-close]'); await p.evaluate(() => { window.__mcpFail = null; window.__avel.setLook(null, null, null); });
   await p.fill('[data-p="coverage.micRadiusM"]', '4.5'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => !window.__avel.EDIT.claudeKnown.includes('coverage.micRadiusM') && !document.querySelector('[data-wrap="coverage.micRadiusM"].ck')), 'changing one of them makes it yours');
   await p.click('[data-act="delete"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(300);
@@ -237,8 +243,8 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(br.b.size.w === 500 && !br.b.ports.length && !br.b.power.source && br.b.limits.length === 1 && br.b.claude.includes('size.w') && !br.b.claude.some(k => /^power/.test(k)), 'for a bracket, Claude\'s ports and power are left out, and its size and limits go in');
   ok(!br.cableNeeds.includes('power.source') && br.tvNeeds.includes('power.source'), 'power is optional for a cable or adapter, and still needed for a screen');
   ok(br.st !== 'Needs ports' && br.flaggedHidden !== 'Needs checking' && br.both === 'need', 'a bracket never "needs ports", a hidden yellow flag doesn\'t hold it up, and a bracket that is also a screen still needs ports');
-  await p.click('#addbtn'); await p.fill('#amaker', 'Atdec'); await p.fill('#amodel', 'Bracket Test'); await p.click('#addform button[type=submit]'); await p.waitForTimeout(300);
-  await p.selectOption('[data-p="role"]', 'Bracket or mount'); await p.waitForTimeout(200);
+  await p.click('#addbtn'); await p.fill('#amaker', 'Atdec'); await p.fill('#amodel', 'Bracket Test'); await p.selectOption('#arole', 'Bracket or mount'); await p.click('#addform button[type=submit]'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => window.__avel.EDIT.role === 'Bracket or mount' && !document.getElementById('s_ports')), 'the role can be picked when adding a product, so its page opens with the right sections');
   const bp = await p.evaluate(() => ({ ports: !!document.getElementById('s_ports'), power: !!document.getElementById('s_power'), cover: !!document.getElementById('s_coverage'), limits: !!document.getElementById('s_limits'), size: !!document.getElementById('s_size'), note: (document.querySelector('.rolenote') || {}).textContent || '' }));
   ok(!bp.ports && !bp.power && !bp.cover && bp.limits && bp.size && /Ports and Power aren.t shown, because a bracket or mount doesn.t have them/.test(bp.note), 'a bracket\'s page has no Ports, Power or Coverage, and says why (' + bp.note + ')');
   await p.selectOption('[data-p="role"]', 'Cable or adapter'); await p.waitForTimeout(200);

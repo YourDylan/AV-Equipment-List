@@ -111,7 +111,6 @@ section.sec h3{margin-bottom:12px}
 .prow.cl{background:var(--cl)}.prow.cg,.prow.cg input,.prow.cg select{background:var(--cg)!important}.prow.cm{outline:2px solid var(--bad);outline-offset:-2px}
 .pflag{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px}.prow.cm .pflag b{color:var(--bad)}
 .pill.look{color:var(--ink);border-style:dashed;margin-left:4px}
-.lookstrip{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;margin-bottom:10px}
 .lookline .btn{margin-left:6px}
 .f.est input{border-style:dashed}
 .estnote{font-size:12px;color:var(--mute);margin:3px 0 0}
@@ -194,7 +193,6 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
 <p class="note" id="banner" hidden></p>
 <main id="main" class="solo">
   <div class="listpane">
-    <div class="lookstrip" id="lookstrip" hidden></div>
     <div class="filters">
       <input id="q" type="search" placeholder="Search maker, model or part number" aria-label="Search">
       <select id="frole" aria-label="Role"><option value="">All roles</option></select>
@@ -214,7 +212,8 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
     <div class="grid" style="margin-top:14px">
       <div class="f"><label for="amaker">Maker</label><input id="amaker" list="makerlist" required autocomplete="off"></div>
       <div class="f"><label for="amodel">Model</label><input id="amodel" required autocomplete="off"></div>
-      <div class="f wide"><label for="apart">Part number (if you have it)</label><input id="apart" autocomplete="off"></div>
+      <div class="f"><label for="arole">What it is</label><select id="arole"></select></div>
+      <div class="f"><label for="apart">Part number (if you have it)</label><input id="apart" autocomplete="off"></div>
     </div>
     <p class="msg" id="addmsg"></p>
     <div class="row"><button class="btn quiet" type="button" data-close>Cancel</button><button class="btn main" type="submit">Add</button></div>
@@ -241,6 +240,12 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
   <textarea id="drawtext" readonly style="min-height:240px;font-size:13px"></textarea>
   <p class="msg" id="drawmsg"></p>
   <div class="row"><button class="btn quiet" type="button" id="drawphoto" hidden>Save the photo</button><button class="btn quiet" type="button" data-close>Close</button><button class="btn main" type="button" id="drawcopy">Copy prompt</button></div>
+</dialog>
+
+<dialog id="filldlg" aria-labelledby="filltitle">
+  <h2 id="filltitle">Fill with Claude</h2>
+  <p id="filltext"></p>
+  <div class="row"><button class="btn quiet" type="button" data-close>Cancel</button><button class="btn" type="button" id="fillhere"></button><button class="btn main" type="button" id="fillboth">Fill and look up online</button></div>
 </dialog>
 
 <dialog id="askdlg" aria-labelledby="asktitle">
@@ -292,6 +297,27 @@ const COVER = {
 const ROLE_COVER = {Camera:['Camera'],Microphone:['Microphone'],Speaker:['Speaker'],Screen:['Screen'],Projector:['Screen'],'Video bar':['Camera','Microphone','Speaker']};
 
 /* the product page, section by section. simple: shown in Simple mode */
+/* role specs: what matters about that kind of product beyond its ports, e.g. a splitter's outputs and max resolution.
+   Stored in p.specs. need: counted in % done */
+const YN = ['Yes','No'];
+const SPECS = {
+  inputs:{l:'Inputs', t:'num'}, outputs:{l:'Outputs', t:'num'},
+  maxRes:{l:'Max resolution', o:['1080p60','4K30','4K60 4:2:0','4K60 4:4:4','8K60','Other']},
+  hdcp:{l:'HDCP', o:['None','1.4','2.2','2.3']}, hdr:{l:'HDR', o:YN}, bandwidth:{l:'Bandwidth', t:'num', u:'Gbps'},
+  edid:{l:'EDID management', o:YN}, scaling:{l:'Scaling (up or down)', o:YN}, audioOut:{l:'Audio out (de-embedding)', o:YN},
+  cascade:{l:'Can be cascaded', o:YN}, autoSwitch:{l:'Auto-switching', o:YN},
+  maxDistM:{l:'Max distance', t:'num', u:'m'}, cable:{l:'Cable between the ends', o:['Cat6','Cat6A','Fibre','Coax','Other']},
+  hdbt:{l:'HDBaseT', o:['No','HDBaseT','HDBaseT 3.0','HDBaseT Lite']}, poh:{l:'Powers the other end (PoH or PoE)', o:YN},
+  usbOver:{l:'USB over it', o:YN}, irOver:{l:'IR over it', o:YN}, rs232Over:{l:'RS-232 over it', o:YN}
+};
+const ROLE_SPECS = {
+  Splitter:{keys:['inputs','outputs','maxRes','hdcp','hdr','bandwidth','edid','scaling','audioOut','cascade'], need:['outputs','maxRes','hdcp']},
+  Switcher:{keys:['inputs','outputs','maxRes','hdcp','hdr','bandwidth','edid','scaling','audioOut','autoSwitch'], need:['inputs','outputs','maxRes','hdcp']},
+  Extender:{keys:['maxDistM','cable','hdbt','maxRes','hdcp','hdr','bandwidth','poh','usbOver','irOver','rs232Over'], need:['maxDistM','cable','maxRes','hdcp']}
+};
+function specsOf(p, need){ const out = []; rolesOf(p).forEach(r => { const x = ROLE_SPECS[r]; if (x) (need ? x.need : x.keys).forEach(k => { if (!out.includes(k)) out.push(k); }); }); return out; }
+const specTitle = p => { const r = rolesOf(p).filter(x => ROLE_SPECS[x]); return r.length ? r.join(' and ') + ' specs' : 'Specs'; };
+
 const SECTIONS = [
   {id:'identity',t:'Identity',simple:true,f:[
     {p:'maker',l:'Maker',list:'makerlist',simple:true},{p:'model',l:'Model',simple:true},
@@ -312,6 +338,7 @@ const SECTIONS = [
     {p:'power.wattsTyp',l:'Power, typical',t:'num',u:'W'},{p:'power.wattsMax',l:'Power, max',t:'num',u:'W'},
     {p:'power.plug',l:'Plug or lead',t:'select',w:'plugs',h:'The lead it takes. The socket on the unit goes under Ports'},{p:'power.brick',l:'External power supply',h:'Size, or "none"'},
     {p:'power.leadM',l:'Power lead in the box',t:'num',u:'m',h:'The length it comes with, so the builder can keep the power point within reach'}]},
+  {id:'specs',t:'Specs',custom:'specs',title:specTitle},
   {id:'ports',t:'Ports',custom:'ports'},
   {id:'limits',t:'Limits',custom:'limits'},
   {id:'coverage',t:'Coverage',custom:'coverage'},
@@ -345,7 +372,7 @@ function blank(maker, model, part){
     power:{source:'',poeClass:'',wattsTyp:null,wattsMax:null,plug:'',brick:'',leadM:null},
     ports:[], limits:[], coverage:{}, system:'', platforms:[], lockins:'', worksNote:'',
     commercial:{priceAud:null,priceDate:'',supplier:'',warrantyYears:null,availableAu:''},
-    files:{datasheet:null,manual:null,photos:[],drawings:[],cad:[]}, notes:'', claude:[], claudeKnown:[], est:{}, na:[], checked:null, lookup:null,
+    files:{datasheet:null,manual:null,photos:[],drawings:[],cad:[]}, notes:'', specs:{}, claude:[], claudeKnown:[], est:{}, na:[], checked:null, lookup:null,
     createdBy:null, createdAt:today(), updatedBy:null, updatedAt:today()};
 }
 /* fill in any keys an older or imported product is missing */
@@ -354,6 +381,7 @@ function norm(p){ const b = blank(); const o = Object.assign(b, clone(p));
   delete o.power.heatBtu;   /* heat output isn't recorded any more */
   ['partNumbers','alsoRoles','mounting','ports','limits','platforms','claude','claudeKnown','na'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
   if (!o.est || typeof o.est !== 'object' || Array.isArray(o.est)) o.est = {};
+  if (!o.specs || typeof o.specs !== 'object' || Array.isArray(o.specs)) o.specs = {};
   ['photos','drawings','cad'].forEach(k => { if (!Array.isArray(o.files[k])) o.files[k] = []; });
   o.ports.forEach(x => { if (!Array.isArray(x.signals)) x.signals = x.signals ? [x.signals] : []; if (RENAMED.connectors[x.connector]) x.connector = RENAMED.connectors[x.connector]; });
   if (RENAMED.plugs[o.power.plug]) o.power.plug = RENAMED.plugs[o.power.plug];
@@ -379,6 +407,7 @@ function unflagPort(x){ ['_claude','_known','_changed','_was','_missing'].forEac
 /* how complete a product is: the facts the room design needs */
 function needs(p){
   const r = ['maker','model','role','system','size.w','size.h','size.d','size.kg','files.datasheet','commercial.priceAud','commercial.warrantyYears'];
+  specsOf(p, true).forEach(k => r.push('specs.' + k));
   if (partsOf(p).power === 'need') { r.push('power.source'); if (p.power && p.power.source === 'PoE') r.push('power.poeClass'); }
   coverGroups(p).forEach(g => r.push('cover:' + g)); return r; }
 /* a fact is there if it has a value, or someone (or Claude) marked it N/A: not published, or doesn't apply */
@@ -414,7 +443,7 @@ function applyEstimates(p, onlyExisting){
     if (onlyExisting || !empty(cur)) return;
     set(p,k,e.v); p.est[k] = e.how; p.na = p.na.filter(x => x !== k); if (!p.claude.includes(k)) p.claude.push(k); n++; });
   return n; }
-const NA_OK = k => /^(coverage|power|size)\./.test(k) || ['vesa','rackU','clearance'].includes(k);
+const NA_OK = k => /^(coverage|power|size|specs)\./.test(k) || ['vesa','rackU','clearance'].includes(k);
 function portsOk(p){ if (partsOf(p).ports !== 'need') return true; return p.ports.length > 0 && p.ports.every(x => x.connector && x.signals && x.signals.length && x.direction && x.purpose); }
 function score(p){ const n = needs(p); const got = n.filter(k => has(p,k)).length + (portsOk(p) ? 1 : 0); return Math.round(100 * got / (n.length + 1)); }
 function status(p){
@@ -431,10 +460,12 @@ let OPEN = null, EDIT = null, dirty = false, saveTimer = null, saveChain = Promi
 let MODE = 'full';
 try { MODE = localStorage.getItem('avel.mode') || 'full'; } catch (e) {}
 let DB = null, ASSETS = null, USER = null, SAMPLE = null, DL = null, MCP = null, ME = null, CANWRITE = true, LOCAL = true;
-/* the online look-ups: run by a scheduled Claude task. settings/lookups says when it runs and which task it is;
-   LOOKRUN is what the scheduler itself says (next and last run), read through the viewer's Claude Code Remote connector */
+/* the online look-up: Claude on the page can't search the web, so Fill with Claude also starts a Claude task that can
+   (settings/lookups names it), through the viewer's Claude Code Remote connector. ONLINE: look-ups started from this page */
 const MCP_SERVER = 'Claude Code Remote';
-let LOOKCFG = null, LOOKRUN = null, LOOKSTARTED = 0;
+let LOOKCFG = null;
+const ONLINE = {};
+const SLOW = 20 * 60e3;
 let NAMES = {};
 let MARKSIDE = null, MARKPORT = null;
 const FILECACHE = new Map();   /* asset id -> Blob picked this visit, so Claude can read it without fetching */
@@ -470,8 +501,7 @@ async function start(){
       if (OPEN && !P[OPEN] && !dirty) closeEditor();
       renderAll(); resolveNames();
     }, e => { clearTimeout(timer); banner('The shared list stopped answering (' + (e && e.code) + '). Reload the page to reconnect.'); });
-    DB.doc('settings/lookups').onSnapshot(s => { LOOKCFG = s.exists ? s.data() : null; renderLookStrip(); renderLook(); readRun(); }, () => {});
-    setInterval(() => { renderLookStrip(); if (!editorFocused()) renderLook(); }, 60000);
+    DB.doc('settings/lookups').onSnapshot(s => { LOOKCFG = s.exists ? s.data() : null; renderLook(); }, () => {});
     DB.doc('settings/words').onSnapshot(s => { WORDS = s.exists ? mergeWords(s.data()) : clone(DEFAULT_WORDS); fillFilters(); if (EDIT && !editorFocused()) renderEditor(); }, () => {});
     if (!CANWRITE) banner('You can look but not change anything. Ask the owner to share it with you as an Editor.');
     else if (!ASSETS) banner('You can edit, but only Editors can upload photos and data sheets. Ask the owner to share it with you as an Editor.');
@@ -499,11 +529,11 @@ function fillFilters(){
   $('#frole').innerHTML = '<option value="">All roles</option>' + WORDS.roles.map(r => '<option>' + esc(r) + '</option>').join('');
   const makers = [...new Set(Object.values(P).map(p => p.maker).filter(Boolean))].sort((a,b) => a.localeCompare(b));
   $('#fmaker').innerHTML = '<option value="">All makers</option>' + makers.map(m => '<option>' + esc(m) + '</option>').join('');
-  $('#fstatus').innerHTML = '<option value="">Any status</option>' + STATUSES.map(s => '<option>' + esc(s) + '</option>').join('') + '<option value="lookup">Waiting for an online look-up</option>';
+  $('#fstatus').innerHTML = '<option value="">Any status</option>' + STATUSES.map(s => '<option>' + esc(s) + '</option>').join('');
   $('#makerlist').innerHTML = makers.map(m => '<option value="' + esc(m) + '"></option>').join('');
   $('#frole').value = keep.r; $('#fmaker').value = keep.m; $('#fstatus').value = keep.s;
 }
-function renderAll(){ renderProgress(); renderList(); renderLookStrip(); }
+function renderAll(){ renderProgress(); renderList(); onlineDone(); }
 function renderProgress(){
   const all = Object.values(P).map(norm), n = all.length, ck = all.filter(p => status(p) === 'Checked').length, cl = all.filter(flagged).length;
   $('#progfill').style.width = Math.min(100, 100 * ck / TARGET) + '%';
@@ -515,11 +545,11 @@ function renderList(){
   const list = Object.values(P).map(norm).filter(p => {
     if (fr && p.role !== fr && !(p.alsoRoles || []).includes(fr)) return false;
     if (fm && p.maker !== fm) return false;
-    if (fs === 'lookup' ? !lookWaiting(p) : fs && status(p) !== fs) return false;
+    if (fs && status(p) !== fs) return false;
     if (q && !(p.maker + ' ' + p.model + ' ' + p.partNumbers.join(' ')).toLowerCase().includes(q)) return false;
     return true; }).sort((a,b) => (a.maker + ' ' + a.model).localeCompare(b.maker + ' ' + b.model));
   $('#rows').innerHTML = list.map(p => { const s = status(p), sc = score(p);
-    const j = JOBS[p.id], pill = j && !j.done ? '<span class="pill working"><i class="spin" aria-hidden="true"></i>Claude working <span data-jobtime="' + esc(p.id) + '">' + elapsed(j) + '</span></span>' : '<span class="pill ' + s.replace(/ /g,'-') + '">' + esc(s) + '</span>' + (lookWaiting(p) ? '<span class="pill look" title="Waiting for Claude in a chat to look it up online">Look-up</span>' : '');
+    const j = JOBS[p.id], pill = j && !j.done ? '<span class="pill working"><i class="spin" aria-hidden="true"></i>Claude working <span data-jobtime="' + esc(p.id) + '">' + elapsed(j) + '</span></span>' : '<span class="pill ' + s.replace(/ /g,'-') + '">' + esc(s) + '</span>' + (lookWaiting(p) ? '<span class="pill look" title="Claude is looking it up online">Looking up</span>' : '');
     return '<tr class="row' + (p.id === OPEN ? ' on' : '') + '" data-id="' + esc(p.id) + '" tabindex="0"><td>' + esc(p.maker) + '</td><td class="model">' + esc(p.model) + '</td><td>' + esc(p.role) + '</td><td class="sys">' + esc(p.system.replace(/ \(.*\)$/, '')) + '</td><td class="done" title="' + sc + '% done"><span class="meter"><i style="width:' + sc + '%"></i></span></td><td>' + pill + '</td></tr>'; }).join('');
   const total = Object.keys(P).length;
   $('#emptymsg').hidden = !!list.length;
@@ -580,12 +610,13 @@ function renderEditor(){
   if (gone.length && !simple) h += '<p class="hint rolenote">' + gone.map(k => PART_SECTION[k]).join(' and ') + (gone.length > 1 ? ' aren\'t' : ' isn\'t') + ' shown, because ' + (EDIT.alsoRoles.length ? 'none of its roles has ' + (gone.length > 1 ? 'them' : 'it') : 'a ' + esc(EDIT.role.toLowerCase()) + ' doesn\'t have ' + (gone.length > 1 ? 'them' : 'it')) + '. Change the role if that\'s wrong.</p>';
   SECTIONS.forEach(s => {
     if (simple && !s.simple) return;
-    if (pt[s.id] === 'no' || (s.id === 'coverage' && rolesOf(EDIT).length && !coverGroups(EDIT).length)) return;
-    h += '<section class="sec" id="s_' + s.id + '"><h3>' + esc(s.t) + '</h3>';
+    if (pt[s.id] === 'no' || (s.id === 'coverage' && rolesOf(EDIT).length && !coverGroups(EDIT).length) || (s.id === 'specs' && !specsOf(EDIT).length)) return;
+    h += '<section class="sec" id="s_' + s.id + '"><h3>' + esc(s.title ? s.title(EDIT) : s.t) + '</h3>';
     if (s.custom === 'files') h += filesHtml();
     else if (s.custom === 'ports') h += portsHtml();
     else if (s.custom === 'limits') h += limitsHtml();
     else if (s.custom === 'coverage') h += coverHtml();
+    else if (s.custom === 'specs') h += specsHtml();
     else h += '<div class="grid">' + s.f.filter(f => !simple || f.simple).map(fieldHtml).join('') + '</div>';
     h += '</section>';
   });
@@ -597,65 +628,50 @@ function renderHead(){
   const chk = p.checked ? 'Checked by ' + who(p.checked.by) + ' on ' + new Date(p.checked.at).toLocaleDateString('en-AU') : 'Not checked yet';
   e.innerHTML = '<div><button class="btn small quiet back" type="button" data-act="back">← All products</button><h2>' + esc((p.maker + ' ' + p.model).trim() || 'New product') + '</h2>'
     + '<div class="who"><span class="pill ' + s.replace(/ /g,'-') + '">' + esc(s) + '</span> ' + score(p) + '% done · ' + esc(chk) + ' · last change by ' + esc(who(p.updatedBy)) + ' <span class="saving" id="savestate"></span></div></div>'
-    + '<div class="acts">' + (SAMPLE && CANWRITE ? '<button class="btn mint" type="button" data-act="claude"' + (JOBS[p.id] && !JOBS[p.id].done ? ' disabled>Claude is working…' : '>Fill with Claude') + '</button>' : '')
-    + (CANWRITE ? '<button class="btn" type="button" data-act="lookup">' + (lookWaiting(p) ? 'Look-up asked ✓' : 'Ask for an online look-up') + '</button>' : '')
+    + '<div class="acts">' + (SAMPLE && CANWRITE ? '<button class="btn mint" type="button" data-act="claude"' + (JOBS[p.id] && !JOBS[p.id].done ? ' disabled>Claude is working…' : lookBusy(p) ? ' disabled>Looking it up online…' : '>Fill with Claude') + '</button>' : '')
     + (CANWRITE ? '<button class="btn main" type="button" data-act="check">Mark as checked</button><button class="btn quiet" type="button" data-act="delete">Delete</button>' : '')
     + '<button class="btn quiet" type="button" data-act="close">Close</button></div>';
   renderLook();
 }
-/* when the look-ups run: the next whole hour inside the task's hours, in its time zone */
-function cfgOf(c){ c = c || LOOKCFG || {}; return {tz:c.tz || 'Australia/Melbourne', from:c.from == null ? 7 : c.from, to:c.to == null ? 22 : c.to, triggerId:c.triggerId || ''}; }
-function hourIn(d, tz){ return +new Intl.DateTimeFormat('en-AU', {timeZone:tz, hour:'numeric', hourCycle:'h23'}).format(d) % 24; }
-function lookNext(now, c){ c = cfgOf(c); const t = new Date(now); t.setUTCMinutes(0, 0, 0);
-  for (let i = 1; i <= 48; i++) { const d = new Date(t.getTime() + i * 3600e3), h = hourIn(d, c.tz); if (h >= c.from && h <= c.to) return d; }
-  return null; }
-function hourWord(h){ return (h % 12 || 12) + (h < 12 ? ' am' : ' pm'); }
-/* "8 pm", "8:01 pm", "7 am tomorrow" or "9 pm yesterday", in the task's time zone */
-function whenLabel(d, now, tz){ tz = tz || cfgOf().tz; now = now || new Date();
-  const day = x => new Intl.DateTimeFormat('en-AU', {timeZone:tz, year:'numeric', month:'2-digit', day:'2-digit'}).format(x);
-  const t = new Intl.DateTimeFormat('en-AU', {timeZone:tz, hour:'numeric', minute:'2-digit', hour12:true}).format(d).replace(/[\u202f\u00a0]/g, ' ').replace(/\s*([ap])\.?m\.?$/i, ' $1m').toLowerCase().replace(':00 ', ' ');
-  return t + (day(d) === day(now) ? '' : day(d) === day(new Date(now.getTime() + 864e5)) ? ' tomorrow' : day(d) === day(new Date(now.getTime() - 864e5)) ? ' yesterday' : ' on ' + new Date(d).toLocaleDateString('en-AU')); }
-const STARTED_FOR = 15 * 60e3;
-function lookWhen(){
-  if (Date.now() - LOOKSTARTED < STARTED_FOR) return 'You started it ' + whenLabel(new Date(LOOKSTARTED)) + ': it takes a few minutes.';
-  const now = new Date(), exact = LOOKRUN && LOOKRUN.next && new Date(LOOKRUN.next) > now, next = exact ? new Date(LOOKRUN.next) : lookNext(now);
-  const last = LOOKRUN && LOOKRUN.last && LOOKRUN.last.fired_at ? ' Last check ' + whenLabel(new Date(LOOKRUN.last.fired_at)) + (/FAIL/.test(LOOKRUN.last.status || '') ? ' (it didn\'t finish)' : '') + '.' : '';
-  return (next ? 'Next check ' + (exact ? 'at ' : 'about ') + whenLabel(next) + '.' : '') + last; }
-function lookNowBtn(){ return CANWRITE && LOOKCFG && Date.now() - LOOKSTARTED >= STARTED_FOR ? '<button class="btn small" type="button" data-looknow="1">Look up now</button>' : ''; }
-function renderLookStrip(){
-  const e = $('#lookstrip'); if (!e) return;
-  if (!LOOKCFG) { e.hidden = true; return; }
-  const n = Object.values(P).map(norm).filter(lookWaiting).length;
-  e.hidden = false;
-  e.innerHTML = '<span>' + (n ? '<b>' + n + ' waiting</b> for an online look-up. ' : 'Online look-ups: none waiting. ') + lookWhen() + '</span>' + (n ? lookNowBtn() : '');
+function canOnline(){ return !!(MCP && LOOKCFG && LOOKCFG.triggerId && CANWRITE && !LOCAL); }
+function hasFiles(p){ const f = p.files; return !!((f.datasheet && (f.datasheet.asset || f.datasheet.data)) || (f.manual && (f.manual.asset || f.manual.data)) || f.photos.some(x => x.asset || x.data)); }
+const lookBusy = p => lookWaiting(p) && Date.now() - new Date(p.lookup.at) < SLOW;
+/* Fill with Claude: ask whether to look it up online too, then read the files here, then start the online look-up */
+function fillChoice(p){ return new Promise(res => {
+  const d = $('#filldlg'), files = hasFiles(p);
+  $('#filltext').textContent = (files ? 'Claude reads the data sheet and photos here, then' : 'Claude') + ' looks ' + ((p.maker + ' ' + p.model).trim() || 'it') + ' up online: the maker\'s data sheet and guides, certifications and an Australian price. The online part takes a few minutes in the background and uses your Claude usage. It fills empty fields, replaces the ports (keeping your marks) and flags anything it changed.';
+  $('#fillhere').textContent = files ? 'Only read the files here' : 'Only what Claude already knows';
+  $('#fillboth').onclick = () => d.close('both'); $('#fillhere').onclick = () => d.close('here');
+  d.onclose = () => res(d.returnValue || ''); d.returnValue = ''; d.showModal(); }); }
+async function startFill(id){
+  const p = OPEN === id && EDIT ? EDIT : norm(P[id]);
+  if (!canOnline()) { fillWithClaude(id); return; }
+  const c = await fillChoice(p); if (!c) return;
+  if (c === 'here') { fillWithClaude(id); return; }
+  if (hasFiles(p)) await fillWithClaude(id, true);
+  startLookup(id);
 }
-/* the scheduler's own next and last run, once this viewer has allowed the page to use Claude Code Remote */
-async function readRun(force){
-  if (!MCP || !LOOKCFG || !LOOKCFG.triggerId) return;
-  let ok = force; try { ok = ok || localStorage.getItem('avel.mcpOk') === '1'; } catch (e) {} if (!ok) return;
-  try { const r = await MCP.callTool(MCP_SERVER, 'list_triggers', {limit:100}, {cache:false});
-    const list = (r && r.payload && (r.payload.data || r.payload.triggers)) || [], t = list.find(x => x && x.id === LOOKCFG.triggerId);
-    LOOKRUN = t ? {next:t.next_run_at, last:t.last_run || null} : null; }
-  catch (e) { LOOKRUN = null; if (e && /not_in_manifest|approval_required|server_not_connected|needs_reauth|not_granted|consent_required/.test(e.code || '')) { try { localStorage.removeItem('avel.mcpOk'); } catch (x) {} } }
-  renderLookStrip(); renderLook();
-}
-async function lookupNow(){
-  const n = Object.values(P).map(norm).filter(lookWaiting).length;
-  const chat = ' You can still say "Do the online look-ups in the AV Equipment List" in a chat with Claude, or wait for the next check.';
-  if (!MCP || !LOOKCFG || !LOOKCFG.triggerId) { info('This page can\'t start the look-up from here.' + chat, 'Look up now'); return; }
-  if (!await ask('Start the online look-up now? Claude looks up the ' + n + ' waiting product' + (n === 1 ? '' : 's') + ' in the background. It takes a few minutes, and uses your Claude usage.')) return;
-  try { await MCP.callTool(MCP_SERVER, 'fire_trigger', {trigger_id:LOOKCFG.triggerId}, {cache:false});
-    LOOKSTARTED = Date.now(); try { localStorage.setItem('avel.mcpOk', '1'); } catch (e) {}
-    renderLookStrip(); renderLook(); setTimeout(() => readRun(true), 8000); }
-  catch (e) { const c = e && e.code;
-    info((c === 'server_not_connected' || c === 'server_not_found' ? 'The look-up is started through Claude Code Remote, which isn\'t connected for your account. Only the account that set up the look-up task can start it early.'
+async function startLookup(id){
+  if (!P[id]) return;
+  if (OPEN === id && EDIT) flush();
+  const prev = clone(P[id].lookup || null), at = today(), put = l => { if (OPEN === id && EDIT) { EDIT.lookup = l; touch(); flush(); renderHead(); } else { const p = norm(P[id]); p.lookup = l; P[id] = p; putProduct(clone(p)).catch(() => {}); renderAll(); } };
+  put({by:ME, at});
+  ONLINE[id] = {at};
+  try { await queueLookup(id, true);
+    await MCP.callTool(MCP_SERVER, 'fire_trigger', {trigger_id:LOOKCFG.triggerId, text:'Started from Fill with Claude for products/' + id + '.'}, {cache:false}); }
+  catch (e) { const c = e && e.code; delete ONLINE[id];
+    try { await queueLookup(id, false); } catch (x) {} put(prev);
+    info((c === 'server_not_connected' || c === 'server_not_found' || c === 'tool_error' ? 'The online look-up can only be started from the Claude account that set it up.'
       : c === 'needs_reauth' ? 'Claude Code Remote needs reconnecting: claude.ai Settings, Connectors. Then try again.'
-      : c === 'not_in_manifest' || c === 'approval_required' || c === 'not_granted' || c === 'consent_required' ? 'Starting the look-up from this page needs your OK, and it wasn\'t given. Press Look up now again to be asked.'
-      : c === 'tool_error' ? 'Claude Code Remote said no. Only the account that set up the look-up task can start it early.'
-      : c === 'server_unavailable' || c === 'upstream_error' || c === 'cancelled' ? 'Claude didn\'t answer, so it may or may not have started. Check the list in a few minutes before pressing it again.'
-      : 'It couldn\'t be started (' + (c || 'unknown problem') + ').') + chat, 'Look up now'); }
+      : c === 'not_in_manifest' || c === 'approval_required' || c === 'not_granted' || c === 'consent_required' ? 'Looking it up online needs your OK for this page to use Claude Code Remote, and it wasn\'t given. Press Fill with Claude again to be asked.'
+      : c === 'server_unavailable' || c === 'upstream_error' || c === 'cancelled' ? 'Claude didn\'t answer, so the online look-up may or may not have started. Give it a few minutes before trying again.'
+      : 'The online look-up couldn\'t be started (' + (c || 'unknown problem') + ').') + ' Anything Claude read from the files here is still in.', 'Online look-up'); }
 }
-document.addEventListener('click', e => { if (e.target.closest('[data-looknow]')) lookupNow(); });
+/* an online look-up this page started has finished: say so */
+function onlineDone(){ Object.keys(ONLINE).forEach(id => { const p = P[id], l = p && p.lookup;
+  if (!p) { delete ONLINE[id]; return; }
+  if (l && l.doneAt && new Date(l.doneAt) >= new Date(ONLINE[id].at)) { delete ONLINE[id]; const name = (p.maker + ' ' + p.model).trim();
+    if (OPEN !== id) toast(id, 'Claude finished looking up ' + name + ' online.', true); } }); }
 /* the look-up queue: one small document per product waiting, so the hourly look-up task can check it cheaply */
 async function queueLookup(id, on, db){ db = db || DB; if (!db) return;
   const d = db.collection('lookups').doc(id); if (on) await d.set({by:ME, at:today()}); else await d.delete(); }
@@ -663,11 +679,11 @@ async function queueLookup(id, on, db){ db = db || DB; if (!db) return;
 function renderLook(){
   const e = $('#lookline'); if (!e || !EDIT) return; const l = EDIT.lookup;
   if (!l) { e.innerHTML = ''; return; }
-  const d = t => new Date(t).toLocaleDateString('en-AU');
+  const d = x => new Date(x).toLocaleDateString('en-AU'), t = x => new Date(x).toLocaleTimeString('en-AU', {hour:'numeric', minute:'2-digit'});
   e.innerHTML = lookWaiting(EDIT)
-    ? '<p class="lookline"><b>Waiting for an online look-up</b> (asked by ' + esc(who(l.by)) + ' on ' + d(l.at) + '). ' + lookWhen() + lookNowBtn()
-      + ' Claude on this page can\'t search the web, so a scheduled Claude task does these, about every hour from ' + hourWord(cfgOf().from) + ' to ' + hourWord(cfgOf().to) + '. It finds the maker\'s data sheet, fills in the ports and anything empty, and flags what it changed. You can also say <b>"Do the online look-ups in the AV Equipment List"</b> in a chat with Claude. Press <b>Look-up asked ✓</b> to cancel.</p>'
-    : '<p class="lookline"><b>Looked up online</b> by Claude in a chat on ' + d(l.doneAt) + '.' + (l.note ? ' ' + esc(l.note) : '') + (l.source && /^https:\/\//.test(l.source) ? ' <a href="' + esc(l.source) + '" target="_blank" rel="noopener">Where it came from</a>' : '') + '</p>';
+    ? '<p class="lookline"><b>' + (Date.now() - new Date(l.at) > SLOW ? 'The online look-up is taking longer than usual' : 'Claude is looking it up online') + '</b> (started by ' + esc(who(l.by)) + ' at ' + t(l.at) + '). '
+      + (Date.now() - new Date(l.at) > SLOW ? 'It may have stopped. Press <b>Fill with Claude</b> to try again.' : 'It searches the maker\'s website, guides and an Australian seller, which takes a few minutes. What it finds appears here by itself, flagged for checking. You can keep working.') + '</p>'
+    : '<p class="lookline"><b>Looked up online</b> by Claude on ' + d(l.doneAt) + '.' + (l.note ? ' ' + esc(l.note) : '') + (l.source && /^https:\/\//.test(l.source) ? ' <a href="' + esc(l.source) + '" target="_blank" rel="noopener">Where it came from</a>' : '') + '</p>';
 }
 function filesHtml(){
   const f = EDIT.files, up = !!ASSETS || LOCAL;
@@ -764,6 +780,8 @@ function coverHtml(){
   return g.map(k => '<span class="flab" style="margin-top:6px">' + esc(k) + '</span><div class="grid" style="margin-bottom:10px">' + COVER[k].map(f => fieldHtml({p:f.p, l:f.l, u:f.u, t:f.t === 'text' ? '' : 'num'})).join('') + '</div>').join('')
     + '<p class="hint" id="esthint" style="font-size:12px;color:var(--mute)">' + estHint() + '</p>';
 }
+function specsHtml(){
+  return '<div class="grid">' + specsOf(EDIT).map(k => { const d = SPECS[k]; return fieldHtml(Object.assign({p:'specs.' + k, l:d.l, u:d.u}, d.t === 'num' ? {t:'num'} : {t:'select', o:d.o})); }).join('') + '</div>'; }
 function estHint(){
   const g = coverGroups(EDIT), can = CANWRITE ? Object.keys(ESTIMATES).filter(k => g.includes(EST_GROUP[k]) && empty(get(EDIT,k)) && ESTIMATES[k](EDIT)).length : 0;
   return 'Missing figures can be worked out: the vertical view from the horizontal one (4:3 sensor), the pickup area from the radius (a half circle in front of a video bar or wall unit), and a video bar\'s speaker coverage from its mic or camera reach. Each one is marked as an estimate. Press N/A on anything the maker doesn\'t publish.'
@@ -839,7 +857,7 @@ ed.addEventListener('click', async e => {
     touch(); rerenderSection(sec); return; }
   const b = e.target.closest('[data-act]'); if (!b || !EDIT) return; const a = b.dataset.act, i = +b.dataset.i;
   if (a === 'back' || a === 'close') { closeEditor(); return; }
-  if (a === 'claude') { fillWithClaude(EDIT.id); return; }
+  if (a === 'claude') { startFill(EDIT.id); return; }
   if (a === 'stopclaude') { const j = JOBS[EDIT.id]; if (j && !j.done) j.ctl.abort(); return; }
   if (a === 'jobclear') { if (JOBS[EDIT.id] && JOBS[EDIT.id].done) delete JOBS[EDIT.id]; const b = $('#claudebox'); if (b) { b.hidden = true; b.innerHTML = ''; } return; }
   if (!CANWRITE) return;
@@ -858,8 +876,6 @@ ed.addEventListener('click', async e => {
   if (a === 'estimate') { applyEstimates(EDIT); touch(); rerenderSection('coverage'); renderHead(); return; }
   if (a === 'portkeep') { unflagPort(EDIT.ports[i]); touch(); renderEditorKeep(); return; }
   if (a === 'portundo') { const x = EDIT.ports[i]; Object.assign(x, clone(x._was || {})); unflagPort(x); touch(); renderEditorKeep(); return; }
-  if (a === 'lookup') { const on = !lookWaiting(EDIT); EDIT.lookup = on ? {by:ME, at:today()} : null; touch(); flush(); renderHead();
-    queueLookup(EDIT.id, on).catch(err => info('The look-up couldn\'t be added to the queue: ' + ((err && (err.message || err.code)) || 'unknown problem') + '. Try again, or ask Claude in a chat.')); return; }
   if (a === 'addlim') { EDIT.limits.push({what:'',max:null,unit:'devices',via:'',note:''}); touch(); rerenderSection('limits'); return; }
   if (a === 'dellim') { EDIT.limits.splice(i,1); touch(); rerenderSection('limits'); return; }
   if (a === 'unfile') { EDIT.files[b.dataset.k] = null; touch(); rerenderSection('files'); return; }
@@ -869,8 +885,8 @@ ed.addEventListener('click', async e => {
 function rerenderSection(id){
   const s = $('#s_' + id); if (!s) return;
   const t = SECTIONS.find(x => x.id === id);
-  const body = id === 'files' ? filesHtml() : id === 'ports' ? portsHtml() : id === 'limits' ? limitsHtml() : id === 'coverage' ? coverHtml() : t && t.f ? '<div class="grid">' + t.f.filter(f => MODE !== 'simple' || f.simple).map(fieldHtml).join('') + '</div>' : '';
-  s.innerHTML = '<h3>' + esc(t.t) + '</h3>' + body; if (id === 'ports') drawMarks(); renderHead();
+  const body = id === 'files' ? filesHtml() : id === 'ports' ? portsHtml() : id === 'limits' ? limitsHtml() : id === 'coverage' ? coverHtml() : id === 'specs' ? specsHtml() : t && t.f ? '<div class="grid">' + t.f.filter(f => MODE !== 'simple' || f.simple).map(fieldHtml).join('') + '</div>' : '';
+  s.innerHTML = '<h3>' + esc(t.title ? t.title(EDIT) : t.t) + '</h3>' + body; if (id === 'ports') drawMarks(); renderHead();
 }
 /* re-draw the product page where it is, e.g. when the last orange or red port is dealt with and the note above changes */
 function renderEditorKeep(){ const y = window.scrollY; renderEditor(); window.scrollTo(0, y); }
@@ -970,7 +986,7 @@ function toast(id, text, good){
   t.children[1].onclick = () => { openProduct(id); t.remove(); }; t.children[2].onclick = () => t.remove();
   $('#toasts').appendChild(t);
 }
-async function fillWithClaude(id){
+async function fillWithClaude(id, onlineNext){
   if (!SAMPLE || !P[id] || (JOBS[id] && !JOBS[id].done)) return;
   if (OPEN === id) flush();
   const p0 = OPEN === id && EDIT ? EDIT : norm(P[id]), f = p0.files, name = (p0.maker + ' ' + p0.model).trim();
@@ -1013,7 +1029,7 @@ async function fillWithClaude(id){
     const portTxt = (n.changed ? ' It changed ' + pl(n.changed, 'port') + ' you had (orange: each says what it was, so you can put yours back).' : '')
       + (n.missing ? ' ' + (n.missing === 1 ? 'One port you had isn\'t' : n.missing + ' ports you had aren\'t') + ' in its list (red outline): keep or delete ' + (n.missing === 1 ? 'it' : 'them') + '.' : '')
       + (r && (n.ports || n.changed || n.filled || n.missing) && base.ports.some(x => x.pos) ? ' Ports you\'d marked on a picture keep their marks.' : '');
-    const webTxt = j.knowOnly || !base.ports.length ? ' Claude here can\'t search the web: press <b>Ask for an online look-up</b> and Claude will check the maker\'s website within about an hour.' : '';
+    const webTxt = onlineNext ? ' Now looking it up online as well.' : (j.knowOnly || !base.ports.length) && !canOnline() ? ' Claude here can\'t search the web. The online look-up can be started from the Claude account that set it up, or say "Look up ' + esc(name) + ' online for the AV Equipment List" in a chat.' : '';
     if (n.total) {
       if (here) { touch(); flush(); renderEditor(); }
       else { base.updatedAt = today(); base.updatedBy = ME; P[id] = base; renderAll(); try { await putProduct(clone(base)); } catch (e) {} }
@@ -1042,6 +1058,7 @@ function prompt(p, text, parts){
     '- One entry per socket, or one entry with a count for identical sockets. Describe each four ways: connector, signals (a list: one socket can carry several, e.g. an RJ45 with Network and PoE power), direction (In, Out or Both) and what it is for. Use the name printed on the unit as the label, and the same name we already use for a socket if ours is right. Say which side it is on if you can tell. If a socket is there but not working yet, or is only for service, say so in its note.',
     '- Limits: things it can handle that the ports do not show, e.g. how many cameras or mics it takes and over which signal, a PoE budget, Dante channels.',
     '- Coverage only applies to cameras, mics, speakers and screens.',
+    specsOf(p).length ? '- specs are what matters about a ' + rolesOf(p).filter(r => ROLE_SPECS[r]).join(' or ').toLowerCase() + ': give each one the sources state, using the exact options listed.' : '',
     '- camZoom is the total zoom the maker quotes, whatever kind it is (optical, digital and hybrid combined), e.g. 16 for "up to 16x hybrid zoom".',
     '',
     'Word lists:',
@@ -1061,6 +1078,7 @@ function prompt(p, text, parts){
     ' "ports": [{"label": string, "connector": one of connectors, "signals": [signals], "direction": "In"|"Out"|"Both", "purpose": one of purposes, "count": number, "side": one of sides, "note": string}],',
     ' "limits": [{"what": string, "max": number, "unit": one of limit units, "via": one of signals or "", "note": string}],',
     ' "coverage": {' + cov + '},',
+    specsOf(p).length ? ' "specs": {' + specsOf(p).map(k => { const d = SPECS[k]; return '"' + k + '": ' + (d.t === 'num' ? 'number' + (d.u ? ' (' + d.u + ')' : '') : 'one of ' + d.o.join('|')) + ' — ' + d.l; }).join(', ') + '},' : '',
     ' "system": one of systems, "platforms": [platforms], "lockins": string, "worksNote": string,',
     ' "commercial": {"warrantyYears": number, "priceAud": number (Australian dollars, ex GST), "priceDate": string (e.g. "Nov 2026"), "supplier": string, "availableAu": "Yes"|"No"|"Not sure"},',
     ' "notPublished": [keys, e.g. "coverage.spkSpl", for figures the maker does not publish for this product]}',
@@ -1070,8 +1088,8 @@ function prompt(p, text, parts){
 }
 const SCALARS = ['maker','model','variants','role','lifecycle','replacedBy','vesa','rackU','clearance','system','lockins','worksNote',
   'size.w','size.h','size.d','size.kg','power.source','power.poeClass','power.wattsTyp','power.wattsMax','power.plug','power.brick','power.leadM','commercial.warrantyYears','commercial.priceAud','commercial.priceDate','commercial.supplier','commercial.availableAu']
-  .concat(Object.values(COVER).flat().map(f => f.p));
-const NUMERIC = new Set(['rackU','size.w','size.h','size.d','size.kg','power.wattsTyp','power.wattsMax','power.leadM','commercial.warrantyYears','commercial.priceAud'].concat(Object.values(COVER).flat().filter(f => f.t !== 'text').map(f => f.p)));
+  .concat(Object.values(COVER).flat().map(f => f.p)).concat(Object.keys(SPECS).map(k => 'specs.' + k));
+const NUMERIC = new Set(['rackU','size.w','size.h','size.d','size.kg','power.wattsTyp','power.wattsMax','power.leadM','commercial.warrantyYears','commercial.priceAud'].concat(Object.values(COVER).flat().filter(f => f.t !== 'text').map(f => f.p)).concat(Object.keys(SPECS).filter(k => SPECS[k].t === 'num').map(k => 'specs.' + k)));
 const LISTS = ['partNumbers','alsoRoles','mounting','platforms'];
 function merge(p, r){
   const out = {fields:0, ports:0, filled:0, changed:0, missing:0, limits:0, known:0, total:0};
@@ -1082,6 +1100,7 @@ function merge(p, r){
   const pt = partsOf({role, alsoRoles:p.alsoRoles.length ? p.alsoRoles : (parts.map(([x]) => x && Array.isArray(x.alsoRoles) ? x.alsoRoles : null).find(Boolean) || [])});
   parts.forEach(([x, known]) => { if (!x || typeof x !== 'object') return;
     if (pt.power === 'no' || pt.ports === 'no') { x = Object.assign({}, x); if (pt.power === 'no') delete x.power; if (pt.ports === 'no') delete x.ports; }
+    if (x.specs && typeof x.specs === 'object') { const ok = specsOf({role, alsoRoles:p.alsoRoles}), sp = {}; Object.keys(x.specs).forEach(k => { if (ok.includes(k)) sp[k] = x.specs[k]; }); x = Object.assign({}, x, {specs:sp}); }
     mergeOne(p, x, known, out);
     /* ports from what Claude knows only add to the ones the documents show */
     if (Array.isArray(x.ports)) x.ports.forEach(y => { const c = cleanPort(y, known ? {_claude:true, _known:true} : {_claude:true});
@@ -1224,7 +1243,9 @@ $('#infocopybtn').addEventListener('click', () => { const c = $('#infocopy'); c.
 function ask(t){ return new Promise(res => { const d = $('#askdlg'); $('#asktext').textContent = t; const yes = () => { d.close('yes'); };
   $('#askyes').onclick = yes; d.onclose = () => res(d.returnValue === 'yes'); d.returnValue = ''; d.showModal(); }); }
 $('#addbtn').addEventListener('click', () => { if (!CANWRITE) { info('You can look but not add. Ask the owner to share the page with you as an Editor.'); return; }
-  $('#addform').reset(); $('#addmsg').textContent = ''; $('#adddlg').showModal(); $('#amaker').focus(); });
+  $('#addform').reset(); $('#addmsg').textContent = '';
+  $('#arole').innerHTML = '<option value="">Not sure yet</option>' + WORDS.roles.map(r => '<option>' + esc(r) + '</option>').join('');
+  $('#adddlg').showModal(); $('#amaker').focus(); });
 $('#addform').addEventListener('submit', async e => {
   e.preventDefault();
   const maker = $('#amaker').value.trim(), model = $('#amodel').value.trim(), part = $('#apart').value.trim();
@@ -1233,7 +1254,7 @@ $('#addform').addEventListener('submit', async e => {
   if (same && !$('#addmsg').dataset.ok) { $('#addmsg').textContent = 'Already on the list: ' + same.maker + ' ' + same.model + '. Press Add again to add it anyway.'; $('#addmsg').dataset.ok = '1'; return; }
   delete $('#addmsg').dataset.ok;
   let id = slug(maker + ' ' + model), k = 2; while (P[id]) id = slug(maker + ' ' + model) + '-' + (k++);
-  const p = blank(maker, model, part); p.id = id; p.createdBy = ME; p.updatedBy = ME;
+  const p = blank(maker, model, part); p.id = id; p.createdBy = ME; p.updatedBy = ME; p.role = $('#arole').value;
   P[id] = p; $('#adddlg').close();
   try { await putProduct(p); } catch (err) { info('Could not save it: ' + (err.message || err.code)); }
   fillFilters(); renderAll(); openProduct(id);
@@ -1286,7 +1307,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, queueLookup, lookNext, whenLabel, lookupNow, setLook:(cfg, mcp) => { LOOKCFG = cfg; MCP = mcp; LOOKSTARTED = 0; LOOKRUN = null; renderLookStrip(); renderLook(); }, readRun, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }

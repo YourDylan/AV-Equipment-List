@@ -62,10 +62,11 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `notes` | Free text |
 | `claude` | Paths of fields filled by Claude (or brought across from the old builder) that nobody has checked yet, e.g. `size.w` |
 | `claudeKnown` | The ones of those that Claude filled from what it already knows about the product, not from a file in the page. Shown with a dashed outline: check them against the maker's website |
+| `specs` | The role's own specs (`ROLE_SPECS` in `app/index.html`): a splitter's or switcher's `inputs`, `outputs`, `maxRes` (`1080p60`, `4K30`, `4K60 4:2:0`, `4K60 4:4:4`, `8K60`), `hdcp`, `hdr`, `bandwidth` (Gbps), `edid`, `scaling`, `audioOut`, `cascade` or `autoSwitch`; an extender's `maxDistM`, `cable`, `hdbt`, `maxRes`, `hdcp`, `hdr`, `bandwidth`, `poh`, `usbOver`, `irOver`, `rs232Over`. Yes/no ones are `Yes` or `No` |
 | `est` | Figures that are estimates, not published: `{path: how it was worked out}`, e.g. `{"coverage.camVFov": "Worked out from the 113° horizontal view, for a 4:3 sensor"}`. Shown with a dashed box and the reason. Typing over one makes it a real figure |
 | `na` | Paths of figures the maker doesn't publish, or that don't apply (`coverage.spkSpl`, `rackU`). Shown as N/A, and counted as done |
 | `checked` | `{by, at}` once someone has checked the product, or `null` |
-| `lookup` | `{by, at}` once someone presses **Ask for an online look-up** (the page also writes `lookups/<id>` with the same `{by, at}`, a small queue the hourly look-up task reads, and removes it if cancelled); Claude in a chat adds `doneAt`, `note` (what it couldn't find) and `source` (where the facts came from) when it has done it. `null` if nobody has asked |
+| `lookup` | `{by, at}` once Fill with Claude starts an online look-up (the page also writes `lookups/<id>` with the same `{by, at}`, the queue the look-up task reads); Claude in a chat adds `doneAt`, `note` (what it couldn't find) and `source` (where the facts came from) when it has done it. `null` if nobody has asked |
 | `createdBy`, `updatedBy`, `createdAt`, `updatedAt` | Who and when. `by` values are Claude user ids, only comparable inside the page; `claude` means Claude in a chat. |
 
 ### A port

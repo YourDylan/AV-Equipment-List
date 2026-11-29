@@ -14,15 +14,15 @@ at a time.
 - It's published as a Claude artifact: **AV Equipment List**, slug `c0478373-38ef-4a0d-8d29-aad2218829c3`, files
   `index.html`, `vendor/pdf.min.js`, `vendor/pdf.worker.min.js` and `seed/builder-parts.json`. It declares the
   capabilities `db`, `user` (scopes: profile), `assets`, `sample` (images: true), `downloads` and `mcp` (the
-  `Claude Code Remote` connector's `list_triggers` and `fire_trigger`, for the look-up times and **Look up now**).
+  `Claude Code Remote` connector's `list_triggers` and `fire_trigger`, so Fill with Claude can start the online look-up).
 - To publish: run the tests, read the artifact's current version, then publish the changed files over it.
 - Shared data lives in the page's database: `products/<id>` (one document per product), `settings/words` (the word
   lists, once anyone has edited them; until then the page uses its built-in lists, the same as `data/words.json`) and
-  `lookups/<id>` (products waiting for an online look-up). `settings/lookups` says which scheduled task does the
-  look-ups (`triggerId`) and when it runs (`from` and `to` hours, `tz`), so the page can say when the next check is.
-- A scheduled task, "AV Equipment List online look-ups", runs hourly from 7 am to 10 pm Melbourne time and does the
-  look-ups below. Its steps are these ones, so change them here. If its schedule changes, change `settings/lookups`
-  to match.
+  `lookups/<id>` (products being looked up online). `settings/lookups` names the task that does the look-ups
+  (`triggerId`).
+- The online look-up is a scheduled task with no schedule, "AV Equipment List online look-up". **Fill with Claude**
+  asks first, reads the files on the page, then adds the product to `lookups` and starts the task (only the Claude
+  account that owns the task can start it). Its steps are the ones below, so change them here.
 - Without a database (opened as a file, or signed out) the page keeps the list in that browser only, and says so.
 - `window.__avel` is the hook the tests use.
 
@@ -54,6 +54,7 @@ When asked to fill in products from data sheets, or to **do the online look-ups*
      the ones already there.
    - **Price**: an Australian seller's current price for that exact part number, ex GST, in `fromKnowledge` with
      `priceDate` (month and year) and `supplier`. Prefer the maker's Australian distributor, then a big seller.
+   - **Specs**: the role's own specs (`specs`, e.g. a splitter's outputs, max resolution and HDCP; see `ROLE_SPECS`).
    - **Not published**: list the keys of figures the maker doesn't publish in `notPublished` (e.g. `coverage.spkSpl`),
      so they're marked N/A. Don't estimate anything yourself: the page works out estimates (see FORMAT.md).
 4. Run `node tools/merge-answer.js product.json answer.json --source <url> [--datasheet <pdf url>] --note "<what
