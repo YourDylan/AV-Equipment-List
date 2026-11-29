@@ -15,8 +15,11 @@ at a time.
   `index.html`, `vendor/pdf.min.js`, `vendor/pdf.worker.min.js` and `seed/builder-parts.json`. It declares the
   capabilities `db`, `user` (scopes: profile), `assets`, `sample` (images: true) and `downloads`.
 - To publish: run the tests, read the artifact's current version, then publish the changed files over it.
-- Shared data lives in the page's database: `products/<id>` (one document per product) and `settings/words` (the word
-  lists, once anyone has edited them; until then the page uses its built-in lists, the same as `data/words.json`).
+- Shared data lives in the page's database: `products/<id>` (one document per product), `settings/words` (the word
+  lists, once anyone has edited them; until then the page uses its built-in lists, the same as `data/words.json`) and
+  `lookups/<id>` (products waiting for an online look-up).
+- A scheduled task, "AV Equipment List online look-ups", runs hourly from 7 am to 10 pm Melbourne time and does the
+  look-ups below. Its steps are these ones, so change them here.
 - Without a database (opened as a file, or signed out) the page keeps the list in that browser only, and says so.
 - `window.__avel` is the hook the tests use.
 
@@ -35,8 +38,8 @@ Photos and data sheets stay in the page: their `asset` ids only open there.
 
 When asked to fill in products from data sheets, or to **do the online look-ups**:
 
-1. Find the products. For the look-ups, they're the ones the page marks "Waiting for an online look-up": `db_list`
-   `products` (page by page) and pick those with `lookup.at` set and no `lookup.doneAt`. Otherwise, the ones asked for.
+1. Find the products. For the look-ups, `db_list` the `lookups` collection: one small document per product waiting
+   (its id is the product's id). If it's empty, stop: there's nothing to do. Otherwise, the ones asked for.
 2. For each one, find the maker's own data sheet or product page. Only record what it says, and never guess.
 3. Write what you found as an answer in the page's own shape (see `prompt()` in `app/index.html`), using the exact
    words from the word lists (if none fits, `Other`, with why in a note):
@@ -47,7 +50,9 @@ When asked to fill in products from data sheets, or to **do the online look-ups*
    with Claude: empty fields are filled and flagged, Claude's ports replace the old ones but keep their marks on the
    pictures, a port it changed keeps what it was (`_changed`, `_was`), and an old port Claude didn't list stays,
    flagged (`_missing`). It marks the look-up done.
-5. Write the printed product back with `db_write` (`set`, `ifVersion` from your read), one product per op.
+5. Write the printed product back with `db_write` (`set`, `ifVersion` from your read), and in the same call delete
+   its `lookups/<id>` document (with that document's version), so both happen or neither does. One product per call.
+   If a product can't be found at all, still mark it done with a note saying so, so it isn't tried every hour.
 6. Tell the owner, per product, what was added, what changed, and what couldn't be found.
 
 Sizes in mm as installed, weight in kg, power in W.

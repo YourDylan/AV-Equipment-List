@@ -57,7 +57,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `claude` | Paths of fields filled by Claude (or brought across from the old builder) that nobody has checked yet, e.g. `size.w` |
 | `claudeKnown` | The ones of those that Claude filled from what it already knows about the product, not from a file in the page. Shown with a dashed outline: check them against the maker's website |
 | `checked` | `{by, at}` once someone has checked the product, or `null` |
-| `lookup` | `{by, at}` once someone presses **Ask for an online look-up**; Claude in a chat adds `doneAt`, `note` (what it couldn't find) and `source` (where the facts came from) when it has done it. `null` if nobody has asked |
+| `lookup` | `{by, at}` once someone presses **Ask for an online look-up** (the page also writes `lookups/<id>` with the same `{by, at}`, a small queue the hourly look-up task reads, and removes it if cancelled); Claude in a chat adds `doneAt`, `note` (what it couldn't find) and `source` (where the facts came from) when it has done it. `null` if nobody has asked |
 | `createdBy`, `updatedBy`, `createdAt`, `updatedAt` | Who and when. `by` values are Claude user ids, only comparable inside the page; `claude` means Claude in a chat. |
 
 ### A port
