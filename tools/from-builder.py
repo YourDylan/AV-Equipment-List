@@ -119,7 +119,7 @@ CAPROW = {'out': ('Screen', 'screens', 'Video (HDMI)', 'Screens it drives'), 'tm
 def blank():
     return {'id': '', 'maker': '', 'model': '', 'partNumbers': [], 'variants': '', 'role': '', 'alsoRoles': [], 'lifecycle': 'Current',
             'replacedBy': '', 'link': '', 'size': {'w': None, 'h': None, 'd': None, 'kg': None}, 'mounting': [], 'vesa': '', 'rackU': None,
-            'clearance': '', 'power': {'source': '', 'poeClass': '', 'wattsTyp': None, 'wattsMax': None, 'plug': '', 'brick': '', 'leadM': None, 'heatBtu': None},
+            'clearance': '', 'power': {'source': '', 'poeClass': '', 'wattsTyp': None, 'wattsMax': None, 'plug': '', 'brick': '', 'leadM': None},
             'ports': [], 'limits': [], 'coverage': {}, 'system': '', 'platforms': [], 'lockins': '', 'worksNote': '',
             'commercial': {'priceAud': None, 'priceDate': '', 'supplier': '', 'warrantyYears': None, 'availableAu': ''},
             'files': {'datasheet': None, 'manual': None, 'photos': [], 'cad': []}, 'notes': '', 'claude': [], 'checked': None,

@@ -298,8 +298,8 @@ const SECTIONS = [
   {id:'power',t:'Power',f:[
     {p:'power.source',l:'Powered by',t:'select',o:POWER},{p:'power.poeClass',l:'PoE class',t:'select',o:POE},
     {p:'power.wattsTyp',l:'Power, typical',t:'num',u:'W'},{p:'power.wattsMax',l:'Power, max',t:'num',u:'W'},
-    {p:'power.plug',l:'Plug or lead',t:'select',w:'plugs'},{p:'power.brick',l:'External power supply',h:'Size, or "none"'},
-    {p:'power.leadM',l:'Lead length',t:'num',u:'m'},{p:'power.heatBtu',l:'Heat output',t:'num',u:'BTU/h'}]},
+    {p:'power.plug',l:'Plug or lead',t:'select',w:'plugs',h:'Figure 8 is IEC C7, cloverleaf is IEC C5, kettle lead is IEC C13'},{p:'power.brick',l:'External power supply',h:'Size, or "none"'},
+    {p:'power.leadM',l:'Power lead in the box',t:'num',u:'m',h:'The length it comes with, so the builder can keep the power point within reach'}]},
   {id:'ports',t:'Ports',custom:'ports'},
   {id:'limits',t:'Limits',custom:'limits'},
   {id:'coverage',t:'Coverage',custom:'coverage'},
@@ -330,7 +330,7 @@ const today = () => new Date().toISOString();
 function blank(maker, model, part){
   return {id:'', maker:maker||'', model:model||'', partNumbers:part?[part]:[], variants:'', role:'', alsoRoles:[], lifecycle:'Current', replacedBy:'', link:'',
     size:{w:null,h:null,d:null,kg:null}, mounting:[], vesa:'', rackU:null, clearance:'',
-    power:{source:'',poeClass:'',wattsTyp:null,wattsMax:null,plug:'',brick:'',leadM:null,heatBtu:null},
+    power:{source:'',poeClass:'',wattsTyp:null,wattsMax:null,plug:'',brick:'',leadM:null},
     ports:[], limits:[], coverage:{}, system:'', platforms:[], lockins:'', worksNote:'',
     commercial:{priceAud:null,priceDate:'',supplier:'',warrantyYears:null,availableAu:''},
     files:{datasheet:null,manual:null,photos:[],drawings:[],cad:[]}, notes:'', claude:[], claudeKnown:[], checked:null, lookup:null,
@@ -339,6 +339,7 @@ function blank(maker, model, part){
 /* fill in any keys an older or imported product is missing */
 function norm(p){ const b = blank(); const o = Object.assign(b, clone(p));
   ['size','power','commercial','files','coverage'].forEach(k => { o[k] = Object.assign(blank()[k], (p && p[k]) || {}); });
+  delete o.power.heatBtu;   /* heat output isn't recorded any more */
   ['partNumbers','alsoRoles','mounting','ports','limits','platforms','claude','claudeKnown'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
   ['photos','drawings','cad'].forEach(k => { if (!Array.isArray(o.files[k])) o.files[k] = []; });
   o.ports.forEach(x => { if (!Array.isArray(x.signals)) x.signals = x.signals ? [x.signals] : []; });
@@ -895,6 +896,7 @@ function prompt(p, text, parts){
     '- Coverage matters most for microphones, speakers and cameras, including the mics, speakers and cameras built into video bars: give the mic pickup radius or area, the speaker coverage angle or area, and the camera fields of view and recommended distance, whenever you have them.',
     '- Use the exact words from the word lists below wherever one fits. If none fits, use "Other" and explain in a note.',
     '- Sizes in millimetres (width side to side, height top to bottom, depth front to back, as installed), weight in kilograms, power in watts. Convert inches and pounds.',
+    '- leadM is the length of the power lead that comes in the box, in metres. plug is the lead it takes: an IEC C7 lead is a figure 8, an IEC C5 lead a cloverleaf, an IEC C13 lead a kettle lead. The power inlet port uses the matching connector: IEC C8 (C7 lead), IEC C6 (C5 lead) or IEC C14 (C13 lead).',
     '- Ports: list EVERY socket on the product, including the ones in "What we have so far". Your list replaces ours, so a socket you leave out is treated as not there. That means every network RJ45 (auxiliary and expansion ones too), every USB socket (service and debug ones too), every video, audio and control socket, and the power inlet. Leave out buttons, lights and security slots.',
     '- One entry per socket, or one entry with a count for identical sockets. Describe each four ways: connector, signals (a list: one socket can carry several, e.g. an RJ45 with Network and PoE power), direction (In, Out or Both) and what it is for. Use the name printed on the unit as the label, and the same name we already use for a socket if ours is right. Say which side it is on if you can tell. If a socket is there but not working yet, or is only for service, say so in its note.',
     '- Limits: things it can handle that the ports do not show, e.g. how many cameras or mics it takes and over which signal, a PoE budget, Dante channels.',
@@ -912,7 +914,7 @@ function prompt(p, text, parts){
     'Reply with only one JSON object: {"fromSources": {…}, "fromKnowledge": {…}}. Each part uses any of these keys it can fill, and leaves out the rest:',
     '{"maker": string, "model": string, "partNumbers": [string], "variants": string, "role": one of roles, "alsoRoles": [roles], "lifecycle": "Current"|"End of sale"|"End of life", "replacedBy": string,',
     ' "size": {"w": number, "h": number, "d": number, "kg": number}, "mounting": [mounting], "vesa": string, "rackU": number, "clearance": string,',
-    ' "power": {"source": one of power sources, "poeClass": one of PoE classes, "wattsTyp": number, "wattsMax": number, "plug": one of plugs, "brick": string, "leadM": number, "heatBtu": number},',
+    ' "power": {"source": one of power sources, "poeClass": one of PoE classes, "wattsTyp": number, "wattsMax": number, "plug": one of plugs, "brick": string, "leadM": number},',
     ' "ports": [{"label": string, "connector": one of connectors, "signals": [signals], "direction": "In"|"Out"|"Both", "purpose": one of purposes, "count": number, "side": one of sides, "note": string}],',
     ' "limits": [{"what": string, "max": number, "unit": one of limit units, "via": one of signals or "", "note": string}],',
     ' "coverage": {' + cov + '},',
@@ -920,9 +922,9 @@ function prompt(p, text, parts){
   ].join('\n');
 }
 const SCALARS = ['maker','model','variants','role','lifecycle','replacedBy','vesa','rackU','clearance','system','lockins','worksNote',
-  'size.w','size.h','size.d','size.kg','power.source','power.poeClass','power.wattsTyp','power.wattsMax','power.plug','power.brick','power.leadM','power.heatBtu','commercial.warrantyYears']
+  'size.w','size.h','size.d','size.kg','power.source','power.poeClass','power.wattsTyp','power.wattsMax','power.plug','power.brick','power.leadM','commercial.warrantyYears']
   .concat(Object.values(COVER).flat().map(f => f.p));
-const NUMERIC = new Set(['rackU','size.w','size.h','size.d','size.kg','power.wattsTyp','power.wattsMax','power.leadM','power.heatBtu','commercial.warrantyYears'].concat(Object.values(COVER).flat().filter(f => f.t !== 'text').map(f => f.p)));
+const NUMERIC = new Set(['rackU','size.w','size.h','size.d','size.kg','power.wattsTyp','power.wattsMax','power.leadM','commercial.warrantyYears'].concat(Object.values(COVER).flat().filter(f => f.t !== 'text').map(f => f.p)));
 const LISTS = ['partNumbers','alsoRoles','mounting','platforms'];
 function merge(p, r){
   const out = {fields:0, ports:0, filled:0, changed:0, missing:0, limits:0, known:0, total:0};

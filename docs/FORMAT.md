@@ -43,7 +43,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `size` | `w` side to side, `h` top to bottom, `d` front to back, in mm, as installed; `kg` weight |
 | `mounting` | Words from `mounting` |
 | `vesa`, `rackU`, `clearance` | VESA pattern (`400 × 400`), rack units, space needed for air or cables |
-| `power` | `source` (`Mains`, `PoE`, `DC`, `USB-C`, `Passive (no power)`, `Other`), `poeClass`, `wattsTyp` and `wattsMax` in W, `plug` (from `plugs`), `brick` (external supply), `leadM` in m, `heatBtu` in BTU/h |
+| `power` | `source` (`Mains`, `PoE`, `DC`, `USB-C`, `Passive (no power)`, `Other`), `poeClass`, `wattsTyp` and `wattsMax` in W, `plug` (from `plugs`), `brick` (external supply), `leadM`: the length of the power lead that comes in the box, in m, so the builder can keep the power point within reach of it. Heat output isn't recorded (an old `heatBtu` is dropped) |
 | `ports` | List of ports (below) |
 | `limits` | List of limits (below) |
 | `coverage` | Camera: `camHFov`, `camVFov` (°), `camZoom` (×), `camRangeM` (m), `camRes`. Mic: `micRadiusM` (m), `micAreaM2` (m²), `micPattern`. Speaker: `spkAngle` (°), `spkAreaM2` (m²), `spkSpl` (dB SPL), `spkTaps`. Screen: `screenIn` (in), `screenRes`, `screenNits` |
