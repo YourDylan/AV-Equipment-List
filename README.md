@@ -29,11 +29,12 @@ it's shared with sees the same list:
   about the product for anything still missing (dashed outline). What it fills shows yellow until someone checks it and
   presses **Mark as checked**. Its list of every port replaces the old one: ports keep their marks on the pictures, a
   port it changed shows orange with what it was, and an old port it didn't find gets a red outline.
-- **Ask for an online look-up** marks a product for Claude to look up on the web, since Claude can't search the web
-  from inside the page. A scheduled task does these about every hour from 7 am to 10 pm: it finds each maker's data
-  sheet and fills the products in the same way. The list says how many are waiting and when the next check is, and
-  **Look up now** starts one straight away (for the account that owns the task). Or say "Do the online look-ups in
-  the AV Equipment List" in a chat.
+- **Fill with Claude** also looks the product up online, after asking (it uses Claude usage): Claude can't search the
+  web from inside the page, so it starts a Claude task that can. It finds the maker's data sheet and guides,
+  certifications and an Australian price, and fills the product in the same way, in a few minutes. Only the Claude
+  account that set up that task can start it; anyone else gets the page's own fill.
+- **Add product** asks what it is (the role), so the page opens with the right sections. Splitters, switchers and
+  extenders have their own specs (outputs, max resolution, HDCP, HDR, EDID, distance and so on).
 - **Drawing prompt** gives the words to turn a photo of each side into a port drawing with ChatGPT or Gemini.
 
 ## Saving to GitHub
