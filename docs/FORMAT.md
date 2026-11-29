@@ -46,7 +46,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `power` | `source` (`Mains`, `PoE`, `DC`, `USB-C`, `Passive (no power)`, `Other`), `poeClass`, `wattsTyp` and `wattsMax` in W, `plug` (from `plugs`), `brick` (external supply), `leadM`: the length of the power lead that comes in the box, in m, so the builder can keep the power point within reach of it. Heat output isn't recorded (an old `heatBtu` is dropped) |
 | `ports` | List of ports (below) |
 | `limits` | List of limits (below) |
-| `coverage` | Camera: `camHFov`, `camVFov` (°), `camZoom` (×), `camRangeM` (m), `camRes`. Mic: `micRadiusM` (m), `micAreaM2` (m²), `micPattern`. Speaker: `spkAngle` (°), `spkAreaM2` (m²), `spkSpl` (dB SPL), `spkTaps`. Screen: `screenIn` (in), `screenRes`, `screenNits` |
+| `coverage` | Camera: `camHFov`, `camVFov` (°), `camZoom` (×, the total zoom the maker quotes: optical, digital and hybrid combined), `camRangeM` (m), `camRes`. Mic: `micRadiusM` (m), `micAreaM2` (m²), `micPattern`. Speaker: `spkAngle` (°), `spkAreaM2` (m²), `spkSpl` (dB SPL), `spkTaps`. Screen: `screenIn` (in), `screenRes`, `screenNits` |
 | `system` | One word from `systems` |
 | `platforms` | Words from `platforms` (Teams Rooms, Zoom Rooms…) |
 | `lockins` | Maker lock-ins, in words |

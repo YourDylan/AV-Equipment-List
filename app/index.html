@@ -272,7 +272,7 @@ const TARGET = 300;
 
 /* coverage groups: which roles show which fields */
 const COVER = {
-  Camera:[{p:'coverage.camHFov',l:'Horizontal field of view',u:'°'},{p:'coverage.camVFov',l:'Vertical field of view',u:'°'},{p:'coverage.camZoom',l:'Optical zoom',u:'×'},{p:'coverage.camRangeM',l:'Recommended max distance',u:'m'},{p:'coverage.camRes',l:'Resolution',t:'text'}],
+  Camera:[{p:'coverage.camHFov',l:'Horizontal field of view',u:'°'},{p:'coverage.camVFov',l:'Vertical field of view',u:'°'},{p:'coverage.camZoom',l:'Zoom (total)',u:'×'},{p:'coverage.camRangeM',l:'Recommended max distance',u:'m'},{p:'coverage.camRes',l:'Resolution',t:'text'}],
   Microphone:[{p:'coverage.micRadiusM',l:'Pickup radius',u:'m'},{p:'coverage.micAreaM2',l:'Pickup area',u:'m²'},{p:'coverage.micPattern',l:'Pickup pattern',t:'text'}],
   Speaker:[{p:'coverage.spkAngle',l:'Coverage angle',u:'°'},{p:'coverage.spkAreaM2',l:'Coverage area',u:'m²'},{p:'coverage.spkSpl',l:'Max loudness',u:'dB SPL'},{p:'coverage.spkTaps',l:'Impedance or 100 V taps',t:'text'}],
   Screen:[{p:'coverage.screenIn',l:'Screen size',u:'in'},{p:'coverage.screenRes',l:'Resolution',t:'text'},{p:'coverage.screenNits',l:'Brightness',u:'nits'}]
@@ -901,6 +901,7 @@ function prompt(p, text, parts){
     '- One entry per socket, or one entry with a count for identical sockets. Describe each four ways: connector, signals (a list: one socket can carry several, e.g. an RJ45 with Network and PoE power), direction (In, Out or Both) and what it is for. Use the name printed on the unit as the label, and the same name we already use for a socket if ours is right. Say which side it is on if you can tell. If a socket is there but not working yet, or is only for service, say so in its note.',
     '- Limits: things it can handle that the ports do not show, e.g. how many cameras or mics it takes and over which signal, a PoE budget, Dante channels.',
     '- Coverage only applies to cameras, mics, speakers and screens.',
+    '- camZoom is the total zoom the maker quotes, whatever kind it is (optical, digital and hybrid combined), e.g. 16 for "up to 16x hybrid zoom".',
     '',
     'Word lists:',
     Object.keys(WORDS).filter(k => k !== 'units').map(k => k + ': ' + WORDS[k].join(' | ')).join('\n'),
