@@ -79,7 +79,9 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `_missing` | A port someone had entered that Claude didn't find on the product. Shown with a red outline, to keep or delete |
 
 When Claude fills a product, its list of ports replaces the old one. A port that matches an old one (same name, or same
-connector and direction) keeps the old one's mark on the picture and its note. Rows with nothing in them are dropped.
+connector and direction) keeps the old one's mark on the picture, its note, and its name if that's more exact ("HDMI Out
+1" for "HDMI out"). One of Claude's rows with a count can match several old rows, one per socket. Only facts Claude
+contradicts count as a change; filling a gap or adding a signal just shows yellow. Rows with nothing in them are dropped.
 
 ### A limit
 

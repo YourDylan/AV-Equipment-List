@@ -117,6 +117,21 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(mt.ports[1].label === 'Ethernet' && mt.ports[1].pos && mt.ports[1]._was.label === 'LAN' && !mt.ports[0].pos, 'of two RJ45s, your "LAN" is matched to Claude\'s Ethernet, not the auxiliary one, and keeps its mark');
   ok(mt.ports[2].label === 'HDMI out' && mt.ports[mt.ports.length - 1].label === 'HDMI in' && mt.ports[mt.ports.length - 1]._missing, 'an HDMI out is never taken for your HDMI in');
   ok(mt.ports.filter(x => x.label === 'Ethernet').length === 1 && mt.ports.some(x => x.label === 'USB-C' && x._known), 'a port Claude knows of that the data sheet doesn\'t show is added, without doubling one it does');
+  // one row per socket (so each can be marked) against Claude's "HDMI out ×3"
+  const sp = await p.evaluate(() => { const A = window.__avel, h = (n, x) => ({ label: 'HDMI Out ' + n, connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'Out', purpose: 'Screen out', count: 1, side: 'Back', pos: { side: 'Back', on: 'drawing', x, y: 0.34 } });
+    const a = A.norm({ maker: 'T', model: 'Bar', ports: [h(1, 0.44), h(2, 0.35), h(3, 0.25),
+      { label: 'HDMI In', connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'In', purpose: 'Content in', count: 1, side: 'Back' },
+      { label: 'Ethernet Port', connector: 'RJ45', signals: ['Network'], direction: 'Both', purpose: '', count: 1, side: '' }] });
+    const n = A.merge(a, { fromSources: { ports: [{ label: 'HDMI out', connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'Out', purpose: 'Screen out', count: 3 },
+      { label: 'HDMI in', connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'In', purpose: 'Content in', count: 2 },
+      { label: 'Ethernet', connector: 'RJ45', signals: ['Network', 'PoE power'], direction: 'Both', purpose: 'Network uplink', count: 1 },
+      { label: 'Auxiliary', connector: 'RJ45', signals: ['Other'], direction: 'Both', purpose: 'Other', count: 1 }] } });
+    return { n, ports: a.ports }; });
+  const outs = sp.ports.filter(x => /^HDMI Out \d$/.test(x.label));
+  ok(outs.length === 3 && outs.every(x => x.pos && x.count === 1 && !x._changed) && !sp.ports.some(x => x._missing), 'Claude\'s "HDMI out ×3" covers your three HDMI Out rows: names and marks kept, nothing flagged as changed');
+  const eth = sp.ports.find(x => x.connector === 'RJ45' && x.purpose === 'Network uplink');
+  ok(eth && eth.label === 'Ethernet Port' && eth._claude && !eth._changed && eth.signals.includes('PoE power'), 'filling a gap in your port (its purpose, an extra signal) shows yellow, not as a change, and your more exact name stays');
+  ok(sp.ports.filter(x => /HDMI in/i.test(x.label)).length === 2 && sp.n.ports === 2 && sp.n.changed === 0, 'an extra socket Claude found (a second HDMI in) is added as its own row, as is the auxiliary port');
 
   // with no files at all, Claude uses what it already knows, and those fields get a dashed outline
   await p.click('#addbtn'); await p.fill('#amaker', 'Shure'); await p.fill('#amodel', 'MXA920'); await p.click('#addform button[type=submit]'); await p.waitForTimeout(300);

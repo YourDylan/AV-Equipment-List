@@ -973,26 +973,42 @@ function mergePorts(p, list, out){
   const pairs = [];
   old.forEach((a, i) => list.forEach((b, j) => { const s = portMatch(a, b); if (s >= 3) pairs.push([s, i, j]); }));
   pairs.sort((x, y) => y[0] - x[0] || x[1] - y[1] || x[2] - y[2]);
-  const ours = new Map(), theirs = new Map();
-  pairs.forEach(([s, i, j]) => { if (!ours.has(i) && !theirs.has(j)) { ours.set(i, j); theirs.set(j, i); } });
-  const res = list.map((b, j) => {
-    if (!theirs.has(j)) { out.ports++; if (b._known) out.known++; return b; }
-    const a = old[theirs.get(j)], n = clone(b), was = {}; let filled = 0;
-    PORT_FACTS.forEach(k => { const av = a[k], bv = n[k];
-      if (empty(bv)) { if (!empty(av)) n[k] = clone(av); return; }
-      if (empty(av) || (k === 'count' && av == null)) { filled++; return; }
-      if (sameVal(k, av, bv)) n[k] = clone(av); else was[k] = clone(av); });
-    /* a port Claude changed before and nobody has checked: keep what it first was */
-    if (a._was) Object.keys(a._was).forEach(k => { if (sameVal(k, a._was[k], n[k])) delete was[k]; else was[k] = clone(a._was[k]); });
-    if (a.note) n.note = a.note;
-    if (a.pos) n.pos = clone(a.pos);
-    if (Object.keys(was).length) { n._changed = true; n._was = was; out.changed++; return n; }
-    if (filled) { out.filled++; return n; }
-    const keep = clone(a); delete keep._missing; return keep;
+  const ours = new Map(), theirs = new Map();   /* our row -> Claude's row; Claude's row -> our rows */
+  pairs.forEach(([s, i, j]) => { if (!ours.has(i) && !theirs.has(j)) { ours.set(i, j); theirs.set(j, [i]); } });
+  /* one of Claude's rows with a count (HDMI out ×3) can stand for several of ours, one per socket, each with its own mark */
+  const used = j => theirs.get(j).reduce((t, i) => t + (old[i].count || 1), 0);
+  pairs.forEach(([s, i, j]) => { if (!ours.has(i) && theirs.has(j) && used(j) + (old[i].count || 1) <= (list[j].count || 1)) { ours.set(i, j); theirs.get(j).push(i); } });
+  const res = [];
+  list.forEach((b, j) => {
+    if (!theirs.has(j)) { out.ports++; if (b._known) out.known++; res.push(b); return; }
+    const group = theirs.get(j), split = used(j) <= (b.count || 1);
+    group.forEach(i => res.push(onePort(old[i], Object.assign(clone(b), split ? {count:old[i].count || 1} : {}), out)));
+    const rest = (b.count || 1) - used(j);
+    if (rest > 0) { out.ports++; if (b._known) out.known++; res.push(Object.assign(clone(b), {count:rest})); }
   });
   const gone = old.filter((a, i) => !ours.has(i)).map(a => Object.assign(clone(a), {_missing:true}));
   out.missing = gone.length;
   p.ports = res.concat(gone);
+}
+/* one of our ports (a) with Claude's facts about it (n) */
+function onePort(a, n, out){
+  const was = {}; let filled = 0;
+  PORT_FACTS.forEach(k => { const av = a[k], bv = n[k];
+    if (empty(bv)) { if (!empty(av)) n[k] = clone(av); return; }
+    if (empty(av)) { filled++; return; }
+    if (sameVal(k, av, bv)) { n[k] = clone(av); return; }
+    /* our name is just more exact ("HDMI Out 1" for "HDMI out"): keep ours */
+    if (k === 'label' && lc(av).includes(lc(bv))) { n[k] = av; return; }
+    /* Claude only added signals to ours: that's filling in, not a change */
+    if (k === 'signals' && av.every(g => bv.includes(g))) { filled++; return; }
+    was[k] = clone(av); });
+  /* a port Claude changed before and nobody has checked: keep what it first was */
+  if (a._was) Object.keys(a._was).forEach(k => { if (sameVal(k, a._was[k], n[k])) delete was[k]; else was[k] = clone(a._was[k]); });
+  if (a.note) n.note = a.note;
+  if (a.pos) n.pos = clone(a.pos);
+  if (Object.keys(was).length) { n._changed = true; n._was = was; out.changed++; return n; }
+  if (filled) { out.filled++; return n; }
+  const keep = clone(a); delete keep._missing; return keep;
 }
 
 /* ---------------- port drawings: a prompt for ChatGPT or Gemini to turn a photo into a drawing ----------------
