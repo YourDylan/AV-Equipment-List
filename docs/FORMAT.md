@@ -52,9 +52,10 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `lockins` | Maker lock-ins, in words |
 | `worksNote` | Anything else about what it works with |
 | `commercial` | `priceAud` (ex GST), `priceDate`, `supplier`, `warrantyYears`, `availableAu` (`Yes`, `No`, `Not sure`) |
-| `files` | `datasheet` and `manual`: `{name, asset}` for an upload or `{name, url}` for a link. `photos`: `[{side, name, asset}]`. `cad`: a list like `datasheet`. An `asset` id only opens inside the page, at `/_blob/<id>`. |
+| `files` | `datasheet` and `manual`: `{name, asset}` for an upload or `{name, url}` for a link. `photos`: `[{side, name, asset}]`, real photos. `drawings`: `[{side, name, asset}]`, port drawings (below). `cad`: a list like `datasheet`. An `asset` id only opens inside the page, at `/_blob/<id>`. |
 | `notes` | Free text |
 | `claude` | Paths of fields filled by Claude (or brought across from the old builder) that nobody has checked yet, e.g. `size.w` |
+| `claudeKnown` | The ones of those that Claude filled from what it already knows about the product, not from a file in the page. Shown with a dashed outline: check them against the maker's website |
 | `checked` | `{by, at}` once someone has checked the product, or `null` |
 | `createdBy`, `updatedBy`, `createdAt`, `updatedAt` | Who and when. `by` values are Claude user ids, only comparable inside the page. |
 
@@ -69,9 +70,10 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `purpose` | One word from `purposes` |
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
-| `pos` | Where it is on that side's photo: `{side, x, y}`, as fractions of the photo's width and height |
+| `pos` | Where it is on that side's picture: `{side, on, x, y}`. `on` is `drawing` or `photo`, whichever it was marked on; `x` and `y` are fractions of that picture's width and height |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
+| `_known` | `true` if Claude added it from what it already knows (see `claudeKnown`) |
 
 ### A limit
 
@@ -83,6 +85,14 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `via` | The signal it goes through, if it matters (`Camera` up to 3 `via` `Network`) |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
+
+## Port drawings
+
+Each side of a product can have a real photo and a **port drawing**: a clean, straight-on picture of that side, made
+from the photo by ChatGPT or Gemini, so every product looks alike in the builder. The page writes the prompt for each
+side (**Drawing prompt**): the product, that side's size and shape, its ports, and a fixed style that is the same for
+every product. Brand logos and names are left out of the drawings on purpose. Ports are marked on the drawing when
+there is one, otherwise on the photo.
 
 ## Status
 
