@@ -62,6 +62,8 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `notes` | Free text |
 | `claude` | Paths of fields filled by Claude (or brought across from the old builder) that nobody has checked yet, e.g. `size.w` |
 | `claudeKnown` | The ones of those that Claude filled from what it already knows about the product, not from a file in the page. Shown with a dashed outline: check them against the maker's website |
+| `est` | Figures that are estimates, not published: `{path: how it was worked out}`, e.g. `{"coverage.camVFov": "Worked out from the 113° horizontal view, for a 4:3 sensor"}`. Shown with a dashed box and the reason. Typing over one makes it a real figure |
+| `na` | Paths of figures the maker doesn't publish, or that don't apply (`coverage.spkSpl`, `rackU`). Shown as N/A, and counted as done |
 | `checked` | `{by, at}` once someone has checked the product, or `null` |
 | `lookup` | `{by, at}` once someone presses **Ask for an online look-up** (the page also writes `lookups/<id>` with the same `{by, at}`, a small queue the hourly look-up task reads, and removes it if cancelled); Claude in a chat adds `doneAt`, `note` (what it couldn't find) and `source` (where the facts came from) when it has done it. `null` if nobody has asked |
 | `createdBy`, `updatedBy`, `createdAt`, `updatedAt` | Who and when. `by` values are Claude user ids, only comparable inside the page; `claude` means Claude in a chat. |
@@ -120,6 +122,21 @@ The page works out a status for each product. It isn't stored.
 
 "Done %" counts the key facts: maker, model, role, system, the four sizes, power source (and PoE class for PoE gear),
 the data sheet, price, warranty, the first coverage figure for each coverage group, and ports with all four descriptions.
+
+## Estimates
+
+When the maker doesn't give a figure the room design needs, the page works it out (`ESTIMATES` in `app/index.html`)
+and records how in `est`. The builder can use these, knowing they're estimates:
+
+- **Vertical field of view** from the horizontal one, for a 4:3 sensor: `2 × atan(tan(H ÷ 2) × 3 ÷ 4)`. 113° gives 97°.
+- **Pickup area** from the pickup radius: a half circle in front of a video bar, camera or wall-mounted unit
+  (`π r² ÷ 2`, so 10 m gives 157 m²), and a full circle for anything else, like a ceiling mic.
+- **Speaker coverage** of a video bar or anything with its own mics or camera: the same reach as its mics (or camera),
+  as the same half or full circle, and 180° for one that faces the room.
+
+Estimates are filled by Fill with Claude, the online look-ups, or **Work out estimates** under Coverage, and kept up to
+date when the figure they come from changes. Claude never estimates: it lists what isn't published in `notPublished`,
+and the page marks those N/A.
 
 ## What each role has
 

@@ -113,6 +113,10 @@ section.sec h3{margin-bottom:12px}
 .pill.look{color:var(--ink);border-style:dashed;margin-left:4px}
 .lookstrip{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:13px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px;margin-bottom:10px}
 .lookline .btn{margin-left:6px}
+.f.est input{border-style:dashed}
+.estnote{font-size:12px;color:var(--mute);margin:3px 0 0}
+.f.na input{background:transparent}
+.nabtn,.linkbtn{font:inherit;font-size:11px;border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;padding:0 0 0 6px}
 .rolenote{font-size:13px;color:var(--mute);margin:0 0 12px}
 .lookline{font-size:13px;margin:0 0 12px;padding:8px 10px;border:1px dashed var(--line);border-radius:8px}
 .pnum{flex:none;width:26px;height:26px;border-radius:13px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:16px}
@@ -341,14 +345,15 @@ function blank(maker, model, part){
     power:{source:'',poeClass:'',wattsTyp:null,wattsMax:null,plug:'',brick:'',leadM:null},
     ports:[], limits:[], coverage:{}, system:'', platforms:[], lockins:'', worksNote:'',
     commercial:{priceAud:null,priceDate:'',supplier:'',warrantyYears:null,availableAu:''},
-    files:{datasheet:null,manual:null,photos:[],drawings:[],cad:[]}, notes:'', claude:[], claudeKnown:[], checked:null, lookup:null,
+    files:{datasheet:null,manual:null,photos:[],drawings:[],cad:[]}, notes:'', claude:[], claudeKnown:[], est:{}, na:[], checked:null, lookup:null,
     createdBy:null, createdAt:today(), updatedBy:null, updatedAt:today()};
 }
 /* fill in any keys an older or imported product is missing */
 function norm(p){ const b = blank(); const o = Object.assign(b, clone(p));
   ['size','power','commercial','files','coverage'].forEach(k => { o[k] = Object.assign(blank()[k], (p && p[k]) || {}); });
   delete o.power.heatBtu;   /* heat output isn't recorded any more */
-  ['partNumbers','alsoRoles','mounting','ports','limits','platforms','claude','claudeKnown'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  ['partNumbers','alsoRoles','mounting','ports','limits','platforms','claude','claudeKnown','na'].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  if (!o.est || typeof o.est !== 'object' || Array.isArray(o.est)) o.est = {};
   ['photos','drawings','cad'].forEach(k => { if (!Array.isArray(o.files[k])) o.files[k] = []; });
   o.ports.forEach(x => { if (!Array.isArray(x.signals)) x.signals = x.signals ? [x.signals] : []; if (RENAMED.connectors[x.connector]) x.connector = RENAMED.connectors[x.connector]; });
   if (RENAMED.plugs[o.power.plug]) o.power.plug = RENAMED.plugs[o.power.plug];
@@ -376,12 +381,40 @@ function needs(p){
   const r = ['maker','model','role','system','size.w','size.h','size.d','size.kg','files.datasheet','commercial.priceAud','commercial.warrantyYears'];
   if (partsOf(p).power === 'need') { r.push('power.source'); if (p.power && p.power.source === 'PoE') r.push('power.poeClass'); }
   coverGroups(p).forEach(g => r.push('cover:' + g)); return r; }
+/* a fact is there if it has a value, or someone (or Claude) marked it N/A: not published, or doesn't apply */
 function has(p,k){
-  if (k === 'cover:Camera') return !empty(get(p,'coverage.camHFov'));
-  if (k === 'cover:Microphone') return !empty(get(p,'coverage.micRadiusM')) || !empty(get(p,'coverage.micAreaM2'));
-  if (k === 'cover:Speaker') return !empty(get(p,'coverage.spkAngle')) || !empty(get(p,'coverage.spkAreaM2'));
-  if (k === 'cover:Screen') return !empty(get(p,'coverage.screenIn'));
-  return !empty(get(p,k)); }
+  const one = x => !empty(get(p,x)) || (p.na || []).includes(x);
+  if (k === 'cover:Camera') return one('coverage.camHFov');
+  if (k === 'cover:Microphone') return one('coverage.micRadiusM') || one('coverage.micAreaM2');
+  if (k === 'cover:Speaker') return one('coverage.spkAngle') || one('coverage.spkAreaM2');
+  if (k === 'cover:Screen') return one('coverage.screenIn');
+  return one(k); }
+/* estimates: figures worked out from others when the maker doesn't give them, each saying how.
+   Kept in p.est as {path: how}, so the page, the checker and later the builder know it's an estimate. */
+function facesRoom(p){ const m = p.mounting || []; return rolesOf(p).some(r => r === 'Video bar' || r === 'Camera') || (m.some(x => x === 'Wall' || x === 'On or under screen') && !m.includes('Ceiling')); }
+const round1 = n => Math.round(n * 10) / 10;
+const ESTIMATES = {
+  'coverage.camVFov': p => { const h = num(get(p,'coverage.camHFov')); if (!h || h >= 180) return null;
+    return {v:Math.round(2 * Math.atan(Math.tan(h * Math.PI / 360) * 3 / 4) * 180 / Math.PI), how:'Worked out from the ' + h + '° horizontal view, for a 4:3 sensor'}; },
+  'coverage.micAreaM2': p => { const r = num(get(p,'coverage.micRadiusM')); if (!r) return null; const half = facesRoom(p);
+    return {v:Math.round(Math.PI * r * r / (half ? 2 : 1)), how:(half ? 'Half circle' : 'Full circle') + ' of the ' + r + ' m pickup radius' + (half ? ', in front of it' : ', all round it')}; },
+  'coverage.spkAreaM2': p => { const r = num(get(p,'coverage.micRadiusM')) || num(get(p,'coverage.camRangeM')); if (!r || !rolesOf(p).some(x => x === 'Video bar' || x === 'Microphone' || x === 'Camera')) return null; const half = facesRoom(p);
+    return {v:Math.round(Math.PI * r * r / (half ? 2 : 1)), how:'Taken to cover the same ' + r + ' m as its ' + (num(get(p,'coverage.micRadiusM')) ? 'mics' : 'camera') + ': a ' + (half ? 'half' : 'full') + ' circle'}; },
+  'coverage.spkAngle': p => { const r = num(get(p,'coverage.micRadiusM')) || num(get(p,'coverage.camRangeM')); if (!r || !facesRoom(p) || !rolesOf(p).some(x => x === 'Video bar' || x === 'Microphone' || x === 'Camera')) return null;
+    return {v:180, how:'Taken to cover the room in front of it, like its ' + (num(get(p,'coverage.micRadiusM')) ? 'mics' : 'camera')}; }
+};
+const EST_GROUP = {'coverage.camVFov':'Camera', 'coverage.micAreaM2':'Microphone', 'coverage.spkAreaM2':'Speaker', 'coverage.spkAngle':'Speaker'};
+/* fill empty fields that can be worked out (onlyExisting: just bring estimates already there up to date). Returns how many it filled or changed */
+function applyEstimates(p, onlyExisting){
+  p.est = p.est || {}; p.na = p.na || []; p.claude = p.claude || []; let n = 0; const groups = coverGroups(p);
+  Object.keys(ESTIMATES).forEach(k => { if (!groups.includes(EST_GROUP[k])) return;
+    const e = ESTIMATES[k](p), isEst = k in p.est, cur = get(p,k);
+    if (!e) return;
+    if (isEst) { if (cur !== e.v || p.est[k] !== e.how) { set(p,k,e.v); p.est[k] = e.how; if (!p.claude.includes(k)) p.claude.push(k); n++; } return; }
+    if (onlyExisting || !empty(cur)) return;
+    set(p,k,e.v); p.est[k] = e.how; p.na = p.na.filter(x => x !== k); if (!p.claude.includes(k)) p.claude.push(k); n++; });
+  return n; }
+const NA_OK = k => /^(coverage|power|size)\./.test(k) || ['vesa','rackU','clearance'].includes(k);
 function portsOk(p){ if (partsOf(p).ports !== 'need') return true; return p.ports.length > 0 && p.ports.every(x => x.connector && x.signals && x.signals.length && x.direction && x.purpose); }
 function score(p){ const n = needs(p); const got = n.filter(k => has(p,k)).length + (portsOk(p) ? 1 : 0); return Math.round(100 * got / (n.length + 1)); }
 function status(p){
@@ -526,7 +559,13 @@ function fieldHtml(f){
   else if (f.t === 'tags') input = '<input id="' + id + '" data-p="' + f.p + '" data-t="tags" value="' + esc((v || []).join(', ')) + '"' + dis + '>';
   else if (f.t === 'num') input = '<span class="u"><input id="' + id + '" data-p="' + f.p + '" data-t="num" inputmode="decimal" value="' + esc(v == null ? '' : v) + '"' + dis + '><span>' + esc(f.u || '') + '</span></span>';
   else input = '<input id="' + id + '" data-p="' + f.p + '"' + (f.t === 'url' ? ' type="url" placeholder="https://"' : '') + (f.list ? ' list="' + f.list + '"' : '') + ' value="' + esc(v) + '"' + dis + '>';
-  return '<div class="f' + (f.wide ? ' wide' : '') + cl + '" data-wrap="' + f.p + '">' + (f.t === 'multi' ? '<span class="flab">' + esc(f.l) + '</span>' : '<label for="' + id + '">' + esc(f.l) + '</label>') + input + (f.h ? '<p class="hint">' + esc(f.h) + '</p>' : '') + '</div>';
+  const est = p.est && p.est[f.p], na = (p.na || []).includes(f.p) && empty(v);
+  if (na) input = input.replace('<input id=', '<input placeholder="N/A" id=');
+  const naBtn = CANWRITE && NA_OK(f.p) && empty(v) && !na ? '<button class="nabtn" type="button" data-na="' + f.p + '" title="Not published, or doesn\'t apply">N/A</button>' : '';
+  const label = f.t === 'multi' ? '<span class="flab">' + esc(f.l) + '</span>' : '<label for="' + id + '">' + esc(f.l) + naBtn + '</label>';
+  return '<div class="f' + (f.wide ? ' wide' : '') + cl + (est ? ' est' : '') + (na ? ' na' : '') + '" data-wrap="' + f.p + '">' + label + input
+    + (est ? '<p class="estnote">Estimate: ' + esc(est) + '</p>' : na ? '<p class="estnote">N/A: not published, or doesn\'t apply' + (CANWRITE ? ' <button class="linkbtn" type="button" data-unna="' + f.p + '">Undo</button>' : '') + '</p>' : '')
+    + (f.h ? '<p class="hint">' + esc(f.h) + '</p>' : '') + '</div>';
 }
 function renderEditor(){
   if (!EDIT) return;
@@ -722,11 +761,19 @@ function limitsHtml(){
 function coverHtml(){
   const g = coverGroups(EDIT);
   if (!g.length) return '<p class="hint" style="font-size:13px;color:var(--mute)">Nothing to record for a ' + esc(EDIT.role.toLowerCase()) + '. Coverage is for cameras, mics, speakers and screens.</p>';
-  return g.map(k => '<span class="flab" style="margin-top:6px">' + esc(k) + '</span><div class="grid" style="margin-bottom:10px">' + COVER[k].map(f => fieldHtml({p:f.p, l:f.l, u:f.u, t:f.t === 'text' ? '' : 'num'})).join('') + '</div>').join('');
+  return g.map(k => '<span class="flab" style="margin-top:6px">' + esc(k) + '</span><div class="grid" style="margin-bottom:10px">' + COVER[k].map(f => fieldHtml({p:f.p, l:f.l, u:f.u, t:f.t === 'text' ? '' : 'num'})).join('') + '</div>').join('')
+    + '<p class="hint" id="esthint" style="font-size:12px;color:var(--mute)">' + estHint() + '</p>';
+}
+function estHint(){
+  const g = coverGroups(EDIT), can = CANWRITE ? Object.keys(ESTIMATES).filter(k => g.includes(EST_GROUP[k]) && empty(get(EDIT,k)) && ESTIMATES[k](EDIT)).length : 0;
+  return 'Missing figures can be worked out: the vertical view from the horizontal one (4:3 sensor), the pickup area from the radius (a half circle in front of a video bar or wall unit), and a video bar\'s speaker coverage from its mic or camera reach. Each one is marked as an estimate. Press N/A on anything the maker doesn\'t publish.'
+    + (can ? ' <button class="btn small" type="button" data-act="estimate">Work out ' + can + ' estimate' + (can === 1 ? '' : 's') + '</button>' : '');
 }
 
 /* ---------------- editing ---------------- */
-function unflag(path){ const k = EDIT.claudeKnown || []; if (k.includes(path)) k.splice(k.indexOf(path),1); const c = EDIT.claude || []; const i = c.indexOf(path); if (i >= 0) { c.splice(i,1); const w = document.querySelector('[data-wrap="' + path + '"]'); if (w) w.classList.remove('cl','ck'); } }
+function mine(path){ let ch = false; if (EDIT.est && path in EDIT.est) { delete EDIT.est[path]; ch = true; } if (EDIT.na && EDIT.na.includes(path)) { EDIT.na = EDIT.na.filter(x => x !== path); ch = true; }
+  if (ch) { const w = document.querySelector('[data-wrap="' + path + '"]'); if (w) { w.classList.remove('est','na'); const n = w.querySelector('.estnote'); if (n) n.remove(); } } }
+function unflag(path){ mine(path); const k = EDIT.claudeKnown || []; if (k.includes(path)) k.splice(k.indexOf(path),1); const c = EDIT.claude || []; const i = c.indexOf(path); if (i >= 0) { c.splice(i,1); const w = document.querySelector('[data-wrap="' + path + '"]'); if (w) w.classList.remove('cl','ck'); } }
 function touch(){
   EDIT.updatedAt = today(); EDIT.updatedBy = ME; dirty = true;
   const s = $('#savestate'); if (s) s.textContent = 'Saving…';
@@ -758,8 +805,9 @@ ed.addEventListener('change', async e => {
   const el = e.target; if (!EDIT) return;
   if (el.name === 'markside') { MARKSIDE = el.value; drawMarks(); return; }
   if (!CANWRITE) return;
+  if (el.dataset.p && el.dataset.t === 'num' && /^coverage\./.test(el.dataset.p)) { if (applyEstimates(EDIT, true)) { touch(); rerenderSection('coverage'); } else { const h = $('#esthint'); if (h) h.innerHTML = estHint(); } return; }
   if (el.dataset.p && (el.dataset.t === 'multi' || el.tagName === 'SELECT')) {
-    set(EDIT, el.dataset.p, readInput(el)); unflag(el.dataset.p); touch();
+    set(EDIT, el.dataset.p, readInput(el)); unflag(el.dataset.p); applyEstimates(EDIT, true); touch();
     if (el.dataset.p === 'role' || el.dataset.p === 'alsoRoles') { const y = window.scrollY; renderEditor(); window.scrollTo(0,y); }
     return; }
   if (el.dataset.port != null && el.tagName === 'SELECT') { const i = +el.dataset.port, x = EDIT.ports[i];
@@ -785,6 +833,10 @@ ed.addEventListener('click', async e => {
   if (img && MARKPORT != null && EDIT.ports[MARKPORT]) { const r = img.getBoundingClientRect();
     EDIT.ports[MARKPORT].pos = {side:MARKSIDE, on:(sideImages().find(x => x.side === MARKSIDE) || {}).kind || 'photo', x:Math.round(1000 * (e.clientX - r.left) / r.width) / 1000, y:Math.round(1000 * (e.clientY - r.top) / r.height) / 1000};
     EDIT.ports[MARKPORT].side = EDIT.ports[MARKPORT].side || MARKSIDE; MARKPORT = null; touch(); rerenderSection('ports'); return; }
+  const nb = e.target.closest('[data-na],[data-unna]');
+  if (nb && EDIT && CANWRITE) { e.preventDefault(); const k = nb.dataset.na || nb.dataset.unna, sec = (SECTIONS.find(s => s.f && s.f.some(f => f.p === k)) || {id:'coverage'}).id;
+    if (nb.dataset.na) { unflag(k); if (!EDIT.na.includes(k)) EDIT.na.push(k); } else EDIT.na = EDIT.na.filter(x => x !== k);
+    touch(); rerenderSection(sec); return; }
   const b = e.target.closest('[data-act]'); if (!b || !EDIT) return; const a = b.dataset.act, i = +b.dataset.i;
   if (a === 'back' || a === 'close') { closeEditor(); return; }
   if (a === 'claude') { fillWithClaude(EDIT.id); return; }
@@ -803,6 +855,7 @@ ed.addEventListener('click', async e => {
     rerenderSection('ports'); const st = $('#stage'); if (st) st.scrollIntoView({block:'nearest'}); return; }
   if (a === 'drawprompt') { drawPrompt(b.dataset.side); return; }
   if (a === 'undrawing') { EDIT.files.drawings = EDIT.files.drawings.filter(x => x.side !== b.dataset.side); touch(); rerenderSection('files'); rerenderSection('ports'); return; }
+  if (a === 'estimate') { applyEstimates(EDIT); touch(); rerenderSection('coverage'); renderHead(); return; }
   if (a === 'portkeep') { unflagPort(EDIT.ports[i]); touch(); renderEditorKeep(); return; }
   if (a === 'portundo') { const x = EDIT.ports[i]; Object.assign(x, clone(x._was || {})); unflagPort(x); touch(); renderEditorKeep(); return; }
   if (a === 'lookup') { const on = !lookWaiting(EDIT); EDIT.lookup = on ? {by:ME, at:today()} : null; touch(); flush(); renderHead();
@@ -816,7 +869,7 @@ ed.addEventListener('click', async e => {
 function rerenderSection(id){
   const s = $('#s_' + id); if (!s) return;
   const t = SECTIONS.find(x => x.id === id);
-  const body = id === 'files' ? filesHtml() : id === 'ports' ? portsHtml() : id === 'limits' ? limitsHtml() : id === 'coverage' ? coverHtml() : '';
+  const body = id === 'files' ? filesHtml() : id === 'ports' ? portsHtml() : id === 'limits' ? limitsHtml() : id === 'coverage' ? coverHtml() : t && t.f ? '<div class="grid">' + t.f.filter(f => MODE !== 'simple' || f.simple).map(fieldHtml).join('') + '</div>' : '';
   s.innerHTML = '<h3>' + esc(t.t) + '</h3>' + body; if (id === 'ports') drawMarks(); renderHead();
 }
 /* re-draw the product page where it is, e.g. when the last orange or red port is dealt with and the note above changes */
@@ -954,6 +1007,7 @@ async function fillWithClaude(id){
     const here = OPEN === id && EDIT;
     const base = here ? EDIT : norm(P[id]);
     const n = merge(base, r || {});
+    const estTxt = (n.est ? ' It worked out ' + n.est + ' estimate' + (n.est === 1 ? '' : 's') + ' from the other figures (each says how).' : '') + (n.na ? ' ' + n.na + ' thing' + (n.na === 1 ? '' : 's') + ' the maker doesn\'t publish ' + (n.na === 1 ? 'is' : 'are') + ' marked N/A.' : '');
     const knownTxt = n.known ? ' ' + n.known + ' of these came from what Claude already knows, not a file here (dashed outline): check those against the maker\'s website.' : '';
     const pl = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
     const portTxt = (n.changed ? ' It changed ' + pl(n.changed, 'port') + ' you had (orange: each says what it was, so you can put yours back).' : '')
@@ -963,7 +1017,7 @@ async function fillWithClaude(id){
     if (n.total) {
       if (here) { touch(); flush(); renderEditor(); }
       else { base.updatedAt = today(); base.updatedBy = ME; P[id] = base; renderAll(); try { await putProduct(clone(base)); } catch (e) {} }
-      finish(true, 'filled in ' + pl(n.fields, 'field') + (n.ports ? ', added ' + pl(n.ports, 'port') : '') + (n.filled ? ', filled gaps in ' + pl(n.filled, 'port') : '') + (n.limits ? ', ' + pl(n.limits, 'limit') : '') + '. They\'re yellow until someone checks them.' + portTxt + knownTxt + webTxt);
+      finish(true, 'filled in ' + pl(n.fields, 'field') + (n.ports ? ', added ' + pl(n.ports, 'port') : '') + (n.filled ? ', filled gaps in ' + pl(n.filled, 'port') : '') + (n.limits ? ', ' + pl(n.limits, 'limit') : '') + '. They\'re yellow until someone checks them.' + estTxt + portTxt + knownTxt + webTxt);
     } else finish(true, (j.knowOnly ? 'Claude doesn\'t know enough about this product to add anything. Upload its data sheet and try again.' : 'nothing new to add.') + portTxt + webTxt);
   } catch (e) {
     const c = e && e.code;
@@ -1008,8 +1062,10 @@ function prompt(p, text, parts){
     ' "limits": [{"what": string, "max": number, "unit": one of limit units, "via": one of signals or "", "note": string}],',
     ' "coverage": {' + cov + '},',
     ' "system": one of systems, "platforms": [platforms], "lockins": string, "worksNote": string,',
-    ' "commercial": {"warrantyYears": number, "priceAud": number (Australian dollars, ex GST), "priceDate": string (e.g. "Nov 2026"), "supplier": string, "availableAu": "Yes"|"No"|"Not sure"}}',
-    'Only give a price that a document or page you were given states, with its supplier and date. Never give a price from what you already know.'
+    ' "commercial": {"warrantyYears": number, "priceAud": number (Australian dollars, ex GST), "priceDate": string (e.g. "Nov 2026"), "supplier": string, "availableAu": "Yes"|"No"|"Not sure"},',
+    ' "notPublished": [keys, e.g. "coverage.spkSpl", for figures the maker does not publish for this product]}',
+    'Only give a price that a document or page you were given states, with its supplier and date. Never give a price from what you already know.',
+    'Do not estimate or work out figures yourself: give only published ones, and list the ones that are not published in notPublished. The page works out estimates itself.'
   ].join('\n');
 }
 const SCALARS = ['maker','model','variants','role','lifecycle','replacedBy','vesa','rackU','clearance','system','lockins','worksNote',
@@ -1033,7 +1089,12 @@ function merge(p, r){
       if (known && list.some(z => !z._known && z.connector === c.connector && (lc(z.label) === lc(c.label) || (z.purpose && z.purpose === c.purpose)))) return;
       list.push(c); }); });
   if (list.length) mergePorts(p, list, out);
-  out.total = out.fields + out.ports + out.filled + out.changed + out.limits; return out;
+  /* what the maker doesn't publish: marked N/A, so nobody looks again */
+  out.na = 0; p.na = p.na || [];
+  parts.forEach(([x]) => { if (x && Array.isArray(x.notPublished)) x.notPublished.forEach(k => { k = String(k);
+    if (NA_OK(k) && (SCALARS.includes(k)) && empty(get(p,k)) && !p.na.includes(k) && !(pt.power === 'no' && /^power\./.test(k))) { p.na.push(k); out.na++; } }); });
+  out.est = applyEstimates(p);
+  out.total = out.fields + out.ports + out.filled + out.changed + out.limits + out.na + out.est; return out;
 }
 /* one part of Claude's answer: fill empty fields only, and mark what came from what Claude already knows */
 function mergeOne(p, r, known, out){
@@ -1225,7 +1286,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, queueLookup, lookNext, whenLabel, lookupNow, setLook:(cfg, mcp) => { LOOKCFG = cfg; MCP = mcp; LOOKSTARTED = 0; LOOKRUN = null; renderLookStrip(); renderLook(); }, readRun, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, queueLookup, lookNext, whenLabel, lookupNow, setLook:(cfg, mcp) => { LOOKCFG = cfg; MCP = mcp; LOOKSTARTED = 0; LOOKRUN = null; renderLookStrip(); renderLook(); }, readRun, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }

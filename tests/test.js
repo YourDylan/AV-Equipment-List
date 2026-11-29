@@ -125,6 +125,34 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(mt.ports[1].label === 'Ethernet' && mt.ports[1].pos && mt.ports[1]._was.label === 'LAN' && !mt.ports[0].pos, 'of two RJ45s, your "LAN" is matched to Claude\'s Ethernet, not the auxiliary one, and keeps its mark');
   ok(mt.ports[2].label === 'HDMI out' && mt.ports[mt.ports.length - 1].label === 'HDMI in' && mt.ports[mt.ports.length - 1]._missing, 'an HDMI out is never taken for your HDMI in');
   ok(mt.ports.filter(x => x.label === 'Ethernet').length === 1 && mt.ports.some(x => x.label === 'USB-C' && x._known), 'a port Claude knows of that the data sheet doesn\'t show is added, without doubling one it does');
+  // estimates and N/A
+  const es = await p.evaluate(() => { const A = window.__avel, x = A.norm({ maker: 'Neat', model: 'Bar Pro', role: 'Video bar', alsoRoles: ['Camera', 'Microphone', 'Speaker'], coverage: { camHFov: 113 } });
+    const n = A.merge(x, { fromSources: { coverage: { micRadiusM: 10 }, notPublished: ['coverage.spkSpl', 'power.wattsTyp', 'maker', 'coverage.micRadiusM'] } });
+    const y = A.norm({ maker: 'Shure', model: 'Ceiling', role: 'Microphone', mounting: ['Ceiling'], coverage: { micRadiusM: 4 } }); A.applyEstimates(y);
+    return { x, n, y, st: A.score(x) }; });
+  ok(es.x.coverage.camVFov === 97 && /113° horizontal view, for a 4:3 sensor/.test(es.x.est['coverage.camVFov']), 'with no vertical view, it\'s worked out from the horizontal one for a 4:3 sensor (113° gives 97°), marked as an estimate');
+  ok(es.x.coverage.micAreaM2 === 157 && /Half circle of the 10 m/.test(es.x.est['coverage.micAreaM2']) && es.y.coverage.micAreaM2 === 50 && /Full circle/.test(es.y.est['coverage.micAreaM2']), 'pickup area is a half circle of the radius in front of a video bar (10 m gives 157 m²), and a full circle for a ceiling mic');
+  ok(es.x.coverage.spkAreaM2 === 157 && es.x.coverage.spkAngle === 180 && /same 10 m as its mics/.test(es.x.est['coverage.spkAreaM2']), 'a video bar\'s speakers are taken to cover the same 10 m as its mics');
+  ok(es.x.na.includes('coverage.spkSpl') && es.x.na.includes('power.wattsTyp') && !es.x.na.includes('maker') && !es.x.na.includes('coverage.micRadiusM') && es.n.na === 2 && es.n.est === 4 && es.x.claude.includes('coverage.camVFov'), 'figures the maker doesn\'t publish are marked N/A (but never a filled field or a name); estimates show yellow');
+  await p.click('#addbtn'); await p.fill('#amaker', 'Neat'); await p.fill('#amodel', 'Estimate Test'); await p.click('#addform button[type=submit]'); await p.waitForTimeout(300);
+  await p.selectOption('[data-p="role"]', 'Video bar'); await p.waitForTimeout(200);
+  await p.fill('[data-p="coverage.camHFov"]', '90'); await p.fill('[data-p="coverage.micRadiusM"]', '6'); await p.click('#s_coverage h3'); await p.waitForTimeout(150);
+  await p.click('[data-act="estimate"]'); await p.waitForTimeout(150);
+  const ep = await p.evaluate(() => ({ e: window.__avel.EDIT, note: (document.querySelector('[data-wrap="coverage.camVFov"] .estnote') || {}).textContent || '', dashed: document.querySelector('[data-wrap="coverage.camVFov"]').classList.contains('est') }));
+  ok(ep.e.coverage.camVFov === 74 && ep.e.coverage.micAreaM2 === 57 && /Estimate: Worked out from the 90°/.test(ep.note) && ep.dashed, 'Work out estimates fills them in on the page, each saying how');
+  await p.fill('[data-p="coverage.micRadiusM"]', '8'); await p.click('#s_coverage h3'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => window.__avel.EDIT.coverage.micAreaM2 === 101), 'changing the radius brings the estimated area up to date');
+  await p.fill('[data-p="coverage.camVFov"]', '60'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => !('coverage.camVFov' in window.__avel.EDIT.est) && !document.querySelector('[data-wrap="coverage.camVFov"] .estnote')), 'typing your own figure over an estimate makes it yours');
+  await p.click('[data-na="coverage.spkSpl"]'); await p.waitForTimeout(150);
+  const na1 = await p.evaluate(() => ({ na: window.__avel.EDIT.na, note: (document.querySelector('[data-wrap="coverage.spkSpl"] .estnote') || {}).textContent || '' }));
+  ok(na1.na.includes('coverage.spkSpl') && /N\/A: not published/.test(na1.note), 'N/A marks a figure the maker doesn\'t publish');
+  await p.click('[data-unna="coverage.spkSpl"]'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => !window.__avel.EDIT.na.includes('coverage.spkSpl') && !!document.querySelector('[data-na="coverage.spkSpl"]')), 'and Undo takes it off');
+  await p.click('[data-na="power.wattsTyp"]'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => window.__avel.EDIT.na.includes('power.wattsTyp') && /N\/A/.test(document.querySelector('[data-wrap="power.wattsTyp"]').textContent)), 'N/A works in the power section too');
+  await p.click('[data-act="delete"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(300);
+  await p.click('#rows tr[data-id="cisco-room-bar-pro"]'); await p.waitForTimeout(200);
   // prices and certifications
   const pc = await p.evaluate(() => { const A = window.__avel, x = A.norm({ maker: 'Neat', model: 'Bar Pro', platforms: ['Zoom Rooms', 'Microsoft Teams Rooms'], commercial: { warrantyYears: 2 } });
     A.merge(x, { fromSources: { platforms: ['Zoom Rooms', 'Google Meet'] }, fromKnowledge: { commercial: { priceAud: '7,983.99', priceDate: 'Nov 2026', supplier: 'PB Tech', warrantyYears: 1 } } });
