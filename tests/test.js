@@ -70,6 +70,9 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const asked = await p.evaluate(() => window.__asked);
   ok(asked && /TESTSHEET-123/.test(asked.input) && asked.images >= 1 && asked.tier === 'complex', 'Claude is sent the data sheet text and its page as a picture (' + (asked && asked.images) + ' image)');
   ok(asked && /Word lists:/.test(asked.input) && /connectors: HDMI/.test(asked.input), 'Claude is told to use the word lists');
+  ok(asked && /length of the power lead that comes in the box/.test(asked.input) && /IEC C7 lead is a figure 8/.test(asked.input) && !/heatBtu/.test(asked.input), 'Claude is asked for the power lead in the box and which lead it takes, not heat output');
+  ok(await p.evaluate(() => !document.querySelector('[data-p="power.heatBtu"]') && /Power lead in the box/.test(document.querySelector('[data-wrap="power.leadM"]').textContent) && /Figure 8 is IEC C7/.test(document.querySelector('[data-wrap="power.plug"]').textContent)), 'there is no heat output field; the lead field is the power lead in the box, and the plug field says which lead is a figure 8');
+  ok(await p.evaluate(() => !('heatBtu' in window.__avel.norm({ maker: 'A', model: 'B', power: { heatBtu: 120, leadM: 3 } }).power)), 'an old heat output figure is dropped');
   const e1 = await p.evaluate(() => window.__avel.EDIT);
   ok(e1.maker === 'Cisco' && e1.size.w === 960 && e1.size.kg === 5.2 && e1.role === 'Video bar' && e1.system === 'Cisco', 'Claude fills empty fields (and never replaces one you typed, like the maker)');
   ok(e1.ports.length === 2 && e1.ports.every(x => x._claude) && e1.ports[0].count === 2 && e1.limits.length === 1, 'Claude fills the ports and limits, marked for checking');
