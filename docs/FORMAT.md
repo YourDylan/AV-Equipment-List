@@ -83,7 +83,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `purpose` | One word from `purposes` |
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
-| `pins`, `pitch`, `blockColour`, `blockRows` | Phoenix (Euroblock), terminal block and speaker terminal sockets only (below): how many pins on one block, the pin spacing (from `blockSizes`, e.g. `3.5 mm`), the plug's colour (from `blockColours`), and `blockRows: 2` if its pins are in two rows. Left out for other connectors |
+| `pins`, `pitch`, `blockColour`, `blockRows`, `pinNames` | Phoenix (Euroblock), terminal block and speaker terminal sockets only (below): how many pins on one block, the pin spacing (from `blockSizes`, e.g. `3.5 mm`), the plug's colour (from `blockColours`), `blockRows: 2` if its pins are in two rows, and what each pin is for, left to right as you face it (the top row first), short, as printed on the unit, e.g. `["+", "-", "G"]` (`""` for a pin with nothing printed). Left out for other connectors |
 | `pos` | Where it is on that side's port panel: `{side, on, x, y}`, with `on` `panel` and `x`, `y` the centre of its spot on the grid, as fractions of the panel's width and height (so x runs left to right along that side). Older marks (`on` `view`, `drawing` or `photo`, made on pictures) snap to the nearest free spot when the product is read. A row with a `count` above 1 has a list instead, one mark per socket in order (shown as 3.1, 3.2…), with `null` for one not marked yet |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
@@ -148,8 +148,11 @@ product on the list uses, and any added by hand (or every listed size in every c
 
 ### Phoenix (Euroblock) blocks
 
-Terminal blocks are always drawn by the page, since their pins, size and colour vary: as wide as their pins times their
-spacing, taller for the bigger sizes, in their colour. The sizes in use in AV:
+A block is shown from the side the wires go in, with no screws: as wide as its pins times their spacing, a little taller
+than the spacing, in its colour (its picture, or the page's drawing until there is one). The pin names (`pinNames`) are
+written over the pins by the page, not on the picture, since they differ from product to product: across when they fit,
+otherwise up the page, and under the bottom row of a two-row block. Blocks are drawn at up to 3 px per mm, against 2 for
+other sockets, so the names can be read. The sizes in use in AV:
 
 - **3.5 mm**: the usual one for audio and control (mic and line, RS-232, IR, GPIO).
 - **3.81 mm**: the inch size (0.15"), common on North American gear. It looks almost the same as 3.5 mm, but they don't
