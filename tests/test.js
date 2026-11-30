@@ -259,7 +259,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(await p.evaluate(() => !document.getElementById('infodlg').open && document.getElementById('pnl').classList.contains('placing') && /Now tap where/.test(document.getElementById('markhint').textContent)), 'Mark needs no picture: the panel shows its free spots and says to tap one');
   await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
   // a photo the page can't use (iPhone HEIC) is refused with a clear reason
-  await p.setInputFiles('input[data-newview]', { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: Buffer.from('not really a picture') }); await p.waitForTimeout(500);
+  await p.setInputFiles('input[data-up="manual"]', { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: Buffer.from('not really a picture') }); await p.waitForTimeout(500);
   ok(await p.evaluate(() => document.getElementById('infodlg').open && /HEIC/.test(document.getElementById('infotext').textContent)), 'an iPhone HEIC photo is refused, saying how to fix it');
   await p.click('#infodlg [data-close]');
 
@@ -307,14 +307,13 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('[data-act="delete"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(300);
   await p.click('#rows tr[data-id="cisco-room-bar-pro"]'); await p.waitForTimeout(200);
 
-  // only port views now: pick the side, add the picture, and port 1 is marked on it
-  ok(await p.evaluate(() => !document.querySelector('input[data-photo], input[data-drawing]') && /Port views/.test(document.getElementById('s_files').textContent) && [...document.querySelectorAll('#newside option')].map(o => o.value).join() === 'Front,Back,Left,Right,Top,Bottom'), 'Files has port views only, with a side to pick for each (no photos or separate drawings)');
+  // no pictures of products: ports are drawn on the panel; a picture of a data sheet is still fine
+  ok(await p.evaluate(() => !document.querySelector('input[data-newview], input[data-photo], input[data-drawing], [data-act="drawprompt"], #drawdlg') && !/Port view/.test(document.getElementById('s_files').textContent)), 'Files has no port views, photos or drawings any more');
   const png = await (await browser.newPage()).screenshot({ clip: { x: 0, y: 0, width: 400, height: 200 } });
-  await p.selectOption('#newside', 'Back');
-  await p.setInputFiles('input[data-newview]', { name: 'back.png', mimeType: 'image/png', buffer: png });
-  await p.waitForFunction(() => window.__avel.EDIT.files.views.some(x => x.side === 'Back') && !!document.getElementById('markimg'), null, { timeout: 15000 }).catch(() => {});
-  const ph = await p.evaluate(() => ({ views: window.__avel.EDIT && window.__avel.EDIT.files.views.map(x => x.side), img: !!document.getElementById('markimg'), next: document.getElementById('newside').value }));
-  ok(ph.views && ph.views.join() === 'Back' && !ph.img && ph.next === 'Front', 'a port view of the back is kept (an optional extra now), and the next one defaults to the front');
+  await p.setInputFiles('input[data-up="manual"]', { name: 'guide.png', mimeType: 'image/png', buffer: png });
+  await p.waitForFunction(() => window.__avel.EDIT.files.manual && window.__avel.EDIT.files.manual.name === 'guide.png', null, { timeout: 15000 }).catch(() => {});
+  ok(await p.evaluate(() => { const d = window.__avel.EDIT.files.manual; return d && d.name === 'guide.png' && /^data:image\/png/.test(d.data || ''); }), 'a picture of a guide or data sheet is kept');
+  await p.click('[data-act="unfile"][data-k="manual"]'); await p.waitForTimeout(100);
   await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
   await p.click('#pnl .cell[data-c="2"][data-r="0"]'); await p.waitForTimeout(150);
   const mid = await p.evaluate(() => ({ c: window.__avel.EDIT.ports[0].count, hint: document.getElementById('markhint').textContent, btn: document.querySelector('#s_ports [data-act="markport"][data-i="0"]').textContent }));
@@ -360,47 +359,19 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(await p.evaluate(() => { const x = window.__avel.EDIT.ports[1]; return !x.pos && window.__avel.MARKSIDE === 'Front' && document.querySelector('.tchip[data-pi="1"]') && document.querySelectorAll('[name="markside"]').length >= 2; }), 'a port moved to another side waits on that side\'s panel to be placed again');
   await p.selectOption('[data-port="1"][data-k="side"]', 'Back'); await p.waitForTimeout(150);
 
-  // colour options: each colour can have its own port view of each side
+  // colour options, each with its own part number
   await p.click('[data-act="addcolour"]'); await p.waitForTimeout(100); await p.fill('[data-col="0"][data-k="name"]', 'Carbon'); await p.fill('[data-col="0"][data-k="part"]', 'CS-BARPRO-K9');
   await p.click('[data-act="addcolour"]'); await p.waitForTimeout(100); await p.fill('[data-col="1"][data-k="name"]', 'First Light'); await p.click('#s_identity h3'); await p.waitForTimeout(150);
-  const co = await p.evaluate(() => ({ c: window.__avel.EDIT.colours, cols: [...document.querySelectorAll('#newcolour option')].map(o => o.value), back: (document.querySelector('[data-view="0"][data-k="colour"]') || {}).value }));
-  ok(co.c.length === 2 && co.c[0].name === 'Carbon' && co.c[0].part === 'CS-BARPRO-K9' && co.cols.join() === 'Carbon,First Light' && co.back === 'Carbon', 'colour options are added on the product page, each with its part number; port views can be picked per colour, and the one there already counts as the first colour\'s');
-  await p.selectOption('#newside', 'Front'); await p.selectOption('#newcolour', 'First Light');
-  await p.setInputFiles('input[data-newview]', { name: 'front-white.png', mimeType: 'image/png', buffer: png });
-  await p.waitForFunction(() => window.__avel.EDIT.files.views.some(x => x.side === 'Front'), null, { timeout: 15000 }).catch(() => {});
-  ok(await p.evaluate(() => { const f = window.__avel.EDIT.files.views.filter(x => x.side === 'Front'); return f.length === 1 && f[0].colour === 'First Light'; }), 'a front port view goes to its own colour');
-  await p.fill('[data-col="1"][data-k="name"]', 'White'); await p.click('#s_identity h3'); await p.waitForTimeout(150);
-  ok(await p.evaluate(() => window.__avel.EDIT.files.views.some(x => x.side === 'Front' && x.colour === 'White')), 'renaming a colour takes its port views with it');
+  const co = await p.evaluate(() => window.__avel.EDIT.colours);
+  ok(co.length === 2 && co[0].name === 'Carbon' && co[0].part === 'CS-BARPRO-K9' && co[1].name === 'First Light', 'colour options are added on the product page, each with its part number');
   const mc = await p.evaluate(() => { const A = window.__avel, x = A.norm({ maker: 'Cisco', model: 'Desk', colours: [{ name: 'Carbon', part: '' }] }); A.merge(x, { fromSources: { colours: [{ name: 'carbon', part: 'A' }, { name: 'First Light', part: 'B' }] } }); return x; });
   ok(mc.colours.length === 2 && mc.colours[1].name === 'First Light' && mc.colours[1].part === 'B' && mc.claude.includes('colours'), 'Claude adds colour options it finds, without doubling one already there');
-  await p.click('[data-act="delcolour"][data-i="1"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(150);
-  ok(await p.evaluate(() => window.__avel.EDIT.colours.length === 1 && !window.__avel.EDIT.files.views.some(x => x.colour === 'White')), 'removing a colour (after asking) removes its port views');
-  await p.click('[data-act="delcolour"][data-i="0"]'); await p.waitForTimeout(100); if (await p.evaluate(() => document.getElementById('askdlg').open)) { await p.click('#askyes'); await p.waitForTimeout(150); }
-  // a port view's side can be changed after it's added
-  await p.selectOption('[data-view="0"][data-k="side"]', 'Left'); await p.waitForTimeout(150);
-  ok(await p.evaluate(() => window.__avel.EDIT.files.views[0].side === 'Left' && document.querySelector('[data-view="0"][data-k="side"]').value === 'Left'), 'the side of a port view can be changed on its card');
-  await p.selectOption('[data-view="0"][data-k="side"]', 'Back'); await p.waitForTimeout(150);
-  // old photos and drawings become port views; the photos are flagged to be replaced
-  const mg = await p.evaluate(() => window.__avel.norm({ maker: 'A', model: 'B', files: { photos: [{ side: 'Front', data: 'data:image/png;base64,AA', name: 'f.png' }], drawings: [{ side: 'Back', data: 'data:image/png;base64,BB', name: 'b.png' }] } }).files);
-  ok(mg.views.length === 2 && mg.views[0].side === 'Back' && !mg.views[0].fromPhoto && mg.views[1].fromPhoto && !mg.photos && !mg.drawings, 'photos and drawings from before become port views, and the photos are flagged to be replaced');
+  await p.click('[data-act="delcolour"][data-i="1"]'); await p.waitForTimeout(100); await p.click('[data-act="delcolour"][data-i="0"]'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => window.__avel.EDIT.colours.length === 0 && !document.getElementById('askdlg').open), 'a colour can be removed');
+  // pictures from before are dropped when a product is read
+  const mg = await p.evaluate(() => window.__avel.norm({ maker: 'A', model: 'B', files: { views: [{ side: 'Back', asset: 'v' }], photos: [{ side: 'Front', data: 'data:image/png;base64,AA' }], drawings: [{ side: 'Back', data: 'data:image/png;base64,BB' }], datasheet: { name: 'd.pdf', asset: 'd' } } }).files);
+  ok(!mg.views && !mg.photos && !mg.drawings && mg.datasheet.asset === 'd' && Array.isArray(mg.cad), 'port views, photos and drawings from before are dropped; the data sheet stays');
 
-  // a prompt for ChatGPT or Gemini to turn your photo into a port view
-  await p.selectOption('#newside', 'Back'); await p.click('[data-act="drawprompt"]'); await p.waitForTimeout(150);
-  const dp = await p.evaluate(() => ({ open: document.getElementById('drawdlg').open, t: document.getElementById('drawtext').value, photo: getComputedStyle(document.getElementById('drawphoto')).display !== 'none', title: document.getElementById('drawtitle').textContent }));
-  ok(!dp.photo, 'Save the style example is hidden when there isn\'t one (hidden buttons stay hidden)');
-  ok(dp.open && dp.title === 'Make a port view of the back' && /BACK of the Cisco Room Bar Pro/.test(dp.t) && /961 mm wide and 140 mm tall/.test(dp.t) && /HDMI in \(HDMI ×2\)/.test(dp.t) && /Leave out every brand logo, brand name and model name/.test(dp.t) && /dead straight on/.test(dp.t) && /technical render/.test(dp.t) && /gold contacts/.test(dp.t), 'Port view prompt gives the words for that side: the product, its size, its ports, no logos or names, and the catalogue style');
-  ok(/long, thin video bar/.test(dp.t) && !/style example/.test(dp.t), 'a video bar is drawn with its whole connection panel; with no style example, it isn\'t mentioned');
-  await p.evaluate(() => window.__avel.setViewStyle({ asset: 'abc', name: 'neat.png' }));
-  ok(await p.evaluate(() => /The second picture attached is the style example/.test(window.__avel.drawingPrompt(window.__avel.EDIT, 'Back')) && /Match the style example exactly/.test(window.__avel.drawingPrompt(window.__avel.EDIT, 'Back'))), 'with a style example, the prompt says to attach it and match it exactly');
-  await p.evaluate(() => window.__avel.setViewStyle(null));
-  await p.click('#drawcopy'); await p.waitForTimeout(150);
-  ok(await p.evaluate(() => /Copied|copy it yourself/.test(document.getElementById('drawmsg').textContent)), 'Copy prompt copies it, or selects it to copy by hand');
-  await p.click('#drawdlg [data-close]');
-  // a new port view of the same side replaces the old one
-  await p.selectOption('#newside', 'Back');
-  await p.setInputFiles('input[data-newview]', { name: 'back-view-2.png', mimeType: 'image/png', buffer: png });
-  await p.waitForFunction(() => window.__avel.EDIT.files.views.some(x => x.name === 'back-view-2.png'), null, { timeout: 15000 }).catch(() => {});
-  ok(await p.evaluate(() => window.__avel.EDIT.files.views.filter(x => x.side === 'Back').length === 1 && !!document.querySelector('.ph img.drw')), 'a new port view of the same side replaces the old one');
   // the drawings and symbols, and old marks on pictures
   const kinds = await p.evaluate(() => { const A = window.__avel, k = c => A.sockKind({ connector: c }); return [k('HDMI'), k('HDMI (micro)'), k('IEC C14 inlet (standard IEC)'), k('IEC C8 inlet (figure 8)'), k('IEC C6 inlet (cloverleaf)'), k('IEC C20 inlet (16 A)'), k('Speaker terminal'), k('Phoenix (Euroblock)'), k('RS-232 (DB9)'), k('Fibre (LC)'), k('AU 3-pin outlet (GPO)'), k('HDMI 2.1 (new word)'), k('Something new')].join(); });
   ok(kinds === 'hdmi,mhdmi,iec,c8,c6,c20,spk,tb,db9,lc,gpo,hdmi,gen', 'each connector word gets its own drawing, and a new word finds the nearest one (' + kinds + ')');

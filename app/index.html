@@ -120,8 +120,6 @@ section.sec h3{margin-bottom:12px}
 .f.na input{background:transparent}
 .nabtn,.linkbtn{font:inherit;font-size:11px;border:0;background:none;color:var(--mute);text-decoration:underline;cursor:pointer;padding:0 0 0 6px}
 .colours{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.colrow{display:flex;gap:6px;flex-wrap:wrap;width:100%;max-width:640px}.colrow input{flex:1 1 180px}
-.vsel{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}.vsel select{flex:1;min-height:34px;padding:4px 8px}
-.oldph{outline:2px solid var(--warn);outline-offset:-2px}.oldnote{font-size:12px;margin:0;color:var(--warn)}
 .rolenote{font-size:13px;color:var(--mute);margin:0 0 12px}
 .lookline{font-size:13px;margin:0 0 12px;padding:8px 10px;border:1px dashed var(--mute);border-radius:8px}
 .pnum{flex:none;width:26px;height:26px;border-radius:13px;background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:16px}
@@ -136,12 +134,6 @@ section.sec h3{margin-bottom:12px}
 .chip{display:inline-flex;align-items:center;gap:2px;font-size:12px;padding:2px 4px 2px 8px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
 .chip button{border:0;background:none;padding:0 4px;font-size:14px;line-height:1}
 .tblwrap{overflow-x:auto}
-.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.ph{border:1px dashed var(--line);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px;font-size:13px}
-.ph img{width:100%;height:110px;object-fit:contain;background:var(--soft);border-radius:4px}
-.ph img.drw{background:#fff}
-.phl{font-size:11px;color:var(--mute);margin-top:4px}
-.photos{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .fileline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .fileline .flab{width:100%}
 .markbox{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
@@ -180,8 +172,6 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
 dialog::backdrop{background:rgb(0 0 0/.45)}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
-.drawsteps{font-size:14px;padding-left:20px;margin:10px 0}
-.drawsteps li{margin:3px 0}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-height:60vh;overflow:auto}
 .words textarea{min-height:150px;font-size:13px}
 .saving{font-size:12px;color:var(--mute)}
@@ -260,21 +250,6 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
   <div class="words" id="wordfields"></div>
   <p class="msg" id="wordmsg"></p>
   <div class="row"><button class="btn quiet" type="button" data-close>Cancel</button><button class="btn main" type="button" id="wordsave">Save word lists</button></div>
-</dialog>
-
-<dialog id="drawdlg" aria-labelledby="drawtitle">
-  <h2 id="drawtitle">Make a port view</h2>
-  <ol class="drawsteps">
-    <li>Take a photo of this side, square on, with nothing plugged in.</li>
-    <li id="drawstyle" hidden>Press <b>Save the style example</b>, so every port view looks the same.</li>
-    <li>Press <b>Copy prompt</b>.</li>
-    <li>Open ChatGPT or Gemini. Attach your photo<span class="drawstyle2"> (and the style example)</span>, paste the prompt, and send it.</li>
-    <li>Check every port is there and in the right place, with no logos. If not, tell it what to fix.</li>
-    <li>Save the picture it makes, then press <b>Add a port view</b> with this side picked.</li>
-  </ol>
-  <textarea id="drawtext" readonly style="min-height:240px;font-size:13px"></textarea>
-  <p class="msg" id="drawmsg"></p>
-  <div class="row"><button class="btn quiet" type="button" id="drawphoto" hidden>Save the style example</button><button class="btn quiet" type="button" data-close>Close</button><button class="btn main" type="button" id="drawcopy">Copy prompt</button></div>
 </dialog>
 
 <dialog id="filldlg" aria-labelledby="filltitle">
@@ -408,7 +383,7 @@ function blank(maker, model, part){
     power:{source:'',poeClass:'',wattsTyp:null,wattsMax:null,plug:'',brick:'',leadM:null},
     ports:[], limits:[], coverage:{}, system:'', platforms:[], lockins:'', worksNote:'',
     commercial:{priceAud:null,priceDate:'',supplier:'',warrantyYears:null,availableAu:''},
-    files:{datasheet:null,manual:null,views:[],cad:[]}, panels:{}, notes:'', specs:{}, claude:[], claudeKnown:[], est:{}, na:[], checked:null, lookup:null,
+    files:{datasheet:null,manual:null,cad:[]}, panels:{}, notes:'', specs:{}, claude:[], claudeKnown:[], est:{}, na:[], checked:null, lookup:null,
     createdBy:null, createdAt:today(), updatedBy:null, updatedAt:today()};
 }
 /* fill in any keys an older or imported product is missing */
@@ -419,11 +394,9 @@ function norm(p){ const b = blank(); const o = Object.assign(b, clone(p));
   if (!o.est || typeof o.est !== 'object' || Array.isArray(o.est)) o.est = {};
   if (!o.specs || typeof o.specs !== 'object' || Array.isArray(o.specs)) o.specs = {};
   o.colours = (Array.isArray(o.colours) ? o.colours : []).filter(c => c && typeof c === 'object').map(c => ({name:String(c.name || ''), part:String(c.part || '')}));
-  ['views','cad'].forEach(k => { if (!Array.isArray(o.files[k])) o.files[k] = []; });
-  /* photos and port drawings from before are now port views: drawings first, then photos, flagged to be replaced */
-  const old = (Array.isArray(o.files.drawings) ? o.files.drawings : []).concat((Array.isArray(o.files.photos) ? o.files.photos : []).map(x => Object.assign({}, x, {fromPhoto:true})));
-  old.forEach(x => { if (x && x.side && !o.files.views.some(v => (v.asset && v.asset === x.asset) || (v.data && v.data === x.data))) o.files.views.push(x); });
-  delete o.files.photos; delete o.files.drawings;
+  if (!Array.isArray(o.files.cad)) o.files.cad = [];
+  /* products have no pictures any more (ports are drawn on the port panel): older port views, photos and drawings go */
+  delete o.files.views; delete o.files.photos; delete o.files.drawings;
   o.ports.forEach(x => { if (!Array.isArray(x.signals)) x.signals = x.signals ? [x.signals] : []; if (RENAMED.connectors[x.connector]) x.connector = RENAMED.connectors[x.connector]; });
   /* each side's port panel: marks sit in the cells of its grid (older marks on pictures snap to the nearest cell) */
   if (!o.panels || typeof o.panels !== 'object' || Array.isArray(o.panels)) o.panels = {};
@@ -546,10 +519,9 @@ async function start(){
       renderAll(); resolveNames();
     }, e => { clearTimeout(timer); banner('The shared list stopped answering (' + (e && e.code) + '). Reload the page to reconnect.'); });
     DB.doc('settings/lookups').onSnapshot(s => { LOOKCFG = s.exists ? s.data() : null; renderLook(); }, () => {});
-    DB.doc('settings/viewstyle').onSnapshot(s => { VIEWSTYLE = s.exists ? s.data() : null; if (EDIT && !editorFocused()) rerenderSection('files'); }, () => {});
     DB.doc('settings/words').onSnapshot(s => { WORDS = s.exists ? mergeWords(s.data()) : clone(DEFAULT_WORDS); fillFilters(); if (EDIT && !editorFocused()) renderEditor(); }, () => {});
     if (!CANWRITE) banner('You can look but not change anything. Ask the owner to share it with you as an Editor.');
-    else if (!ASSETS) banner('You can edit, but only Editors can upload port views and data sheets. Ask the owner to share it with you as an Editor.');
+    else if (!ASSETS) banner('You can edit, but only Editors can upload data sheets. Ask the owner to share it with you as an Editor.');
   } else {
     localLoad(); LOADED = true;
     conn('This browser only');
@@ -607,7 +579,7 @@ function renderList(){
 function openProduct(id){
   if (OPEN && OPEN !== id) flush();
   if (!P[id]) return;
-  OPEN = id; EDIT = norm(P[id]); dirty = false; MARKSIDE = null; MARKPORT = null; NEWSIDE = ''; PNLX = 0;
+  OPEN = id; EDIT = norm(P[id]); dirty = false; MARKSIDE = null; MARKPORT = null; PNLX = 0;
   $('#main').classList.remove('solo'); $('#main').classList.add('open');
   try { if (location.hash !== '#p-' + id) history.replaceState(null, '', '#p-' + id); } catch (e) {}
   renderEditor(); renderList(); resolveNames();
@@ -634,7 +606,7 @@ function fieldHtml(f){
       + '<input data-col="' + i + '" data-k="part" placeholder="Its part number" value="' + esc(c.part) + '" aria-label="Part number for colour ' + (i + 1) + '"' + dis + '>'
       + (CANWRITE ? '<button class="btn small quiet" type="button" data-act="delcolour" data-i="' + i + '" aria-label="Remove colour ' + (i + 1) + '">Remove</button>' : '') + '</div>').join('')
     + (CANWRITE ? '<button class="btn small" type="button" data-act="addcolour">Add a colour</button>' : '') + '</div><datalist id="colourlist">' + ['Black','White','Grey','Silver','Carbon','Graphite'].map(c => '<option value="' + c + '"></option>').join('') + '</datalist>'
-    + '<p class="hint">Only if it comes in more than one colour. Each colour can have its own port view of each side under Files; the port marks are shared.</p>';
+    + '<p class="hint">Only if it comes in more than one colour, each with its own part number.</p>';
   else if (f.t === 'area') input = '<textarea id="' + id + '" data-p="' + f.p + '"' + dis + '>' + esc(v) + '</textarea>';
   else if (f.t === 'tags') input = '<input id="' + id + '" data-p="' + f.p + '" data-t="tags" value="' + esc((v || []).join(', ')) + '"' + dis + '>';
   else if (f.t === 'num') input = '<span class="u"><input id="' + id + '" data-p="' + f.p + '" data-t="num" inputmode="decimal" value="' + esc(v == null ? '' : v) + '"' + dis + '><span>' + esc(f.u || '') + '</span></span>';
@@ -671,7 +643,7 @@ function renderEditor(){
     else h += '<div class="grid">' + s.f.filter(f => !simple || f.simple).map(fieldHtml).join('') + '</div>';
     h += '</section>';
   });
-  if (simple) h += '<p class="hint" style="font-size:13px;color:var(--mute)">Simple mode shows the basics. Add the data sheet and port views, then press Fill with Claude, and someone checks the rest in full mode.</p>';
+  if (simple) h += '<p class="hint" style="font-size:13px;color:var(--mute)">Simple mode shows the basics. Add the data sheet, then press Fill with Claude, and someone checks the rest in full mode.</p>';
   $('#editor').innerHTML = h; renderHead(); drawPanel(); showJob();
 }
 function renderHead(){
@@ -685,12 +657,12 @@ function renderHead(){
   renderLook();
 }
 function canOnline(){ return !!(MCP && LOOKCFG && LOOKCFG.triggerId && CANWRITE && !LOCAL); }
-function hasFiles(p){ const f = p.files; return !!((f.datasheet && (f.datasheet.asset || f.datasheet.data)) || (f.manual && (f.manual.asset || f.manual.data)) || f.views.some(x => x.asset || x.data)); }
+function hasFiles(p){ const f = p.files; return !!((f.datasheet && (f.datasheet.asset || f.datasheet.data)) || (f.manual && (f.manual.asset || f.manual.data))); }
 const lookBusy = p => lookWaiting(p) && Date.now() - new Date(p.lookup.at) < SLOW;
 /* Fill with Claude: ask whether to look it up online too, then read the files here, then start the online look-up */
 function fillChoice(p){ return new Promise(res => {
   const d = $('#filldlg'), files = hasFiles(p);
-  $('#filltext').textContent = (files ? 'Claude reads the data sheet and port views here, then' : 'Claude') + ' looks ' + ((p.maker + ' ' + p.model).trim() || 'it') + ' up online: the maker\'s data sheet and guides, certifications and an Australian price. The online part takes a few minutes in the background and uses your Claude usage. It fills empty fields, replaces the ports (keeping your marks) and flags anything it changed.';
+  $('#filltext').textContent = (files ? 'Claude reads the data sheet here, then' : 'Claude') + ' looks ' + ((p.maker + ' ' + p.model).trim() || 'it') + ' up online: the maker\'s data sheet and guides, certifications and an Australian price. The online part takes a few minutes in the background and uses your Claude usage. It fills empty fields, replaces the ports (keeping your marks) and flags anything it changed.';
   $('#fillhere').textContent = files ? 'Only read the files here' : 'Only what Claude already knows';
   $('#fillboth').onclick = () => d.close('both'); $('#fillhere').onclick = () => d.close('here');
   d.onclose = () => res(d.returnValue || ''); d.returnValue = ''; d.showModal(); }); }
@@ -723,8 +695,7 @@ function onlineDone(){ Object.keys(ONLINE).forEach(id => { const p = P[id], l = 
   if (!p) { delete ONLINE[id]; return; }
   if (l && l.doneAt && new Date(l.doneAt) >= new Date(ONLINE[id].at)) { delete ONLINE[id]; const name = (p.maker + ' ' + p.model).trim();
     if (OPEN !== id) toast(id, 'Claude finished looking up ' + name + ' online.', true); } }); }
-async function saveViewStyle(v){ if (!DB) return; try { await DB.doc('settings/viewstyle').set(v); VIEWSTYLE = v; rerenderSection('files'); toast(EDIT && EDIT.id, 'That port view is now the style example for every new one.', false); }
-  catch (e) { info('It couldn\'t be saved as the style example: ' + ((e && (e.message || e.code)) || 'unknown problem') + '.'); } }
+
 /* the look-up queue: one small document per product waiting, so the hourly look-up task can check it cheaply */
 async function queueLookup(id, on, db){ db = db || DB; if (!db) return;
   const d = db.collection('lookups').doc(id); if (on) await d.set({by:ME, at:today()}); else await d.delete(); }
@@ -746,18 +717,6 @@ function filesHtml(){
         : (up && CANWRITE ? '<label class="btn small">Upload<input type="file" hidden data-up="' + k + '" accept="' + acc + '"></label>' : '')
           + (CANWRITE ? '<input style="flex:1 1 220px;max-width:420px" type="url" placeholder="or paste a link (https://…)" data-link="' + k + '">' : '')) + '</div>'; };
   let h = one('datasheet','Data sheet (PDF or picture)','application/pdf,image/*') + one('manual','Install guide or manual','application/pdf,image/*');
-  const cols = colNames(EDIT), used = EDIT.files.views.map(x => x.side), next = NEWSIDE || ['Back','Front'].concat(SIDES).find(sd => !used.includes(sd)) || 'Back';
-  const sel = (k, i, v, opts, lab) => '<label class="vsel">' + lab + ' <select ' + (i == null ? 'id="new' + k + '"' : 'data-view="' + i + '" data-k="' + k + '"') + (CANWRITE ? '' : ' disabled') + '>' + opts.map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select></label>';
-  h += '<span class="flab">Port views</span><p class="hint" style="font-size:12px;color:var(--mute);margin:0 0 8px">Optional. A port view is a clean drawing of one side, made from your own photo by ChatGPT or Gemini, with no logos or brand names. Fill with Claude reads them to find the ports. Ports are placed on the drawn port panel under Ports, so you don\'t need one to mark them.</p>'
-    + '<div class="photos">' + EDIT.files.views.map((v, i) => { const u = blobUrl(v);
-      return '<div class="ph' + (v.fromPhoto ? ' oldph' : '') + '">' + (u ? '<img src="' + esc(u) + '" alt="Port view of the ' + esc(String(v.side).toLowerCase()) + '" class="drw">' : '<span style="color:var(--mute)">' + esc(v.name || 'Port view') + '</span>')
-        + sel('side', i, v.side, SIDES, 'Side') + (cols.length ? sel('colour', i, v.colour || cols[0], cols, 'Colour') : '')
-        + (v.fromPhoto ? '<p class="oldnote">This was added as a photo. Replace it with a port view before it goes on the website.</p>' : '')
-        + (CANWRITE ? '<button class="btn small quiet" type="button" data-act="unview" data-i="' + i + '">Remove</button>' + (VIEWSTYLE && VIEWSTYLE.asset && VIEWSTYLE.asset === v.asset ? '<span class="phl">The style example</span>' : v.asset && !v.fromPhoto && !LOCAL ? '<button class="btn small quiet" type="button" data-act="viewstyle" data-i="' + i + '">Use as the style example</button>' : '') : '')
-        + '</div>'; }).join('') + '</div>'
-    + (CANWRITE ? '<div class="fileline">' + sel('side', null, next, SIDES, 'Side') + (cols.length ? sel('colour', null, cols[0], cols, 'Colour') : '')
-      + (up ? '<label class="btn small">Add a port view<input type="file" hidden accept="image/png,image/jpeg,image/webp" data-newview="1"></label>' : '')
-      + '<button class="btn small mint" type="button" data-act="drawprompt">Port view prompt</button></div>' : '');
   h += '<div style="margin-top:12px"><span class="flab">CAD drawings (links, or PDF / DXF / STEP files)</span>' + f.cad.map((c,i) => { const u = blobUrl(c);
     return '<div class="fileline">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener">' + esc(c.name || 'Drawing') + '</a>' : esc(c.name || c.url || '')) + (CANWRITE ? ' <button class="btn small quiet" type="button" data-act="uncad" data-i="' + i + '">Remove</button>' : '') + '</div>'; }).join('')
     + (CANWRITE ? '<div class="fileline">' + (up ? '<label class="btn small">Upload<input type="file" hidden data-cad="1" accept=".pdf,.dxf,.step,.stp,.svg,image/*"></label>' : '') + '<input style="flex:1 1 220px;max-width:420px" type="url" placeholder="or paste a link (https://…)" data-link="cad"></div>' : '') + '</div>';
@@ -798,13 +757,7 @@ function portFlag(x, i){
   if (x._missing) return '<div class="pflag"><span><b>Claude didn\'t find this port</b> on the product. Check it\'s really there.</span>' + btn('portkeep', 'Keep it') + btn('delport', 'Delete it') + '</div>';
   return '';
 }
-/* port views: clean, unbranded drawings of the sides that have sockets, one per side (and per colour, if it has colours).
-   The first colour's view of a side (or one with no colour) is the one ports are marked on */
 const colNames = p => (p.colours || []).map(c => c.name.trim()).filter(Boolean);
-function viewOf(p, sd){ const v = p.files.views.filter(x => x.side === sd && blobUrl(x)), first = colNames(p)[0] || '';
-  return v.find(x => !x.fromPhoto && (!x.colour || x.colour === first)) || v.find(x => !x.colour || x.colour === first) || v[0] || null; }
-let VIEWSTYLE = null;   /* settings/viewstyle: the port view every new one should look like */
-let NEWSIDE = '';
 /* where a port's sockets are on the side's port panel: pos is one mark {side, on, x, y} for a single socket, or a list with one
    mark per socket (named 3.1, 3.2, 3.3…) when the row has a count */
 function marksOf(x){ const n = Math.max(1, x.count || 1), a = Array.isArray(x.pos) ? x.pos : x.pos ? [x.pos] : []; return Array.from({length:n}, (_, k) => a[k] || null); }
@@ -1119,8 +1072,6 @@ ed.addEventListener('input', e => {
   const el = e.target; if (!EDIT || !CANWRITE) return;
   if (el.dataset.p && el.dataset.t !== 'multi' && el.tagName !== 'SELECT') { set(EDIT, el.dataset.p, readInput(el)); unflag(el.dataset.p); touch(); if (el.dataset.p === 'maker' || el.dataset.p === 'model') renderHead(); return; }
   if (el.dataset.col != null) { EDIT.colours[+el.dataset.col][el.dataset.k] = el.value; unflag('colours'); touch(); return; }
-  if (el.id === 'newside') { NEWSIDE = el.value; return; }
-  if (el.dataset.view != null) { const v = EDIT.files.views[+el.dataset.view]; if (v) { v[el.dataset.k] = el.value; touch(); rerenderSection('ports'); } return; }
   if (el.dataset.port != null && el.tagName === 'INPUT') { const x = EDIT.ports[+el.dataset.port]; x[el.dataset.k] = el.dataset.k === 'count' ? (num(el.value) || 1) : el.value; if (el.dataset.k === 'count') { setMarks(x, marksOf(x)); if (MARKPORT === +el.dataset.port) MARKPORT = null; refreshMarks(); } const row = el.closest('.prow'); unflagPort(x); row.classList.remove('cl','ck','cg','cm'); const fl = row.querySelector('.pflag'); if (fl) fl.remove(); touch(); return; }
   if (el.dataset.lim != null && el.tagName === 'INPUT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.dataset.k === 'max' ? num(el.value) : el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
 });
@@ -1128,9 +1079,7 @@ ed.addEventListener('change', async e => {
   const el = e.target; if (!EDIT) return;
   if (el.name === 'markside') { MARKSIDE = el.value; PNLX = 0; if (MARKPORT != null && EDIT.ports[MARKPORT] && EDIT.ports[MARKPORT].side && EDIT.ports[MARKPORT].side !== MARKSIDE) MARKPORT = null; refreshMarks(); return; }
   if (!CANWRITE) return;
-  if (el.dataset.col != null) { if (el.dataset.k === 'name') { const old = (el.dataset.old || '').trim(), now = el.value.trim();
-      if (old && old !== now) EDIT.files.views.forEach(x => { if (x.colour === old) { if (now) x.colour = now; else delete x.colour; } });
-      el.dataset.old = now; touch(); rerenderSection('files'); } return; }
+  if (el.dataset.col != null) return;
   if (el.dataset.p && el.dataset.t === 'num' && /^coverage\./.test(el.dataset.p)) { if (applyEstimates(EDIT, true)) { touch(); rerenderSection('coverage'); } else { const h = $('#esthint'); if (h) h.innerHTML = estHint(); } return; }
   if (el.dataset.p && (el.dataset.t === 'multi' || el.tagName === 'SELECT')) {
     set(EDIT, el.dataset.p, readInput(el)); unflag(el.dataset.p); applyEstimates(EDIT, true); touch();
@@ -1148,13 +1097,10 @@ ed.addEventListener('change', async e => {
     touch(); rerenderSection('files'); return; }
   const f = el.files && el.files[0]; if (!f) return;
   try {
-    if (el.dataset.up) { const r = await storeFile(f, false); EDIT.files[el.dataset.up] = r; unflag('files.' + el.dataset.up); }
-    else if (el.dataset.newview) { const r = await storeFile(f, true, 2400), sd = ($('#newside') || {}).value || 'Back', col = ($('#newcolour') || {}).value || '';
-      r.side = sd; if (col && colNames(EDIT)[0] !== col) r.colour = col; else if (col) r.colour = col;
-      /* one view per side and colour: a new one replaces the old */
-      EDIT.files.views = EDIT.files.views.filter(x => !(x.side === sd && (x.colour || colNames(EDIT)[0] || '') === (col || colNames(EDIT)[0] || ''))).concat([r]); NEWSIDE = ''; }
+    /* a picture of a data sheet is shrunk to 2400 px (and refused if it's a kind that can't be read, like iPhone HEIC) */
+    if (el.dataset.up) { const r = await storeFile(f, /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name), 2400); EDIT.files[el.dataset.up] = r; unflag('files.' + el.dataset.up); }
     else if (el.dataset.cad) { EDIT.files.cad.push(await storeFile(f, false)); }
-    touch(); rerenderSection('files'); rerenderSection('ports');
+    touch(); rerenderSection('files');
   } catch (err) { info('That file could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); }
 });
 /* drag a socket on the panel (or from "Not placed yet") to a spot */
@@ -1203,20 +1149,14 @@ ed.addEventListener('click', async e => {
   if (a === 'grid') { if (resizePanel(EDIT, MARKSIDE, +b.dataset.dc, +b.dataset.dr)) touch(); else info('There are more ports placed on this side than spots. Take some off first.'); refreshMarks(); return; }
   if (a === 'placerest') { placeRest(EDIT, MARKSIDE); MARKPORT = null; touch(); refreshMarks(); return; }
   if (a === 'unplace') { if (MARKPORT != null && EDIT.ports[MARKPORT]) { const x = EDIT.ports[MARKPORT], m = marksOf(x); m[MARKSUB] = null; setMarks(x, m); MARKPORT = null; touch(); } refreshMarks(); return; }
-  if (a === 'drawprompt') { drawPrompt(($('#newside') || {}).value || 'Back'); return; }
-  if (a === 'unview') { EDIT.files.views.splice(i, 1); touch(); rerenderSection('files'); rerenderSection('ports'); return; }
-  if (a === 'viewstyle') { const v = EDIT.files.views[i]; if (v && v.asset) { saveViewStyle({asset:v.asset, name:v.name || '', type:v.type || 'image/png', from:EDIT.id, side:v.side}); } return; }
   if (a === 'estimate') { applyEstimates(EDIT); touch(); rerenderSection('coverage'); renderHead(); return; }
   if (a === 'portkeep') { unflagPort(EDIT.ports[i]); touch(); renderEditorKeep(); return; }
   if (a === 'portundo') { const x = EDIT.ports[i]; Object.assign(x, clone(x._was || {})); unflagPort(x); touch(); renderEditorKeep(); return; }
   if (a === 'addlim') { EDIT.limits.push({what:'',max:null,unit:'devices',via:'',note:''}); touch(); rerenderSection('limits'); return; }
   if (a === 'dellim') { EDIT.limits.splice(i,1); touch(); rerenderSection('limits'); return; }
   if (a === 'unfile') { EDIT.files[b.dataset.k] = null; touch(); rerenderSection('files'); return; }
-  if (a === 'addcolour') { EDIT.colours.push({name:'', part:''}); touch(); rerenderSection('identity'); rerenderSection('files'); const n = document.querySelector('[data-col="' + (EDIT.colours.length - 1) + '"][data-k="name"]'); if (n) n.focus(); return; }
-  if (a === 'delcolour') { const c = EDIT.colours[i], name = c && c.name.trim(), first = colNames(EDIT)[0] === name, has = name && EDIT.files.views.some(x => x.colour === name);
-    if (has && !await ask('Remove ' + name + ' and its port views?')) return;
-    EDIT.colours.splice(i, 1); if (name) EDIT.files.views = EDIT.files.views.filter(x => x.colour !== name);
-    unflag('colours'); touch(); rerenderSection('identity'); rerenderSection('files'); rerenderSection('ports'); return; }
+  if (a === 'addcolour') { EDIT.colours.push({name:'', part:''}); touch(); rerenderSection('identity'); const n = document.querySelector('[data-col="' + (EDIT.colours.length - 1) + '"][data-k="name"]'); if (n) n.focus(); return; }
+  if (a === 'delcolour') { EDIT.colours.splice(i, 1); unflag('colours'); touch(); rerenderSection('identity'); return; }
   if (a === 'uncad') { EDIT.files.cad.splice(i,1); touch(); rerenderSection('files'); return; }
 });
 function rerenderSection(id){
@@ -1229,7 +1169,7 @@ function rerenderSection(id){
 function renderEditorKeep(){ const y = window.scrollY; renderEditor(); window.scrollTo(0, y); }
 function flagsOff(){ EDIT.claude = []; EDIT.claudeKnown = []; EDIT.ports.forEach(unflagPort); EDIT.limits.forEach(x => { delete x._claude; delete x._known; }); }
 
-/* files: photos are shrunk to 1600 px JPEG before they are stored */
+/* files: pictures of data sheets are shrunk before they are stored */
 async function shrink(file, max){
   let bmp; try { bmp = await createImageBitmap(file); } catch (e) { bmp = null; }
   if (!bmp) { if (/^image\/(jpeg|png|webp|gif)$/.test(file.type)) return file;
@@ -1237,7 +1177,7 @@ async function shrink(file, max){
   const k = Math.min(1, (max || 1600) / Math.max(bmp.width, bmp.height));
   const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
-  const png = max && file.type === 'image/png';   /* drawings stay PNG, so their lines stay sharp */
+  const png = file.type === 'image/png';   /* PNGs stay PNG, so text stays sharp */
   return await new Promise(r => c.toBlob(b => r(b || file), png ? 'image/png' : 'image/jpeg', 0.88));
 }
 const TEXTY = /\.(dxf|step|stp)$/i;
@@ -1297,7 +1237,7 @@ function jobHtml(j){
   const steps = STAGES.map((x,i) => '<li class="' + (i < at || j.done && j.ok ? 'past' : i === at && !j.done ? 'now' : '') + '">' + (i < at || j.done && j.ok ? '✓ ' : '') + esc(x[1]) + '</li>').join('');
   const line = j.done ? j.msg
     : j.stage === 'read' ? 'Reading the ' + esc(j.reading || 'files') + '…'
-    : j.stage === 'think' ? (j.knowOnly ? 'There\'s no data sheet or port view here, so Claude is using what it already knows about this product. Usually a minute or two.' : 'Claude is reading it all and thinking. This is the long part, usually a minute or two.')
+    : j.stage === 'think' ? (j.knowOnly ? 'There\'s no data sheet here, so Claude is using what it already knows about this product. Usually a minute or two.' : 'Claude is reading it all and thinking. This is the long part, usually a minute or two.')
     : 'Claude is writing its answer' + (j.ports ? ': ' + j.ports + ' port' + (j.ports === 1 ? '' : 's') + ' so far' : '') + '…';
   return '<div class="job' + (j.done ? (j.ok ? ' ok' : ' bad') : '') + '"><ol class="steps">' + steps + '</ol>'
     + '<div class="jbar' + (!j.done && j.stage === 'think' ? ' wait' : '') + '" role="progressbar" aria-label="Fill with Claude" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.round(jobPct(j)) + '"><i style="width:' + jobPct(j) + '%"></i></div>'
@@ -1329,9 +1269,8 @@ async function fillWithClaude(id, onlineNext){
   const p0 = OPEN === id && EDIT ? EDIT : norm(P[id]), f = p0.files, name = (p0.maker + ' ' + p0.model).trim();
   let lim = null; try { lim = await SAMPLE.limits(); } catch (e) {}
   const maxImg = (lim && lim.images && lim.images.maxCount) || 0;
-  const photos = f.views.filter(x => x.asset || x.data);
   const ds = f.datasheet, man = f.manual;
-  const knowOnly = !(ds && (ds.asset || ds.data)) && !(man && (man.asset || man.data)) && !photos.length;
+  const knowOnly = !(ds && (ds.asset || ds.data)) && !(man && (man.asset || man.data));
   const j = JOBS[id] = {stage:'read', started:Date.now(), chars:0, ports:0, read:0, ctl:new AbortController(), done:false, knowOnly};
   if (!jobTimer) jobTimer = setInterval(tick, 1000);
   tick(); renderList();
@@ -1344,14 +1283,12 @@ async function fillWithClaude(id, onlineNext){
       j.reading = k; tick();
       const blob = await fileBlob(file);
       if (/pdf/.test((file.type || blob.type || '')) || /\.pdf$/i.test(file.name || '')) {
-        const room = Math.max(0, Math.min(k === 'data sheet' ? 4 : 2, maxImg - images.length - Math.min(photos.length, 2)));
+        const room = Math.max(0, Math.min(k === 'data sheet' ? 4 : 2, maxImg - images.length));
         const r = await readPdf(blob, room); text += '\n\n=== ' + k.toUpperCase() + ' (' + (file.name || '') + ', ' + r.pages + ' pages) ===' + r.text;
         r.images.forEach((im,i) => { images.push(im); parts.push(k + ' page ' + (i + 1)); });
       } else if (maxImg > images.length) { images.push(blob); parts.push('a picture of the ' + k); }
       j.read += 1 / docs.length;
     }
-    if (photos.length) { j.reading = 'port views'; tick(); }
-    for (const ph of photos) { if (images.length >= maxImg) break; images.push(await fileBlob(ph)); parts.push('port view (a drawing) of the ' + ph.side.toLowerCase() + ' of the product' + (ph.colour ? ' (' + ph.colour + ')' : '')); }
     j.stage = 'think'; tick();
     const r = await SAMPLE.json(prompt(p0, text, parts), Object.assign({signal:j.ctl.signal, modelTier:'complex', cache:false,
       onText:({text}) => { j.stage = 'write'; j.chars = text.length; j.ports = (text.match(/"connector"/g) || []).length; }}, images.length ? {images} : {}));
@@ -1529,54 +1466,8 @@ function onePort(a, n, out){
   const keep = clone(a); delete keep._missing; return keep;
 }
 
-/* ---------------- port views: a prompt for ChatGPT or Gemini to turn your photo into a port view ----------------
-   The style part is the same for every product, so all the drawings look like one set. Logos are left out on purpose. */
+/* each side's width and height: which of the product's sizes they are */
 const FACE = {Front:['w','h','wide','tall'], Back:['w','h','wide','tall'], Left:['d','h','deep','tall'], Right:['d','h','deep','tall'], Top:['w','d','wide','deep'], Bottom:['w','d','wide','deep']};
-function drawingPrompt(p, sd){
-  const name = (p.maker + ' ' + p.model).trim() || 'this product', f = FACE[sd], a = p.size[f[0]], b = p.size[f[1]];
-  const onSide = p.ports.filter(x => x.side === sd), list = onSide.length ? onSide : p.ports.filter(x => !x.side);
-  const ports = list.map(x => (x.label || x.connector || 'port') + (x.connector && x.label ? ' (' + x.connector + (x.count > 1 ? ' ×' + x.count : '') + ')' : (x.count > 1 ? ' ×' + x.count : ''))).join(', ');
-  const bar = rolesOf(p).includes('Video bar'), ex = !!(VIEWSTYLE && VIEWSTYLE.asset);
-  return ['Turn the attached photo into a clean port view of the ' + sd.toUpperCase() + ' of the ' + name + ', for an AV equipment catalogue.' + (ex ? ' The second picture attached is the style example: every port view in the catalogue looks like it.' : ''),
-    '',
-    'What to draw',
-    '- Only this side, seen dead straight on, as if the camera were square to it: no angle, no perspective, no depth.',
-    '- Crop to its edges.' + (a && b ? ' It is ' + a + ' mm ' + f[2] + ' and ' + b + ' mm ' + f[3] + ', so keep that shape (about ' + (Math.round(10 * a / b) / 10) + ' : 1).' : ''),
-    bar ? '- It is a long, thin video bar. Show the whole connection panel across its width, with the recess or cover around the sockets and any feet, brackets or cable clips visible from this side, as in the photo.' : '',
-    '- Keep every socket, button, light, vent and screw exactly where it is in the photo, at the same size and spacing. Don\'t add, remove, move or tidy anything.',
-    '- Draw the sockets empty, with nothing plugged in.',
-    ports ? '- The ports ' + (onSide.length ? 'on this side' : 'on this product') + ' are: ' + ports + '. Make sure each one is there and easy to recognise.' : '',
-    '',
-    'Style (the same for every product in the catalogue)',
-    ex ? '- Match the style example exactly: the same rendering, lighting, shading, outline weight, label style and plain white background. Draw this product\'s own shape, colour and sockets, not the example\'s.' : '',
-    '- A clean, crisp technical render, like a catalogue image: even, soft lighting from the front, gentle shading and highlights on the edges, fine dark outlines. Not a photo and not a cartoon.',
-    '- The case in its real colour and finish (for example matte charcoal), slightly simplified, with its real corners, edges, feet and brackets.',
-    '- Each socket in its real shape with fine detail, so they are easy to tell apart: an HDMI with its dark tongue, an RJ45 with its clip, lights and gold contacts, an oval USB-C, round audio jacks, a figure 8 or IEC inlet with its pins, a green terminal block.',
-    '- The port labels and icons printed on the unit, in white (or their real colour), crisp and readable in a plain sans-serif, exactly where they are printed. Nothing else written.',
-    '- Leave out every brand logo, brand name and model name, even where they are printed on the unit.',
-    '- A pure white background and nothing else in the picture: no shadow behind it, no hands, no cables, no text outside the product.',
-    '',
-    'Output',
-    '- One PNG image, at least 2000 pixels across.'].filter(x => x !== '').join('\n').replace(/\n(What to draw|Style|Output)/g, '\n\n$1');
-}
-let DRAWSIDE = null;
-function drawPrompt(sd){
-  if (!EDIT) return; DRAWSIDE = sd;
-  $('#drawtitle').textContent = 'Make a port view of the ' + sd.toLowerCase();
-  $('#drawtext').value = drawingPrompt(EDIT, sd); $('#drawmsg').textContent = '';
-  $('#drawphoto').hidden = !(VIEWSTYLE && VIEWSTYLE.asset && DL);
-  $('#drawstyle').hidden = !(VIEWSTYLE && VIEWSTYLE.asset); document.querySelectorAll('.drawstyle2').forEach(x => x.hidden = !(VIEWSTYLE && VIEWSTYLE.asset)); $('#drawdlg').showModal(); $('#drawtext').scrollTop = 0;
-}
-$('#drawcopy').addEventListener('click', async () => {
-  const t = $('#drawtext'); t.focus(); t.select();
-  try { await navigator.clipboard.writeText(t.value); $('#drawmsg').textContent = 'Copied. Now paste it into ChatGPT or Gemini with your photo' + (VIEWSTYLE && VIEWSTYLE.asset ? ' and the style example.' : '.'); }
-  catch (e) { $('#drawmsg').textContent = 'Copying isn\'t allowed here, so the text is selected: copy it yourself.'; }
-});
-$('#drawphoto').addEventListener('click', async () => {
-  if (!VIEWSTYLE || !VIEWSTYLE.asset || !DL) return;
-  try { const blob = await fileBlob(VIEWSTYLE); await DL.save({filename:'port-view-style-example.' + (/png/.test(blob.type) ? 'png' : 'jpg'), data:blob}); $('#drawmsg').textContent = 'Saved. Attach it to the chat as well as your photo.'; }
-  catch (e) { if (!e || e.code !== 'declined') $('#drawmsg').textContent = 'The style example couldn\'t be saved.'; }
-});
 
 /* ---------------- add, words, export, import ---------------- */
 const dlgs = document.querySelectorAll('dialog');
@@ -1650,7 +1541,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, viewOf, drawingPrompt, sockKind, portIcon, panelNums, panelGrid, placeSide, putMark, resizePanel, placeRest, trayOf, sprite, get MARKSIDE(){ return MARKSIDE; }, setViewStyle:v => { VIEWSTYLE = v; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, panelGrid, placeSide, putMark, resizePanel, placeRest, trayOf, sprite, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
