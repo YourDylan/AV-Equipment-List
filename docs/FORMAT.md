@@ -84,7 +84,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
 | `pins`, `pitch`, `blockColour`, `blockRows`, `pinNames` | Phoenix (Euroblock), terminal block and speaker terminal sockets only (below): how many pins on one block, the pin spacing (from `blockSizes`, e.g. `3.5 mm`), the plug's colour (from `blockColours`), `blockRows: 2` if its pins are in two rows, and what each pin is for, left to right as you face it (the top row first), short, as printed on the unit, e.g. `["+", "-", "G"]` (`""` for a pin with nothing printed). Left out for other connectors |
-| `pos` | Where it is on that side's port panel: `{side, on, x, y}`, with `on` `panel` and `x`, `y` the centre of its spot on the grid, as fractions of the panel's width and height (so x runs left to right along that side). Older marks (`on` `view`, `drawing` or `photo`, made on pictures) snap to the nearest free spot when the product is read. A row with a `count` above 1 has a list instead, one mark per socket in order (shown as 3.1, 3.2…), with `null` for one not marked yet |
+| `pos` | Where it is on that side's port panel: `{side, on, gx, gy, rot}`, with `on` `panel`, `gx`, `gy` the top-left corner of its tile in grid steps (8 px) from the panel's top-left (so `gx` runs left to right along that side), and `rot` how many quarter turns clockwise it's turned (left out when it isn't). Older marks (`x`, `y` as fractions of a grid of columns and rows, or `on` `view`, `drawing` or `photo`, made on pictures) move over to the nearest free spot when the product is read. A row with a `count` above 1 has a list instead, one mark per socket in order (shown as 3.1, 3.2…), with `null` for one not marked yet |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
 | `_known` | `true` if Claude added it from what it already knows (see `claudeKnown`) |
@@ -109,16 +109,24 @@ contradicts count as a change; filling a gap or adding a signal just shows yello
 
 ## Port panels
 
-Each side with ports is drawn as a dark block with a snap grid. Every socket is a small drawing of its connector (picked
-from the connector word, so a new word finds the nearest drawing), with a symbol for what it's for (a laptop for a
-content input, a screen for an output, network, power, mic, speaker, control…), its number among the ones with the same
-symbol (1, 2, 3 in the order of the rows; none when it's the only one), and its name. It shows which ports are on a side
-and roughly where, not what the hardware looks like, and has no logos. Press **Mark** on a port (or tap one under
-**Not placed yet**) and tap a spot, or drag it there; **Place the rest** fills the free spots in order.
+Each side with ports is drawn as a faceplate (dark brushed metal with a screw in each corner) with a grid of 8 px steps
+to place on. Every socket is a tile: a small drawing of its connector (picked from the connector word, so a new word finds
+the nearest drawing), with a symbol for what it's for (a laptop for a content input, a screen for an output, network,
+power, mic, speaker, control…), its number among the ones with the same symbol (1, 2, 3 in the order of the rows; none
+when it's the only one), and its name printed under it. It shows which ports are on a side and where, not what the
+hardware looks like, and has no logos.
+
+Drag a port from **Not placed yet** onto the panel, or press **Mark** (or tap it) and tap a spot; it's centred on the
+spot and snaps to the grid. Drag a placed one anywhere (it's held where it was grabbed), or tap it and tap somewhere
+else. Tiles never overlap: one dropped on another goes to the nearest free spot. **Turn** spins one a quarter turn
+clockwise about its middle (for sockets on their side, like USB ports standing up); the drawing turns, its name stays
+level. On a keyboard the arrow keys move a picked one a step and R turns it. **Place the rest** puts the others in the
+first free spots, left to right and top to bottom. Tiles are at least 11 steps tall, so ones side by side line up through
+their middles.
 
 | Field | What it holds |
 |---|---|
-| `panels` | Each side's grid: `{"Back": {"cols": 9, "rows": 1}}`. Set when the first port is placed on that side (until then the page picks a size from the side's shape and how many ports it has). More or fewer columns or rows keep every socket in its column and row. |
+| `panels` | Each side's faceplate size in grid steps: `{"Back": {"w": 60, "h": 15}}`, with a margin of 2 steps all round. Set when the first port is placed on that side (until then the page picks a size from the side's shape and how many ports it has). **Width** and **Height** make it bigger or smaller (never smaller than what's on it), and nothing on it moves; it also grows by itself when a socket doesn't fit. An older grid (`cols`, `rows`) is read as 10 × 12 steps a spot. |
 
 ### Connector pictures
 
@@ -153,7 +161,7 @@ than the spacing, in its colour (its picture, or the page's drawing until there 
 written over the pins by the page, not on the picture, since they differ from product to product: across when they fit,
 otherwise up the page, and under the bottom row of a two-row block. On the port panel sockets are drawn at 3 px per mm
 (within 64 × 42 px), so they keep their sizes next to each other; a block gets at least 12 px per pin so its names can
-be read, and its column (or row) grows to fit it. The sizes in use in AV:
+be read, and its tile is as wide as that takes. The sizes in use in AV:
 
 - **3.5 mm**: the usual one for audio and control (mic and line, RS-232, IR, GPIO).
 - **3.81 mm**: the inch size (0.15"), common on North American gear. It looks almost the same as 3.5 mm, but they don't
