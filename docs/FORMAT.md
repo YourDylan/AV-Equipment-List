@@ -92,7 +92,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
 | `pins`, `pitch`, `blockColour`, `blockRows`, `pinNames` | Phoenix (Euroblock), terminal block and speaker terminal sockets only (below): how many pins on one block, the pin spacing (from `blockSizes`, e.g. `3.5 mm`), the plug's colour (from `blockColours`), `blockRows: 2` if its pins are in two rows, and what each pin is for, left to right as you face it (the top row first), short, as printed on the unit, e.g. `["+", "-", "G"]` (`""` for a pin with nothing printed). Left out for other connectors |
-| `pos` | Where it is on that side's port panel: `{side, on, cx, cy, rot}`, with `on` `panel`, `cx`, `cy` the middle of its drawing in steps of 8 px from the panel's top-left (so `cx` runs left to right along that side), always even so it sits on one of the dots 16 px apart, and `rot` how many quarter turns clockwise it's turned (left out when it isn't). Older marks (`gx`, `gy` top-left corners; `x`, `y` as fractions of a grid of columns and rows; or `on` `view`, `drawing` or `photo`, made on pictures) move over to the nearest free dot when the product is read, a row of them staying in one row. A row with a `count` above 1 has a list instead, one mark per socket in order (shown as 3.1, 3.2…), with `null` for one not marked yet |
+| `pos` | Where it is on that side's port panel: `{side, on, mx, my, rot}`, with `on` `panel`, `mx`, `my` the middle of its drawing in mm from the panel's top-left (so `mx` runs left to right along that side), to 0.1 mm, and `rot` how many quarter turns clockwise it's turned (left out when it isn't). Older marks (`cx`, `cy` in 8 px steps; `gx`, `gy` top-left corners; `x`, `y` as fractions of a grid of columns and rows; or `on` `view`, `drawing` or `photo`, made on pictures) move over to mm when the product is read, keeping their order and rows, each in the nearest free spot. A row with a `count` above 1 has a list instead, one mark per socket in order (shown as 3.1, 3.2…), with `null` for one not marked yet |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
 | `_known` | `true` if Claude added it from what it already knows (see `claudeKnown`) |
@@ -117,25 +117,35 @@ contradicts count as a change; filling a gap or adding a signal just shows yello
 
 ## Port panels
 
-Each side with ports is drawn as a faceplate (rough black powder-coat, vents along the top and a screw in each corner)
-with a grid of dots 16 px apart to place on. Every socket is a tile: a small drawing of its connector (picked from the connector word, so a new word finds
-the nearest drawing), with a symbol for what it's for (a laptop for a content input, a screen for an output, network,
-power, mic, speaker, control…), its number among the ones with the same symbol (1, 2, 3 in the order of the rows; none
-when it's the only one), and its name printed under it. It shows which ports are on a side and where, not what the
-hardware looks like, and has no logos.
+Each side with ports is drawn **to scale**, in mm, as that side of the unit: rough black powder-coat, a screw in each
+corner that's free and vents in the widest empty strip. Its size is the product's **Size**: the front and back are
+width × height, the left and right depth × height, the top and bottom width × depth. A side over 500 mm (a screen's
+back) shows just the part with the ports, sized to fit them, and a product with no size gets a size that fits its ports.
 
-Drag a port from **Not placed yet** onto the panel, or press **Mark** (or tap it) and tap a spot: the middle of its
-drawing snaps to the nearest dot. Drag a placed one anywhere (it's held where it was grabbed), or tap it and tap somewhere
-else. A tile's box is just round its drawing, name and symbol, and boxes never overlap: one dropped on another goes to
-the nearest free dot. **Turn** spins one a quarter turn
-clockwise about its middle (for sockets on their side, like USB ports standing up); the drawing turns, its name stays
-level. On a keyboard the arrow keys move a picked one to the next dot and R turns it. **Place the rest** puts the
-others on the first free dots, left to right and top to bottom, the first row on one line so they all line up through
-their middles.
+Every socket is drawn at its real size (from its connector word, so a new word finds the nearest drawing; a Phoenix
+block is its pins times their spacing), with its name printed small under it (2.3 mm capitals, like the printing on a
+real panel) and, on a Phoenix block, what each pin is for over its pins. **Numbers** shows each socket's row number
+(1, 2, 3.1…); a picked socket always shows its own. Text too small to read at the size it's drawn is hidden until you
+zoom in. It has no logos.
+
+Drag a port from **Not placed yet** onto the panel, or press **Mark** (or tap it) and tap a spot. Drag a placed one
+anywhere (it's held where it was grabbed), or tap it and tap somewhere else. A socket's room is its drawing, pin names
+and printed name; rooms keep a 1 mm gap and never overlap: one dropped on another goes to the nearest free spot. While
+dragging, it **lines up** with the sockets round it when it's close (about 9 px on screen): their middles, top, bottom
+or side edges, or the 1 mm gap beside them, and the panel's 2.5 mm edge, with a line showing what it lined up with.
+Otherwise it goes to the nearest 0.5 mm. **Turn** spins one a quarter turn clockwise about its middle (for sockets on
+their side, like USB ports standing up); the drawing turns, its name stays level. On a keyboard the arrow keys move a
+picked one 0.5 mm (2.5 mm with shift) and R turns it. **Place the rest** puts the others in the first free spots, left
+to right and top to bottom, each row lined up along its top.
+
+**−**, **Fit** and **+** zoom (so do two fingers, or ctrl and the scroll wheel); the panel scrolls when it's bigger than
+the space. **Trace a photo** puts your own photo of that side behind the panel: tap its top-left and bottom-right
+corners in the photo and it's stretched to fit, with a slider to fade it. It's only for lining the ports up: it stays
+in that browser tab, and isn't saved or shared.
 
 | Field | What it holds |
 |---|---|
-| `panels` | Each side's faceplate size in 8 px steps (always even): `{"Back": {"w": 60, "h": 18}}`. Tiles stay 12 px in from the edges and below the vents. Set when the first port is placed on that side (until then the page picks a size from the side's shape and how many ports it has). **Width** and **Height** make it bigger or smaller (never smaller than what's on it), and nothing on it moves; it also grows by itself when a socket doesn't fit. An older grid (`cols`, `rows`) is read as 10 × 12 steps a spot. |
+| `panels` | A side's panel size when it isn't the product's own: `{"Back": {"w": 142, "h": 27, "mm": true}}` in mm. Typed under the panel (never smaller than what's on it, and nothing on it moves), or set by the page for a side with no size or a big one, or when a socket doesn't fit (then **Use its size** goes back to the real size once there's room). Older sizes without `mm` (8 px steps, or `cols` and `rows`) are only used to move old marks over, then dropped. |
 
 ### Connector pictures
 
@@ -179,9 +189,9 @@ its row of wire holes (or the page's drawing until there is a picture). Both are
 spacing, in the block's colour. The pin names (`pinNames`) are
 written over the pins by the page, not on the picture, since they differ from product to product: across when they fit,
 otherwise up the page, and under the bottom row of a two-row block. A block turned on its side (like the cards in a
-rack processor) keeps its names level, each beside its pin; one turned upside down has them level underneath. On the port panel sockets are drawn at 3 px per mm
-(within 64 × 42 px), so they keep their sizes next to each other; a block gets at least 12 px per pin so its names can
-be read, and its tile is as wide as that takes. The sizes in use in AV:
+rack processor) keeps its names level, each beside its pin; one turned upside down has them level underneath. On the port panel everything is drawn to scale,
+so a block is exactly as wide as its pins; the small pictures under Not placed yet and in the pictures dialog are 3 px
+per mm. The sizes in use in AV:
 
 - **3.5 mm**: the usual one for audio and control (mic and line, RS-232, IR, GPIO).
 - **3.81 mm**: the inch size (0.15"), common on North American gear. It looks almost the same as 3.5 mm, but they don't
