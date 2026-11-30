@@ -43,8 +43,12 @@ Data sheets and guides stay in the page: their `asset` ids only open there.
 
 ## Pictures
 
-Products have no pictures: their ports are drawn on the port panel (see FORMAT.md). Never add a maker's photo, logo or
-marketing image to a product. Connector pictures (`sprites`) are made by ChatGPT from the page's prompts, by people.
+A product's only pictures are its **port pictures** (`portViews`, one per side): the owner's own photo of that side,
+redrawn by ChatGPT with the page's prompt (straight-on, plain background, no printed text, logos or brand names), then
+cropped to the unit on the page. Never add a maker's photo, logo or marketing image to a product, and don't make port
+pictures yourself; people do. When asked, check a port picture against the product's ports (count, order, where they
+are) and mark the sockets on it (`pos` in mm, see FORMAT.md). Sides with no picture are drawn to scale instead.
+Connector pictures (`sprites`) are made by ChatGPT from the page's prompts, by people.
 
 ## Filling in products
 

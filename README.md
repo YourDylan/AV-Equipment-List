@@ -38,8 +38,10 @@ it's shared with sees the same list:
   extenders have their own specs (outputs, max resolution, HDCP, HDR, EDID, distance and so on).
 - **Port panels**: each side with ports is drawn to scale from the product's size, every socket at its real size with
   its name printed small under it, like the real unit. Drag each port anywhere on it (it lines up with the ones round it
-  and never lands on another), turn ones that sit on their side, zoom in, and trace over your own photo of the unit
-  (never saved). Products have no pictures, so nothing on the website is a maker's photo or logo.
+  and never lands on another), turn ones that sit on their side, and zoom in. Better still, give a side a **port
+  picture**: your own photo of it, redrawn by ChatGPT with the page's prompt (no text, logos or brand names), cropped
+  to the unit and shown at its real size, with each socket marked on it and its name and pin names shown over it.
+  Nothing on the website is a maker's photo or logo.
 - **Connector pictures**: each kind of connector, and each Phoenix block (pins, size and colour), can use a picture made
   by ChatGPT, shared by everyone. The page gives the prompts (the style once, then one per connector) so they can all be
   made in one ChatGPT chat and match, and counts how many are done. The Phoenix blocks AMX, Biamp and Q-SYS gear uses
