@@ -39,8 +39,10 @@ it's shared with sees the same list:
 - **Port panels**: each side with ports is drawn as a tidy block, with a little drawing of each connector, a symbol for
   what it's for (laptop for inputs, screen for outputs…) and its number. Press **Mark** on a port and tap its spot (or
   drag it); spots snap to a grid. Products have no pictures, so nothing on the website is a maker's photo or logo.
-- **Connector pictures**: each kind of connector can use a picture made by ChatGPT, shared by everyone. The page gives
-  the prompts (the style once, then one per connector) so they can all be made in one ChatGPT chat and match.
+- **Connector pictures**: each kind of connector, and each Phoenix block (pins, size and colour), can use a picture made
+  by ChatGPT, shared by everyone. The page gives the prompts (the style once, then one per connector) so they can all be
+  made in one ChatGPT chat and match, and counts how many are done. The Phoenix blocks AMX, Biamp and Q-SYS gear uses
+  are listed, plus any a product uses.
 - **Phoenix (Euroblock) ports** have their pins, size (3.5, 3.81, 5.0, 5.08 or 7.62 mm) and colour (green, black,
   orange, blue…), filled in by Fill with Claude and the online look-up, and are drawn to match.
 
