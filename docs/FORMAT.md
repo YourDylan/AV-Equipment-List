@@ -157,8 +157,9 @@ product on the list uses, and any added by hand (or every listed size in every c
 
 ### Phoenix (Euroblock) blocks
 
-A block is shown from the side the wires go in, with no screws: as wide as its pins times their spacing, a little taller
-than the spacing, in its colour (its picture, or the page's drawing until there is one). The pin names (`pinNames`) are
+A block is shown from the side the wires go in, the way it looks on the back of a device: a short plain forehead along
+the top where the screws are (blanked out, and not as tall as the real thing), then its row of wire holes. It's as wide
+as its pins times their spacing, in its colour (its picture, or the page's drawing until there is one). The pin names (`pinNames`) are
 written over the pins by the page, not on the picture, since they differ from product to product: across when they fit,
 otherwise up the page, and under the bottom row of a two-row block. On the port panel sockets are drawn at 3 px per mm
 (within 64 × 42 px), so they keep their sizes next to each other; a block gets at least 12 px per pin so its names can
