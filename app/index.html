@@ -1160,7 +1160,7 @@ function pinNamesHtml(x, row){ const L = pinLayout(x, row); if (!L) return ''; c
 /* how one row of pin names is laid out: as wide as the block, and how tall (across, or up the page to at most 24 px) */
 function pinLayout(x, row){ const per = Math.ceil(tbPins(x) / tbRows(x)), names = pinList(x.pinNames).slice(row * per, row * per + per);
   if (!names.some(Boolean)) return null;
-  const b = panelBox(x), w = sockSize(x)[0] * sprScale(x, b[0], b[1]), cell = w / per, fs = pr(Math.max(5.5, Math.min(9, cell * .8))), long = Math.max(...names.map(n => n.length)), across = long * fs * .62 <= cell + 1;
+  const b = panelBox(x), w = sockSize(x)[0] * sprScale(x, b[0], b[1]), cell = w / per, up = pr(Math.max(5.5, Math.min(9, cell * .8))), long = Math.max(...names.map(n => n.length)), fit = (cell - 2) / (long * .66), across = fit >= 7, fs = across ? pr(Math.min(up, fit)) : up;
   return {per, names, w, fs, across, h:across ? fs + 1 : Math.min(24, Math.ceil(long * fs * .62) + 1)}; }
 /* how tall a socket's drawing is on the panel, with its pin names */
 function sprHeight(x){ const b = panelBox(x), h = sockSize(x)[1] * sprScale(x, b[0], b[1]); if (!isBlock(x)) return h;
