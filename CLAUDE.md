@@ -64,8 +64,8 @@ When asked to fill in products from data sheets, or to **do the online look-ups*
      so they're marked N/A. Don't estimate anything yourself: the page works out estimates (see FORMAT.md).
 4. Run `node tools/merge-answer.js product.json answer.json --source <url> [--datasheet <pdf url>] --note "<what
    couldn't be found>"` with the product as `db_get` gave it. It uses the page's own code, so it works the same as Fill
-   with Claude: empty fields are filled and flagged, Claude's ports replace the old ones but keep their marks on the
-   pictures, a port it changed keeps what it was (`_changed`, `_was`), and an old port Claude didn't list stays,
+   with Claude: empty fields are filled and flagged, Claude's ports replace the old ones but keep their spots on the
+   port panel, a port it changed keeps what it was (`_changed`, `_was`), and an old port Claude didn't list stays,
    flagged (`_missing`). It marks the look-up done.
 5. Write the printed product back with `db_write` (`set`, `ifVersion` from your read), and in the same call delete
    its `lookups/<id>` document (with that document's version), so both happen or neither does. One product per call.
