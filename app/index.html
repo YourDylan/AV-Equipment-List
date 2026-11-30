@@ -174,7 +174,12 @@ dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-w
 dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
 .drawsteps{font-size:14px;padding-left:20px;margin:10px 0}
 .drawsteps li{margin:3px 0}
-#sprdlg{width:min(680px,96vw)}
+#sprdlg{width:min(720px,96vw)}
+.sprh{font-size:15px;margin:12px 0 4px}
+.sprcount{font-size:13px;font-weight:700;margin:0}
+.sprall{display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0 6px}
+.sprnew select,.sprnew input{min-height:34px;padding:4px 8px}
+.sprrow.flash{outline:2px solid var(--mint)}
 .sprlist{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;margin-top:6px}
 .sprrow{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid var(--line);border-radius:8px;flex-wrap:wrap}
 .sprpic{width:88px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;background:#1f262d;border-radius:6px}
@@ -270,7 +275,7 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
     <li>For each connector, press <b>Copy</b>, paste it into the same chat, and save the picture it makes.</li>
     <li>Check it has no text or logos and a clear background, then press <b>Upload</b> next to that connector.</li>
   </ol>
-  <p style="font-size:13px;color:var(--mute);margin:6px 0">Phoenix and other terminal blocks are drawn by the page, from each port's pins, size and colour.</p>
+  <p style="font-size:13px;color:var(--mute);margin:6px 0">Until a connector has a picture, the page draws it. Phoenix blocks have one picture for each number of pins, size and colour.</p>
   <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn mint" type="button" id="sprstyle">Copy the style</button></div>
   <p class="msg" id="sprmsg" style="color:var(--mintink)"></p>
   <div class="sprlist" id="sprlist"></div>
@@ -765,7 +770,8 @@ function portsHtml(){
       + '<div class="f">' + lab(i,'connector','Connector') + sel(WORDS.connectors, x.connector, 'id="pt' + i + 'connector" data-port="' + i + '" data-k="connector"') + '</div>'
       + (isBlock(x) ? '<div class="f blk">' + lab(i,'pins','Pins') + '<input id="pt' + i + 'pins" data-port="' + i + '" data-k="pins" inputmode="numeric" value="' + esc(x.pins || '') + '" placeholder="' + tbPins(x) + '"' + dis + '></div>'
         + '<div class="f blk">' + lab(i,'pitch','Size (pin spacing)') + sel(WORDS.blockSizes, x.pitch, 'id="pt' + i + 'pitch" data-port="' + i + '" data-k="pitch"') + '</div>'
-        + '<div class="f blk">' + lab(i,'blockColour','Colour') + sel(WORDS.blockColours, x.blockColour, 'id="pt' + i + 'blockColour" data-port="' + i + '" data-k="blockColour"') + '</div>' : '')
+        + '<div class="f blk">' + lab(i,'blockColour','Colour') + sel(WORDS.blockColours, x.blockColour, 'id="pt' + i + 'blockColour" data-port="' + i + '" data-k="blockColour"') + '</div>'
+        + '<div class="f blk">' + lab(i,'blockRows','Rows of pins') + sel(['1','2'], x.blockRows === 2 ? '2' : '', 'id="pt' + i + 'blockRows" data-port="' + i + '" data-k="blockRows"') + '</div>' : '')
       + '<div class="f sig"><span class="flab">Signals</span><div class="chips">' + (x.signals || []).map((g,j) => '<span class="chip">' + esc(g) + (CANWRITE ? '<button type="button" data-act="unsig" data-i="' + i + '" data-j="' + j + '" aria-label="Remove ' + esc(g) + '">×</button>' : '') + '</span>').join('')
       + (CANWRITE ? sel(WORDS.signals.filter(g => !(x.signals || []).includes(g)), '', 'data-port="' + i + '" data-k="addsig" aria-label="Add a signal" class="addsig"') : '') + '</div></div>'
       + '<div class="f">' + lab(i,'direction','Direction') + sel(DIRS, x.direction, 'id="pt' + i + 'direction" data-port="' + i + '" data-k="direction"') + '</div>'
@@ -781,7 +787,7 @@ function portsHtml(){
   if (EDIT.ports.length) h += '<div class="markbox" id="pnlbox"></div>';
   return h;
 }
-const PORT_WORDS = {label:'name', connector:'connector', signals:'signals', direction:'direction', purpose:'for', count:'count', side:'side', pins:'pins', pitch:'size', blockColour:'colour'};
+const PORT_WORDS = {label:'name', connector:'connector', signals:'signals', direction:'direction', purpose:'for', count:'count', side:'side', pins:'pins', pitch:'size', blockColour:'colour', blockRows:'rows'};
 function portFlag(x, i){
   const btn = (a, t) => CANWRITE ? '<button class="btn small" type="button" data-act="' + a + '" data-i="' + i + '">' + t + '</button>' : '';
   if (x._changed && x._was) {
@@ -855,9 +861,10 @@ function blockPitch(x){ const p = parseFloat(x.pitch), s = (x.signals || []).joi
   return p > 0 ? p : sockKind(x) === 'spk' || /Speaker|power/i.test(s) ? 5.08 : 3.5; }
 function blockColour(x){ const s = (x.signals || []).join(' ');
   return x.blockColour || (/power/i.test(s) ? 'Orange' : /RS-232|IR control|GPIO|Network/.test(s) ? 'Black' : 'Green'); }
-/* its size in mm, [wide, tall]: a block is its pins times their spacing, and taller for the bigger sizes */
+const tbRows = x => x.blockRows === 2 || x.blockRows === '2' ? 2 : 1;
+/* its size in mm, [wide, tall]: a block is its pins (in a row) times their spacing, and taller for the bigger sizes */
 function sockSize(x){ const k = sockKind(x);
-  if (k === 'tb' || k === 'spk') { const p = blockPitch(x); return [pr(tbPins(x) * p + 1), p < 3 ? 7 : p < 4.5 ? 8.4 : p < 6.5 ? 10.5 : 14]; }
+  if (k === 'tb' || k === 'spk') { const p = blockPitch(x), r = tbRows(x); return [pr(Math.ceil(tbPins(x) / r) * p + 1), (p < 3 ? 7 : p < 4.5 ? 8.4 : p < 6.5 ? 10.5 : 14) * r]; }
   return SOCK[k]; }
 const pr = v => Math.round(v * 100) / 100;
 /* its drawing, in mm around its centre */
@@ -920,11 +927,13 @@ function sockSvg(x){ const C = PC, k = sockKind(x), dir = x.direction;
     + '<rect x="-.8" y="-3.4" width="1.6" height="6.8" rx=".3" fill="' + C.bezel + '" transform="translate(4.6 -2.5) rotate(-30)"/>'
     + '<rect x="-.8" y="2.6" width="1.6" height="7" rx=".3" fill="' + C.bezel + '"/>';
   case 'lead': return '<circle r="5.8" fill="#1a1f24" stroke="' + C.rim + '" stroke-width=".3"/><circle r="3.6" fill="' + C.bezel + '"/><circle r="2.2" fill="#0d1114"/>';
-  case 'tb': case 'spk': { const n = tbPins(x), sz = sockSize(x), w = sz[0], h = sz[1], p = (w - 1) / n, col = blockColour(x), hex = BLOCK_HEX[lc(col)] || '#2f8a45', dark = /^(black|blue)$/i.test(col);
+  case 'tb': case 'spk': { const n = tbPins(x), rows = tbRows(x), per = Math.ceil(n / rows), sz = sockSize(x), w = sz[0], h = sz[1], hr = h / rows, p = (w - 1) / per, col = blockColour(x), hex = BLOCK_HEX[lc(col)] || '#2f8a45', dark = /^(black|blue)$/i.test(col);
     let s = '<rect x="' + pr(-w / 2) + '" y="' + pr(-h / 2) + '" width="' + pr(w) + '" height="' + pr(h) + '" rx=".6" fill="' + hex + '" stroke="' + (dark ? C.rim : '#0d1114') + '" stroke-width=".3"/>';
-    for (let i = 0; i < n; i++) { const cx = -w / 2 + 0.5 + p * (i + 0.5);
-      s += '<rect x="' + pr(cx - p * .32) + '" y="' + pr(-h / 2 + .9) + '" width="' + pr(p * .64) + '" height="' + pr(h * .42) + '" rx=".3" fill="' + C.hole + '"/>'
-        + '<circle cx="' + pr(cx) + '" cy="' + pr(h / 2 - h * .27) + '" r="' + pr(p * .28) + '" fill="' + C.dk + '"/>'; }
+    for (let r = 0; r < rows; r++) { const top = -h / 2 + r * hr;
+      if (r) s += '<rect x="' + pr(-w / 2) + '" y="' + pr(top - .15) + '" width="' + pr(w) + '" height=".3" fill="#0d1114"/>';
+      for (let i = 0; i < per && r * per + i < n; i++) { const cx = -w / 2 + 0.5 + p * (i + 0.5);
+        s += '<rect x="' + pr(cx - p * .32) + '" y="' + pr(top + .9) + '" width="' + pr(p * .64) + '" height="' + pr(hr * .42) + '" rx=".3" fill="' + C.hole + '"/>'
+          + '<circle cx="' + pr(cx) + '" cy="' + pr(top + hr - hr * .27) + '" r="' + pr(p * .28) + '" fill="' + C.dk + '"/>'; } }
     return s; }
   default: return '<rect x="-4" y="-2.5" width="8" height="5" rx=".6" fill="' + C.dk + '"/><rect x="-3.2" y="-1.7" width="6.4" height="3.4" fill="' + C.hole + '"/>';
   } }
@@ -1033,7 +1042,7 @@ function drawPanel(){ const box = $('#pnlbox'); if (!box || !EDIT) return;
   for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) { const it = at[c + ',' + r];
     if (!it) { h += '<button type="button" class="cell" data-c="' + c + '" data-r="' + r + '" aria-label="Empty spot, column ' + (c + 1) + ', row ' + (r + 1) + '"' + dis + '></button>'; continue; }
     const x = EDIT.ports[it[0]], on = sel && sel[0] === it[0] && sel[1] === it[1];
-    h += '<button type="button" class="cell on' + (on ? ' sel' : '') + '" data-c="' + c + '" data-r="' + r + '" data-pi="' + it[0] + '" data-pk="' + it[1] + '" title="' + esc(markName(it[0], it[1], x) + ': ' + shortName(x) + (x.connector ? ' (' + x.connector + (isBlock(x) ? ', ' + tbPins(x) + '-pin ' + blockPitch(x) + ' mm ' + blockColour(x).toLowerCase() : '') + ')' : '')) + '" aria-label="' + esc('Port ' + markName(it[0], it[1], x) + ', ' + shortName(x) + ', column ' + (c + 1) + ', row ' + (r + 1)) + '"' + dis + '>' + sockHtml(x, it[0], it[1], nums[it[0]][it[1]]) + '</button>'; }
+    h += '<button type="button" class="cell on' + (on ? ' sel' : '') + '" data-c="' + c + '" data-r="' + r + '" data-pi="' + it[0] + '" data-pk="' + it[1] + '" title="' + esc(markName(it[0], it[1], x) + ': ' + shortName(x) + (x.connector ? ' (' + x.connector + (isBlock(x) ? ', ' + blockName(x) : '') + ')' : '')) + '" aria-label="' + esc('Port ' + markName(it[0], it[1], x) + ', ' + shortName(x) + ', column ' + (c + 1) + ', row ' + (r + 1)) + '"' + dis + '>' + sockHtml(x, it[0], it[1], nums[it[0]][it[1]]) + '</button>'; }
   h += '</div></div>';
   if (CANWRITE) h += '<div class="pnltools"><span class="gsz">Columns <button type="button" class="btn small quiet" data-act="grid" data-dc="-1" data-dr="0" aria-label="Fewer columns">−</button><b>' + g.cols + '</b><button type="button" class="btn small quiet" data-act="grid" data-dc="1" data-dr="0" aria-label="More columns">+</button></span>'
     + '<span class="gsz">Rows <button type="button" class="btn small quiet" data-act="grid" data-dc="0" data-dr="-1" aria-label="Fewer rows">−</button><b>' + g.rows + '</b><button type="button" class="btn small quiet" data-act="grid" data-dc="0" data-dr="1" aria-label="More rows">+</button></span>'
@@ -1132,8 +1141,9 @@ ed.addEventListener('change', async e => {
     return; }
   if (el.dataset.port != null && el.tagName === 'SELECT') { const i = +el.dataset.port, x = EDIT.ports[i];
     if (el.dataset.k === 'addsig') { if (el.value) { x.signals = (x.signals || []).concat([el.value]); } }
+    else if (el.dataset.k === 'blockRows') { if (el.value === '2') x.blockRows = 2; else delete x.blockRows; }
     else x[el.dataset.k] = el.value;
-    if (el.dataset.k === 'connector' && !isBlock(x)) { delete x.pins; delete x.pitch; delete x.blockColour; }
+    if (el.dataset.k === 'connector' && !isBlock(x)) { delete x.pins; delete x.pitch; delete x.blockColour; delete x.blockRows; }
     if (el.dataset.k === 'side') { setMarks(x, marksOf(x).map(m => m && m.side === x.side ? m : null)); if (x.side) MARKSIDE = x.side; if (MARKPORT === i) MARKPORT = null; }
     unflagPort(x); touch(); rerenderSection('ports'); return; }
   if (el.dataset.lim != null && el.tagName === 'SELECT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
@@ -1396,7 +1406,7 @@ function prompt(p, text, parts){
     ' "size": {"w": number, "h": number, "d": number, "kg": number}, "mounting": [mounting], "vesa": string, "rackU": number, "clearance": string,',
     ' "power": {"source": one of power sources, "poeClass": one of PoE classes, "wattsTyp": number, "wattsMax": number, "plug": one of plugs, "brick": string, "leadM": number},',
     ' "ports": [{"label": string, "connector": one of connectors, "signals": [signals], "direction": "In"|"Out"|"Both", "purpose": one of purposes, "count": number, "side": one of sides, "note": string,',
-    '   and for Phoenix (Euroblock), terminal block and speaker terminal sockets only: "pins": number of pins on one block, "pitch": one of blockSizes (the spacing between pins), "blockColour": one of blockColours (the plug\'s colour)}],',
+    '   and for Phoenix (Euroblock), terminal block and speaker terminal sockets only: "pins": number of pins on one block, "pitch": one of blockSizes (the spacing between pins), "blockColour": one of blockColours (the plug\'s colour), "blockRows": 2 only if its pins are in two rows}],',
     ' "limits": [{"what": string, "max": number, "unit": one of limit units, "via": one of signals or "", "note": string}],',
     ' "coverage": {' + cov + '},',
     specsOf(p).length ? ' "specs": {' + specsOf(p).map(k => { const d = SPECS[k]; return '"' + k + '": ' + (d.t === 'num' ? 'number' + (d.u ? ' (' + d.u + ')' : '') : 'one of ' + d.o.join('|')) + ' — ' + d.l; }).join(', ') + '},' : '',
@@ -1459,6 +1469,7 @@ function blockFacts(x){ const o = {}, n = num(x.pins), p = parseFloat(x.pitch);
   if (n > 0) o.pins = Math.round(n);
   if (p > 0) o.pitch = WORDS.blockSizes.find(w => parseFloat(w) === p) || p + ' mm';
   if (x.blockColour) { const c = String(x.blockColour).trim(); o.blockColour = WORDS.blockColours.find(w => lc(w) === lc(c)) || c; }
+  if (+x.blockRows === 2) o.blockRows = 2;
   return o; }
 /* how alike one of our ports (a) and one of Claude's (b) are: 0 means they can't be the same socket */
 function portMatch(a, b){
@@ -1471,7 +1482,7 @@ function portMatch(a, b){
   if (a.side && a.side === b.side) s += 0.5;
   return s;
 }
-const PORT_FACTS = ['label','connector','signals','direction','purpose','count','side','pins','pitch','blockColour'];
+const PORT_FACTS = ['label','connector','signals','direction','purpose','count','side','pins','pitch','blockColour','blockRows'];
 const sameVal = (k, a, b) => k === 'signals' ? [...a].sort().join('|') === [...b].sort().join('|') : k === 'label' ? lc(a) === lc(b) : String(a) === String(b);
 /* Claude's list of every port replaces ours. A port of ours that matches one of Claude's keeps its mark on the picture
    (and its note); if Claude changed anything we had, the row is flagged with what it was. Ours that Claude didn't list
@@ -1537,18 +1548,58 @@ const SPRITE_INFO = {hdmi:'an HDMI Type A socket (standard full-size HDMI)', mhd
   ftype:'an F-type coax (antenna) socket', iec:'an IEC C14 mains inlet (the standard IEC, 3 pins)', c8:'an IEC C8 figure 8 mains inlet (2 pins)',
   c6:'an IEC C6 cloverleaf mains inlet (3 pins)', c20:'an IEC C20 16 A mains inlet', gpo:'an Australian 3-pin power outlet (AS/NZS 3112), white, with no switch',
   lead:'the round rubber grommet where a fixed mains lead comes out of a device, seen end on', dc:'a DC barrel power socket (5.5 mm)'};
-/* which picture a port uses: its kind of connector (a male XLR has its own); none for blocks or "Other" */
+/* Phoenix (Euroblock) blocks get a picture each per pins, size, colour (and two rows). This is the set to make: the
+   ones AMX, Biamp and Q-SYS gear uses, and the usual power and speaker ones. The pictures are generic: no maker's name */
+const BLOCK_SET = [
+  ['3.5', 2, 'Green', 'Power in, IR and serial (e.g. AMX)'],
+  ['3.5', 3, 'Green', 'Line in and out with no phantom power (e.g. Q-SYS), and most AV'],
+  ['3.5', 3, 'Orange', 'Mic/line in with phantom power (e.g. Q-SYS)'],
+  ['3.5', 3, 'Blue', 'Flex in/out channels (e.g. Q-SYS)'],
+  ['3.5', 3, 'Grey', 'AES3 digital audio (e.g. Q-SYS)'],
+  ['3.5', 3, 'Black', 'RS-232, IR and control'],
+  ['3.5', 4, 'Green', 'Control bus with power (e.g. AMX AxLink)'],
+  ['3.5', 5, 'Green', 'RS-232 (e.g. AMX), stereo audio'],
+  ['3.5', 6, 'Green', 'I/O (e.g. AMX)'],
+  ['3.5', 8, 'Green', 'Relays (e.g. AMX)'],
+  ['3.5', 10, 'Green', 'RS-232/422/485 (e.g. AMX)'],
+  ['3.5', 16, 'Black', 'Amplifier GPIO (e.g. Q-SYS)'],
+  ['3.5', 20, 'Black', 'GPIO, two rows of 10 (e.g. Q-SYS Core)', 2],
+  ['3.5', 2, 'Orange', 'Low-voltage power in (e.g. 5 V)'],
+  ['3.81', 3, 'Green', 'Audio in and out (e.g. Biamp TesiraFORTÉ X)'],
+  ['3.81', 6, 'Green', 'GPIO (e.g. Biamp TesiraFORTÉ X)'],
+  ['5.0', 2, 'Green', '12 V aux power in (e.g. Q-SYS Core; colour not published)'],
+  ['5.0', 3, 'Green', 'RS-232 (e.g. Q-SYS Core; colour not published)'],
+  ['5.08', 3, 'Green', 'Audio in and out (e.g. most Biamp)'],
+  ['5.08', 2, 'Orange', 'Power in (e.g. 24 V or 48 V)'],
+  ['5.08', 4, 'Green', 'Speaker outputs and 100 V line'],
+  ['5.08', 8, 'Green', 'Amplifier speaker outputs (e.g. Q-SYS; check the size)'],
+  ['7.62', 4, 'Green', 'Large amplifier speaker outputs']];
+let BLOCK_EXTRA = [], BLOCK_ALL = false;
+const blockX = (pitch, pins, colour, rows) => Object.assign({connector:'Phoenix (Euroblock)', direction:'', signals:[], pins, blockColour:colour}, blockFacts({pitch}), rows === 2 ? {blockRows:2} : {});
+function blockName(x){ const n = tbPins(x), r = tbRows(x); return n + '-pin ' + (r === 2 ? 'two-row ' : '') + blockPitch(x) + ' mm ' + blockColour(x).toLowerCase(); }
+function blockKey(x){ return 'tb-' + String(blockPitch(x)).replace('.', '_') + '-' + tbPins(x) + '-' + slug(blockColour(x)) + (tbRows(x) === 2 ? '-2r' : ''); }
+function blockFromKey(key){ const m = /^tb-(\d+(?:_\d+)?)-(\d+)-([a-z0-9-]+?)(-2r)?$/.exec(key); if (!m) return null;
+  const colour = WORDS.blockColours.find(c => slug(c) === m[3]) || m[3].replace(/^./, c => c.toUpperCase());
+  return blockX(m[1].replace('_', '.'), +m[2], colour, m[4] ? 2 : 1); }
+/* which picture a port uses: its kind of connector (a male XLR has its own), or for a block its pins, size and colour */
 function spriteKey(x){ const k = sockKind(x);
-  if (k === 'tb' || k === 'spk') return '';
+  if (k === 'tb' || k === 'spk') return blockKey(x);
   if (k === 'gen') return x.connector && x.connector !== 'Other' ? 'w-' + slug(x.connector) : '';
   return k === 'xlr' && x.direction === 'Out' ? 'xlrm' : k; }
-/* every kind of connector in the word list that can have a picture, with the words that use it */
+/* every picture to make: each kind of connector in the word list (with the words that use it), then the Phoenix blocks:
+   the set above (in every colour, if asked), any a product uses, any with a picture already, and any added here */
 function spriteKinds(){ const m = new Map();
   WORDS.connectors.forEach(w => [{connector:w, direction:'In', signals:[]}].concat(sockKind({connector:w}) === 'xlr' ? [{connector:w, direction:'Out', signals:[]}] : []).forEach(x => {
-    const key = spriteKey(x); if (!key) return;
-    if (!m.has(key)) m.set(key, {key, x, names:[]});
+    if (isBlock(x)) return; const key = spriteKey(x); if (!key) return;
+    if (!m.has(key)) m.set(key, {key, x, names:[], group:'conn'});
     m.get(key).names.push(key === 'xlr' ? w + ' (female)' : key === 'xlrm' ? w + ' (male)' : w); }));
-  return [...m.values()]; }
+  const blocks = new Map(), add = (x, use) => { const key = blockKey(x); if (!blocks.has(key)) blocks.set(key, {key, x, names:[blockName(x)], group:'block', use:[]}); if (use && !blocks.get(key).use.includes(use)) blocks.get(key).use.push(use); };
+  BLOCK_SET.forEach(b => add(blockX(b[0], b[1], b[2], b[4]), b[3]));
+  if (BLOCK_ALL) BLOCK_SET.forEach(b => WORDS.blockColours.forEach(c => add(blockX(b[0], b[1], c, b[4]))));
+  const prods = Object.values(P).map(norm); if (EDIT && !prods.some(p => p.id === EDIT.id)) prods.push(EDIT);
+  prods.forEach(p => { const q = EDIT && p.id === EDIT.id ? EDIT : p; q.ports.filter(isBlock).forEach(x => add(Object.assign({}, x, blockX(blockPitch(x), tbPins(x), blockColour(x), tbRows(x))), 'On ' + ((q.maker + ' ' + q.model).trim() || 'a product'))); });
+  Object.keys(SPRITES).concat(BLOCK_EXTRA).forEach(k => { const x = /^tb-/.test(k) && blockFromKey(k); if (x) add(x); });
+  return [...m.values()].concat([...blocks.values()]); }
 const SPRITE_STYLE = ['I\'m making a set of small pictures of AV connector sockets for an equipment catalogue, one picture per message. Every picture in this chat must match:',
   '- The socket as fitted to the back of a device, seen dead straight on: no angle, no perspective, nothing plugged in.',
   '- Only the socket: its metal shell or plastic surround, and its flange, nut or lights if it has them. No device panel around it, no cables, no hands.',
@@ -1556,17 +1607,33 @@ const SPRITE_STYLE = ['I\'m making a set of small pictures of AV connector socke
   '- A clean, crisp technical render, like a catalogue image: soft even light from the front, gentle shading, and fine detail in the contacts, tongues and latches, so each kind is easy to tell apart.',
   '- Real colours and materials: nickel-silver metal shells, black or dark grey plastic, gold contacts, and the usual coloured inserts.',
   '- No text, no labels, no logos or brand names, and no shadow outside the socket.',
+  '- Terminal blocks (Phoenix or Euroblock style) are shown with their plug fitted, since that is how they look on a device.',
   '- Square-on and at least 1024 pixels across.',
   'Reply to this message with just "Ready". Then I\'ll name one connector per message.'].join('\n');
-function spritePrompt(it){ const s = sockSize(it.x), w = s[0], h = s[1];
-  return 'Next: ' + (SPRITE_INFO[it.key] || 'a ' + it.names[0] + ' socket') + '. It is about ' + w + ' mm wide and ' + h + ' mm tall, so keep that shape (about ' + (Math.round(10 * w / h) / 10) + ' : 1). Same style as the others: straight on, a transparent background, no text or logos.'; }
-function spritesHtml(){ const up = CANWRITE && (!!ASSETS || LOCAL);
-  return spriteKinds().map(it => { const sp = SPRITES[it.key], made = !!(sp && blobUrl(sp));
-    return '<div class="sprrow"><span class="sprpic">' + sprite(it.x, 76, 38) + '</span><span class="sprname">' + esc(it.names.join(', ')) + '<small>' + (made ? 'Made by ChatGPT' : 'Built-in drawing') + '</small></span>'
+function spritePrompt(it){ const s = sockSize(it.x), w = s[0], h = s[1], x = it.x;
+  const what = it.group === 'block' ? (() => { const n = tbPins(x), r = tbRows(x), per = Math.ceil(n / r);
+      return 'a ' + n + '-pin pluggable terminal block (Phoenix or Euroblock style), ' + blockPitch(x) + ' mm between pins, in ' + blockColour(x).toLowerCase() + ' plastic'
+        + (r === 2 ? ', with its pins in two rows of ' + per + ', one above the other' : '') + ', with its plug fitted, seen straight on as it looks on the back of a device: '
+        + (r === 2 ? 'in each row, ' : '') + 'a row of ' + per + ' square wire entry holes, each with its metal clamp inside, and the tops of ' + per + ' slotted screw heads in a row just above them. No numbers or markings on it'; })()
+    : SPRITE_INFO[it.key] || 'a ' + it.names[0] + ' socket';
+  return 'Next: ' + what + '. It is about ' + w + ' mm wide and ' + h + ' mm tall, so keep that shape (about ' + (Math.round(10 * w / h) / 10) + ' : 1). Same style as the others: straight on, a transparent background, no text or logos.'; }
+function spritesHtml(){ const up = CANWRITE && (!!ASSETS || LOCAL), all = spriteKinds(), made = it => !!(SPRITES[it.key] && blobUrl(SPRITES[it.key]));
+  const row = it => '<div class="sprrow" data-row="' + esc(it.key) + '"><span class="sprpic">' + sprite(it.x, 76, 38) + '</span><span class="sprname">' + esc(it.names.join(', ')) + '<small>' + (made(it) ? 'Made by ChatGPT' : 'Built-in drawing') + (it.use && it.use.length ? ' · ' + esc(it.use.join('; ')) : '') + '</small></span>'
       + '<span class="sprbtns"><button class="btn small quiet" type="button" data-spr="copy" data-key="' + esc(it.key) + '">Copy</button>'
       + (up ? '<label class="btn small">Upload<input type="file" hidden accept="image/png,image/webp,image/jpeg" data-sprup="' + esc(it.key) + '"></label>' : '')
-      + (made && CANWRITE ? '<button class="btn small quiet" type="button" data-spr="del" data-key="' + esc(it.key) + '">Use the drawing</button>' : '') + '</span></div>'; }).join(''); }
-function openSprites(){ $('#sprlist').innerHTML = spritesHtml(); $('#sprmsg').textContent = ''; if (!$('#sprdlg').open) $('#sprdlg').showModal(); }
+      + (made(it) && CANWRITE ? '<button class="btn small quiet" type="button" data-spr="del" data-key="' + esc(it.key) + '">Use the drawing</button>' : '') + '</span></div>';
+  const conn = all.filter(it => it.group === 'conn'), blk = all.filter(it => it.group === 'block'), opt = (l, v) => l.map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('');
+  return '<p class="sprcount" id="sprcount">' + all.filter(made).length + ' of ' + all.length + ' made</p>'
+    + '<h3 class="sprh">Connectors</h3>' + conn.map(row).join('')
+    + '<h3 class="sprh">Phoenix (Euroblock) blocks</h3><p class="hint" style="font-size:12px;color:var(--mute);margin:0 0 4px">One picture for each number of pins, size and colour. The ones AMX, Biamp and Q-SYS gear uses are here, plus any a product on the list uses. A block with no picture yet is drawn by the page.</p>'
+    + '<label class="sprall"><input type="checkbox" id="blkall"' + (BLOCK_ALL ? ' checked' : '') + '> Show each of these in every colour</label>'
+    + blk.map(row).join('')
+    + '<div class="sprrow sprnew"><span class="sprname">Another block<small>Pins, size and colour</small></span><span class="sprbtns">'
+    + '<input id="blkpins" inputmode="numeric" placeholder="Pins" aria-label="Pins" style="width:70px">'
+    + '<select id="blksize" aria-label="Size">' + opt(WORDS.blockSizes, '3.5 mm') + '</select><select id="blkcol" aria-label="Colour">' + opt(WORDS.blockColours, 'Green') + '</select>'
+    + '<select id="blkrows" aria-label="Rows of pins"><option value="1">One row</option><option value="2">Two rows</option></select>'
+    + '<button class="btn small" type="button" data-spr="addblk">Add</button></span></div>'; }
+function openSprites(){ const y = $('#sprlist').scrollTop; $('#sprlist').innerHTML = spritesHtml(); $('#sprlist').scrollTop = y; $('#sprmsg').textContent = ''; if (!$('#sprdlg').open) $('#sprdlg').showModal(); }
 async function copyText(t, done){ try { await navigator.clipboard.writeText(t); $('#sprmsg').textContent = done; } catch (e) { info('Copying isn\'t allowed here. Copy this yourself:', 'Prompt', t); } }
 async function saveSprite(key, v){
   if (LOCAL) { if (v) SPRITES[key] = v; else delete SPRITES[key]; localSave(); }
@@ -1574,10 +1641,16 @@ async function saveSprite(key, v){
   if (LOCAL || !DB) { if ($('#sprdlg').open) openSprites(); if (EDIT) refreshMarks(); } }
 $('#sprbtn').addEventListener('click', openSprites);
 $('#sprstyle').addEventListener('click', () => copyText(SPRITE_STYLE, 'Copied the style. Paste it into a new ChatGPT chat, then copy each connector into the same chat.'));
-$('#sprlist').addEventListener('click', async e => { const b = e.target.closest('[data-spr]'); if (!b) return; const it = spriteKinds().find(x => x.key === b.dataset.key); if (!it) return;
+$('#sprlist').addEventListener('click', async e => { const b = e.target.closest('[data-spr]'); if (!b) return;
+  if (b.dataset.spr === 'addblk') { const n = Math.round(num($('#blkpins').value)); if (!(n > 0 && n <= 24)) { $('#sprmsg').textContent = 'Type how many pins (1 to 24).'; return; }
+    const key = blockKey(blockX($('#blksize').value, n, $('#blkcol').value, +$('#blkrows').value)); if (!BLOCK_EXTRA.includes(key)) BLOCK_EXTRA.push(key);
+    openSprites(); const r = document.querySelector('#sprlist [data-row="' + key + '"]'); if (r) { r.scrollIntoView({block:'nearest'}); r.classList.add('flash'); } return; }
+  const it = spriteKinds().find(x => x.key === b.dataset.key); if (!it) return;
   if (b.dataset.spr === 'copy') copyText(spritePrompt(it), 'Copied ' + it.names[0] + '. Paste it into the same ChatGPT chat, save the picture, then press Upload next to it.');
   else if (CANWRITE) { try { await saveSprite(it.key, null); } catch (err) { info('That couldn\'t be changed: ' + ((err && (err.message || err.code)) || 'unknown problem')); } } });
-$('#sprlist').addEventListener('change', async e => { const el = e.target, f = el.files && el.files[0]; if (!el.dataset.sprup || !f || !CANWRITE) return;
+$('#sprlist').addEventListener('change', async e => { const el = e.target;
+  if (el.id === 'blkall') { BLOCK_ALL = el.checked; const y = $('#sprlist').scrollTop; openSprites(); $('#sprlist').scrollTop = y; return; }
+  const f = el.files && el.files[0]; if (!el.dataset.sprup || !f || !CANWRITE) return;
   try { const r = await storeFile(f, true, 600); r.at = today(); if (ME) r.by = ME; await saveSprite(el.dataset.sprup, r); $('#sprmsg').textContent = 'Saved. Every port panel uses it now.'; }
   catch (err) { info('That picture could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); } });
 
@@ -1653,7 +1726,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, panelGrid, placeSide, putMark, resizePanel, placeRest, trayOf, sprite, sockSize, blockFacts, spriteKey, spriteKinds, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, panelGrid, placeSide, putMark, resizePanel, placeRest, trayOf, sprite, sockSize, blockFacts, spriteKey, spriteKinds, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }

@@ -83,7 +83,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `purpose` | One word from `purposes` |
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
-| `pins`, `pitch`, `blockColour` | Phoenix (Euroblock), terminal block and speaker terminal sockets only (below): how many pins on one block, the pin spacing (from `blockSizes`, e.g. `3.5 mm`) and the plug's colour (from `blockColours`). Left out for other connectors |
+| `pins`, `pitch`, `blockColour`, `blockRows` | Phoenix (Euroblock), terminal block and speaker terminal sockets only (below): how many pins on one block, the pin spacing (from `blockSizes`, e.g. `3.5 mm`), the plug's colour (from `blockColours`), and `blockRows: 2` if its pins are in two rows. Left out for other connectors |
 | `pos` | Where it is on that side's port panel: `{side, on, x, y}`, with `on` `panel` and `x`, `y` the centre of its spot on the grid, as fractions of the panel's width and height (so x runs left to right along that side). Older marks (`on` `view`, `drawing` or `photo`, made on pictures) snap to the nearest free spot when the product is read. A row with a `count` above 1 has a list instead, one mark per socket in order (shown as 3.1, 3.2…), with `null` for one not marked yet |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
@@ -124,9 +124,22 @@ and roughly where, not what the hardware looks like, and has no logos. Press **M
 
 Each kind of connector can use a picture made by ChatGPT in place of the built-in drawing, shared by everyone: one
 document per kind in the `sprites` collection, `{asset, name, type, at, by}`, with the kind as its id (`hdmi`, `rj45`,
-`xlr`, `xlrm` for a male XLR, `c8`, … or `w-<word>` for a connector word with no drawing of its own). **Connector
-pictures** (at the top of the page) gives the style prompt once and a prompt per connector with its real shape, so they
-can all be made in one ChatGPT chat and match. The picture is shown at the connector's real proportions.
+`xlr`, `xlrm` for a male XLR, `c8`, … or `w-<word>` for a connector word with no drawing of its own). A Phoenix block
+has one per pins, size and colour: `tb-<size>-<pins>-<colour>`, with `_` for the point and `-2r` for two rows, e.g.
+`tb-3_5-3-orange` or `tb-3_5-20-black-2r`. **Connector pictures** (at the top of the page) gives the style prompt once
+and a prompt per connector with its real shape, so they can all be made in one ChatGPT chat and match. The prompts
+never name a maker. The picture is shown at the connector's real proportions; until there is one, the page draws it.
+
+The Phoenix blocks listed are the ones AMX, Biamp and Q-SYS gear uses, the usual power and speaker ones, any block a
+product on the list uses, and any added by hand (or every listed size in every colour, with the box ticked):
+
+- **AMX** NetLinx controllers: 3.5 mm green, with 2 pins (power, IR/serial), 4 (AxLink), 5 (RS-232), 6 (I/O), 8 (relays)
+  and 10 (RS-232/422/485).
+- **Q-SYS** Core 110f: 3-pin 3.5 mm in orange (mic/line in with phantom power), blue (Flex channels) and green (outputs),
+  a black 3.5 mm GPIO block in two rows of 10, and 2-pin power and 3-pin RS-232 at 5 mm. Q-SYS uses grey for AES3
+  and black for GPIO. Its amplifiers have 3-pin inputs, 8-pin speaker outputs (green) and a 16-pin 3.5 mm GPIO.
+- **Biamp**: most products use 5.08 mm for audio in and out; TesiraFORTÉ X uses 3-pin 3.81 mm for audio and 6-pin
+  3.81 mm for GPIO. Its expanders' connector colours differ by model.
 
 ### Phoenix (Euroblock) blocks
 
