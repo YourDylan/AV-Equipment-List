@@ -24,6 +24,9 @@ at a time.
   asks first, reads the files on the page, then adds the product to `lookups` and starts the task (only the Claude
   account that owns the task can start it). Its steps are the ones below, so change them here.
 - Without a database (opened as a file, or signed out) the page keeps the list in that browser only, and says so.
+- **Export** saves one `.zip` with everything (products, word lists, connector pictures, every file); **Import** on a
+  fresh copy of the page puts it all back. `docs/MOVING.md` has the steps for moving to another account, and
+  `docs/LOOKUP-TASK.md` the look-up task's prompt.
 - `window.__avel` is the hook the tests use.
 
 ## Saving the list to GitHub

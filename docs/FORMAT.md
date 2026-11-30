@@ -1,7 +1,15 @@
 # The equipment list format
 
 One JSON document per product. The page saves them in its database under `products/<id>`, and in this repo as
-`data/products/<id>.json`. Export files hold `{format: "av-equipment-list", version: 1, exported, words, products: [...]}`.
+`data/products/<id>.json`.
+
+**Export** saves one `.zip` (stored, not compressed) holding `list.json` and a `files/` folder. `list.json` is
+`{format: "av-equipment-list", version: 2, exported, words, products: [...], sprites: {key: {file, at, by}},
+files: {id: {name, type, path}}}`. In the products, each data sheet, manual and CAD file is `{name, type, file}`, where
+`file` is a key in `files`, and `path` is where its bytes are in the zip (`files/<id>.<ext>`). A file used twice (one
+picture for several Phoenix sizes, say) is in the zip once. **Import** keeps every file on the page first (with new ids),
+then saves the products, word lists and connector pictures pointing to them. Version 1 files (`.json`, products and word
+lists only) still import.
 
 ## Why it looks like this
 
@@ -157,9 +165,12 @@ product on the list uses, and any added by hand (or every listed size in every c
 
 ### Phoenix (Euroblock) blocks
 
-A block is shown from the side the wires go in, the way it looks on the back of a device: a short plain forehead along
-the top where the screws are (blanked out, and not as tall as the real thing), then its row of wire holes. It's as wide
-as its pins times their spacing, in its colour (its picture, or the page's drawing until there is one). The pin names (`pinNames`) are
+On the port panel a block is drawn by the page as the **header** on the device: a surround in its colour, a slot at
+each end of the top for the plug's latch, and a pin showing for each in its opening, since the plug may not be there.
+Its **plug** (the part the wires go into) has a picture per pins, size and colour under Connector pictures, kept for
+showing a port in use later: seen from the wire side, a short plain forehead where the screws are (blanked out), then
+its row of wire holes (or the page's drawing until there is a picture). Both are as wide as the pins times their
+spacing, in the block's colour. The pin names (`pinNames`) are
 written over the pins by the page, not on the picture, since they differ from product to product: across when they fit,
 otherwise up the page, and under the bottom row of a two-row block. On the port panel sockets are drawn at 3 px per mm
 (within 64 × 42 px), so they keep their sizes next to each other; a block gets at least 12 px per pin so its names can
