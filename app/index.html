@@ -306,7 +306,7 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
 /* ---------------- words ---------------- */
 const DEFAULT_WORDS = {
   roles: ['Codec','Video bar','Room PC','Camera','Microphone','Speaker','Screen','Projector','Touch panel','Booking panel','DSP','Amplifier','Network switch','PoE injector','Extender','Switcher','Splitter','USB extender','Content input','Wireless presentation','Control processor','Hearing assistance','Patch panel','Power supply','Power board','Bracket or mount','Cable or adapter','Other'],
-  connectors: ['HDMI','HDMI (micro)','DisplayPort','USB-A','USB-B','USB-C','Micro USB','RJ45','SFP','XLR','3.5 mm jack','6.35 mm jack','Phoenix (Euroblock)','Speaker terminal','RCA','BNC','Fibre (LC)','RS-232 (DB9)','IR','Coax (F)','Optical (Toslink)','IEC C14 inlet (standard IEC)','IEC C8 inlet (figure 8)','IEC C6 inlet (cloverleaf)','IEC C20 inlet (16 A)','DC barrel','AU 3-pin plug (AS/NZS 3112)','AU 3-pin outlet (GPO)','Terminal block','Other'],
+  connectors: ['HDMI','HDMI (micro)','DisplayPort','USB-A','USB-A (USB 3)','USB-B','USB-B (USB 3)','USB-C','Micro USB','RJ45','SFP','XLR','3.5 mm jack','6.35 mm jack','Phoenix (Euroblock)','Speaker terminal','RCA','BNC','Fibre (LC)','RS-232 (DB9)','IR','Coax (F)','Optical (Toslink)','IEC C14 inlet (standard IEC)','IEC C8 inlet (figure 8)','IEC C6 inlet (cloverleaf)','IEC C20 inlet (16 A)','DC barrel','AU 3-pin plug (AS/NZS 3112)','AU 3-pin outlet (GPO)','Terminal block','Other'],
   signals: ['Video (HDMI)','Video (DisplayPort)','Network','PoE power','Dante','AES67','USB audio','USB video (camera)','USB data','USB-C (video + USB + power)','HDBaseT','AV over IP','Analogue audio (line)','Analogue mic','Speaker level (low impedance)','Speaker 100 V line','RS-232 control','IR control','Contact closure / GPIO','Mains power','DC power','RF (antenna)','Other'],
   purposes: ['Camera in','Content in','Screen out','Mic in','Audio in','Audio out','Speaker out','Network uplink','Network to a device','Power in','Power out','Control','Touch panel link','USB to computer','USB to peripheral','Link to its own kit','Other'],
   systems: ['Cisco','Poly','Yealink','Logitech','Neat','Microsoft','Crestron','Biamp','Q-SYS','Shure','Sennheiser','Barco','Any (standard connections)'],
@@ -819,8 +819,8 @@ function sockKind(x){ const c = String(x && x.connector || '');
   if (/displayport|\bDP\b/i.test(c)) return 'dp';
   if (/usb-?c\b|type-?c/i.test(c)) return 'usbc';
   if (/micro\s*usb|usb\s*micro/i.test(c)) return 'micro';
-  if (/usb-?b\b/i.test(c)) return 'usbb';
-  if (/usb/i.test(c)) return 'usba';
+  if (/usb-?b\b/i.test(c)) return /usb\s*3|3\.\d|superspeed/i.test(c) ? 'usbb3' : 'usbb';
+  if (/usb/i.test(c)) return /usb\s*3|3\.\d|superspeed/i.test(c) ? 'usba3' : 'usba';
   if (/sfp/i.test(c)) return 'sfp';
   if (/rj-?45|rj-?11|ethernet/i.test(c)) return 'rj45';
   if (/xlr/i.test(c)) return 'xlr';
@@ -851,7 +851,7 @@ function tbPins(x){ const m = ((x.label || '') + ' ' + (x.note || '')).match(/(\
   if (sockKind(x) === 'spk' || /Speaker/.test(s)) return 2;
   if (/GPIO/.test(s)) return 6;
   return 3; }
-const SOCK = {rj45:[14.6,13.2], sfp:[14.4,10], usbc:[9.2,3.4], usba:[12.6,5.4], usbb:[8.6,7.8], micro:[7.8,2.8], hdmi:[15.2,6], mhdmi:[6.8,2.8],
+const SOCK = {rj45:[14.6,13.2], sfp:[14.4,10], usbc:[9.2,3.4], usba:[12.6,5.4], usba3:[12.6,5.4], usbb:[8.6,7.8], usbb3:[8.6,10.6], micro:[7.8,2.8], hdmi:[15.2,6], mhdmi:[6.8,2.8],
   dp:[16.2,6.4], jack:[6.8,6.8], jack6:[11,11], dc:[8.4,8.4], rca:[8.8,8.8], bnc:[12,12], xlr:[26,31], lc:[13,9], db9:[31,9.4], toslink:[10,9],
   ftype:[10,10], iec:[27,19], c8:[18,12], c6:[20,18], c20:[32,22], gpo:[30,30], lead:[12,12], gen:[8,5]};
 /* a Phoenix block's pin spacing and colour: as recorded, otherwise the usual ones for what it carries
@@ -879,10 +879,13 @@ function sockSvg(x){ const C = PC, k = sockKind(x), dir = x.direction;
     + '<rect x="-6.3" y="-4.1" width="12.6" height="8.2" fill="' + C.hole + '"/><rect x="-4.5" y="1.6" width="9" height="1.4" fill="#2a333c"/>';
   case 'usbc': return '<rect x="-4.6" y="-1.7" width="9.2" height="3.4" rx="1.7" fill="' + C.metal + '"/><rect x="-3.9" y="-1.1" width="7.8" height="2.2" rx="1.1" fill="' + C.hole + '"/>'
     + '<rect x="-2.8" y="-.35" width="5.6" height=".7" rx=".2" fill="' + C.tongue + '"/>';
-  case 'usba': return '<rect x="-6.3" y="-2.7" width="12.6" height="5.4" rx=".3" fill="' + C.metal + '"/><rect x="-5.6" y="-2" width="11.2" height="4" fill="' + C.hole + '"/>'
-    + '<rect x="-5.6" y="-2" width="11.2" height="1.7" fill="' + C.blue + '"/>';
+  case 'usba': case 'usba3': return '<rect x="-6.3" y="-2.7" width="12.6" height="5.4" rx=".3" fill="' + C.metal + '"/><rect x="-5.6" y="-2" width="11.2" height="4" fill="' + C.hole + '"/>'
+    + '<rect x="-5.6" y="-2" width="11.2" height="1.7" fill="' + (k === 'usba3' ? C.blue : '#30363c') + '"/>'
+    + [-3.8, -1.3, 1.3, 3.8].map(cx => '<rect x="' + pr(cx - .7) + '" y="-.45" width="1.4" height=".35" fill="' + C.gold + '"/>').join('');
   case 'usbb': return '<path d="M-4.3 -2.4l1.5 -1.5h5.6l1.5 1.5v6.3h-8.6z" fill="' + C.metal + '"/><path d="M-3.6 -2.1l1.2 -1.1h4.8l1.2 1.1v5.4h-7.2z" fill="' + C.hole + '"/>'
-    + '<rect x="-2.3" y="-1.3" width="4.6" height="2.8" fill="' + C.blue + '"/>';
+    + '<rect x="-2.3" y="-1.3" width="4.6" height="2.8" fill="#30363c"/>';
+  case 'usbb3': return '<path d="M-4.3 5.3V-1L-2.8 -2.5H-2.4V-5.3H2.4V-2.5H2.8L4.3 -1V5.3Z" fill="' + C.metal + '"/><path d="M-3.6 4.6V-.7L-2.5 -1.8H-1.7V-4.6H1.7V-1.8H2.5L3.6 -.7V4.6Z" fill="' + C.hole + '"/>'
+    + '<rect x="-2" y=".5" width="4" height="2.4" fill="' + C.blue + '"/><rect x="-.8" y="-3.8" width="1.6" height="4.4" fill="' + C.blue + '"/>';
   case 'micro': return '<path d="M-3.9 -1.4h7.8v1.6l-1.2 1.2h-5.4l-1.2 -1.2z" fill="' + C.metal + '"/><path d="M-3.3 -.9h6.6v1.1l-.9 .9h-4.8l-.9 -.9z" fill="' + C.hole + '"/>';
   case 'hdmi': return '<path d="M-7.6 -3h15.2v3.6l-2.4 2.4h-10.4l-2.4 -2.4z" fill="' + C.metal + '"/>'
     + '<path d="M-6.9 -2.3h13.8v2.6l-1.9 1.9h-10l-1.9 -1.9z" fill="' + C.hole + '"/><rect x="-5.2" y="-.9" width="10.4" height="1.1" fill="' + C.tongue + '"/>';
@@ -1384,6 +1387,7 @@ function prompt(p, text, parts){
     '- Coverage matters most for microphones, speakers and cameras, including the mics, speakers and cameras built into video bars: give the mic pickup radius or area, the speaker coverage angle or area, and the camera fields of view and recommended distance, whenever you have them.',
     '- Use the exact words from the word lists below wherever one fits. If none fits, use "Other" and explain in a note.',
     '- Sizes in millimetres (width side to side, height top to bottom, depth front to back, as installed), weight in kilograms, power in watts. Convert inches and pounds.',
+    '- USB-A and USB-B mean USB 2.0 (or not stated). Use "USB-A (USB 3)" or "USB-B (USB 3)" when the maker says the socket is USB 3 (it usually has a blue tongue).',
     '- leadM is the length of the power lead that comes in the box, in metres. plug is the lead it takes, and its power inlet port uses the matching inlet: standard IEC (IEC C13 lead, IEC C14 inlet), figure 8 (IEC C7 lead, IEC C8 inlet), cloverleaf (IEC C5 lead, IEC C6 inlet), 16 A IEC (IEC C19 lead, IEC C20 inlet).',
     '- Ports: list EVERY socket on the product, including the ones in "What we have so far". Your list replaces ours, so a socket you leave out is treated as not there. That means every network RJ45 (auxiliary and expansion ones too), every USB socket (service and debug ones too), every video, audio and control socket, and the power inlet. Leave out buttons, lights and security slots.',
     '- One entry per socket, or one entry with a count for identical sockets. Describe each four ways: connector, signals (a list: one socket can carry several, e.g. an RJ45 with Network and PoE power), direction (In, Out or Both) and what it is for. Use the name printed on the unit as the label, and the same name we already use for a socket if ours is right. Say which side it is on if you can tell. If a socket is there but not working yet, or is only for service, say so in its note.',
@@ -1546,8 +1550,10 @@ const SPRITE_INFO = {
   hdmi:'an HDMI Type A socket (standard full-size HDMI)',
   mhdmi:'a Micro HDMI (Type D) socket. The opening is a small, flat slot with its two bottom corners cut off at an angle, in a metal shell. A thin tongue runs across the middle with fine gold contacts on it, with a gap all round it',
   dp:'a full-size DisplayPort socket. The opening is a wide rectangle with ONE bottom corner cut off at an angle and the other three corners square, in a metal shell. A flat dark tongue runs across the middle with fine gold contacts on it, with a thin gap all round it',
-  usba:'a USB-A socket (USB 3, with a blue tongue). The opening is a plain rectangle in a metal shell. The tongue is NOT in the middle: it is a flat blue plastic bar against the TOP of the opening, filling only the top half, with its four gold contacts on its underside facing down, just showing under its front edge. The bottom half of the opening is an empty slot where the plug goes. Small springy metal tabs grip from the shell, top and bottom',
-  usbb:'a USB-B socket (the squarish USB 2.0 kind). The opening is almost square with its two TOP corners cut off at an angle, like a little house shape. A square plastic post (the tongue) stands in the middle, with two gold contacts on its top face and two on its bottom face, and an even gap all round it',
+  usba:'a USB-A socket (USB 2.0, with a black plastic tongue). The opening is a plain rectangle in a metal shell. The tongue is NOT in the middle: it is a flat black plastic bar against the TOP of the opening, filling only the top half, with its four gold contacts on its underside facing down, just showing under its front edge. The bottom half of the opening is an empty slot where the plug goes. Small springy metal tabs grip from the shell, top and bottom',
+  usba3:'a USB-A socket (USB 3, with a blue tongue). The opening is a plain rectangle in a metal shell. The tongue is NOT in the middle: it is a flat blue plastic bar against the TOP of the opening, filling only the top half, with its gold contacts on its underside facing down, just showing under its front edge. The bottom half of the opening is an empty slot where the plug goes. Small springy metal tabs grip from the shell, top and bottom',
+  usbb:'a USB-B socket (USB 2.0, the squarish kind). The opening is almost square with its two TOP corners cut off at an angle, like a little house shape. A square black plastic post (the tongue) stands in the middle, with two gold contacts on its top face and two on its bottom face, and an even gap all round it',
+  usbb3:'a USB-B 3.0 (SuperSpeed) socket. Its outline is the USB-B house shape (almost square, with its two top corners cut off at an angle) with an extra, narrower rectangle sitting on top in the middle, like a box on the roof, so the whole opening is taller than it is wide. Inside is a blue plastic tongue: a square post in the lower part with two gold contacts on its top face and two on its bottom face, and a thinner blue bar rising from it up into the top section, with more gold contacts on it. An even gap all round the tongue',
   usbc:'a USB-C socket. The opening is a small slot with fully rounded ends (a long, flat oval) in a metal shell. Here the tongue IS in the middle: a thin flat tongue runs along the centre of the slot with a row of fine gold contacts on its top and bottom faces, and an even gap all round it',
   micro:'a Micro USB (Micro-B) socket. The opening is a very small, flat slot, wider at the top, with its two BOTTOM corners cut off at an angle, in a metal shell. A thin tongue runs along the TOP inside edge with five fine gold contacts facing down; the rest of the slot is empty',
   rj45:'an RJ45 network socket. The opening is roughly square, with a narrower notch cut down out of the middle of its bottom edge for the plug\'s clip. Eight thin gold spring contacts hang down from the top inside edge, side by side. A small green light sits outside the opening in one top corner and an amber one in the other',
@@ -1613,7 +1619,7 @@ function spriteKinds(){ const m = new Map();
   WORDS.connectors.forEach(w => [{connector:w, direction:'In', signals:[]}].concat(sockKind({connector:w}) === 'xlr' ? [{connector:w, direction:'Out', signals:[]}] : []).forEach(x => {
     if (isBlock(x)) return; const key = spriteKey(x); if (!key) return;
     if (!m.has(key)) m.set(key, {key, x, names:[], group:'conn'});
-    m.get(key).names.push(key === 'xlr' ? w + ' (female)' : key === 'xlrm' ? w + ' (male)' : w); }));
+    m.get(key).names.push(key === 'xlr' ? w + ' (female)' : key === 'xlrm' ? w + ' (male)' : (key === 'usba' || key === 'usbb') && !/\d/.test(w) ? w + ' (USB 2)' : w); }));
   const blocks = new Map(), add = (x, use) => { const key = blockKey(x); if (!blocks.has(key)) blocks.set(key, {key, x, names:[blockName(x)], group:'block', use:[]}); if (use && !blocks.get(key).use.includes(use)) blocks.get(key).use.push(use); };
   BLOCK_SET.forEach(b => add(blockX(b[0], b[1], b[2], b[4]), b[3]));
   if (BLOCK_ALL) BLOCK_SET.forEach(b => WORDS.blockColours.forEach(c => add(blockX(b[0], b[1], c, b[4]))));
