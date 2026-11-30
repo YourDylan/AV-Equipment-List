@@ -27,7 +27,7 @@ it's shared with sees the same list:
 - Everyone needs to be signed in to Claude.
 - **Fill with Claude** reads the data sheet PDF and fills in empty fields, then adds what it already knows
   about the product for anything still missing (dashed outline). What it fills shows yellow until someone checks it and
-  presses **Mark as checked**. Its list of every port replaces the old one: ports keep their spots on the port panel, a
+  presses **Mark as checked**. Its list of every port replaces the old one: a
   port it changed shows orange with what it was, and an old port it didn't find gets a red outline.
 - **Fill with Claude** also looks the product up online, after asking (it uses Claude usage): Claude can't search the
   web from inside the page, so it starts a Claude task that can. It finds the maker's data sheet and guides,
@@ -36,12 +36,10 @@ it's shared with sees the same list:
 - **Colour options** (e.g. Carbon or First Light) stay on one product, each with its part number.
 - **Add product** asks what it is (the role), so the page opens with the right sections. Splitters, switchers and
   extenders have their own specs (outputs, max resolution, HDCP, HDR, EDID, distance and so on).
-- **Port panels**: each side with ports is drawn to scale from the product's size, every socket at its real size with
-  its name printed small under it, like the real unit. Drag each port anywhere on it (it lines up with the ones round it
-  and never lands on another), turn ones that sit on their side, and zoom in. Better still, give a side a **port
-  picture**: your own photo of it, redrawn by ChatGPT with the page's prompt (no text, logos or brand names), cropped
-  to the unit and shown at its real size, with each socket marked on it and its name and pin names shown over it.
-  Nothing on the website is a maker's photo or logo.
+- **Schematic block**: each product is drawn as a block from its ports, the same way every time: inputs on the left,
+  outputs on the right, two-way ports (network, USB, control) and power under lines, each pin coloured by what it
+  carries with its connector beside it. Nothing to place or draw, and no pictures of products, so nothing on the
+  website is a maker's photo or logo. Connections between products are for the room design, not this list.
 - **Connector pictures**: each kind of connector, and each Phoenix block (pins, size and colour), can use a picture made
   by ChatGPT, shared by everyone. The page gives the prompts (the style once, then one per connector) so they can all be
   made in one ChatGPT chat and match, and counts how many are done. The Phoenix blocks AMX, Biamp and Q-SYS gear uses

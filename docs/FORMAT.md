@@ -92,7 +92,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
 | `pins`, `pitch`, `blockColour`, `blockRows`, `pinNames` | Phoenix (Euroblock), terminal block and speaker terminal sockets only (below): how many pins on one block, the pin spacing (from `blockSizes`, e.g. `3.5 mm`), the plug's colour (from `blockColours`), `blockRows: 2` if its pins are in two rows, and what each pin is for, left to right as you face it (the top row first), short, as printed on the unit, e.g. `["+", "-", "G"]` (`""` for a pin with nothing printed). Left out for other connectors |
-| `pos` | Where it is on that side's port panel: `{side, on, mx, my, rot}`, with `on` `panel`, `mx`, `my` the middle of its drawing in mm from the panel's top-left (so `mx` runs left to right along that side), to 0.1 mm, and `rot` how many quarter turns clockwise it's turned (left out when it isn't). Older marks (`cx`, `cy` in 8 px steps; `gx`, `gy` top-left corners; `x`, `y` as fractions of a grid of columns and rows; or `on` `view`, `drawing` or `photo`, made on pictures) move over to mm when the product is read, keeping their order and rows, each in the nearest free spot. A row with a `count` above 1 has a list instead, one mark per socket in order (shown as 3.1, 3.2…), with `null` for one not marked yet |
+| `pos` | Kept from the old port panels, unused: where each socket was marked (`{side, on, mx, my, rot}` in mm, or older shapes). A row with a `count` above 1 has a list, one mark per socket. Changing a port's side drops marks for other sides. |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
 | `_known` | `true` if Claude added it from what it already knows (see `claudeKnown`) |
@@ -115,58 +115,35 @@ contradicts count as a change; filling a gap or adding a signal just shows yello
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
 
-## Port panels
+## Schematic block
 
-Each side with ports is drawn **to scale**, in mm, as that side of the unit: rough black powder-coat, a screw in each
-corner that's free and vents in the widest empty strip. Its size is the product's **Size**: the front and back are
-width × height, the left and right depth × height, the top and bottom width × depth. A side over 500 mm (a screen's
-back) shows just the part with the ports, sized to fit them, and a product with no size gets a size that fits its ports.
+Each product is drawn as a **schematic block**, made from its ports with nothing to place or draw, so every product
+looks the same. Under the ports on the product page:
 
-Every socket is drawn at its real size (from its connector word, so a new word finds the nearest drawing; a Phoenix
-block is its pins times their spacing), with its name printed small under it (2.3 mm capitals, like the printing on a
-real panel) and, on a Phoenix block, what each pin is for over its pins. **Numbers** shows each socket's row number
-(1, 2, 3.1…); a picked socket always shows its own. Text too small to read at the size it's drawn is hidden until you
-zoom in. It has no logos.
+- **Inputs** (direction In) come in on the left and **outputs** (Out) leave on the right.
+- **Two-way** ports (Both, or no direction: network, USB, control, Flex channels) come under a line marked Two-way.
+  Each port's sockets stay together, on whichever side is shorter so far, so the block stays balanced.
+- **Power** comes last, under its own line: power in on the left, power out on the right. A port is power when it's
+  for Power in or out, has a power connector (IEC, DC, GPO, plug lead), or carries only power (PoE doesn't count).
+- Each socket is a **pin**: a row with a count gives one per socket, numbered (USB A 1, USB A 2…). An audio Phoenix
+  block gives one pin per channel, its pins taken in threes (+ − ⏚), or twos for speakers, when there are at least
+  two. Channels are named from a range in the port's name ("Mic in CH5-CH8" gives Mic in 5 to 8), or counted on from
+  earlier sockets with the same name.
+- A pin's **colour** says what it carries: video, audio, network, USB, control or power (HDBaseT counts as video; GPIO
+  with a +12 V pin is control). Its **connector** is written beside it, outside the block (HDMI, RJ45, Phoenix…), and
+  an arrow on it points in or out. A key under the block shows the colours used.
+- Tap a pin (or press Enter on it) to bring its row into view, lit up. Hovering shows its connector, signals, pin
+  names and side.
 
-Drag a port from **Not placed yet** onto the panel, or press **Mark** (or tap it) and tap a spot. Drag a placed one
-anywhere (it's held where it was grabbed), or tap it and tap somewhere else. A socket's room is its drawing, pin names
-and printed name; rooms keep a 1 mm gap and never overlap: one dropped on another goes to the nearest free spot. While
-dragging, it **lines up** with the sockets round it when it's close (about 9 px on screen): their middles, top, bottom
-or side edges, or the 1 mm gap beside them, and the panel's 2.5 mm edge, with a line showing what it lined up with.
-Otherwise it goes to the nearest 0.5 mm. **Turn** spins one a quarter turn clockwise about its middle (for sockets on
-their side, like USB ports standing up); the drawing turns, its name stays level. On a keyboard the arrow keys move a
-picked one 0.5 mm (2.5 mm with shift) and R turns it. **Place the rest** puts the others in the first free spots, left
-to right and top to bottom, each row lined up along its top.
-
-**−**, **Fit** and **+** zoom (so do two fingers, or ctrl and the scroll wheel); the panel scrolls when it's bigger than
-the space.
-
-### Port pictures
-
-A side can have a **port picture** instead of the drawing: your own photo of it, redrawn by ChatGPT so they all match
-(**ChatGPT prompt** gives the prompt: straight-on, flat light, plain white background, every socket, vent and screw
-kept where it is, no printed text, logos, brand names or model names; it never names the maker). It also lists what's
-on that side from its ports ("2 × 12-pin orange terminal blocks, 4 × RJ45 network sockets…") and asks ChatGPT to keep
-exactly that many pins on every block, since it tends to drop one or two. **Add a port
-picture** takes what ChatGPT made: the page finds the unit on its plain background and shows the crop, or tap the
-unit's top-left and bottom-right corners; **Use this** keeps it. It's shown at the side's real size from Size (however
-big; with no size, as wide as its ports need and as tall as the picture's shape), and a note says if the picture's
-shape doesn't match the size. The marks are the same mm marks, so a side can go from drawing to picture and back.
-
-On a picture each socket is just its spot (its drawing's size, and they can sit tight together): **Names** (on unless
-you untick it) shows each one's name on it (under a Phoenix block) and the pin names over a block's pins (hidden when
-the picture is too small to read them: zoom in), and
-**Numbers** outlines each spot with its row number. **Crop the picture** crops it again, **New picture** replaces it
-and **Remove picture** goes back to the drawing. The picture is a file like a data sheet: it's exported and imported
-with the list.
+Where a socket sits on the unit isn't shown. Each port still says which **side** it's on. Marks on the old port panels
+(`pos`), their sizes (`panels`) and port pictures (`portViews`) from before are kept as they were, unused (port
+pictures still go with the list when it's exported), in case a later system wants where sockets sit, for example to
+route cables on a board.
 
 | Field | What it holds |
 |---|---|
-| `portViews` | One port picture per side: `{"Back": {"pic": {"name", "asset", "type"}, "crop": [x0, y0, x1, y1], "ar": 4.96, "at", "by"}}`. `pic` is the file (`data` instead of `asset` in a browser-only list); `crop` is the unit's edges as fractions of the picture; `ar` the cropped part's width over its height. |
-
-| Field | What it holds |
-|---|---|
-| `panels` | A side's panel size when it isn't the product's own: `{"Back": {"w": 142, "h": 27, "mm": true}}` in mm. Typed under the panel (never smaller than what's on it, and nothing on it moves), or set by the page for a side with no size or a big one, or when a socket doesn't fit (then **Use its size** goes back to the real size once there's room). Older sizes without `mm` (8 px steps, or `cols` and `rows`) are only used to move old marks over, then dropped. |
+| `panels` | Kept from the old port panels, unused: a side's panel size. |
+| `portViews` | Kept from the old port pictures, unused: one per side, `{"Back": {"pic": {"name", "asset", "type"}, "crop", "ar", "at", "by"}}`. |
 
 ### Connector pictures
 
@@ -196,23 +173,20 @@ product on the list uses, and any added by hand (or every listed size in every c
 
 ### Phoenix (Euroblock) blocks
 
-On the port panel a block is shown as the **header** on the device: a surround in its colour, a slot at each end of
-the top for the plug's latch, and a pin showing for each in its opening, since the plug may not be there. Its picture is
+A block's picture (under Connector pictures) is the **header** on the device: a surround in its colour, a slot at each
+end of the top for the plug's latch, and a pin showing for each in its opening. Its picture is
 one per colour (`sprites/hd-<colour>`): a 3-pin header that ChatGPT draws, which the page cuts halfway between its pins
 into a left end, the middle pin and a right end when it's uploaded (`cuts`, as fractions of its width, with its size in
 `iw` and `ih`), then joins up again for any number of pins (left, a middle for each pin between, right; a row each for
-two rows), stretched to the block's real width, with each pin name over its pin. Until a colour has a picture, the page
+two rows), stretched to the block's real width. Until a colour has a picture, the page
 draws the header itself. The six colours on the list now were made from one green picture, recoloured, so they all
 share its cuts.
 Its **plug** (the part the wires go into) has a picture per pins, size and colour under Connector pictures, kept for
 showing a port in use later: seen from the wire side, a short plain forehead where the screws are (blanked out), then
 its row of wire holes (or the page's drawing until there is a picture). Both are as wide as the pins times their
-spacing, in the block's colour. The pin names (`pinNames`) are
-written over the pins by the page, not on the picture, since they differ from product to product: across when they fit,
-otherwise up the page, and under the bottom row of a two-row block. A block turned on its side (like the cards in a
-rack processor) keeps its names level, each beside its pin; one turned upside down has them level underneath. On the port panel everything is drawn to scale,
-so a block is exactly as wide as its pins; the small pictures under Not placed yet and in the pictures dialog are 3 px
-per mm. The sizes in use in AV:
+spacing, in the block's colour, and 3 px per mm in the pictures dialog. The pin names (`pinNames`) aren't on the
+picture, since they differ from product to product: they're on the port's row, and shown on its schematic pin. The
+sizes in use in AV:
 
 - **3.5 mm**: the usual one for audio and control (mic and line, RS-232, IR, GPIO).
 - **3.81 mm**: the inch size (0.15"), common on North American gear. It looks almost the same as 3.5 mm, but they don't

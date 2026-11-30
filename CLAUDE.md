@@ -43,12 +43,10 @@ Data sheets and guides stay in the page: their `asset` ids only open there.
 
 ## Pictures
 
-A product's only pictures are its **port pictures** (`portViews`, one per side): the owner's own photo of that side,
-redrawn by ChatGPT with the page's prompt (straight-on, plain background, no printed text, logos or brand names), then
-cropped to the unit on the page. Never add a maker's photo, logo or marketing image to a product, and don't make port
-pictures yourself; people do. When asked, check a port picture against the product's ports (count, order, where they
-are) and mark the sockets on it (`pos` in mm, see FORMAT.md). Sides with no picture are drawn to scale instead.
-Connector pictures (`sprites`) are made by ChatGPT from the page's prompts, by people.
+Products have no pictures: each one is drawn as a **schematic block** from its ports (see FORMAT.md), so getting the
+ports right is all it needs. Never add a maker's photo, logo or marketing image to a product. Port pictures
+(`portViews`), panel sizes (`panels`) and marks (`pos`) from the old port panels are kept in the data as they were,
+unused: leave them alone. Connector pictures (`sprites`) are made by ChatGPT from the page's prompts, by people.
 
 ## Filling in products
 
@@ -76,8 +74,8 @@ When asked to fill in products from data sheets, or to **do the online look-ups*
      so they're marked N/A. Don't estimate anything yourself: the page works out estimates (see FORMAT.md).
 4. Run `node tools/merge-answer.js product.json answer.json --source <url> [--datasheet <pdf url>] --note "<what
    couldn't be found>"` with the product as `db_get` gave it. It uses the page's own code, so it works the same as Fill
-   with Claude: empty fields are filled and flagged, Claude's ports replace the old ones but keep their spots on the
-   port panel, a port it changed keeps what it was (`_changed`, `_was`), and an old port Claude didn't list stays,
+   with Claude: empty fields are filled and flagged, Claude's ports replace the old ones (keeping any old marks), a
+   port it changed keeps what it was (`_changed`, `_was`), and an old port Claude didn't list stays,
    flagged (`_missing`). It marks the look-up done.
 5. Write the printed product back with `db_write` (`set`, `ifVersion` from your read), and in the same call delete
    its `lookups/<id>` document (with that document's version), so both happen or neither does. One product per call.
