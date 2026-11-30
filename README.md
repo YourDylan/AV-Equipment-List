@@ -23,9 +23,9 @@ can use it without any new code.
 The page is a Claude artifact called **AV Equipment List**. The shared list lives in the page's own database, so everyone
 it's shared with sees the same list:
 
-- Share it with people from its Share menu as **Editors**, so they can add products and upload port views and data sheets.
+- Share it with people from its Share menu as **Editors**, so they can add products and upload data sheets and guides.
 - Everyone needs to be signed in to Claude.
-- **Fill with Claude** reads the data sheet PDF and port views and fills in empty fields, then adds what it already knows
+- **Fill with Claude** reads the data sheet PDF and fills in empty fields, then adds what it already knows
   about the product for anything still missing (dashed outline). What it fills shows yellow until someone checks it and
   presses **Mark as checked**. Its list of every port replaces the old one: ports keep their spots on the port panel, a
   port it changed shows orange with what it was, and an old port it didn't find gets a red outline.
@@ -33,16 +33,12 @@ it's shared with sees the same list:
   web from inside the page, so it starts a Claude task that can. It finds the maker's data sheet and guides,
   certifications and an Australian price, and fills the product in the same way, in a few minutes. Only the Claude
   account that set up that task can start it; anyone else gets the page's own fill.
-- **Colour options** (e.g. Carbon or First Light) stay on one product, each with its part number and its own port view of
-  each side.
+- **Colour options** (e.g. Carbon or First Light) stay on one product, each with its part number.
 - **Add product** asks what it is (the role), so the page opens with the right sections. Splitters, switchers and
   extenders have their own specs (outputs, max resolution, HDCP, HDR, EDID, distance and so on).
 - **Port panels**: each side with ports is drawn as a tidy block, with a little drawing of each connector, a symbol for
   what it's for (laptop for inputs, screen for outputs…) and its number. Press **Mark** on a port and tap its spot (or
-  drag it); spots snap to a grid. No pictures needed.
-- **Port views** (optional) are the only pictures: a clean render of each side, made from your own photo with ChatGPT or
-  Gemini (**Port view prompt**), with no logos or brand names, in the style of one example (the Neat Bar Pro's back).
-  Fill with Claude reads them to find the ports.
+  drag it); spots snap to a grid. Products have no pictures, so nothing on the website is a maker's photo or logo.
 
 ## Saving to GitHub
 
