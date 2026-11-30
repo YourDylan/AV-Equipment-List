@@ -145,14 +145,17 @@ the space.
 
 A side can have a **port picture** instead of the drawing: your own photo of it, redrawn by ChatGPT so they all match
 (**ChatGPT prompt** gives the prompt: straight-on, flat light, plain white background, every socket, vent and screw
-kept where it is, no printed text, logos, brand names or model names; it never names the maker). **Add a port
+kept where it is, no printed text, logos, brand names or model names; it never names the maker). It also lists what's
+on that side from its ports ("2 × 12-pin orange terminal blocks, 4 × RJ45 network sockets…") and asks ChatGPT to keep
+exactly that many pins on every block, since it tends to drop one or two. **Add a port
 picture** takes what ChatGPT made: the page finds the unit on its plain background and shows the crop, or tap the
 unit's top-left and bottom-right corners; **Use this** keeps it. It's shown at the side's real size from Size (however
 big; with no size, as wide as its ports need and as tall as the picture's shape), and a note says if the picture's
 shape doesn't match the size. The marks are the same mm marks, so a side can go from drawing to picture and back.
 
 On a picture each socket is just its spot (its drawing's size, and they can sit tight together): **Names** (on unless
-you untick it) shows each one's name on it (under a Phoenix block) and the pin names over a block's pins, and
+you untick it) shows each one's name on it (under a Phoenix block) and the pin names over a block's pins (hidden when
+the picture is too small to read them: zoom in), and
 **Numbers** outlines each spot with its row number. **Crop the picture** crops it again, **New picture** replaces it
 and **Remove picture** goes back to the drawing. The picture is a file like a data sheet: it's exported and imported
 with the list.
