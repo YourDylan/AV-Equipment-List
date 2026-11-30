@@ -151,8 +151,9 @@ product on the list uses, and any added by hand (or every listed size in every c
 A block is shown from the side the wires go in, with no screws: as wide as its pins times their spacing, a little taller
 than the spacing, in its colour (its picture, or the page's drawing until there is one). The pin names (`pinNames`) are
 written over the pins by the page, not on the picture, since they differ from product to product: across when they fit,
-otherwise up the page, and under the bottom row of a two-row block. Blocks are drawn at up to 3 px per mm, against 2 for
-other sockets, so the names can be read. The sizes in use in AV:
+otherwise up the page, and under the bottom row of a two-row block. On the port panel sockets are drawn at 3 px per mm
+(within 64 × 42 px), so they keep their sizes next to each other; a block gets at least 12 px per pin so its names can
+be read, and its column (or row) grows to fit it. The sizes in use in AV:
 
 - **3.5 mm**: the usual one for audio and control (mic and line, RS-232, IR, GPIO).
 - **3.81 mm**: the inch size (0.15"), common on North American gear. It looks almost the same as 3.5 mm, but they don't
