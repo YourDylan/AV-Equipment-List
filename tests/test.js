@@ -457,6 +457,28 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'Phoenix (Euroblock)', pins: 4, pitch: '3.5 mm', blockColour: 'Orange', signals: [] }, d = document.createElement('div'); d.innerHTML = A.sprite(x, 320, 42);
     const r = [...d.querySelectorAll('rect')], pins = r.filter(e => /url\(#hd\d+m\)/.test(e.getAttribute('fill'))), body = r[0];
     return pins.length === 4 && body.getAttribute('fill') === '#e3761c' && !/<img/.test(d.innerHTML) && d.querySelectorAll('linearGradient[id^="hd"]').length === 3; }), 'on the port panel a block is drawn as the header on the device: a surround in its colour with a pin showing for each');
+  // a header picture per colour: a 3-pin picture cut into a left end, a middle pin and a right end, joined up for any number of pins
+  const hdr = await p.evaluate(async () => { const A = window.__avel, mk = async n => { const d = document.createElement('div'); d.innerHTML = A.sprite({ connector: 'Phoenix (Euroblock)', pins: n, pitch: '3.5 mm', blockColour: 'Green', signals: [] }, 900, 600);
+      const svg = d.querySelector('svg'), W = 1200, H = Math.round(W * svg.getAttribute('height') / svg.getAttribute('width')); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      const img = new Image(); img.src = 'data:image/svg+xml,' + encodeURIComponent(svg.outerHTML); await img.decode();
+      const c = document.createElement('canvas'); c.width = W + 200; c.height = H + 200; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 100, 100, W, H);
+      return c.toDataURL('image/png'); };
+    const three = await mk(3), four = await mk(4), blob = await (await fetch(three)).blob(), cut = await A.headerCuts(blob);
+    let bad = ''; try { await A.headerCuts(await (await fetch(four)).blob()); } catch (e) { bad = e.message; }
+    const ok3 = cut.cuts[0] > .3 && cut.cuts[0] < .42 && cut.cuts[1] > .58 && cut.cuts[1] < .7 && cut.iw === 1400;
+    return { ok3, cut, bad, b64: three.split(',')[1], prompt: A.headerPrompt('Orange') }; });
+  ok(hdr.ok3 && /3 pins/.test(hdr.bad), 'a 3-pin header picture is cut halfway between its pins, and one without 3 pins is turned away (' + JSON.stringify(hdr.cut) + ')');
+  ok(/HEADER/.test(hdr.prompt) && /bright orange/.test(hdr.prompt) && /three small square silver pins/.test(hdr.prompt) && /left end, the middle pin and a right end/.test(hdr.prompt) && /plain white background/.test(hdr.prompt) && !/Phoenix/.test(hdr.prompt), 'each colour has a prompt for a 3-pin header, lit evenly so it can be cut and joined, on plain white');
+  await p.click('#sprbtn'); await p.waitForTimeout(150);
+  await p.setInputFiles('input[data-sprup="hd-green"]', { name: 'header.png', mimeType: 'image/png', buffer: Buffer.from(hdr.b64, 'base64') });
+  await p.waitForFunction(() => window.__avel.SPRITES['hd-green'], null, { timeout: 15000 }).catch(() => {});
+  await p.click('#sprdlg [data-close]').catch(() => {}); await p.keyboard.press('Escape').catch(() => {});
+  const join = await p.evaluate(() => { const A = window.__avel, v = A.SPRITES['hd-green'], x = { connector: 'Phoenix (Euroblock)', pins: 8, pitch: '3.81 mm', blockColour: 'Green', signals: [], pinNames: ['1', '2', '3', '4', '5', '6', '7', '8'] }, d = document.createElement('div'); document.body.appendChild(d);
+    d.innerHTML = A.sprite(x, 320, 42); const pic = d.querySelector('.hdrpic'), pcs = pic ? [...pic.querySelectorAll('.hdrrow i')] : [], w = pic && pic.getBoundingClientRect().width, sum = pcs.reduce((t, e) => t + e.getBoundingClientRect().width - .4, 0);
+    const xs = A.pinXs(x, w), mids = pcs.slice(1, -1).map(e => { const r = e.getBoundingClientRect(); return r.left + r.width / 2 - pic.getBoundingClientRect().left; });
+    const two = A.sprite(Object.assign({}, x, { pins: 16, blockRows: 2 }), 320, 42); d.remove();
+    return { cuts: !!(v && v.cuts && v.iw), n: pcs.length, fit: Math.abs(sum - w) < 1.5, line: mids.every((m, j) => Math.abs(m - xs[j + 1]) < 1), rows: (two.match(/hdrrow/g) || []).length, black: /hdrpic/.test(A.sprite({ connector: 'Phoenix (Euroblock)', pins: 3, pitch: '3.5 mm', blockColour: 'Black', signals: [] })) }; });
+  ok(join.cuts && join.n === 8 && join.fit && join.line && join.rows === 2 && !join.black, 'its picture is joined up for an 8-pin block of any size (a piece per pin, as wide as the block, pin names over each pin), two rows for a two-row block, and only for that colour (' + JSON.stringify(join) + ')');
   ok(await p.evaluate(() => { const A = window.__avel, l = A.pinList; return JSON.stringify(l('Tx Rx G')) === '["Tx","Rx","G"]' && JSON.stringify(l('12V,,G')) === '["12V","","G"]' && l('').length === 0 && JSON.stringify(l(['+', null, ' G '])) === '["+","","G"]'; }), 'pin names can be typed with spaces or commas, and a pin can be left blank between commas');
   ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'Phoenix (Euroblock)', pins: 10, pitch: '3.5 mm', signals: [], pinNames: ['Tx1', 'Rx1', 'GND', 'Tx2', 'Rx2', 'GND', 'IR1', 'IR2', 'GND', '12V'] }; const d = document.createElement('div'); d.innerHTML = A.pinNamesHtml(x, 0); return d.firstChild.classList.contains('up'); }), 'names too long to fit across a narrow pin are written up the page');
   await p.selectOption('#pt' + bi + 'blockRows', '2'); await p.waitForTimeout(150);

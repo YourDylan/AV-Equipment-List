@@ -165,8 +165,13 @@ product on the list uses, and any added by hand (or every listed size in every c
 
 ### Phoenix (Euroblock) blocks
 
-On the port panel a block is drawn by the page as the **header** on the device: a surround in its colour, a slot at
-each end of the top for the plug's latch, and a pin showing for each in its opening, since the plug may not be there.
+On the port panel a block is shown as the **header** on the device: a surround in its colour, a slot at each end of
+the top for the plug's latch, and a pin showing for each in its opening, since the plug may not be there. Its picture is
+one per colour (`sprites/hd-<colour>`): a 3-pin header that ChatGPT draws, which the page cuts halfway between its pins
+into a left end, the middle pin and a right end when it's uploaded (`cuts`, as fractions of its width, with its size in
+`iw` and `ih`), then joins up again for any number of pins (left, a middle for each pin between, right; a row each for
+two rows), stretched to the block's real width, with each pin name over its pin. Until a colour has a picture, the page
+draws the header itself.
 Its **plug** (the part the wires go into) has a picture per pins, size and colour under Connector pictures, kept for
 showing a port in use later: seen from the wire side, a short plain forehead where the screws are (blanked out), then
 its row of wire holes (or the page's drawing until there is a picture). Both are as wide as the pins times their
