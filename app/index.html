@@ -172,6 +172,15 @@ dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);colo
 dialog::backdrop{background:rgb(0 0 0/.45)}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
+.drawsteps{font-size:14px;padding-left:20px;margin:10px 0}
+.drawsteps li{margin:3px 0}
+#sprdlg{width:min(680px,96vw)}
+.sprlist{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow:auto;margin-top:6px}
+.sprrow{display:flex;align-items:center;gap:10px;padding:6px;border:1px solid var(--line);border-radius:8px;flex-wrap:wrap}
+.sprpic{width:88px;height:48px;flex:none;display:flex;align-items:center;justify-content:center;background:#1f262d;border-radius:6px}
+.sprname{flex:1 1 160px;font-size:14px;font-weight:600}.sprname small{display:block;font-weight:400;color:var(--mute);font-size:12px}
+.sprbtns{display:flex;gap:6px;flex-wrap:wrap}
+.sprimg{display:block;object-fit:contain}
 .words{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-height:60vh;overflow:auto}
 .words textarea{min-height:150px;font-size:13px}
 .saving{font-size:12px;color:var(--mute)}
@@ -208,6 +217,7 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
     <button class="btn main" id="addbtn" type="button">Add product</button>
     <button class="btn quiet" id="modebtn" type="button" aria-pressed="false">Simple mode</button>
     <button class="btn quiet" id="wordsbtn" type="button">Word lists</button>
+    <button class="btn quiet" id="sprbtn" type="button">Connector pictures</button>
     <button class="btn quiet" id="exportbtn" type="button">Export</button>
     <button class="btn quiet" id="importbtn" type="button">Import</button>
     <input type="file" id="importfile" accept=".json,application/json" hidden>
@@ -252,6 +262,21 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
   <div class="row"><button class="btn quiet" type="button" data-close>Cancel</button><button class="btn main" type="button" id="wordsave">Save word lists</button></div>
 </dialog>
 
+<dialog id="sprdlg" aria-labelledby="sprtitle">
+  <h2 id="sprtitle">Connector pictures</h2>
+  <p style="font-size:14px;color:var(--mute);margin:6px 0">Each connector on the port panels can use a picture made by ChatGPT. Make them all in one ChatGPT chat, so they match:</p>
+  <ol class="drawsteps">
+    <li>Press <b>Copy the style</b> and paste it into a new ChatGPT chat.</li>
+    <li>For each connector, press <b>Copy</b>, paste it into the same chat, and save the picture it makes.</li>
+    <li>Check it has no text or logos and a clear background, then press <b>Upload</b> next to that connector.</li>
+  </ol>
+  <p style="font-size:13px;color:var(--mute);margin:6px 0">Phoenix and other terminal blocks are drawn by the page, from each port's pins, size and colour.</p>
+  <div class="row" style="justify-content:flex-start;margin-top:4px"><button class="btn mint" type="button" id="sprstyle">Copy the style</button></div>
+  <p class="msg" id="sprmsg" style="color:var(--mintink)"></p>
+  <div class="sprlist" id="sprlist"></div>
+  <div class="row"><button class="btn quiet" type="button" data-close>Close</button></div>
+</dialog>
+
 <dialog id="filldlg" aria-labelledby="filltitle">
   <h2 id="filltitle">Fill with Claude</h2>
   <p id="filltext"></p>
@@ -283,13 +308,17 @@ const DEFAULT_WORDS = {
   platforms: ['Microsoft Teams Rooms','Zoom Rooms','Webex','Google Meet','BYOD (laptop)'],
   mounting: ['Rack','VESA (screen)','Wall','Ceiling','Under table','On table','On or under screen','Pole','Floor stand'],
   plugs: ['AU 3-pin plug (AS/NZS 3112)','IEC C13 lead (standard IEC)','IEC C7 lead (figure 8)','IEC C5 lead (cloverleaf)','IEC C19 lead (16 A)','DC barrel','PoE (no plug)','USB-C','Terminal block','Hard-wired'],
-  units: ['devices','channels','screens','ports','W','kg','in','m']
+  units: ['devices','channels','screens','ports','W','kg','in','m'],
+  /* Phoenix (Euroblock) plugs: pin spacing and colour. 3.5 mm is the usual one for audio and control, 3.81 mm the inch
+     size (0.15"), 5.0 or 5.08 mm for power and speakers, 7.62 mm for big amplifier outputs */
+  blockSizes: ['3.5 mm','3.81 mm','5.0 mm','5.08 mm','7.62 mm'],
+  blockColours: ['Green','Black','Orange','Blue','Grey','Red']
 };
 /* words that have been renamed: old products and saved word lists are brought up to date when they're read */
 const RENAMED = {
   connectors:{'IEC C14 (C13 lead)':'IEC C14 inlet (standard IEC)', 'IEC C8 (C7 lead)':'IEC C8 inlet (figure 8)', 'IEC C6 (C5 lead)':'IEC C6 inlet (cloverleaf)', 'AU 3-pin plug':'AU 3-pin plug (AS/NZS 3112)'},
   plugs:{'IEC C13 lead':'IEC C13 lead (standard IEC)', 'IEC C7 lead':'IEC C7 lead (figure 8)', 'IEC C5 lead':'IEC C5 lead (cloverleaf)', 'AU 3-pin plug':'AU 3-pin plug (AS/NZS 3112)'}};
-const WORD_LABELS = {roles:'Roles',connectors:'Connectors',signals:'Signals',purposes:'Purposes',systems:'Systems',platforms:'Platforms',mounting:'Mounting',plugs:'Plugs and leads',units:'Limit units'};
+const WORD_LABELS = {roles:'Roles',connectors:'Connectors',signals:'Signals',purposes:'Purposes',systems:'Systems',platforms:'Platforms',mounting:'Mounting',plugs:'Plugs and leads',units:'Limit units',blockSizes:'Phoenix sizes (pin spacing)',blockColours:'Phoenix colours'};
 const SIDES = ['Front','Back','Left','Right','Top','Bottom'];
 const DIRS = ['In','Out','Both'];
 const POWER = ['Mains','PoE','DC','USB-C','Passive (no power)','Other'];
@@ -490,8 +519,8 @@ let LOADED = false;
 
 /* ---------------- storage: the shared list (db) or, without it, this browser ---------------- */
 const LKEY = 'avel.v1';
-function localLoad(){ try { const o = JSON.parse(localStorage.getItem(LKEY) || '{}'); P = o.products || {}; if (o.words) WORDS = mergeWords(o.words); } catch (e) { P = {}; } }
-function localSave(){ try { localStorage.setItem(LKEY, JSON.stringify({products:P, words:WORDS})); return true; } catch (e) { return false; } }
+function localLoad(){ try { const o = JSON.parse(localStorage.getItem(LKEY) || '{}'); P = o.products || {}; if (o.words) WORDS = mergeWords(o.words); SPRITES = o.sprites || {}; } catch (e) { P = {}; } }
+function localSave(){ try { localStorage.setItem(LKEY, JSON.stringify({products:P, words:WORDS, sprites:SPRITES})); return true; } catch (e) { return false; } }
 function mergeWords(w){ const o = clone(DEFAULT_WORDS); Object.keys(o).forEach(k => { if (Array.isArray(w && w[k]) && w[k].length) o[k] = [...new Set(w[k].map(x => (RENAMED[k] || {})[x] || String(x)))]; }); return o; }
 async function putProduct(doc){
   if (LOCAL) { P[doc.id] = doc; if (!localSave()) throw {code:'quota', message:'This browser is out of room'}; return; }
@@ -519,6 +548,7 @@ async function start(){
       renderAll(); resolveNames();
     }, e => { clearTimeout(timer); banner('The shared list stopped answering (' + (e && e.code) + '). Reload the page to reconnect.'); });
     DB.doc('settings/lookups').onSnapshot(s => { LOOKCFG = s.exists ? s.data() : null; renderLook(); }, () => {});
+    DB.collection('sprites').onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); SPRITES = o; if ($('#sprdlg').open) openSprites(); if (EDIT) drawPanel(); }, () => {});
     DB.doc('settings/words').onSnapshot(s => { WORDS = s.exists ? mergeWords(s.data()) : clone(DEFAULT_WORDS); fillFilters(); if (EDIT && !editorFocused()) renderEditor(); }, () => {});
     if (!CANWRITE) banner('You can look but not change anything. Ask the owner to share it with you as an Editor.');
     else if (!ASSETS) banner('You can edit, but only Editors can upload data sheets. Ask the owner to share it with you as an Editor.');
@@ -733,6 +763,9 @@ function portsHtml(){
     h += '<div class="prow' + (x._changed ? ' cg' : x._claude ? ' cl' : '') + (x._known ? ' ck' : '') + (x._missing ? ' cm' : '') + '"><span class="pnum" aria-hidden="true">' + (i + 1) + '</span><div class="pg">' + portFlag(x, i)
       + '<div class="f">' + lab(i,'label','Name on the unit') + '<input id="pt' + i + 'label" data-port="' + i + '" data-k="label" value="' + esc(x.label) + '"' + dis + '></div>'
       + '<div class="f">' + lab(i,'connector','Connector') + sel(WORDS.connectors, x.connector, 'id="pt' + i + 'connector" data-port="' + i + '" data-k="connector"') + '</div>'
+      + (isBlock(x) ? '<div class="f blk">' + lab(i,'pins','Pins') + '<input id="pt' + i + 'pins" data-port="' + i + '" data-k="pins" inputmode="numeric" value="' + esc(x.pins || '') + '" placeholder="' + tbPins(x) + '"' + dis + '></div>'
+        + '<div class="f blk">' + lab(i,'pitch','Size (pin spacing)') + sel(WORDS.blockSizes, x.pitch, 'id="pt' + i + 'pitch" data-port="' + i + '" data-k="pitch"') + '</div>'
+        + '<div class="f blk">' + lab(i,'blockColour','Colour') + sel(WORDS.blockColours, x.blockColour, 'id="pt' + i + 'blockColour" data-port="' + i + '" data-k="blockColour"') + '</div>' : '')
       + '<div class="f sig"><span class="flab">Signals</span><div class="chips">' + (x.signals || []).map((g,j) => '<span class="chip">' + esc(g) + (CANWRITE ? '<button type="button" data-act="unsig" data-i="' + i + '" data-j="' + j + '" aria-label="Remove ' + esc(g) + '">×</button>' : '') + '</span>').join('')
       + (CANWRITE ? sel(WORDS.signals.filter(g => !(x.signals || []).includes(g)), '', 'data-port="' + i + '" data-k="addsig" aria-label="Add a signal" class="addsig"') : '') + '</div></div>'
       + '<div class="f">' + lab(i,'direction','Direction') + sel(DIRS, x.direction, 'id="pt' + i + 'direction" data-port="' + i + '" data-k="direction"') + '</div>'
@@ -748,7 +781,7 @@ function portsHtml(){
   if (EDIT.ports.length) h += '<div class="markbox" id="pnlbox"></div>';
   return h;
 }
-const PORT_WORDS = {label:'name', connector:'connector', signals:'signals', direction:'direction', purpose:'for', count:'count', side:'side'};
+const PORT_WORDS = {label:'name', connector:'connector', signals:'signals', direction:'direction', purpose:'for', count:'count', side:'side', pins:'pins', pitch:'size', blockColour:'colour'};
 function portFlag(x, i){
   const btn = (a, t) => CANWRITE ? '<button class="btn small" type="button" data-act="' + a + '" data-i="' + i + '">' + t + '</button>' : '';
   if (x._changed && x._was) {
@@ -804,8 +837,10 @@ function sockKind(x){ const c = String(x && x.connector || '');
   if (/\bDC\b|barrel/i.test(c)) return 'dc';
   return 'gen';
 }
-/* a terminal block's pins: "6-pin" in its name or note, otherwise from what it carries */
+/* a terminal block's pins: its pins, or "6-pin" in its name or note, otherwise from what it carries */
+const isBlock = x => /^(tb|spk)$/.test(sockKind(x));
 function tbPins(x){ const m = ((x.label || '') + ' ' + (x.note || '')).match(/(\d+)\s*-?\s*pin/i), s = (x.signals || []).join(' ');
+  if (x.pins > 0) return Math.min(24, Math.round(x.pins));
   if (m && +m[1] > 0 && +m[1] <= 24) return +m[1];
   if (sockKind(x) === 'spk' || /Speaker/.test(s)) return 2;
   if (/GPIO/.test(s)) return 6;
@@ -813,9 +848,16 @@ function tbPins(x){ const m = ((x.label || '') + ' ' + (x.note || '')).match(/(\
 const SOCK = {rj45:[14.6,13.2], sfp:[14.4,10], usbc:[9.2,3.4], usba:[12.6,5.4], usbb:[8.6,7.8], micro:[7.8,2.8], hdmi:[15.2,6], mhdmi:[6.8,2.8],
   dp:[16.2,6.4], jack:[6.8,6.8], jack6:[11,11], dc:[8.4,8.4], rca:[8.8,8.8], bnc:[12,12], xlr:[22,22], lc:[13,9], db9:[31,9.4], toslink:[10,9],
   ftype:[10,10], iec:[27,19], c8:[18,12], c6:[20,18], c20:[32,22], gpo:[30,30], lead:[12,12], gen:[8,5]};
-/* its size in mm, [wide, tall] */
+/* a Phoenix block's pin spacing and colour: as recorded, otherwise the usual ones for what it carries
+   (speakers and power on 5.08 mm; orange for power, black for control, green for audio) */
+const BLOCK_HEX = {green:'#2f8a45', black:'#15191d', orange:'#e3761c', blue:'#2a62c4', grey:'#8b959e', gray:'#8b959e', red:'#c0392b', white:'#e6e9ec', yellow:'#e2b929'};
+function blockPitch(x){ const p = parseFloat(x.pitch), s = (x.signals || []).join(' ');
+  return p > 0 ? p : sockKind(x) === 'spk' || /Speaker|power/i.test(s) ? 5.08 : 3.5; }
+function blockColour(x){ const s = (x.signals || []).join(' ');
+  return x.blockColour || (/power/i.test(s) ? 'Orange' : /RS-232|IR control|GPIO|Network/.test(s) ? 'Black' : 'Green'); }
+/* its size in mm, [wide, tall]: a block is its pins times their spacing, and taller for the bigger sizes */
 function sockSize(x){ const k = sockKind(x);
-  if (k === 'tb' || k === 'spk') { const p = k === 'spk' || /Speaker/.test((x.signals || []).join(' ')) ? 5.08 : 3.5; return [tbPins(x) * p + 1.2, p > 4 ? 10.5 : 8.4]; }
+  if (k === 'tb' || k === 'spk') { const p = blockPitch(x); return [pr(tbPins(x) * p + 1), p < 3 ? 7 : p < 4.5 ? 8.4 : p < 6.5 ? 10.5 : 14]; }
   return SOCK[k]; }
 const pr = v => Math.round(v * 100) / 100;
 /* its drawing, in mm around its centre */
@@ -878,16 +920,17 @@ function sockSvg(x){ const C = PC, k = sockKind(x), dir = x.direction;
     + '<rect x="-.8" y="-3.4" width="1.6" height="6.8" rx=".3" fill="' + C.bezel + '" transform="translate(4.6 -2.5) rotate(-30)"/>'
     + '<rect x="-.8" y="2.6" width="1.6" height="7" rx=".3" fill="' + C.bezel + '"/>';
   case 'lead': return '<circle r="5.8" fill="#1a1f24" stroke="' + C.rim + '" stroke-width=".3"/><circle r="3.6" fill="' + C.bezel + '"/><circle r="2.2" fill="#0d1114"/>';
-  case 'tb': case 'spk': { const n = tbPins(x), sz = sockSize(x), w = sz[0], h = sz[1], p = (w - 1.2) / n, audio = /audio|mic|Speaker|Dante/i.test((x.signals || []).join(' ')) || k === 'spk';
-    let s = '<rect x="' + pr(-w / 2) + '" y="' + pr(-h / 2) + '" width="' + pr(w) + '" height="' + pr(h) + '" rx=".6" fill="' + (audio ? C.green : C.black) + '" stroke="' + (audio ? '#0d1114' : C.rim) + '" stroke-width=".3"/>';
-    for (let i = 0; i < n; i++) { const cx = -w / 2 + 0.6 + p * (i + 0.5);
+  case 'tb': case 'spk': { const n = tbPins(x), sz = sockSize(x), w = sz[0], h = sz[1], p = (w - 1) / n, col = blockColour(x), hex = BLOCK_HEX[lc(col)] || '#2f8a45', dark = /^(black|blue)$/i.test(col);
+    let s = '<rect x="' + pr(-w / 2) + '" y="' + pr(-h / 2) + '" width="' + pr(w) + '" height="' + pr(h) + '" rx=".6" fill="' + hex + '" stroke="' + (dark ? C.rim : '#0d1114') + '" stroke-width=".3"/>';
+    for (let i = 0; i < n; i++) { const cx = -w / 2 + 0.5 + p * (i + 0.5);
       s += '<rect x="' + pr(cx - p * .32) + '" y="' + pr(-h / 2 + .9) + '" width="' + pr(p * .64) + '" height="' + pr(h * .42) + '" rx=".3" fill="' + C.hole + '"/>'
         + '<circle cx="' + pr(cx) + '" cy="' + pr(h / 2 - h * .27) + '" r="' + pr(p * .28) + '" fill="' + C.dk + '"/>'; }
     return s; }
   default: return '<rect x="-4" y="-2.5" width="8" height="5" rx=".6" fill="' + C.dk + '"/><rect x="-3.2" y="-1.7" width="6.4" height="3.4" fill="' + C.hole + '"/>';
   } }
 /* the drawing as a small picture, at most bw × bh px, with the usual sizes kept in step (2 px per mm) */
-function sprite(x, bw, bh){ const s = sockSize(x), w = s[0], h = s[1], k = Math.min(2, (bw || 50) / w, (bh || 26) / h);
+function sprite(x, bw, bh){ const s = sockSize(x), w = s[0], h = s[1], k = Math.min(2, (bw || 50) / w, (bh || 26) / h), key = spriteKey(x), u = key && SPRITES[key] && blobUrl(SPRITES[key]);
+  if (u) return '<img class="sprimg" src="' + esc(u) + '" width="' + pr(w * k) + '" height="' + pr(h * k) + '" alt="" draggable="false">';
   return '<svg width="' + pr(w * k) + '" height="' + pr(h * k) + '" viewBox="' + pr(-w / 2) + ' ' + pr(-h / 2) + ' ' + pr(w) + ' ' + pr(h) + '" aria-hidden="true">' + sockSvg(x) + '</svg>'; }
 /* symbols printed over each socket: what it's for */
 const ICONS = {
@@ -990,7 +1033,7 @@ function drawPanel(){ const box = $('#pnlbox'); if (!box || !EDIT) return;
   for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) { const it = at[c + ',' + r];
     if (!it) { h += '<button type="button" class="cell" data-c="' + c + '" data-r="' + r + '" aria-label="Empty spot, column ' + (c + 1) + ', row ' + (r + 1) + '"' + dis + '></button>'; continue; }
     const x = EDIT.ports[it[0]], on = sel && sel[0] === it[0] && sel[1] === it[1];
-    h += '<button type="button" class="cell on' + (on ? ' sel' : '') + '" data-c="' + c + '" data-r="' + r + '" data-pi="' + it[0] + '" data-pk="' + it[1] + '" title="' + esc(markName(it[0], it[1], x) + ': ' + shortName(x) + (x.connector ? ' (' + x.connector + ')' : '')) + '" aria-label="' + esc('Port ' + markName(it[0], it[1], x) + ', ' + shortName(x) + ', column ' + (c + 1) + ', row ' + (r + 1)) + '"' + dis + '>' + sockHtml(x, it[0], it[1], nums[it[0]][it[1]]) + '</button>'; }
+    h += '<button type="button" class="cell on' + (on ? ' sel' : '') + '" data-c="' + c + '" data-r="' + r + '" data-pi="' + it[0] + '" data-pk="' + it[1] + '" title="' + esc(markName(it[0], it[1], x) + ': ' + shortName(x) + (x.connector ? ' (' + x.connector + (isBlock(x) ? ', ' + tbPins(x) + '-pin ' + blockPitch(x) + ' mm ' + blockColour(x).toLowerCase() : '') + ')' : '')) + '" aria-label="' + esc('Port ' + markName(it[0], it[1], x) + ', ' + shortName(x) + ', column ' + (c + 1) + ', row ' + (r + 1)) + '"' + dis + '>' + sockHtml(x, it[0], it[1], nums[it[0]][it[1]]) + '</button>'; }
   h += '</div></div>';
   if (CANWRITE) h += '<div class="pnltools"><span class="gsz">Columns <button type="button" class="btn small quiet" data-act="grid" data-dc="-1" data-dr="0" aria-label="Fewer columns">−</button><b>' + g.cols + '</b><button type="button" class="btn small quiet" data-act="grid" data-dc="1" data-dr="0" aria-label="More columns">+</button></span>'
     + '<span class="gsz">Rows <button type="button" class="btn small quiet" data-act="grid" data-dc="0" data-dr="-1" aria-label="Fewer rows">−</button><b>' + g.rows + '</b><button type="button" class="btn small quiet" data-act="grid" data-dc="0" data-dr="1" aria-label="More rows">+</button></span>'
@@ -1072,7 +1115,9 @@ ed.addEventListener('input', e => {
   const el = e.target; if (!EDIT || !CANWRITE) return;
   if (el.dataset.p && el.dataset.t !== 'multi' && el.tagName !== 'SELECT') { set(EDIT, el.dataset.p, readInput(el)); unflag(el.dataset.p); touch(); if (el.dataset.p === 'maker' || el.dataset.p === 'model') renderHead(); return; }
   if (el.dataset.col != null) { EDIT.colours[+el.dataset.col][el.dataset.k] = el.value; unflag('colours'); touch(); return; }
-  if (el.dataset.port != null && el.tagName === 'INPUT') { const x = EDIT.ports[+el.dataset.port]; x[el.dataset.k] = el.dataset.k === 'count' ? (num(el.value) || 1) : el.value; if (el.dataset.k === 'count') { setMarks(x, marksOf(x)); if (MARKPORT === +el.dataset.port) MARKPORT = null; refreshMarks(); } const row = el.closest('.prow'); unflagPort(x); row.classList.remove('cl','ck','cg','cm'); const fl = row.querySelector('.pflag'); if (fl) fl.remove(); touch(); return; }
+  if (el.dataset.port != null && el.tagName === 'INPUT') { const x = EDIT.ports[+el.dataset.port], k = el.dataset.k;
+    if (k === 'pins') { const n = Math.round(num(el.value)); if (n > 0) x.pins = Math.min(24, n); else delete x.pins; refreshMarks(); } else x[k] = k === 'count' ? (num(el.value) || 1) : el.value;
+    if (k === 'count') { setMarks(x, marksOf(x)); if (MARKPORT === +el.dataset.port) MARKPORT = null; refreshMarks(); } const row = el.closest('.prow'); unflagPort(x); row.classList.remove('cl','ck','cg','cm'); const fl = row.querySelector('.pflag'); if (fl) fl.remove(); touch(); return; }
   if (el.dataset.lim != null && el.tagName === 'INPUT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.dataset.k === 'max' ? num(el.value) : el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
 });
 ed.addEventListener('change', async e => {
@@ -1088,6 +1133,7 @@ ed.addEventListener('change', async e => {
   if (el.dataset.port != null && el.tagName === 'SELECT') { const i = +el.dataset.port, x = EDIT.ports[i];
     if (el.dataset.k === 'addsig') { if (el.value) { x.signals = (x.signals || []).concat([el.value]); } }
     else x[el.dataset.k] = el.value;
+    if (el.dataset.k === 'connector' && !isBlock(x)) { delete x.pins; delete x.pitch; delete x.blockColour; }
     if (el.dataset.k === 'side') { setMarks(x, marksOf(x).map(m => m && m.side === x.side ? m : null)); if (x.side) MARKSIDE = x.side; if (MARKPORT === i) MARKPORT = null; }
     unflagPort(x); touch(); rerenderSection('ports'); return; }
   if (el.dataset.lim != null && el.tagName === 'SELECT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
@@ -1349,7 +1395,8 @@ function prompt(p, text, parts){
     '{"maker": string, "model": string, "partNumbers": [string], "variants": string, "role": one of roles, "alsoRoles": [roles], "lifecycle": "Current"|"End of sale"|"End of life", "replacedBy": string,',
     ' "size": {"w": number, "h": number, "d": number, "kg": number}, "mounting": [mounting], "vesa": string, "rackU": number, "clearance": string,',
     ' "power": {"source": one of power sources, "poeClass": one of PoE classes, "wattsTyp": number, "wattsMax": number, "plug": one of plugs, "brick": string, "leadM": number},',
-    ' "ports": [{"label": string, "connector": one of connectors, "signals": [signals], "direction": "In"|"Out"|"Both", "purpose": one of purposes, "count": number, "side": one of sides, "note": string}],',
+    ' "ports": [{"label": string, "connector": one of connectors, "signals": [signals], "direction": "In"|"Out"|"Both", "purpose": one of purposes, "count": number, "side": one of sides, "note": string,',
+    '   and for Phoenix (Euroblock), terminal block and speaker terminal sockets only: "pins": number of pins on one block, "pitch": one of blockSizes (the spacing between pins), "blockColour": one of blockColours (the plug\'s colour)}],',
     ' "limits": [{"what": string, "max": number, "unit": one of limit units, "via": one of signals or "", "note": string}],',
     ' "coverage": {' + cov + '},',
     specsOf(p).length ? ' "specs": {' + specsOf(p).map(k => { const d = SPECS[k]; return '"' + k + '": ' + (d.t === 'num' ? 'number' + (d.u ? ' (' + d.u + ')' : '') : 'one of ' + d.o.join('|')) + ' — ' + d.l; }).join(', ') + '},' : '',
@@ -1406,7 +1453,13 @@ function mergeOne(p, r, known, out){
 }
 const lc = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 function cleanPort(x, flags){ return Object.assign({label:String(x.label || '').trim(), connector:String(x.connector || ''), signals:Array.isArray(x.signals) ? x.signals.map(String).filter(Boolean) : (x.signals ? [String(x.signals)] : []),
-  direction:String(x.direction || ''), purpose:String(x.purpose || ''), count:num(x.count) || 1, side:String(x.side || ''), note:String(x.note || '').trim()}, flags); }
+  direction:String(x.direction || ''), purpose:String(x.purpose || ''), count:num(x.count) || 1, side:String(x.side || ''), note:String(x.note || '').trim()}, blockFacts(x), flags); }
+/* a Phoenix block's pins, size and colour, in the word lists' own words ("3.5" becomes "3.5 mm") */
+function blockFacts(x){ const o = {}, n = num(x.pins), p = parseFloat(x.pitch);
+  if (n > 0) o.pins = Math.round(n);
+  if (p > 0) o.pitch = WORDS.blockSizes.find(w => parseFloat(w) === p) || p + ' mm';
+  if (x.blockColour) { const c = String(x.blockColour).trim(); o.blockColour = WORDS.blockColours.find(w => lc(w) === lc(c)) || c; }
+  return o; }
 /* how alike one of our ports (a) and one of Claude's (b) are: 0 means they can't be the same socket */
 function portMatch(a, b){
   const la = lc(a.label), lb = lc(b.label), sameName = !!la && la === lb;
@@ -1418,7 +1471,7 @@ function portMatch(a, b){
   if (a.side && a.side === b.side) s += 0.5;
   return s;
 }
-const PORT_FACTS = ['label','connector','signals','direction','purpose','count','side'];
+const PORT_FACTS = ['label','connector','signals','direction','purpose','count','side','pins','pitch','blockColour'];
 const sameVal = (k, a, b) => k === 'signals' ? [...a].sort().join('|') === [...b].sort().join('|') : k === 'label' ? lc(a) === lc(b) : String(a) === String(b);
 /* Claude's list of every port replaces ours. A port of ours that matches one of Claude's keeps its mark on the picture
    (and its note); if Claude changed anything we had, the row is flagged with what it was. Ours that Claude didn't list
@@ -1468,6 +1521,65 @@ function onePort(a, n, out){
 
 /* each side's width and height: which of the product's sizes they are */
 const FACE = {Front:['w','h','wide','tall'], Back:['w','h','wide','tall'], Left:['d','h','deep','tall'], Right:['d','h','deep','tall'], Top:['w','d','wide','deep'], Bottom:['w','d','wide','deep']};
+
+/* ---------------- connector pictures ----------------
+   Each kind of connector can have a picture made by ChatGPT, shared by everyone (the sprites collection, one document
+   per kind). The port panel uses it in place of the built-in drawing, at the connector's real shape. They're made in
+   one ChatGPT chat so they all match: the style first, then one connector per message. Phoenix and other terminal
+   blocks stay drawn by the page, since their pins, size and colour vary. */
+let SPRITES = {};
+const SPRITE_INFO = {hdmi:'an HDMI Type A socket (standard full-size HDMI)', mhdmi:'a Micro HDMI (Type D) socket', dp:'a full-size DisplayPort socket, with its one cut corner',
+  usba:'a USB-A socket (USB 3, with its blue tongue)', usbb:'a USB-B socket (the square USB 2.0 kind)', usbc:'a USB-C socket', micro:'a Micro USB (Micro-B) socket',
+  rj45:'an RJ45 network socket with its green and amber lights and gold contacts', sfp:'an empty SFP cage (the slot a fibre or copper module plugs into)',
+  xlr:'a 3-pin XLR female panel socket (D-series), with its push latch', xlrm:'a 3-pin XLR male panel socket (D-series)',
+  jack:'a 3.5 mm jack socket', jack6:'a 6.35 mm (quarter inch) jack socket with its hex nut', rca:'an RCA (phono) socket', bnc:'a BNC socket with its two bayonet pins',
+  lc:'a duplex LC fibre socket', db9:'a DB9 (DE-9) serial socket with its two hex standoffs', toslink:'an optical (Toslink) audio socket with its dust flap',
+  ftype:'an F-type coax (antenna) socket', iec:'an IEC C14 mains inlet (the standard IEC, 3 pins)', c8:'an IEC C8 figure 8 mains inlet (2 pins)',
+  c6:'an IEC C6 cloverleaf mains inlet (3 pins)', c20:'an IEC C20 16 A mains inlet', gpo:'an Australian 3-pin power outlet (AS/NZS 3112), white, with no switch',
+  lead:'the round rubber grommet where a fixed mains lead comes out of a device, seen end on', dc:'a DC barrel power socket (5.5 mm)'};
+/* which picture a port uses: its kind of connector (a male XLR has its own); none for blocks or "Other" */
+function spriteKey(x){ const k = sockKind(x);
+  if (k === 'tb' || k === 'spk') return '';
+  if (k === 'gen') return x.connector && x.connector !== 'Other' ? 'w-' + slug(x.connector) : '';
+  return k === 'xlr' && x.direction === 'Out' ? 'xlrm' : k; }
+/* every kind of connector in the word list that can have a picture, with the words that use it */
+function spriteKinds(){ const m = new Map();
+  WORDS.connectors.forEach(w => [{connector:w, direction:'In', signals:[]}].concat(sockKind({connector:w}) === 'xlr' ? [{connector:w, direction:'Out', signals:[]}] : []).forEach(x => {
+    const key = spriteKey(x); if (!key) return;
+    if (!m.has(key)) m.set(key, {key, x, names:[]});
+    m.get(key).names.push(key === 'xlr' ? w + ' (female)' : key === 'xlrm' ? w + ' (male)' : w); }));
+  return [...m.values()]; }
+const SPRITE_STYLE = ['I\'m making a set of small pictures of AV connector sockets for an equipment catalogue, one picture per message. Every picture in this chat must match:',
+  '- The socket as fitted to the back of a device, seen dead straight on: no angle, no perspective, nothing plugged in.',
+  '- Only the socket: its metal shell or plastic surround, and its flange, nut or lights if it has them. No device panel around it, no cables, no hands.',
+  '- A transparent background (PNG with transparency), cropped tight to the socket\'s outer edge.',
+  '- A clean, crisp technical render, like a catalogue image: soft even light from the front, gentle shading, and fine detail in the contacts, tongues and latches, so each kind is easy to tell apart.',
+  '- Real colours and materials: nickel-silver metal shells, black or dark grey plastic, gold contacts, and the usual coloured inserts.',
+  '- No text, no labels, no logos or brand names, and no shadow outside the socket.',
+  '- Square-on and at least 1024 pixels across.',
+  'Reply to this message with just "Ready". Then I\'ll name one connector per message.'].join('\n');
+function spritePrompt(it){ const s = sockSize(it.x), w = s[0], h = s[1];
+  return 'Next: ' + (SPRITE_INFO[it.key] || 'a ' + it.names[0] + ' socket') + '. It is about ' + w + ' mm wide and ' + h + ' mm tall, so keep that shape (about ' + (Math.round(10 * w / h) / 10) + ' : 1). Same style as the others: straight on, a transparent background, no text or logos.'; }
+function spritesHtml(){ const up = CANWRITE && (!!ASSETS || LOCAL);
+  return spriteKinds().map(it => { const sp = SPRITES[it.key], made = !!(sp && blobUrl(sp));
+    return '<div class="sprrow"><span class="sprpic">' + sprite(it.x, 76, 38) + '</span><span class="sprname">' + esc(it.names.join(', ')) + '<small>' + (made ? 'Made by ChatGPT' : 'Built-in drawing') + '</small></span>'
+      + '<span class="sprbtns"><button class="btn small quiet" type="button" data-spr="copy" data-key="' + esc(it.key) + '">Copy</button>'
+      + (up ? '<label class="btn small">Upload<input type="file" hidden accept="image/png,image/webp,image/jpeg" data-sprup="' + esc(it.key) + '"></label>' : '')
+      + (made && CANWRITE ? '<button class="btn small quiet" type="button" data-spr="del" data-key="' + esc(it.key) + '">Use the drawing</button>' : '') + '</span></div>'; }).join(''); }
+function openSprites(){ $('#sprlist').innerHTML = spritesHtml(); $('#sprmsg').textContent = ''; if (!$('#sprdlg').open) $('#sprdlg').showModal(); }
+async function copyText(t, done){ try { await navigator.clipboard.writeText(t); $('#sprmsg').textContent = done; } catch (e) { info('Copying isn\'t allowed here. Copy this yourself:', 'Prompt', t); } }
+async function saveSprite(key, v){
+  if (LOCAL) { if (v) SPRITES[key] = v; else delete SPRITES[key]; localSave(); }
+  else if (v) await DB.collection('sprites').doc(key).set(v); else await DB.collection('sprites').doc(key).delete();
+  if (LOCAL || !DB) { if ($('#sprdlg').open) openSprites(); if (EDIT) refreshMarks(); } }
+$('#sprbtn').addEventListener('click', openSprites);
+$('#sprstyle').addEventListener('click', () => copyText(SPRITE_STYLE, 'Copied the style. Paste it into a new ChatGPT chat, then copy each connector into the same chat.'));
+$('#sprlist').addEventListener('click', async e => { const b = e.target.closest('[data-spr]'); if (!b) return; const it = spriteKinds().find(x => x.key === b.dataset.key); if (!it) return;
+  if (b.dataset.spr === 'copy') copyText(spritePrompt(it), 'Copied ' + it.names[0] + '. Paste it into the same ChatGPT chat, save the picture, then press Upload next to it.');
+  else if (CANWRITE) { try { await saveSprite(it.key, null); } catch (err) { info('That couldn\'t be changed: ' + ((err && (err.message || err.code)) || 'unknown problem')); } } });
+$('#sprlist').addEventListener('change', async e => { const el = e.target, f = el.files && el.files[0]; if (!el.dataset.sprup || !f || !CANWRITE) return;
+  try { const r = await storeFile(f, true, 600); r.at = today(); if (ME) r.by = ME; await saveSprite(el.dataset.sprup, r); $('#sprmsg').textContent = 'Saved. Every port panel uses it now.'; }
+  catch (err) { info('That picture could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); } });
 
 /* ---------------- add, words, export, import ---------------- */
 const dlgs = document.querySelectorAll('dialog');
@@ -1541,7 +1653,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, panelGrid, placeSide, putMark, resizePanel, placeRest, trayOf, sprite, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, panelGrid, placeSide, putMark, resizePanel, placeRest, trayOf, sprite, sockSize, blockFacts, spriteKey, spriteKinds, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
