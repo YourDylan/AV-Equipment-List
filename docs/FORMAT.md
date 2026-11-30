@@ -9,6 +9,8 @@ The room design algorithm will be built from **what a product is**, not what it 
 words (the word lists in `data/words.json`), and every product is just data written in those words. A new product is new
 data, not new code. A new kind of connector, signal or role is one new line in a word list.
 
+The word lists also hold the Phoenix (Euroblock) sizes and colours (`blockSizes`, `blockColours`).
+
 When a word is renamed, the old one goes in `RENAMED` in `app/index.html`, so products and word lists saved with the
 old word are brought up to date when they're read. Power connectors use their IEC 60320 names, with the everyday name
 after: on the unit it's the inlet (`IEC C14 inlet (standard IEC)`, `IEC C8 inlet (figure 8)`, `IEC C6 inlet
@@ -81,6 +83,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `purpose` | One word from `purposes` |
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
+| `pins`, `pitch`, `blockColour` | Phoenix (Euroblock), terminal block and speaker terminal sockets only (below): how many pins on one block, the pin spacing (from `blockSizes`, e.g. `3.5 mm`) and the plug's colour (from `blockColours`). Left out for other connectors |
 | `pos` | Where it is on that side's port panel: `{side, on, x, y}`, with `on` `panel` and `x`, `y` the centre of its spot on the grid, as fractions of the panel's width and height (so x runs left to right along that side). Older marks (`on` `view`, `drawing` or `photo`, made on pictures) snap to the nearest free spot when the product is read. A row with a `count` above 1 has a list instead, one mark per socket in order (shown as 3.1, 3.2…), with `null` for one not marked yet |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
@@ -116,6 +119,30 @@ and roughly where, not what the hardware looks like, and has no logos. Press **M
 | Field | What it holds |
 |---|---|
 | `panels` | Each side's grid: `{"Back": {"cols": 9, "rows": 1}}`. Set when the first port is placed on that side (until then the page picks a size from the side's shape and how many ports it has). More or fewer columns or rows keep every socket in its column and row. |
+
+### Connector pictures
+
+Each kind of connector can use a picture made by ChatGPT in place of the built-in drawing, shared by everyone: one
+document per kind in the `sprites` collection, `{asset, name, type, at, by}`, with the kind as its id (`hdmi`, `rj45`,
+`xlr`, `xlrm` for a male XLR, `c8`, … or `w-<word>` for a connector word with no drawing of its own). **Connector
+pictures** (at the top of the page) gives the style prompt once and a prompt per connector with its real shape, so they
+can all be made in one ChatGPT chat and match. The picture is shown at the connector's real proportions.
+
+### Phoenix (Euroblock) blocks
+
+Terminal blocks are always drawn by the page, since their pins, size and colour vary: as wide as their pins times their
+spacing, taller for the bigger sizes, in their colour. The sizes in use in AV:
+
+- **3.5 mm**: the usual one for audio and control (mic and line, RS-232, IR, GPIO).
+- **3.81 mm**: the inch size (0.15"), common on North American gear. It looks almost the same as 3.5 mm, but they don't
+  mate past a few pins, so check the data sheet.
+- **5.0 or 5.08 mm**: power (e.g. 24 V or 48 V in) and speaker outputs, including 100 V line. 5.0 and 5.08 mm mate up to
+  about 6 pins.
+- **7.62 mm**: big amplifier outputs.
+
+Green is the usual colour. Some makers colour-code: Atlona, for one, uses green for signals and orange for power. Black is
+common for control, and blue, grey and red exist too. With no size recorded, a block is drawn at 5.08 mm for speakers
+and power and 3.5 mm otherwise; with no colour, orange for power, black for control and green otherwise.
 
 ## Status
 

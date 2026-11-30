@@ -384,6 +384,46 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const old = await p.evaluate(() => window.__avel.norm({ maker: 'a', model: 'b', size: { w: 900, h: 140 }, ports: [
     { connector: 'HDMI', count: 1, side: 'Back', signals: [], pos: { side: 'Back', on: 'view', x: 0.52, y: 0.3 } }, { connector: 'HDMI', count: 1, side: 'Back', signals: [], pos: { side: 'Back', on: 'photo', x: 0.53, y: 0.7 } }] }));
   ok(old.panels.Back && old.panels.Back.rows === 1 && old.ports.every(x => x.pos.on === 'panel' && x.pos.y === 0.5) && old.ports[0].pos.x !== old.ports[1].pos.x && Math.abs(old.ports[0].pos.x - 0.52) < 0.1, 'old marks on pictures snap to the nearest free spot on the panel\'s grid');
+  // Phoenix (Euroblock) blocks: pins, size and colour
+  const bw = await p.evaluate(() => window.__avel.words());
+  ok(bw.blockSizes.join() === '3.5 mm,3.81 mm,5.0 mm,5.08 mm,7.62 mm' && ['Green', 'Black', 'Orange', 'Blue'].every(c => bw.blockColours.includes(c)), 'Phoenix sizes (3.5, 3.81, 5.0, 5.08 and 7.62 mm) and colours (green, black, orange, blue…) are word lists');
+  await p.click('[data-act="addport"]'); await p.waitForTimeout(100);
+  const bi = await p.evaluate(() => window.__avel.EDIT.ports.length - 1);
+  ok(await p.evaluate(i => !document.getElementById('pt' + i + 'pins'), bi), 'a port that isn\'t a terminal block has no pins, size or colour');
+  await p.selectOption('#pt' + bi + 'connector', 'Phoenix (Euroblock)'); await p.waitForTimeout(150);
+  await p.fill('#pt' + bi + 'pins', '6'); await p.selectOption('#pt' + bi + 'pitch', '5.08 mm'); await p.waitForTimeout(100); await p.selectOption('#pt' + bi + 'blockColour', 'Orange'); await p.waitForTimeout(150);
+  await p.selectOption('#pt' + bi + 'side', 'Back'); await p.waitForTimeout(100); await p.click('[data-act="placerest"]'); await p.waitForTimeout(150);
+  const bk = await p.evaluate(i => { const A = window.__avel, x = A.EDIT.ports[i], c = document.querySelector('#pnl .cell[data-pi="' + i + '"]'); return { pins: x.pins, pitch: x.pitch, col: x.blockColour, size: A.sockSize(x), fill: c && c.querySelector('svg rect').getAttribute('fill'), title: c && c.title }; }, bi);
+  ok(bk.pins === 6 && bk.pitch === '5.08 mm' && bk.col === 'Orange' && Math.abs(bk.size[0] - 31.48) < 0.01 && bk.size[1] === 10.5, 'a Phoenix port records its pins, size and colour, and is drawn that wide (6 × 5.08 mm) (' + JSON.stringify(bk) + ')');
+  ok(bk.fill === '#e3761c' && /6-pin 5\.08 mm orange/.test(bk.title), 'it is drawn in its colour on the panel, and says so');
+  await p.selectOption('#pt' + bi + 'connector', 'RJ45'); await p.waitForTimeout(150);
+  ok(await p.evaluate(i => { const x = window.__avel.EDIT.ports[i]; return !x.pins && !x.pitch && !x.blockColour && !document.getElementById('pt' + i + 'pins'); }, bi), 'changing it to another connector drops the pins, size and colour');
+  await p.click('[data-act="delport"][data-i="' + bi + '"]'); await p.waitForTimeout(150);
+  const bd = await p.evaluate(() => { const A = window.__avel, b = c => A.sockSize({ connector: 'Phoenix (Euroblock)', signals: c }), x = A.norm({ maker: 'a', model: 'b', ports: [{ label: 'Mic 1', connector: 'Phoenix (Euroblock)', signals: ['Analogue mic'], direction: 'In', purpose: 'Mic in', count: 1, pins: 3 }] });
+    const n = A.merge(x, { fromSources: { ports: [{ label: 'Mic 1', connector: 'Phoenix (Euroblock)', signals: ['Analogue mic'], direction: 'In', purpose: 'Mic in', count: 1, pins: 5, pitch: '3.81', blockColour: 'green' },
+      { label: '24V', connector: 'Phoenix (Euroblock)', signals: ['DC power'], direction: 'In', purpose: 'Power in', count: 1, pins: '2', pitch: 5.08 }] } });
+    return { audio: b(['Analogue audio (line)']), power: b(['DC power']), ports: x.ports, pr: A.prompt(x, '', []), facts: A.blockFacts({ pins: '4', pitch: '3.5', blockColour: 'orange' }) }; });
+  ok(bd.audio[0] === 11.5 && bd.audio[1] === 8.4 && bd.power[0] === 16.24 && bd.power[1] === 10.5, 'with no size recorded, audio blocks are drawn at 3.5 mm and power at 5.08 mm (' + JSON.stringify([bd.audio, bd.power]) + ')');
+  ok(JSON.stringify(bd.facts) === '{"pins":4,"pitch":"3.5 mm","blockColour":"Orange"}', 'Claude\'s pins, size and colour are put in the word lists\' own words');
+  ok(bd.ports[0].pins === 5 && bd.ports[0].pitch === '3.81 mm' && bd.ports[0].blockColour === 'Green' && bd.ports[0]._changed && bd.ports[0]._was.pins === 3 && bd.ports[1].pins === 2 && bd.ports[1].pitch === '5.08 mm', 'Fill with Claude fills in pins, size and colour, and flags pins it changed');
+  ok(/"pins": number of pins/.test(bd.pr) && /blockSizes: 3\.5 mm \| 3\.81 mm/.test(bd.pr) && /blockColours: Green/.test(bd.pr), 'Claude is asked for each terminal block\'s pins, size and colour, from the word lists');
+  // connector pictures made by ChatGPT, shared by everyone
+  await p.click('#sprbtn'); await p.waitForTimeout(150);
+  const sk = await p.evaluate(() => { const A = window.__avel, rows = [...document.querySelectorAll('#sprlist .sprrow')].map(r => r.querySelector('.sprname').firstChild.textContent);
+    return { open: document.getElementById('sprdlg').open, rows, hdmi: A.spritePrompt(A.spriteKinds().find(x => x.key === 'hdmi')), style: A.SPRITE_STYLE }; });
+  ok(sk.open && sk.rows.length >= 20 && sk.rows.includes('HDMI') && sk.rows.includes('XLR (male)') && sk.rows.includes('3.5 mm jack, IR') && !sk.rows.some(r => /Phoenix|Terminal block|Speaker terminal|^Other$/.test(r)), 'Connector pictures lists each kind of connector once (male and female XLR apart), but not terminal blocks (' + sk.rows.length + ')');
+  ok(/HDMI Type A socket/.test(sk.hdmi) && /15\.2 mm wide and 6 mm tall/.test(sk.hdmi) && /transparent background/.test(sk.style) && /No text, no labels, no logos/.test(sk.style) && /one picture per message/.test(sk.style), 'the ChatGPT prompts give the style once, then each connector with its real shape, and no logos');
+  await p.click('#sprstyle'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => /Copied the style/.test(document.getElementById('sprmsg').textContent) || document.getElementById('infodlg').open), 'Copy the style copies it (or shows it to copy)');
+  if (await p.evaluate(() => document.getElementById('infodlg').open)) { await p.click('#infodlg [data-close]'); await p.waitForTimeout(100); }
+  await p.setInputFiles('input[data-sprup="hdmi"]', { name: 'hdmi.png', mimeType: 'image/png', buffer: png });
+  await p.waitForFunction(() => window.__avel.SPRITES.hdmi, null, { timeout: 15000 }).catch(() => {});
+  const sp1 = await p.evaluate(() => ({ s: window.__avel.SPRITES.hdmi, row: /Made by ChatGPT/.test(document.querySelector('#sprlist .sprrow').textContent),
+    img: [...document.querySelectorAll('#pnl .cell.on')].filter(c => /HDMI/.test(c.title)).every(c => c.querySelector('img.sprimg')), rj: [...document.querySelectorAll('#pnl .cell.on')].filter(c => /RJ45/.test(c.title)).every(c => c.querySelector('svg')) }));
+  ok(sp1.s && /^data:image\/png/.test(sp1.s.data) && sp1.row && sp1.img && sp1.rj, 'an uploaded picture is kept for everyone, and every HDMI on the port panel uses it (others keep their drawing)');
+  await p.click('#sprlist [data-spr="del"][data-key="hdmi"]'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => !window.__avel.SPRITES.hdmi && !document.querySelector('#pnl img.sprimg')), 'Use the drawing goes back to the built-in drawing');
+  await p.click('#sprdlg [data-close]'); await p.waitForTimeout(100);
 
   // mark it checked
   await p.click('[data-act="check"]'); await p.waitForTimeout(200);

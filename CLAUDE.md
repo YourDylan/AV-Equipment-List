@@ -41,7 +41,7 @@ Data sheets and guides stay in the page: their `asset` ids only open there.
 ## Pictures
 
 Products have no pictures: their ports are drawn on the port panel (see FORMAT.md). Never add a maker's photo, logo or
-marketing image to a product.
+marketing image to a product. Connector pictures (`sprites`) are made by ChatGPT from the page's prompts, by people.
 
 ## Filling in products
 
@@ -60,6 +60,9 @@ When asked to fill in products from data sheets, or to **do the online look-ups*
    - **Price**: an Australian seller's current price for that exact part number, ex GST, in `fromKnowledge` with
      `priceDate` (month and year) and `supplier`. Prefer the maker's Australian distributor, then a big seller.
    - **Colours**: if it's sold in more than one colour, each one with its part number (`colours`).
+   - **Phoenix (Euroblock) and other terminal blocks**: `pins`, `pitch` (from `blockSizes`) and `blockColour` (from
+     `blockColours`) for each, from the data sheet or the maker's drawings. Don't guess the size: 3.5 mm and 3.81 mm
+     look almost the same, so leave it out if the maker doesn't say.
    - **Specs**: the role's own specs (`specs`, e.g. a splitter's outputs, max resolution and HDCP; see `ROLE_SPECS`).
    - **Not published**: list the keys of figures the maker doesn't publish in `notPublished` (e.g. `coverage.spkSpl`),
      so they're marked N/A. Don't estimate anything yourself: the page works out estimates (see FORMAT.md).

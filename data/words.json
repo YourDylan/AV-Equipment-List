@@ -159,5 +159,20 @@
     "kg",
     "in",
     "m"
+  ],
+  "blockSizes": [
+    "3.5 mm",
+    "3.81 mm",
+    "5.0 mm",
+    "5.08 mm",
+    "7.62 mm"
+  ],
+  "blockColours": [
+    "Green",
+    "Black",
+    "Orange",
+    "Blue",
+    "Grey",
+    "Red"
   ]
 }
