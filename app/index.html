@@ -852,7 +852,7 @@ function tbPins(x){ const m = ((x.label || '') + ' ' + (x.note || '')).match(/(\
   if (/GPIO/.test(s)) return 6;
   return 3; }
 const SOCK = {rj45:[14.6,13.2], sfp:[14.4,10], usbc:[9.2,3.4], usba:[12.6,5.4], usbb:[8.6,7.8], micro:[7.8,2.8], hdmi:[15.2,6], mhdmi:[6.8,2.8],
-  dp:[16.2,6.4], jack:[6.8,6.8], jack6:[11,11], dc:[8.4,8.4], rca:[8.8,8.8], bnc:[12,12], xlr:[22,22], lc:[13,9], db9:[31,9.4], toslink:[10,9],
+  dp:[16.2,6.4], jack:[6.8,6.8], jack6:[11,11], dc:[8.4,8.4], rca:[8.8,8.8], bnc:[12,12], xlr:[26,31], lc:[13,9], db9:[31,9.4], toslink:[10,9],
   ftype:[10,10], iec:[27,19], c8:[18,12], c6:[20,18], c20:[32,22], gpo:[30,30], lead:[12,12], gen:[8,5]};
 /* a Phoenix block's pin spacing and colour: as recorded, otherwise the usual ones for what it carries
    (speakers and power on 5.08 mm; orange for power, black for control, green for audio) */
@@ -897,7 +897,8 @@ function sockSvg(x){ const C = PC, k = sockKind(x), dir = x.direction;
   case 'bnc': return '<rect x="-6" y="-.7" width="12" height="1.4" rx=".4" fill="' + C.metal + '"/><circle r="4.8" fill="' + C.metal + '"/><circle r="3.5" fill="' + C.hole + '"/>'
     + '<circle r="1.7" fill="' + C.ivory + '"/><circle r=".55" fill="' + C.gold + '"/>';
   case 'xlr': { const at = [[-3.4,-1.4],[3.4,-1.4],[0,3.6]], male = dir === 'Out';
-    return '<circle r="11" fill="' + C.bezel + '" stroke="' + C.rim + '" stroke-width=".4"/><circle r="9.2" fill="' + (male ? C.hole : '#141b22') + '"/>'
+    return '<rect x="-13" y="-15.5" width="26" height="31" rx="2" fill="#20272e" stroke="' + C.rim + '" stroke-width=".4"/><circle cx="-9.5" cy="-12" r="1.4" fill="' + C.hole + '"/><circle cx="9.5" cy="12" r="1.4" fill="' + C.hole + '"/>'
+      + '<circle r="11" fill="' + C.bezel + '" stroke="' + C.rim + '" stroke-width=".4"/><circle r="9.2" fill="' + (male ? C.hole : '#141b22') + '"/>'
       + (male ? at.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1" fill="' + C.metal + '"/>').join('') + '<rect x="-1.3" y="-9.6" width="2.6" height="1.8" fill="' + C.bezel + '"/>'
         : at.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.5" fill="' + C.hole + '" stroke="' + C.dk + '" stroke-width=".4"/>').join('') + '<rect x="-2" y="-10.7" width="4" height="2.4" rx=".5" fill="' + C.metal + '"/>'); }
   case 'lc': return '<rect x="-6.5" y="-4.5" width="13" height="9" rx=".8" fill="#c8bfa8"/>'
@@ -916,7 +917,7 @@ function sockSvg(x){ const C = PC, k = sockKind(x), dir = x.direction;
     + '<rect x="-5.5" y="-2.8" width="1.4" height="5" fill="' + C.metal + '"/><rect x="4.1" y="-2.8" width="1.4" height="5" fill="' + C.metal + '"/><rect x="-.7" y="-4.6" width="1.4" height="5" fill="' + C.metal + '"/>';
   case 'c8': return '<rect x="-9" y="-6" width="18" height="12" rx="1.5" fill="' + C.bezel + '" stroke="' + C.rim + '" stroke-width=".3"/>'
     + '<circle cx="-3" r="3.6" fill="' + C.hole + '"/><circle cx="3" r="3.6" fill="' + C.hole + '"/><circle cx="-3" r=".9" fill="' + C.metal + '"/><circle cx="3" r=".9" fill="' + C.metal + '"/>';
-  case 'c6': { const at = [[-3.4,1.6],[3.4,1.6],[0,-3]];
+  case 'c6': { const at = [[-3.4,-1.6],[3.4,-1.6],[0,3]];
     return '<rect x="-10" y="-9" width="20" height="18" rx="1.5" fill="' + C.bezel + '" stroke="' + C.rim + '" stroke-width=".3"/>'
       + at.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.4" fill="' + C.hole + '"/>').join('') + at.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r=".9" fill="' + C.metal + '"/>').join(''); }
   case 'c20': return '<rect x="-16" y="-11" width="32" height="22" rx="2" fill="' + C.bezel + '" stroke="' + C.rim + '" stroke-width=".3"/>'
@@ -1539,15 +1540,35 @@ const FACE = {Front:['w','h','wide','tall'], Back:['w','h','wide','tall'], Left:
    one ChatGPT chat so they all match: the style first, then one connector per message. Phoenix and other terminal
    blocks stay drawn by the page, since their pins, size and colour vary. */
 let SPRITES = {};
-const SPRITE_INFO = {hdmi:'an HDMI Type A socket (standard full-size HDMI)', mhdmi:'a Micro HDMI (Type D) socket', dp:'a full-size DisplayPort socket, with its one cut corner',
-  usba:'a USB-A socket (USB 3, with its blue tongue)', usbb:'a USB-B socket (the square USB 2.0 kind)', usbc:'a USB-C socket', micro:'a Micro USB (Micro-B) socket',
-  rj45:'an RJ45 network socket with its green and amber lights and gold contacts', sfp:'an empty SFP cage (the slot a fibre or copper module plugs into)',
-  xlr:'a 3-pin XLR female panel socket (D-series), with its push latch', xlrm:'a 3-pin XLR male panel socket (D-series)',
-  jack:'a 3.5 mm jack socket', jack6:'a 6.35 mm (quarter inch) jack socket with its hex nut', rca:'an RCA (phono) socket', bnc:'a BNC socket with its two bayonet pins',
-  lc:'a duplex LC fibre socket', db9:'a DB9 (DE-9) serial socket with its two hex standoffs', toslink:'an optical (Toslink) audio socket with its dust flap',
-  ftype:'an F-type coax (antenna) socket', iec:'an IEC C14 mains inlet (the standard IEC, 3 pins)', c8:'an IEC C8 figure 8 mains inlet (2 pins)',
-  c6:'an IEC C6 cloverleaf mains inlet (3 pins)', c20:'an IEC C20 16 A mains inlet', gpo:'an Australian 3-pin power outlet (AS/NZS 3112), white, with no switch',
-  lead:'the round rubber grommet where a fixed mains lead comes out of a device, seen end on', dc:'a DC barrel power socket (5.5 mm)'};
+/* what each connector looks like, spelled out (where the tongue sits, which corners are cut), since ChatGPT gets those
+   wrong if it isn't told */
+const SPRITE_INFO = {
+  hdmi:'an HDMI Type A socket (standard full-size HDMI)',
+  mhdmi:'a Micro HDMI (Type D) socket. The opening is a small, flat slot with its two bottom corners cut off at an angle, in a metal shell. A thin tongue runs across the middle with fine gold contacts on it, with a gap all round it',
+  dp:'a full-size DisplayPort socket. The opening is a wide rectangle with ONE bottom corner cut off at an angle and the other three corners square, in a metal shell. A flat dark tongue runs across the middle with fine gold contacts on it, with a thin gap all round it',
+  usba:'a USB-A socket (USB 3, with a blue tongue). The opening is a plain rectangle in a metal shell. The tongue is NOT in the middle: it is a flat blue plastic bar against the TOP of the opening, filling only the top half, with its four gold contacts on its underside facing down, just showing under its front edge. The bottom half of the opening is an empty slot where the plug goes. Small springy metal tabs grip from the shell, top and bottom',
+  usbb:'a USB-B socket (the squarish USB 2.0 kind). The opening is almost square with its two TOP corners cut off at an angle, like a little house shape. A square plastic post (the tongue) stands in the middle, with two gold contacts on its top face and two on its bottom face, and an even gap all round it',
+  usbc:'a USB-C socket. The opening is a small slot with fully rounded ends (a long, flat oval) in a metal shell. Here the tongue IS in the middle: a thin flat tongue runs along the centre of the slot with a row of fine gold contacts on its top and bottom faces, and an even gap all round it',
+  micro:'a Micro USB (Micro-B) socket. The opening is a very small, flat slot, wider at the top, with its two BOTTOM corners cut off at an angle, in a metal shell. A thin tongue runs along the TOP inside edge with five fine gold contacts facing down; the rest of the slot is empty',
+  rj45:'an RJ45 network socket. The opening is roughly square, with a narrower notch cut down out of the middle of its bottom edge for the plug\'s clip. Eight thin gold spring contacts hang down from the top inside edge, side by side. A small green light sits outside the opening in one top corner and an amber one in the other',
+  sfp:'an empty SFP cage: a rectangular metal opening, wider than tall, with small springy fingers round its front edge and a dark empty inside where a module slides in',
+  xlr:'a 3-pin XLR female panel socket (D-series): a black square mounting flange, slightly taller than wide, with a screw hole in two opposite corners, and a round face in its middle with three round holes for the pins in a triangle (two side by side in the upper half, one centred lower down), and a small metal push latch at the top edge of the round face',
+  xlrm:'a 3-pin XLR male panel socket (D-series): a black square mounting flange, slightly taller than wide, with a screw hole in two opposite corners, and a round recess in its middle with three round metal pins standing in a triangle (two side by side in the upper half, one centred lower down) and a small key notch at the top inside edge of the recess',
+  jack:'a 3.5 mm jack socket: a small round hole in a black plastic collar, seen end on',
+  jack6:'a 6.35 mm (quarter inch) jack socket: a round hole in a metal sleeve, with a hex nut round it, seen end on',
+  rca:'an RCA (phono) socket: a round gold metal sleeve, a black plastic ring inside it, and a small round hole in the centre, seen end on',
+  bnc:'a BNC socket: a round metal barrel seen end on, with two small bayonet pins sticking out on opposite sides (left and right), a white insulator inside, and a small centre socket contact',
+  lc:'a duplex LC fibre socket: one small plastic body (blue or beige) with two small square openings side by side, each with a white ceramic sleeve in its centre',
+  db9:'a DB9 (DE-9) serial socket: a D-shaped metal shell, wider at the top than the bottom, with nine contacts in two rows (five over four), and a hex standoff screw post on each side of the shell',
+  toslink:'an optical (Toslink) audio socket: a small, square black body with its spring dust flap closed over the opening',
+  ftype:'an F-type coax (antenna) socket: a short threaded metal barrel seen end on, with a white insulator inside and a tiny hole in the centre',
+  iec:'an IEC C14 mains inlet (the standard IEC "kettle" inlet): a black recessed housing whose outline is a rectangle with its two BOTTOM corners cut off at an angle. Inside stand three flat metal pins, all upright and parallel: the earth pin in the middle, set higher up towards the square top edge, and the other two lower down, one each side',
+  c8:'an IEC C8 "figure 8" mains inlet: a black recessed housing shaped like a sideways figure 8 (two overlapping circles side by side), with one round metal pin in the middle of each circle',
+  c6:'an IEC C6 "cloverleaf" mains inlet: a black recessed housing shaped like a three-leaf clover, two lobes side by side on top and one centred below, with one round metal pin in the middle of each lobe',
+  c20:'an IEC C20 16 A mains inlet: a black recessed housing, a wide rectangle with its corners cut off at an angle, and three flat metal pins lying flat (horizontal): one centred near the top and two side by side lower down',
+  gpo:'an Australian 3-pin power outlet (AS/NZS 3112), white, with no switch: two angled flat slots forming an upside-down V (their tops closer together than their bottoms), and an upright earth slot centred below them',
+  lead:'the round rubber grommet where a fixed mains lead comes out of a device, seen end on: a black rubber ring with the round end of a black cable in its middle',
+  dc:'a DC barrel power socket: a round black opening about 5.5 mm across, with a thin metal pin standing in its centre'};
 /* Phoenix (Euroblock) blocks get a picture each per pins, size, colour (and two rows). This is the set to make: the
    ones AMX, Biamp and Q-SYS gear uses, and the usual power and speaker ones. The pictures are generic: no maker's name */
 const BLOCK_SET = [
@@ -1608,6 +1629,7 @@ const SPRITE_STYLE = ['I\'m making a set of small pictures of AV connector socke
   '- Real colours and materials: nickel-silver metal shells, black or dark grey plastic, gold contacts, and the usual coloured inserts.',
   '- No text, no labels, no logos or brand names, and no shadow outside the socket.',
   '- Terminal blocks (Phoenix or Euroblock style) are shown with their plug fitted, since that is how they look on a device.',
+  '- Get the shape exactly right, as I describe it: the outline of the opening, which corners are cut, and where the tongue, pins or contacts sit inside it. That matters more than shading.',
   '- Square-on and at least 1024 pixels across.',
   'Reply to this message with just "Ready". Then I\'ll name one connector per message.'].join('\n');
 function spritePrompt(it){ const s = sockSize(it.x), w = s[0], h = s[1], x = it.x;
@@ -1616,7 +1638,7 @@ function spritePrompt(it){ const s = sockSize(it.x), w = s[0], h = s[1], x = it.
         + (r === 2 ? ', with its pins in two rows of ' + per + ', one above the other' : '') + ', with its plug fitted, seen straight on as it looks on the back of a device: '
         + (r === 2 ? 'in each row, ' : '') + 'a row of ' + per + ' square wire entry holes, each with its metal clamp inside, and the tops of ' + per + ' slotted screw heads in a row just above them. No numbers or markings on it'; })()
     : SPRITE_INFO[it.key] || 'a ' + it.names[0] + ' socket';
-  return 'Next: ' + what + '. It is about ' + w + ' mm wide and ' + h + ' mm tall, so keep that shape (about ' + (Math.round(10 * w / h) / 10) + ' : 1). Same style as the others: straight on, a transparent background, no text or logos.'; }
+  return 'Next: ' + what + '. It is about ' + w + ' mm wide and ' + h + ' mm tall, so keep that shape (about ' + (Math.round(10 * w / h) / 10) + ' : 1). Same style as the others in this chat: straight on, a transparent background, no text or logos.'; }
 function spritesHtml(){ const up = CANWRITE && (!!ASSETS || LOCAL), all = spriteKinds(), made = it => !!(SPRITES[it.key] && blobUrl(SPRITES[it.key]));
   const row = it => '<div class="sprrow" data-row="' + esc(it.key) + '"><span class="sprpic">' + sprite(it.x, 76, 38) + '</span><span class="sprname">' + esc(it.names.join(', ')) + '<small>' + (made(it) ? 'Made by ChatGPT' : 'Built-in drawing') + (it.use && it.use.length ? ' · ' + esc(it.use.join('; ')) : '') + '</small></span>'
       + '<span class="sprbtns"><button class="btn small quiet" type="button" data-spr="copy" data-key="' + esc(it.key) + '">Copy</button>'
@@ -1634,6 +1656,27 @@ function spritesHtml(){ const up = CANWRITE && (!!ASSETS || LOCAL), all = sprite
     + '<select id="blkrows" aria-label="Rows of pins"><option value="1">One row</option><option value="2">Two rows</option></select>'
     + '<button class="btn small" type="button" data-spr="addblk">Add</button></span></div>'; }
 function openSprites(){ const y = $('#sprlist').scrollTop; $('#sprlist').innerHTML = spritesHtml(); $('#sprlist').scrollTop = y; $('#sprmsg').textContent = ''; if (!$('#sprdlg').open) $('#sprdlg').showModal(); }
+/* tidies a picture from ChatGPT before it's kept: a plain white background (if it has no clear one) is made clear,
+   the empty edges are cropped off, so every picture sits at its connector's real size, and it's at most 800 px */
+async function cleanSprite(file){
+  let bmp; try { bmp = await createImageBitmap(file); } catch (e) { bmp = null; }
+  if (!bmp) throw {message:'that kind of picture can\'t be used here' + (/heic|heif/i.test(file.type + file.name) ? ' (iPhone HEIC photos need saving as JPEG first)' : '') + '. Save it as a PNG and try again.'};
+  const k = Math.min(1, 800 / Math.max(bmp.width, bmp.height)), w = Math.max(1, Math.round(bmp.width * k)), h = Math.max(1, Math.round(bmp.height * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(bmp, 0, 0, w, h);
+  const im = g.getImageData(0, 0, w, h), d = im.data;
+  let clear = false; for (let i = 3; i < d.length; i += 4) if (d[i] < 250) { clear = true; break; }
+  if (!clear) {   /* flood the near-white background in from the edges */
+    const seen = new Uint8Array(w * h), st = [], white = p => d[p * 4] > 232 && d[p * 4 + 1] > 232 && d[p * 4 + 2] > 232;
+    for (let x = 0; x < w; x++) st.push(x, (h - 1) * w + x); for (let y = 0; y < h; y++) st.push(y * w, y * w + w - 1);
+    while (st.length) { const p = st.pop(); if (seen[p] || !white(p)) continue; seen[p] = 1; d[p * 4 + 3] = 0; const x = p % w;
+      if (x > 0) st.push(p - 1); if (x < w - 1) st.push(p + 1); if (p >= w) st.push(p - w); if (p < w * (h - 1)) st.push(p + w); }
+    g.putImageData(im, 0, 0); }
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 12) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  let out = c;
+  if (x1 >= x0 && (x0 > 0 || y0 > 0 || x1 < w - 1 || y1 < h - 1)) { out = document.createElement('canvas'); out.width = x1 - x0 + 1; out.height = y1 - y0 + 1; out.getContext('2d').drawImage(c, -x0, -y0); }
+  const blob = await new Promise(r => out.toBlob(b => r(b), 'image/png'));
+  return new File([blob], String(file.name || 'connector').replace(/\.[a-z0-9]+$/i, '') + '.png', {type:'image/png'}); }
 async function copyText(t, done){ try { await navigator.clipboard.writeText(t); $('#sprmsg').textContent = done; } catch (e) { info('Copying isn\'t allowed here. Copy this yourself:', 'Prompt', t); } }
 async function saveSprite(key, v){
   if (LOCAL) { if (v) SPRITES[key] = v; else delete SPRITES[key]; localSave(); }
@@ -1651,7 +1694,7 @@ $('#sprlist').addEventListener('click', async e => { const b = e.target.closest(
 $('#sprlist').addEventListener('change', async e => { const el = e.target;
   if (el.id === 'blkall') { BLOCK_ALL = el.checked; const y = $('#sprlist').scrollTop; openSprites(); $('#sprlist').scrollTop = y; return; }
   const f = el.files && el.files[0]; if (!el.dataset.sprup || !f || !CANWRITE) return;
-  try { const r = await storeFile(f, true, 600); r.at = today(); if (ME) r.by = ME; await saveSprite(el.dataset.sprup, r); $('#sprmsg').textContent = 'Saved. Every port panel uses it now.'; }
+  try { const r = await storeFile(await cleanSprite(f), false); r.at = today(); if (ME) r.by = ME; await saveSprite(el.dataset.sprup, r); $('#sprmsg').textContent = 'Saved. Every port panel uses it now.'; }
   catch (err) { info('That picture could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); } });
 
 /* ---------------- add, words, export, import ---------------- */
@@ -1726,7 +1769,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, panelGrid, placeSide, putMark, resizePanel, placeRest, trayOf, sprite, sockSize, blockFacts, spriteKey, spriteKinds, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, panelGrid, placeSide, putMark, resizePanel, placeRest, trayOf, sprite, sockSize, blockFacts, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }

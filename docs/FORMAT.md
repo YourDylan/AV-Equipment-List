@@ -128,7 +128,10 @@ document per kind in the `sprites` collection, `{asset, name, type, at, by}`, wi
 has one per pins, size and colour: `tb-<size>-<pins>-<colour>`, with `_` for the point and `-2r` for two rows, e.g.
 `tb-3_5-3-orange` or `tb-3_5-20-black-2r`. **Connector pictures** (at the top of the page) gives the style prompt once
 and a prompt per connector with its real shape, so they can all be made in one ChatGPT chat and match. The prompts
-never name a maker. The picture is shown at the connector's real proportions; until there is one, the page draws it.
+never name a maker, and spell out each connector's shape (which corners are cut, where the tongue sits: a USB-A tongue
+fills the top half, a USB-C one is in the middle), since ChatGPT gets those wrong when it isn't told. On upload the page
+makes a plain white background clear and crops off the empty edges. The picture is shown at the connector's real
+proportions; until there is one, the page draws it.
 
 The Phoenix blocks listed are the ones AMX, Biamp and Q-SYS gear uses, the usual power and speaker ones, any block a
 product on the list uses, and any added by hand (or every listed size in every colour, with the box ticked):
