@@ -36,9 +36,10 @@ it's shared with sees the same list:
 - **Colour options** (e.g. Carbon or First Light) stay on one product, each with its part number.
 - **Add product** asks what it is (the role), so the page opens with the right sections. Splitters, switchers and
   extenders have their own specs (outputs, max resolution, HDCP, HDR, EDID, distance and so on).
-- **Port panels**: each side with ports is drawn as a tidy block, with a little drawing of each connector, a symbol for
-  what it's for (laptop for inputs, screen for outputs…) and its number. Press **Mark** on a port and tap its spot (or
-  drag it); spots snap to a grid. Products have no pictures, so nothing on the website is a maker's photo or logo.
+- **Port panels**: each side with ports is drawn as a faceplate, with a little drawing of each connector, a symbol for
+  what it's for (laptop for inputs, screen for outputs…) and its number. Drag each port anywhere on it (it snaps to a
+  fine grid and never lands on another), and turn ones that sit on their side. Products have no pictures, so nothing on
+  the website is a maker's photo or logo.
 - **Connector pictures**: each kind of connector, and each Phoenix block (pins, size and colour), can use a picture made
   by ChatGPT, shared by everyone. The page gives the prompts (the style once, then one per connector) so they can all be
   made in one ChatGPT chat and match, and counts how many are done. The Phoenix blocks AMX, Biamp and Q-SYS gear uses

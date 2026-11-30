@@ -103,7 +103,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const r2 = await p.evaluate(() => ({ e: window.__avel.EDIT, msg: document.getElementById('claudebox').textContent, orange: document.querySelectorAll('#s_ports .prow.cg').length, red: document.querySelectorAll('#s_ports .prow.cm').length, flag: [...document.querySelectorAll('#s_ports .pflag')].map(x => x.textContent).join(' | '), note: document.querySelector('.flagnote').textContent }));
   ok(r2.e.ports.length === 3 && r2.e.ports[0].label === 'HDMI in' && r2.e.ports[0].count === 2 && r2.e.ports[1].purpose === 'Network uplink', 'filling again puts Claude\'s ports over the ones you typed (an empty row is dropped)');
   ok(r2.e.ports[0]._changed && r2.e.ports[0]._was.label === 'HDMI 1 (renamed)' && r2.e.ports[0]._was.count === 3 && r2.e.ports[1]._was.purpose === 'Network to a device', 'each port it changed remembers what it was');
-  ok(r2.e.ports[1].pos && r2.e.ports[1].pos.side === 'Back' && Math.abs(r2.e.ports[1].pos.x - 0.4) < 0.1 && r2.e.ports[1].note === 'my note', 'a port you marked keeps its mark and your note (' + JSON.stringify(r2.e.ports[1].pos) + ')');
+  ok(r2.e.ports[1].pos && r2.e.ports[1].pos.side === 'Back' && Number.isInteger(r2.e.ports[1].pos.gx) && r2.e.ports[1].note === 'my note', 'a port you marked keeps its mark and your note (' + JSON.stringify(r2.e.ports[1].pos) + ')');
   ok(r2.e.ports[2].label === 'RS-232' && r2.e.ports[2]._missing, 'a port of yours that Claude didn\'t list stays, flagged');
   ok(r2.orange === 2 && r2.red === 1 && /name was "HDMI 1 \(renamed\)", count was "3"/.test(r2.flag) && /didn.t find this port/.test(r2.flag), 'changed ports show orange with what they were, and the missing one has a red outline');
   ok(/changed 2 ports you had/.test(r2.msg) && /One port you had isn.t in its list/.test(r2.msg) && /keep their marks/.test(r2.msg) && /orange/.test(r2.note) && /red outline/.test(r2.note), 'the message and the note say what changed');
@@ -253,8 +253,8 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('#rows tr[data-id="cisco-room-bar-pro"]'); await p.waitForTimeout(200);
 
   // ports are placed on a drawn panel, so Mark works with no pictures at all
-  const pn0 = await p.evaluate(() => ({ cells: document.querySelectorAll('#pnl .cell').length, side: window.__avel.MARKSIDE, tray: document.querySelectorAll('.tchip').length, sprite: !!document.querySelector('.tchip svg') }));
-  ok(pn0.cells >= 6 && pn0.side === 'Back' && pn0.tray > 0 && pn0.sprite, 'each product has a drawn port panel for the side its ports are on, with its ports waiting to be placed, each with a little drawing of its connector');
+  const pn0 = await p.evaluate(() => { const f = document.getElementById('pnl'); return { w: f && f.getBoundingClientRect().width, screws: f && f.querySelectorAll('.scr').length, grid: f && f.classList.contains('edit'), side: window.__avel.MARKSIDE, tray: document.querySelectorAll('.tchip').length, sprite: !!document.querySelector('.tchip svg') }; });
+  ok(pn0.w >= 300 && pn0.screws === 4 && pn0.grid && pn0.side === 'Back' && pn0.tray > 0 && pn0.sprite, 'each product has a drawn faceplate (with corner screws and a grid to place on) for the side its ports are on, with its ports waiting to be placed, each with a little drawing of its connector (' + JSON.stringify(pn0) + ')');
   await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => !document.getElementById('infodlg').open && document.getElementById('pnl').classList.contains('placing') && /Now tap where/.test(document.getElementById('markhint').textContent)), 'Mark needs no picture: the panel shows its free spots and says to tap one');
   await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
@@ -314,46 +314,79 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.waitForFunction(() => window.__avel.EDIT.files.manual && window.__avel.EDIT.files.manual.name === 'guide.png', null, { timeout: 15000 }).catch(() => {});
   ok(await p.evaluate(() => { const d = window.__avel.EDIT.files.manual; return d && d.name === 'guide.png' && /^data:image\/png/.test(d.data || ''); }), 'a picture of a guide or data sheet is kept');
   await p.click('[data-act="unfile"][data-k="manual"]'); await p.waitForTimeout(100);
+  const tiles = () => p.evaluate(() => [...document.querySelectorAll('#pnl .tile')].map(t => ({ n: t.querySelector('.pno').textContent, i: +t.dataset.pi, k: +t.dataset.pk, x: t.offsetLeft, y: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight })));
+  const apart = ts => ts.every((a, j) => ts.every((b, m) => m <= j || a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y));
+  const tileXY = async (pi, pk) => p.$eval('#pnl .tile[data-pi="' + pi + '"][data-pk="' + pk + '"]', t => { const r = t.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
-  await p.click('#pnl .cell[data-c="2"][data-r="0"]'); await p.waitForTimeout(150);
+  await p.click('#pnl', { position: { x: 60, y: 60 } }); await p.waitForTimeout(150);
   const mid = await p.evaluate(() => ({ c: window.__avel.EDIT.ports[0].count, hint: document.getElementById('markhint').textContent, btn: document.querySelector('#s_ports [data-act="markport"][data-i="0"]').textContent }));
   ok(mid.c === 2 && /socket 1\.2/.test(mid.hint) && /2 of 2/.test(mid.hint) && mid.btn === 'Stop marking', 'a port with a count of 2 moves straight on to its second socket (1.2)');
-  await p.click('#pnl .cell[data-c="4"][data-r="0"]'); await p.waitForTimeout(150);
-  const pk = await p.evaluate(() => { const A = window.__avel, g = A.panelGrid(A.EDIT, 'Back'); return { pos: A.EDIT.ports[0].pos, g, grid: A.EDIT.panels.Back,
-    cells: [...document.querySelectorAll('#pnl .cell.on')].map(c => c.dataset.c + ',' + c.dataset.r + ':' + c.querySelector('.pno').textContent), sym: !!document.querySelector('#pnl .cell.on .ico'), num: (document.querySelector('#pnl .cell.on .sym b') || {}).textContent }; });
-  ok(Array.isArray(pk.pos) && pk.pos.length === 2 && pk.pos[0].side === "Back" && pk.pos[0].on === "panel" && pk.pos[0].x === Math.round(10000 * 2.5 / pk.g.cols) / 10000 && pk.pos[1].x > pk.pos[0].x
-    && pk.cells.includes('2,0:1.1') && pk.cells.includes('4,0:1.2') && pk.grid && pk.grid.cols === pk.g.cols, 'each socket snaps to its own spot on the grid, numbered 1.1 and 1.2, and the side keeps its grid (' + JSON.stringify(pk.pos) + ')');
+  await p.click('#pnl', { position: { x: 300, y: 60 } }); await p.waitForTimeout(150);
+  const pk = await p.evaluate(() => { const A = window.__avel; return { pos: A.EDIT.ports[0].pos, face: A.EDIT.panels.Back, sym: !!document.querySelector('#pnl .tile .ico'), num: (document.querySelector('#pnl .tile .sym b') || {}).textContent }; });
+  const t0 = await tiles();
+  ok(Array.isArray(pk.pos) && pk.pos.length === 2 && pk.pos[0].side === 'Back' && pk.pos[0].on === 'panel' && Number.isInteger(pk.pos[0].gx) && Number.isInteger(pk.pos[0].gy) && !('x' in pk.pos[0]) && pk.pos[1].gx > pk.pos[0].gx + 20
+    && t0.some(t => t.n === '1.1' && Math.abs(t.x + t.w / 2 - 60) <= 8) && t0.some(t => t.n === '1.2' && Math.abs(t.x + t.w / 2 - 300) <= 8) && pk.face && pk.face.w > 0 && pk.face.h > 0, 'each socket goes where it was tapped, snapped to the 8 px grid, numbered 1.1 and 1.2, and the side keeps its size (' + JSON.stringify(pk) + ')');
   ok(pk.sym && pk.num === '1', 'a placed socket shows the symbol for what it\'s for, and its number among those');
   ok(await p.evaluate(() => document.querySelector('#s_ports [data-act="markport"][data-i="0"]').textContent === 'Marked all 2 ✓'), 'the button says they\'re all marked');
-  // tap one, then another spot: it moves; onto another socket: they swap
-  await p.click('#pnl .cell[data-c="4"][data-r="0"]'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => /Tap another spot to move socket 1\.2/.test(document.getElementById('markhint').textContent) && !!document.querySelector('[data-act="unplace"]')), 'tapping a placed socket picks it up, with a button to take it off');
-  await p.click('#pnl .cell[data-c="5"][data-r="0"]'); await p.waitForTimeout(100);
-  await p.click('#pnl .cell[data-c="5"][data-r="0"]'); await p.waitForTimeout(100); await p.click('#pnl .cell[data-c="2"][data-r="0"]'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => { const c = [...document.querySelectorAll('#pnl .cell.on')].map(c => c.dataset.c + ':' + c.querySelector('.pno').textContent); return c.includes('2:1.2') && c.includes('5:1.1'); }), 'a socket moves to an empty spot, and swaps with one already there');
-  // drag one to a spot
-  const from = await p.$eval('#pnl .cell[data-c="5"][data-r="0"]', c => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  const to = await p.$eval('#pnl .cell[data-c="1"][data-r="0"]', c => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  await p.mouse.move(from.x, from.y); await p.mouse.down(); await p.mouse.move(from.x - 20, from.y, { steps: 3 }); await p.mouse.move(to.x, to.y, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(150);
-  ok(await p.evaluate(() => { const c = [...document.querySelectorAll('#pnl .cell.on')].map(c => c.dataset.c + ':' + c.querySelector('.pno').textContent); return c.includes('1:1.1') && !document.querySelector('.ghost') && window.__avel.EDIT.ports[0].pos[0].on === 'panel'; }), 'a socket can be dragged to a spot');
-  // the rest go in with one press; the grid can grow and shrink
-  const pr0 = await p.evaluate(() => window.__avel.trayOf(window.__avel.EDIT, 'Back').length), on0 = await p.evaluate(() => document.querySelectorAll('#pnl .cell.on').length);
+  // tap one, then another spot: it moves there
+  await p.click('#pnl .tile[data-pi="0"][data-pk="1"]'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => /Tap a spot to move socket 1\.2/.test(document.getElementById('markhint').textContent) && !!document.querySelector('[data-act="unplace"]') && !!document.querySelector('[data-act="turn"]') && document.querySelector('#pnl .tile.sel') ), 'tapping a placed socket picks it up, with buttons to turn it and take it off');
+  await p.click('#pnl', { position: { x: 200, y: 60 } }); await p.waitForTimeout(100);
+  ok((await tiles()).some(t => t.n === '1.2' && Math.abs(t.x + t.w / 2 - 200) <= 8), 'it moves to where the panel is tapped');
+  // drag one to an empty spot: it goes there, kept where it was held; onto another: the nearest free spot, never on top
+  for (let n = 0; n < 4; n++) await p.evaluate(() => document.querySelector('[data-act="face"][data-dw="4"]').click());
+  await p.waitForTimeout(100); await p.$eval('#pnl', f => f.scrollIntoView({ block: 'center' }));
+  let a1 = await tileXY(0, 1); const f0 = await p.$eval('#pnl', f => { const r = f.getBoundingClientRect(); return { x: r.left, y: r.top }; });
+  await p.mouse.move(a1.x, a1.y); await p.mouse.down(); await p.mouse.move(a1.x + 20, a1.y, { steps: 3 }); await p.mouse.move(f0.x + 420, a1.y, { steps: 6 });
+  ok(await p.evaluate(() => !!document.querySelector('#pnl .drop') && !!document.querySelector('.ghost.tileghost')), 'while dragging, a dashed outline shows where it will snap to');
+  await p.mouse.up(); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => !document.querySelector('.ghost') && !document.querySelector('#pnl .drop') && window.__avel.EDIT.ports[0].pos[1].on === 'panel') && (await tiles()).some(t => t.n === '1.2' && Math.abs(t.x + t.w / 2 - 420) <= 8), 'a socket can be dragged anywhere on the panel, kept where it was held');
+  a1 = await tileXY(0, 1); const a0 = await tileXY(0, 0);
+  await p.mouse.move(a1.x, a1.y); await p.mouse.down(); await p.mouse.move(a1.x - 20, a1.y, { steps: 3 }); await p.mouse.move(a0.x + 4, a0.y, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(450);
+  const t1 = await tiles(), d0 = t1.find(t => t.n === '1.1'), d1 = t1.find(t => t.n === '1.2');
+  ok(apart(t1) && Math.abs(d1.x - d0.x) < 420 - 32 - d0.x && await p.evaluate(() => !document.querySelector('.ghost')), 'dropped on another socket, it goes in the nearest free spot instead, never on top (' + JSON.stringify([d0, d1]) + ')');
+  // turn it a quarter turn at a time, about its middle
+  await p.click('#pnl .tile[data-pi="0"][data-pk="1"]'); await p.waitForTimeout(100);
+  const tw0 = (await tiles()).find(t => t.n === '1.2');
+  await p.click('[data-act="turn"]'); await p.waitForTimeout(100);
+  const tr = await p.evaluate(() => { const A = window.__avel, t = document.querySelector('#pnl .tile[data-pi="0"][data-pk="1"]'); return { m: A.EDIT.ports[0].pos[1], rot: t.querySelector('.rot').style.transform, sel: t.classList.contains('sel'), title: t.title }; }), tw1 = (await tiles()).find(t => t.n === '1.2');
+  ok(tr.m.rot === 1 && /rotate\(90deg\)/.test(tr.rot) && tr.sel && /Turned 90°/.test(tr.title) && Math.abs((tw1.x + tw1.w / 2) - (tw0.x + tw0.w / 2)) <= 8 && tw1.w <= tw0.w, 'Turn spins it a quarter turn about its middle, and it stays picked (' + JSON.stringify([tw0, tw1]) + ')');
+  for (let n = 0; n < 3; n++) { await p.click('[data-act="turn"]'); await p.waitForTimeout(60); }
+  ok(await p.evaluate(() => !('rot' in window.__avel.EDIT.ports[0].pos[1])), 'four turns bring it back, with no turn saved');
+  await p.focus('#pnl .tile[data-pi="0"][data-pk="1"]'); const gx0 = await p.evaluate(() => window.__avel.EDIT.ports[0].pos[1].gx);
+  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(60); await p.keyboard.press('r'); await p.waitForTimeout(60);
+  ok(await p.evaluate(g => { const m = window.__avel.EDIT.ports[0].pos[1]; return m.gx === g + 1 && m.rot === 1 && document.activeElement.matches('#pnl .tile[data-pi="0"][data-pk="1"]'); }, gx0), 'on a keyboard the arrow keys move it a step and R turns it');
+  await p.keyboard.press('r'); await p.keyboard.press('r'); await p.keyboard.press('r'); await p.waitForTimeout(60);
+  // the rest go in with one press, never on top of each other; the panel can be made bigger and smaller
+  const pr0 = await p.evaluate(() => window.__avel.trayOf(window.__avel.EDIT, 'Back').length), on0 = (await tiles()).length;
   await p.click('[data-act="placerest"]'); await p.waitForTimeout(150);
-  const pr1 = await p.evaluate(() => ({ tray: window.__avel.trayOf(window.__avel.EDIT, 'Back').length, on: document.querySelectorAll('#pnl .cell.on').length, chips: document.querySelectorAll('.tchip').length }));
-  ok(pr0 > 0 && pr1.tray === 0 && pr1.on === pr0 + on0 && !pr1.chips, 'Place the rest puts every other port in a free spot (' + pr0 + ' → ' + JSON.stringify(pr1) + ')');
-  const g0 = await p.evaluate(() => window.__avel.EDIT.panels.Back.cols);
-  await p.click('[data-act="grid"][data-dc="1"]'); await p.waitForTimeout(100);
-  const g1 = await p.evaluate(() => ({ cols: window.__avel.EDIT.panels.Back.cols, cells: document.querySelectorAll('#pnl .cell').length, c: document.querySelector('#pnl .cell[data-pi="0"][data-pk="0"]').dataset.c }));
-  ok(g1.cols === g0 + 1 && g1.c === '1', 'More columns adds a column and nothing moves');
-  await p.click('[data-act="grid"][data-dr="1"]'); await p.waitForTimeout(100); await p.click('[data-act="grid"][data-dr="-1"]'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => window.__avel.EDIT.panels.Back.rows === 1 && document.querySelector('#pnl .cell[data-pi="0"][data-pk="0"]').dataset.c === '1'), 'rows can be added and taken away again');
-  // take one off: it goes back to "Not placed yet"
-  await p.click('#pnl .cell[data-pi="0"][data-pk="1"]'); await p.waitForTimeout(100); await p.click('[data-act="unplace"]'); await p.waitForTimeout(100);
+  const pr1 = await p.evaluate(() => ({ tray: window.__avel.trayOf(window.__avel.EDIT, 'Back').length, chips: document.querySelectorAll('.tchip').length })), t2 = await tiles();
+  ok(pr0 > 0 && pr1.tray === 0 && t2.length === pr0 + on0 && !pr1.chips && apart(t2), 'Place the rest puts every other port in a free spot, none on top of another (' + pr0 + ' → ' + t2.length + ')');
+  const w0 = await p.evaluate(() => window.__avel.EDIT.panels.Back.w), where = JSON.stringify(t2.map(t => [t.x, t.y]));
+  await p.click('[data-act="face"][data-dw="4"]'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => window.__avel.EDIT.panels.Back.w) === w0 + 4 && JSON.stringify((await tiles()).map(t => [t.x, t.y])) === where && await p.evaluate(w => document.getElementById('pnl').offsetWidth === w * 8, w0 + 4), 'Width + makes the panel wider and nothing moves');
+  await p.click('[data-act="face"][data-dh="2"]'); await p.waitForTimeout(100); await p.click('[data-act="face"][data-dh="-2"]'); await p.waitForTimeout(100);
+  for (let n = 0; n < 60; n++) await p.evaluate(() => document.querySelector('[data-act="face"][data-dw="-4"]').click());
+  await p.waitForTimeout(100);
+  ok(await p.evaluate(() => { const f = document.getElementById('pnl'); return [...f.querySelectorAll('.tile')].every(t => t.offsetLeft + t.offsetWidth <= f.offsetWidth - 16 && t.offsetTop + t.offsetHeight <= f.offsetHeight - 16); }) && JSON.stringify((await tiles()).map(t => [t.x, t.y])) === where, 'the panel can be made smaller, but never smaller than what\'s on it');
+  await p.click('#infodlg [data-close]').catch(() => {});
+  // take one off: it goes back to "Not placed yet"; then tap it and a spot to put it back
+  await p.click('#pnl .tile[data-pi="0"][data-pk="1"]'); await p.waitForTimeout(100); await p.click('[data-act="unplace"]'); await p.waitForTimeout(100);
   ok(await p.evaluate(() => !window.__avel.EDIT.ports[0].pos[1] && /1\.2/.test(document.querySelector('.tchip').textContent)), 'Take off puts a socket back under Not placed yet');
-  await p.click('.tchip'); await p.waitForTimeout(100); await p.click('#pnl .cell:not(.on)'); await p.waitForTimeout(100);
+  await p.click('.tchip'); await p.waitForTimeout(100);
+  const emptyAt = await p.evaluate(() => { const f = document.getElementById('pnl'), ts = [...f.querySelectorAll('.tile')], r = f.getBoundingClientRect();
+    for (let y = 50; y < f.offsetHeight - 50; y += 8) for (let x = 50; x < f.offsetWidth - 50; x += 8) if (!ts.some(t => x > t.offsetLeft - 40 && x < t.offsetLeft + t.offsetWidth + 40 && y > t.offsetTop - 50 && y < t.offsetTop + t.offsetHeight + 50)) return { x, y };
+    return { x: f.offsetWidth - 40, y: 60 }; });
+  await p.click('#pnl', { position: emptyAt }); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => !!window.__avel.EDIT.ports[0].pos[1] && !document.querySelector('.tchip')) && apart(await tiles()), 'a socket from Not placed yet goes where the panel is tapped');
   await p.fill('[data-port="0"][data-k="count"]', '1'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => { const x = window.__avel.EDIT.ports[0]; return x.pos && !Array.isArray(x.pos) && x.pos.x === Math.round(10000 * 1.5 / window.__avel.EDIT.panels.Back.cols) / 10000; }), 'dropping the count to 1 keeps the first mark');
+  ok(await p.evaluate(g => { const x = window.__avel.EDIT.ports[0]; return x.pos && !Array.isArray(x.pos) && Number.isInteger(x.pos.gx); }), 'dropping the count to 1 keeps the first mark');
   await p.fill('[data-port="0"][data-k="count"]', '2'); await p.waitForTimeout(100);
+  // marks made on the old grid of columns and rows move over to the new one, in the same order
+  ok(await p.evaluate(() => { const A = window.__avel, x = A.norm({ maker: 'a', model: 'b', panels: { Back: { cols: 4, rows: 1 } }, ports: [
+      { label: 'B', connector: 'HDMI', signals: [], count: 1, side: 'Back', pos: { side: 'Back', on: 'panel', x: 0.625, y: 0.5 } }, { label: 'A', connector: 'RJ45', signals: [], count: 1, side: 'Back', pos: { side: 'Back', on: 'panel', x: 0.125, y: 0.5 } },
+      { label: 'C', connector: 'USB-A', signals: [], count: 1, side: 'Back', pos: { side: 'Back', on: 'panel', x: 0.875, y: 0.5 } }] }), m = x.ports.map(o => o.pos);
+    return m.every(o => Number.isInteger(o.gx) && !('x' in o)) && m[1].gx < m[0].gx && m[0].gx < m[2].gx && x.panels.Back.w > 0 && !('cols' in x.panels.Back); }), 'marks on the old grid of columns and rows move over to the new grid, in the same order');
   // moving a port to another side takes it off this side's panel
   await p.selectOption('[data-port="1"][data-k="side"]', 'Front'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => { const x = window.__avel.EDIT.ports[1]; return !x.pos && window.__avel.MARKSIDE === 'Front' && document.querySelector('.tchip[data-pi="1"]') && document.querySelectorAll('[name="markside"]').length >= 2; }), 'a port moved to another side waits on that side\'s panel to be placed again');
@@ -383,7 +416,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(JSON.stringify(nm) === '[["1","2"],["3"],[""],["1"],["2"]]', 'inputs are numbered 1, 2, 3 in row order; one on its own has no number (' + JSON.stringify(nm) + ')');
   const old = await p.evaluate(() => window.__avel.norm({ maker: 'a', model: 'b', size: { w: 900, h: 140 }, ports: [
     { connector: 'HDMI', count: 1, side: 'Back', signals: [], pos: { side: 'Back', on: 'view', x: 0.52, y: 0.3 } }, { connector: 'HDMI', count: 1, side: 'Back', signals: [], pos: { side: 'Back', on: 'photo', x: 0.53, y: 0.7 } }] }));
-  ok(old.panels.Back && old.panels.Back.rows === 1 && old.ports.every(x => x.pos.on === 'panel' && x.pos.y === 0.5) && old.ports[0].pos.x !== old.ports[1].pos.x && Math.abs(old.ports[0].pos.x - 0.52) < 0.1, 'old marks on pictures snap to the nearest free spot on the panel\'s grid');
+  ok(old.panels.Back && old.panels.Back.w > 0 && old.ports.every(x => x.pos.on === 'panel' && Number.isInteger(x.pos.gx) && !('x' in x.pos)) && old.ports[0].pos.gx !== old.ports[1].pos.gx && Math.abs((old.ports[0].pos.gx + 3) / old.panels.Back.w - 0.52) < 0.15, 'old marks on pictures go to the nearest free spot on the panel\'s grid (' + JSON.stringify(old.ports.map(x => x.pos)) + ')');
   // Phoenix (Euroblock) blocks: pins, size and colour
   const bw = await p.evaluate(() => window.__avel.words());
   ok(bw.blockSizes.join() === '3.5 mm,3.81 mm,5.0 mm,5.08 mm,7.62 mm' && ['Green', 'Black', 'Orange', 'Blue'].every(c => bw.blockColours.includes(c)), 'Phoenix sizes (3.5, 3.81, 5.0, 5.08 and 7.62 mm) and colours (green, black, orange, blue…) are word lists');
@@ -393,29 +426,29 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.selectOption('#pt' + bi + 'connector', 'Phoenix (Euroblock)'); await p.waitForTimeout(150);
   await p.fill('#pt' + bi + 'pins', '6'); await p.selectOption('#pt' + bi + 'pitch', '5.08 mm'); await p.waitForTimeout(100); await p.selectOption('#pt' + bi + 'blockColour', 'Orange'); await p.waitForTimeout(150);
   await p.selectOption('#pt' + bi + 'side', 'Back'); await p.waitForTimeout(100); await p.click('[data-act="placerest"]'); await p.waitForTimeout(150);
-  const bk = await p.evaluate(i => { const A = window.__avel, x = A.EDIT.ports[i], c = document.querySelector('#pnl .cell[data-pi="' + i + '"]'); return { pins: x.pins, pitch: x.pitch, col: x.blockColour, size: A.sockSize(x), fill: c && c.querySelector('svg rect').getAttribute('fill'), title: c && c.title }; }, bi);
+  const bk = await p.evaluate(i => { const A = window.__avel, x = A.EDIT.ports[i], c = document.querySelector('#pnl .tile[data-pi="' + i + '"]'); return { pins: x.pins, pitch: x.pitch, col: x.blockColour, size: A.sockSize(x), fill: c && c.querySelector('svg rect').getAttribute('fill'), title: c && c.title }; }, bi);
   ok(bk.pins === 6 && bk.pitch === '5.08 mm' && bk.col === 'Orange' && Math.abs(bk.size[0] - 31.48) < 0.01 && bk.size[1] === 6.7, 'a Phoenix port records its pins, size and colour, and is drawn that wide (6 × 5.08 mm) (' + JSON.stringify(bk) + ')');
   ok(bk.fill === '#e3761c' && /6-pin 5\.08 mm orange/.test(bk.title), 'it is drawn in its colour on the panel, and says so');
   await p.selectOption('#pt' + bi + 'blockRows', '2'); await p.waitForTimeout(150);
-  ok(await p.evaluate(i => { const A = window.__avel, x = A.EDIT.ports[i], z = A.sockSize(x); return x.blockRows === 2 && Math.abs(z[0] - 16.24) < 0.01 && z[1] === 13.4 && /6-pin two-row 5\.08 mm orange/.test(document.querySelector('#pnl .cell[data-pi="' + i + '"]').title); }, bi), 'a block can have its pins in two rows, drawn half as wide and twice as tall');
+  ok(await p.evaluate(i => { const A = window.__avel, x = A.EDIT.ports[i], z = A.sockSize(x); return x.blockRows === 2 && Math.abs(z[0] - 16.24) < 0.01 && z[1] === 13.4 && /6-pin two-row 5\.08 mm orange/.test(document.querySelector('#pnl .tile[data-pi="' + i + '"]').title); }, bi), 'a block can have its pins in two rows, drawn half as wide and twice as tall');
   // what each pin is for, written over its pins
   await p.selectOption('#pt' + bi + 'blockRows', '1'); await p.waitForTimeout(150);
   await p.fill('#pt' + bi + 'pinNames', '24V, 0V, +, -, G, '); await p.waitForTimeout(150);
-  const pn = await p.evaluate(i => { const A = window.__avel, x = A.EDIT.ports[i], c = document.querySelector('#pnl .cell[data-pi="' + i + '"]'), r = c.querySelector('.pins'), im = c.querySelector('.spr svg, .spr img');
+  const pn = await p.evaluate(i => { const A = window.__avel, x = A.EDIT.ports[i], c = document.querySelector('#pnl .tile[data-pi="' + i + '"]'), r = c.querySelector('.pins'), im = c.querySelector('.spr svg, .spr img');
     return { names: x.pinNames, row: r && [...r.querySelectorAll('i')].map(e => e.textContent), rw: r && r.getBoundingClientRect().width, sw: im && im.getBoundingClientRect().width, above: r && im && r.getBoundingClientRect().bottom <= im.getBoundingClientRect().top + 1,
       title: c.title, label: c.getAttribute('aria-label'), screws: !!c.querySelector('.spr svg circle'), cellH: c.getBoundingClientRect().height, inside: [...c.children].every(e => e.getBoundingClientRect().bottom <= c.getBoundingClientRect().bottom + 1) }; }, bi);
   ok(JSON.stringify(pn.names) === '["24V","0V","+","-","G"]' && JSON.stringify(pn.row) === '["24V","0V","+","-","G",""]', 'pin names are typed with commas, kept in order, with no empty one on the end, and one is written over each pin (' + JSON.stringify(pn) + ')');
   ok(pn.above && Math.abs(pn.rw - pn.sw) < 1 && pn.inside, 'they sit just above the block, exactly as wide as it, so each lines up with its pin, and still fit in the spot');
   ok(/Pins: 24V 0V \+ - G/.test(pn.title) && /pins 24V, 0V, \+, -, G/.test(pn.label) && !pn.screws, 'the spot says the pin names too, and the drawn block has no screws');
-  ok(await p.evaluate(i => { const A = window.__avel, c = document.querySelector('#pnl .cell[data-pi="' + i + '"]'), im = c.querySelector('.spr svg, .spr img'), w = im.getBoundingClientRect().width, cr = c.getBoundingClientRect();
+  ok(await p.evaluate(i => { const A = window.__avel, c = document.querySelector('#pnl .tile[data-pi="' + i + '"]'), im = c.querySelector('.spr svg, .spr img'), w = im.getBoundingClientRect().width, cr = c.getBoundingClientRect();
     return A.sprScale({ connector: 'HDMI', signals: [] }) === 3 && w / 6 >= 12 && w <= cr.width - 8; }, bi), 'sockets are drawn at 3 px per mm, and a block gets at least 12 px per pin, its column widening to fit it');
   ok(await p.evaluate(() => { const A = window.__avel, n = A.EDIT.ports.length; A.EDIT.ports.push({ label: 'GPIO', connector: 'Phoenix (Euroblock)', pins: 20, pitch: '3.5 mm', blockColour: 'Black', blockRows: 2, signals: [], side: 'Back', count: 1, pinNames: Array.from({ length: 20 }, (_, i) => (i < 10 ? 'In' : 'Out') + (i % 10 + 1)) });
-    A.placeRest(A.EDIT, 'Back'); document.querySelector('[data-act="grid"][data-dc="1"]').click(); const c = document.querySelector('#pnl .cell[data-pi="' + n + '"]'), cr = c.getBoundingClientRect(), all = [...c.querySelectorAll('*')].every(e => { const r = e.getBoundingClientRect(); return r.top >= cr.top - 1 && r.bottom <= cr.bottom + 1 && r.left >= cr.left - 1 && r.right <= cr.right + 1; });
-    const per = c.querySelector('.spr svg, .spr img').getBoundingClientRect().width / 10; A.EDIT.ports.pop(); document.querySelector('[data-act="grid"][data-dc="-1"]').click(); return all && per >= 12; }), 'a big two-row block with names over and under it still has 12 px per pin, and its spot grows to hold it all');
+    A.placeRest(A.EDIT, 'Back'); document.querySelector('[data-act="face"][data-dw="4"]').click(); const c = document.querySelector('#pnl .tile[data-pi="' + n + '"]'), cr = c.getBoundingClientRect(), all = [...c.querySelectorAll('*')].every(e => { const r = e.getBoundingClientRect(); return r.top >= cr.top - 1 && r.bottom <= cr.bottom + 1 && r.left >= cr.left - 1 && r.right <= cr.right + 1; });
+    const per = c.querySelector('.spr svg, .spr img').getBoundingClientRect().width / 10; A.EDIT.ports.pop(); document.querySelector('[data-act="face"][data-dw="-4"]').click(); return all && per >= 12; }), 'a big two-row block with names over and under it still has 12 px per pin, and its spot grows to hold it all');
   ok(await p.evaluate(() => { const A = window.__avel, l = A.pinList; return JSON.stringify(l('Tx Rx G')) === '["Tx","Rx","G"]' && JSON.stringify(l('12V,,G')) === '["12V","","G"]' && l('').length === 0 && JSON.stringify(l(['+', null, ' G '])) === '["+","","G"]'; }), 'pin names can be typed with spaces or commas, and a pin can be left blank between commas');
   ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'Phoenix (Euroblock)', pins: 10, pitch: '3.5 mm', signals: [], pinNames: ['Tx1', 'Rx1', 'GND', 'Tx2', 'Rx2', 'GND', 'IR1', 'IR2', 'GND', '12V'] }; const d = document.createElement('div'); d.innerHTML = A.pinNamesHtml(x, 0); return d.firstChild.classList.contains('up'); }), 'names too long to fit across a narrow pin are written up the page');
   await p.selectOption('#pt' + bi + 'blockRows', '2'); await p.waitForTimeout(150);
-  ok(await p.evaluate(i => { const c = document.querySelector('#pnl .cell[data-pi="' + i + '"]'), r = c.querySelectorAll('.pins'); return r.length === 2 && [...r[0].querySelectorAll('i')].map(e => e.textContent).join() === '24V,0V,+' && r[1].classList.contains('low') && [...r[1].querySelectorAll('i')].map(e => e.textContent).join() === '-,G,'; }, bi), 'on a two-row block the top row\'s names go above it and the bottom row\'s below');
+  ok(await p.evaluate(i => { const c = document.querySelector('#pnl .tile[data-pi="' + i + '"]'), r = c.querySelectorAll('.pins'); return r.length === 2 && [...r[0].querySelectorAll('i')].map(e => e.textContent).join() === '24V,0V,+' && r[1].classList.contains('low') && [...r[1].querySelectorAll('i')].map(e => e.textContent).join() === '-,G,'; }, bi), 'on a two-row block the top row\'s names go above it and the bottom row\'s below');
   await p.selectOption('#pt' + bi + 'connector', 'RJ45'); await p.waitForTimeout(150);
   ok(await p.evaluate(i => { const x = window.__avel.EDIT.ports[i]; return !x.pins && !x.pitch && !x.blockColour && !x.blockRows && !x.pinNames && !document.getElementById('pt' + i + 'pins'); }, bi), 'changing it to another connector drops the pins, size, colour, rows and pin names');
   await p.click('[data-act="delport"][data-i="' + bi + '"]'); await p.waitForTimeout(150);
@@ -465,7 +498,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.setInputFiles('input[data-sprup="hdmi"]', { name: 'hdmi.png', mimeType: 'image/png', buffer: png });
   await p.waitForFunction(() => window.__avel.SPRITES.hdmi, null, { timeout: 15000 }).catch(() => {});
   const sp1 = await p.evaluate(() => ({ s: window.__avel.SPRITES.hdmi, row: /Made by ChatGPT/.test(document.querySelector('#sprlist .sprrow').textContent),
-    img: [...document.querySelectorAll('#pnl .cell.on')].filter(c => /HDMI/.test(c.title)).every(c => c.querySelector('img.sprimg')), rj: [...document.querySelectorAll('#pnl .cell.on')].filter(c => /RJ45/.test(c.title)).every(c => c.querySelector('svg')) }));
+    img: [...document.querySelectorAll('#pnl .tile')].filter(c => /HDMI/.test(c.title)).every(c => c.querySelector('img.sprimg')), rj: [...document.querySelectorAll('#pnl .tile')].filter(c => /RJ45/.test(c.title)).every(c => c.querySelector('svg')) }));
   ok(sp1.s && /^data:image\/png/.test(sp1.s.data) && sp1.row && sp1.img && sp1.rj, 'an uploaded picture is kept for everyone, and every HDMI on the port panel uses it (others keep their drawing)');
   const cs = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 200); g.fillStyle = '#333'; g.fillRect(100, 50, 60, 40);
     const b = await new Promise(r => c.toBlob(r, 'image/png')), f = await window.__avel.cleanSprite(new File([b], 'usb.jpg', { type: 'image/png' })), bm = await createImageBitmap(f), d = document.createElement('canvas'); d.width = bm.width; d.height = bm.height; const h = d.getContext('2d'); h.drawImage(bm, 0, 0);

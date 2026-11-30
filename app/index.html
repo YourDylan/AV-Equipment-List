@@ -139,30 +139,36 @@ section.sec h3{margin-bottom:12px}
 .markbox{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
 .pnlhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:8px}
 .pnlhead .cnt{font-size:11px;color:var(--mute);font-weight:600}
-.pnlwrap{overflow-x:auto;padding:2px 2px 8px;max-width:100%}
-.pnl{--cw:76px;--rh:94px;display:grid;grid-template-columns:repeat(var(--cols),var(--cw));grid-auto-rows:var(--rh);width:max-content;padding:10px;border-radius:14px;
-  background:linear-gradient(#262e36,#1b2228);box-shadow:inset 0 0 0 1px #3a4651,inset 0 1px 0 #4a5866,0 2px 6px rgb(0 0 0/.25);color:#e8edf1}
-.pnl .cell{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.pnl .cell:not(.on)::after{content:'';width:4px;height:4px;border-radius:2px;background:#46535f}
-.pnl .cell.on{touch-action:none}
-.pnl .cell:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
-.pnl.placing .cell:not(.on){outline:1px dashed #56636f;outline-offset:-5px}
-.pnl.placing .cell:not(.on):hover,.pnl .cell.tgt{background:rgb(184 245 208/.14);outline:2px solid var(--mint);outline-offset:-4px}
-.pnl .cell.sel{background:rgb(184 245 208/.12);outline:2px solid var(--mint);outline-offset:-2px}
-.pnl .cell:disabled{cursor:default}
-.pnl .pno{position:absolute;top:3px;left:5px;font-size:9px;line-height:1;color:#7d8d9a;font-weight:600}
-.pnl .sym{display:flex;align-items:center;gap:2px;height:15px;font-size:11px;font-weight:700;line-height:1}
+.pnlwrap{overflow-x:auto;padding:2px 4px 16px;max-width:100%}
+.pnl{position:relative;flex:none;border-radius:10px;color:#e4e9ed;touch-action:manipulation;
+  background:repeating-linear-gradient(0deg,rgb(255 255 255/.022) 0 1px,transparent 1px 3px),linear-gradient(180deg,#353d45,#262c32 45%,#1e2328);
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.13),inset 0 -2px 0 rgb(0 0 0/.35),inset 0 0 0 1px #46505a,0 1px 0 #0a0d0f,0 8px 18px rgb(0 0 0/.25)}
+.pnl.edit::before{content:'';position:absolute;inset:16px;border-radius:3px;pointer-events:none;background-image:radial-gradient(circle,rgb(255 255 255/.13) 1px,transparent 1.4px);background-size:16px 16px;background-position:-8px -8px}
+.pnl.placing{cursor:crosshair}
+.pnl.placing.edit::before{background-image:radial-gradient(circle,rgb(184 245 208/.35) 1px,transparent 1.5px)}
+.scr{position:absolute;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a7b1ba,#5b656e 55%,#2c3238);box-shadow:0 1px 0 rgb(255 255 255/.08),inset 0 0 0 .5px #15191c}
+.scr::before,.scr::after{content:'';position:absolute;left:1.5px;right:1.5px;top:4px;height:1px;background:#20262b;transform:rotate(45deg)}
+.scr::after{transform:rotate(-45deg)}
+.tile{all:unset;position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:7px;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
+.pnl.edit .tile:hover{background:rgb(255 255 255/.045)}
+.tile:focus-visible{outline:2px solid var(--mint);outline-offset:-1px}
+.tile.sel{outline:2px solid var(--mint);outline-offset:-1px;background:rgb(184 245 208/.09)}
+.tile.dragging{opacity:.25}
+.tile:disabled{cursor:default}
+.tile .sym{display:flex;align-items:center;gap:3px;height:14px;font-size:11px;font-weight:700;line-height:1;color:#eef2f5}
+.tile .pno{font-size:8.5px;font-weight:600;color:#7f8e9a;margin-right:1px}
+.tile .spr{position:relative;display:flex;align-items:center;justify-content:center;flex:none}
+.tile .rot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none}
+.tile .plab{font-size:9px;line-height:1.2;font-weight:600;letter-spacing:.04em;text-transform:uppercase;max-width:calc(100% - 4px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9e0e5}
+.drop{position:absolute;border:2px dashed var(--mint);border-radius:7px;background:rgb(184 245 208/.08);pointer-events:none}
 .ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .ico .f{fill:#222a31}
-.pnl .spr{min-height:42px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
 .sprimg.fill{object-fit:fill}
 .pins{display:grid;align-items:end;line-height:1;font-weight:700;color:#e8edf1;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
 .pins.low{align-items:start}
 .pins i{font-style:normal;min-width:0;text-align:center;white-space:nowrap;overflow:hidden}
 .pins.up i{writing-mode:vertical-rl;transform:rotate(180deg);max-height:24px;justify-self:center;text-align:start}
 .pins.low.up i{text-align:end}
-.pnl .plab{font-size:10px;line-height:1.15;max-width:calc(100% - 6px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c9d5df}
-@media (max-width:560px){.pnl{--cw:70px;--rh:90px;padding:8px}}
 .pnltools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px;font-size:13px}
 .gsz{display:inline-flex;align-items:center;gap:4px}
 .gsz .btn{min-width:36px;padding:0}
@@ -173,6 +179,11 @@ section.sec h3{margin-bottom:12px}
 .tchip .spr{display:flex;align-items:center;justify-content:center;min-width:30px}
 .tchip.sel,.tchip:focus-visible{outline:2px solid var(--mint)}
 .ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%);padding:8px;border-radius:10px;background:#1f272e;box-shadow:0 6px 16px rgb(0 0 0/.35);opacity:.92}
+.ghost.tileghost{transform:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:7px;color:#e4e9ed;background:rgb(38 44 50/.92);outline:2px solid var(--mint)}
+.ghost.tileghost .sym{display:flex;align-items:center;gap:3px;height:14px;font-size:11px;font-weight:700}
+.ghost.tileghost .pno{font-size:8.5px;color:#7f8e9a}
+.ghost.tileghost .spr,.ghost.tileghost .rot{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
+.ghost.tileghost .plab{font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 #markhint{font-size:12px;color:var(--mute);margin:8px 0 0}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:20px;width:min(560px,94vw)}
 dialog::backdrop{background:rgb(0 0 0/.45)}
@@ -438,9 +449,9 @@ function norm(p){ const b = blank(); const o = Object.assign(b, clone(p));
   /* products have no pictures any more (ports are drawn on the port panel): older port views, photos and drawings go */
   delete o.files.views; delete o.files.photos; delete o.files.drawings;
   o.ports.forEach(x => { if (!Array.isArray(x.signals)) x.signals = x.signals ? [x.signals] : []; if (RENAMED.connectors[x.connector]) x.connector = RENAMED.connectors[x.connector]; });
-  /* each side's port panel: marks sit in the cells of its grid (older marks on pictures snap to the nearest cell) */
+  /* each side's port panel: every mark in a free spot on its grid (older marks are moved over) */
   if (!o.panels || typeof o.panels !== 'object' || Array.isArray(o.panels)) o.panels = {};
-  SIDES.forEach(sd => placeSide(o, sd));
+  SIDES.forEach(sd => layoutSide(o, sd));
   if (RENAMED.plugs[o.power.plug]) o.power.plug = RENAMED.plugs[o.power.plug];
   return o; }
 function rolesOf(p){ return [p.role].concat(p.alsoRoles || []).filter(Boolean); }
@@ -997,57 +1008,78 @@ function panelNums(p){ const tot = {}, seen = {};
 const shortName = x => String(x.label || '').trim().replace(/(.)\s+port$/i, '$1') || String(x.connector || '').replace(/\s*\(.*\)$/, '') || 'Port';
 /* how many sockets are on a side: ports set to that side, and marks on it */
 function sideCount(p, sd){ return p.ports.reduce((n, x) => n + (x.side === sd ? Math.max(1, x.count || 1) : marksOf(x).filter(m => m && m.side === sd).length), 0); }
-function panelGrid(p, sd){ const g = p.panels && p.panels[sd];
-  if (g && g.cols >= 1 && g.rows >= 1) return {cols:Math.min(40, Math.round(g.cols)), rows:Math.min(8, Math.round(g.rows))};
-  const n = sideCount(p, sd), f = FACE[sd] || FACE.Back, a = p.size[f[0]], b = p.size[f[1]], wide = !(a && b) || a / b >= 3;
-  const rows = n > 12 || (!wide && n > 6) ? 2 : 1;
-  return {cols:Math.min(40, Math.max(6, Math.ceil(n / rows) + 1)), rows}; }
-const cellX = (c, g) => Math.round(10000 * (c + 0.5) / g.cols) / 10000, cellY = (r, g) => Math.round(10000 * (r + 0.5) / g.rows) / 10000;
-const cellMark = (sd, g, c, r) => ({side:sd, on:'panel', x:cellX(c, g), y:cellY(r, g)});
-function freeNear(g, at, c, r){ let best = null, bd = 1e9;
-  for (let rr = 0; rr < g.rows; rr++) for (let cc = 0; cc < g.cols; cc++) if (!at[cc + ',' + rr]) { const d = Math.abs(cc - c) + 3 * Math.abs(rr - r) + (cc < c ? .5 : 0); if (d < bd) { bd = d; best = [cc, rr]; } }
-  return best; }
-/* puts every mark on a side in a cell of its own (the nearest free one to where it was), and keeps the side's grid */
-function placeSide(p, sd){ const g = panelGrid(p, sd), at = {}, list = [];
-  p.ports.forEach((x, i) => marksOf(x).forEach((m, k) => { if (m && m.side === sd) list.push([i, k, m]); }));
-  while (list.length > g.cols * g.rows) g.cols++;
-  list.forEach(([i, k, m]) => {
-    const want = [Math.min(g.cols - 1, Math.max(0, Math.floor((+m.x || 0) * g.cols))), Math.min(g.rows - 1, Math.max(0, Math.floor((+m.y || 0) * g.rows)))],
-      f = freeNear(g, at, want[0], want[1]), nm = cellMark(sd, g, f[0], f[1]);
-    at[f[0] + ',' + f[1]] = [i, k];
-    if (m.on !== 'panel' || m.x !== nm.x || m.y !== nm.y) { const a = marksOf(p.ports[i]); a[k] = nm; setMarks(p.ports[i], a); } });
-  if (list.length && (!p.panels[sd] || p.panels[sd].cols !== g.cols || p.panels[sd].rows !== g.rows)) p.panels[sd] = {cols:g.cols, rows:g.rows};
-  return {g, at}; }
-/* more or fewer columns or rows: sockets keep their column and row, and ones that no longer fit move to the nearest free spot */
-function resizePanel(p, sd, dc, dr){ const {g, at} = placeSide(p, sd), ng = {cols:Math.max(1, Math.min(40, g.cols + dc)), rows:Math.max(1, Math.min(8, g.rows + dr))};
-  if (ng.cols * ng.rows < Object.keys(at).length) return false;
-  p.panels[sd] = ng;
-  Object.entries(at).forEach(([key, ik]) => { const cr = key.split(',').map(Number), a = marksOf(p.ports[ik[0]]);
-    a[ik[1]] = {side:sd, on:'panel', x:(Math.min(cr[0], ng.cols - 1) + .5) / ng.cols, y:(Math.min(cr[1], ng.rows - 1) + .5) / ng.rows}; setMarks(p.ports[ik[0]], a); });
-  placeSide(p, sd); return true; }
-/* puts socket k of port i in a cell: one already there swaps places with it, or moves to the nearest free spot */
-function putMark(p, sd, i, k, c, r){
-  let {g, at} = placeSide(p, sd); const x = p.ports[i], cur = marksOf(x)[k], was = cur && cur.side === sd ? cur : null;
-  let here = at[c + ',' + r];
-  if (here && here[0] === i && here[1] === k) return false;
-  if (here && !was && Object.keys(at).length >= g.cols * g.rows) { resizePanel(p, sd, 1, 0); ({g, at} = placeSide(p, sd)); here = at[c + ',' + r]; }
-  if (here) { const o = p.ports[here[0]], b = marksOf(o);
-    if (was) b[here[1]] = Object.assign({}, was);
-    else { at[c + ',' + r] = [i, k]; const f = freeNear(g, at, c, r); b[here[1]] = cellMark(sd, g, f[0], f[1]); }
-    setMarks(o, b); }
-  const a = marksOf(x); a[k] = cellMark(sd, g, c, r); setMarks(x, a); if (!x.side) x.side = sd;
-  if (!p.panels[sd]) p.panels[sd] = {cols:g.cols, rows:g.rows};
-  return true; }
+/* The port panel is a faceplate on a grid of 8 px steps (PU). Each socket is a tile (its symbol, its drawing and its name),
+   placed by its top-left corner, {side, on:'panel', gx, gy}, in steps from the faceplate's top-left, and turned rot quarter
+   turns clockwise (left out when 0). Tiles never overlap: one put on another goes to the nearest free spot. The faceplate's
+   size is panels[side] = {w, h} in steps, with a margin of PM steps all round. */
+const PU = 8, PM = 2;
+const hits = (a, b) => a.gx < b.gx + b.tw && b.gx < a.gx + a.tw && a.gy < b.gy + b.th && b.gy < a.gy + a.th;
+/* a tile's size in steps, [wide, tall], with its drawing turned rot quarter turns */
+function tileSize(x, rot, num, pno){ const b = panelBox(x), w0 = sockSize(x)[0] * sprScale(x, b[0], b[1]), h0 = sprHeight(x), turn = (rot & 1) === 1;
+  const lab = Math.min(88, Math.ceil(shortName(x).length * 6.2) + 6), sym = String(pno || '').length * 5 + 4 + (portIcon(x) ? 17 : 0) + String(num || '').length * 7;
+  return [Math.max(5, Math.ceil((Math.max(turn ? h0 : w0, lab, sym) + 10) / PU)), Math.max(TILE_H, Math.ceil(((turn ? w0 : h0) + 40) / PU))]; }
+/* tiles are at least this tall, so ones side by side line up through their middles like the sockets on a real panel */
+const TILE_H = 11;
+/* the faceplate's size in steps: as saved; from an older grid of columns and rows; or from how many sockets the side has */
+function panelSize(p, sd){ const g = p.panels && p.panels[sd];
+  if (g && g.w > 0 && g.h > 0) return {w:Math.round(g.w), h:Math.round(g.h)};
+  if (g && g.cols > 0 && g.rows > 0) return {w:Math.round(g.cols) * 10 + 2 * PM, h:Math.round(g.rows) * 12 + 2 * PM};
+  const n = sideCount(p, sd), f = FACE[sd] || FACE.Back, a = p.size[f[0]], b = p.size[f[1]], wide = !(a && b) || a / b >= 3, rows = n > 12 || (!wide && n > 6) ? 2 : 1;
+  return {w:Math.min(200, Math.max(40, Math.ceil(n / rows) * 9 + 2 * PM + 4)), h:rows * TILE_H + 2 * PM}; }
+/* the nearest spot to (gx, gy) where a tw x th tile fits on the faceplate without overlapping the others, or null */
+function freeSpot(S, others, tw, th, gx, gy){ const x0 = PM, y0 = PM, x1 = S.w - PM - tw, y1 = S.h - PM - th; if (x1 < x0 || y1 < y0) return null;
+  const cx = Math.min(x1, Math.max(x0, gx)), cy = Math.min(y1, Math.max(y0, gy)), fits = (x, y) => x >= x0 && y >= y0 && x <= x1 && y <= y1 && !others.some(o => hits({gx:x, gy:y, tw, th}, o));
+  if (fits(cx, cy)) return [cx, cy];
+  for (let r = 1, R = Math.max(x1 - x0, y1 - y0) + 1; r <= R; r++) { let best = null, bd = 1e9;
+    const at = (dx, dy) => { const d = dx * dx + 1.5 * dy * dy; if (d < bd && fits(cx + dx, cy + dy)) { bd = d; best = [cx + dx, cy + dy]; } };
+    for (let d = -r; d <= r; d++) { at(d, -r); at(d, r); if (Math.abs(d) < r) { at(-r, d); at(r, d); } }
+    if (best) return best; }
+  return null; }
+/* finds a spot for a tile, making the faceplate tall enough for it and wider if it's full */
+function spotIn(S, others, tw, th, gx, gy){ S.h = Math.max(S.h, th + 2 * PM); S.w = Math.max(S.w, tw + 2 * PM);
+  let f = freeSpot(S, others, tw, th, gx, gy); while (!f) { S.w += tw + 1; f = freeSpot(S, others, tw, th, S.w - PM - tw, gy); }
+  return f; }
+/* every tile on a side, each in a free spot (the nearest one to where it was), older marks (x and y as fractions of a grid of
+   columns and rows) moved over to steps. Marks that change are saved, and so is the faceplate's size. */
+function layoutSide(p, sd){ const S = panelSize(p, sd), g = p.panels && p.panels[sd], nums = panelNums(p), items = [], list = [];
+  p.ports.forEach((x, i) => marksOf(x).forEach((m, k) => { if (m && m.side === sd) list.push({i, k, m, x}); }));
+  list.forEach(({i, k, m, x}) => { const rot = (m.rot | 0) & 3, [tw, th] = tileSize(x, rot, nums[i][k], markName(i, k, x));
+    let gx = Math.round(m.gx), gy = Math.round(m.gy);
+    if (!Number.isFinite(gx) || !Number.isFinite(gy)) { const cw = g && g.cols > 0 ? g.cols * 10 : S.w - 2 * PM, ch = g && g.rows > 0 ? g.rows * 12 : S.h - 2 * PM;
+      gx = Math.round(PM + (+m.x || 0) * cw - tw / 2); gy = Math.round(PM + (+m.y || 0) * ch - th / 2); }
+    const f = spotIn(S, items, tw, th, gx, gy), nm = Object.assign({side:sd, on:'panel', gx:f[0], gy:f[1]}, rot ? {rot} : {});
+    if (m.on !== 'panel' || m.gx !== nm.gx || m.gy !== nm.gy || (m.rot | 0) !== rot || 'x' in m) { const a = marksOf(x); a[k] = nm; setMarks(x, a); }
+    items.push({i, k, x, gx:f[0], gy:f[1], tw, th, rot}); });
+  if (list.length && (!g || g.w !== S.w || g.h !== S.h || 'cols' in g)) p.panels[sd] = {w:S.w, h:S.h};
+  return {S, items}; }
+/* where socket k of port i would go with its top-left at (gx, gy): there, or the nearest free spot */
+function tileSpot(p, sd, i, k, gx, gy, rot){ const L = layoutSide(p, sd), x = p.ports[i], it = L.items.find(o => o.i === i && o.k === k), r = rot == null ? (it ? it.rot : 0) : rot & 3,
+    [tw, th] = tileSize(x, r, panelNums(p)[i][k], markName(i, k, x)), S = Object.assign({}, L.S);
+  return {f:spotIn(S, L.items.filter(o => o !== it), tw, th, gx, gy), S, tw, th, r}; }
+/* puts socket k of port i on the side there (or the nearest free spot), turned rot quarter turns (or as it was) */
+function putTile(p, sd, i, k, gx, gy, rot){ const t = tileSpot(p, sd, i, k, gx, gy, rot), x = p.ports[i], a = marksOf(x);
+  a[k] = Object.assign({side:sd, on:'panel', gx:t.f[0], gy:t.f[1]}, t.r ? {rot:t.r} : {}); setMarks(x, a); if (!x.side) x.side = sd;
+  p.panels[sd] = {w:t.S.w, h:t.S.h}; return true; }
+/* a quarter turn clockwise, about its middle */
+function turnTile(p, sd, i, k){ const it = layoutSide(p, sd).items.find(o => o.i === i && o.k === k); if (!it) return false;
+  const r = (it.rot + 1) & 3, x = p.ports[i], [tw, th] = tileSize(x, r, panelNums(p)[i][k], markName(i, k, x));
+  return putTile(p, sd, i, k, Math.round(it.gx + (it.tw - tw) / 2), Math.round(it.gy + (it.th - th) / 2), r); }
+/* a wider or narrower, taller or shorter faceplate: never smaller than what's on it */
+function resizeFace(p, sd, dw, dh){ const {S, items} = layoutSide(p, sd);
+  const w = Math.min(400, Math.max(16, S.w + dw, ...items.map(o => o.gx + o.tw + PM))), h = Math.min(120, Math.max(10, S.h + dh, ...items.map(o => o.gy + o.th + PM)));
+  if (w === S.w && h === S.h) return false; p.panels[sd] = {w, h}; return true; }
 /* sockets not placed yet that belong on this side (or have no side yet) */
 function trayOf(p, sd){ const t = []; p.ports.forEach((x, i) => { if (x.side && x.side !== sd) return; marksOf(x).forEach((m, k) => { if (!m) t.push([i, k]); }); }); return t; }
-/* puts the rest in the free spots, left to right, top to bottom, adding a column when it's full */
-function placeRest(p, sd){ trayOf(p, sd).forEach(ik => { let {g, at} = placeSide(p, sd);
-    if (Object.keys(at).length >= g.cols * g.rows) { resizePanel(p, sd, 1, 0); ({g, at} = placeSide(p, sd)); }
-    let f = null; for (let r = 0; r < g.rows && !f; r++) for (let c = 0; c < g.cols && !f; c++) if (!at[c + ',' + r]) f = [c, r];
-    putMark(p, sd, ik[0], ik[1], f[0], f[1]); }); }
-function sockHtml(x, i, k, num){ const two = isBlock(x) && tbRows(x) === 2, b = panelBox(x);
-  return '<span class="pno">' + markName(i, k, x) + '</span><span class="sym">' + iconSvg(portIcon(x)) + (num ? '<b>' + esc(num) + '</b>' : '') + '</span>'
-  + '<span class="spr">' + (isBlock(x) ? pinNamesHtml(x, 0) + sprite(x, b[0], b[1]) : sprite(x, b[0], b[1])) + (two ? pinNamesHtml(x, 1) : '') + '</span><span class="plab">' + esc(shortName(x)) + '</span>'; }
+/* puts the rest in the first free spots, left to right and top to bottom, widening the faceplate when it's full */
+function placeRest(p, sd){ trayOf(p, sd).forEach(([i, k]) => { const {S, items} = layoutSide(p, sd), x = p.ports[i], [tw, th] = tileSize(x, 0, panelNums(p)[i][k], markName(i, k, x));
+    let f = null; for (let gy = PM; gy + th <= S.h - PM && !f; gy++) for (let gx = PM; gx + tw <= S.w - PM && !f; gx++) if (!items.some(o => hits({gx, gy, tw, th}, o))) f = [gx, gy];
+    if (!f) f = [S.w, PM];
+    putTile(p, sd, i, k, f[0], f[1], 0); }); }
+/* a tile: its row number, symbol and number on top, its drawing (turned), and its name, like the printing on a real panel */
+function tileHtml(it, num){ const x = it.x, b = panelBox(x), w0 = sockSize(x)[0] * sprScale(x, b[0], b[1]), h0 = sprHeight(x), turn = (it.rot & 1) === 1, two = isBlock(x) && tbRows(x) === 2;
+  return '<span class="sym"><span class="pno">' + markName(it.i, it.k, x) + '</span>' + iconSvg(portIcon(x)) + (num ? '<b>' + esc(num) + '</b>' : '') + '</span>'
+    + '<span class="spr" style="width:' + pr(turn ? h0 : w0) + 'px;height:' + pr(turn ? w0 : h0) + 'px"><span class="rot" style="width:' + pr(w0) + 'px;height:' + pr(h0) + 'px' + (it.rot ? ';transform:rotate(' + it.rot * 90 + 'deg)' : '') + '">'
+    + (isBlock(x) ? pinNamesHtml(x, 0) : '') + sprite(x, b[0], b[1]) + (two ? pinNamesHtml(x, 1) : '') + '</span></span><span class="plab">' + esc(shortName(x)) + '</span>'; }
 /* what each pin is for, written over a block's pins (under them for its bottom row), lined up with them: across when the
    names are short enough, otherwise up the page */
 function pinNamesHtml(x, row){ const L = pinLayout(x, row); if (!L) return '';
@@ -1066,41 +1098,47 @@ function drawPanel(){ const box = $('#pnlbox'); if (!box || !EDIT) return;
   const used = SIDES.filter(sd => sideCount(EDIT, sd) > 0);
   if (!MARKSIDE || !SIDES.includes(MARKSIDE)) MARKSIDE = used.slice().sort((a, b) => sideCount(EDIT, b) - sideCount(EDIT, a))[0] || 'Back';
   const sd = MARKSIDE, tabs = used.includes(sd) ? used : used.concat([sd]).sort((a, b) => SIDES.indexOf(a) - SIDES.indexOf(b));
-  const {g, at} = placeSide(EDIT, sd), nums = panelNums(EDIT), tray = trayOf(EDIT, sd);
+  const {S, items} = layoutSide(EDIT, sd), nums = panelNums(EDIT), tray = trayOf(EDIT, sd);
   const sel = MARKPORT != null && EDIT.ports[MARKPORT] ? [MARKPORT, MARKSUB] : null, sx = sel && EDIT.ports[sel[0]], sm = sel && marksOf(sx)[sel[1]], placed = !!(sm && sm.side === sd);
-  const dis = CANWRITE ? '' : ' disabled';
+  const dis = CANWRITE ? '' : ' disabled', scr = (l, t) => '<i class="scr" style="' + l + ':5px;' + t + ':5px" aria-hidden="true"></i>';
   let h = '<div class="pnlhead"><span class="flab">Port panel</span><div class="checks">' + tabs.map(s => '<label><input type="radio" name="markside" value="' + s + '"' + (s === sd ? ' checked' : '') + '>' + s + ' <span class="cnt">' + sideCount(EDIT, s) + '</span></label>').join('') + '</div></div>';
-  const need = Array(g.cols).fill(0), tall = Array(g.rows).fill(0);   /* a column is as wide as its widest socket needs, a row as tall as its tallest */
-  Object.keys(at).forEach(key => { const [c, r] = key.split(',').map(Number), x = EDIT.ports[at[key][0]], b = panelBox(x);
-    if (c < g.cols) need[c] = Math.max(need[c], Math.ceil(sockSize(x)[0] * sprScale(x, b[0], b[1])) + 12);
-    if (r < g.rows) tall[r] = Math.max(tall[r], Math.ceil(sprHeight(x)) + 44); });
-  h += '<div class="pnlwrap"><div class="pnl' + (sel ? ' placing' : '') + '" id="pnl" style="--cols:' + g.cols + ';grid-template-columns:' + need.map(n => n ? 'max(var(--cw),' + n + 'px)' : 'var(--cw)').join(' ') + ';grid-template-rows:' + tall.map(n => n ? 'max(var(--rh),' + n + 'px)' : 'var(--rh)').join(' ') + '" aria-label="' + sd + ' panel">';
-  for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) { const it = at[c + ',' + r];
-    if (!it) { h += '<button type="button" class="cell" data-c="' + c + '" data-r="' + r + '" aria-label="Empty spot, column ' + (c + 1) + ', row ' + (r + 1) + '"' + dis + '></button>'; continue; }
-    const x = EDIT.ports[it[0]], on = sel && sel[0] === it[0] && sel[1] === it[1];
-    h += '<button type="button" class="cell on' + (on ? ' sel' : '') + '" data-c="' + c + '" data-r="' + r + '" data-pi="' + it[0] + '" data-pk="' + it[1] + '" title="' + esc(markName(it[0], it[1], x) + ': ' + shortName(x) + (x.connector ? ' (' + x.connector + (isBlock(x) ? ', ' + blockName(x) : '') + ')' : '') + (isBlock(x) && x.pinNames ? '. Pins: ' + pinList(x.pinNames).map(n => n || '–').join(' ') : '')) + '" aria-label="' + esc('Port ' + markName(it[0], it[1], x) + ', ' + shortName(x) + (isBlock(x) && x.pinNames ? ', pins ' + pinList(x.pinNames).map(n => n || 'blank').join(', ') : '') + ', column ' + (c + 1) + ', row ' + (r + 1)) + '"' + dis + '>' + sockHtml(x, it[0], it[1], nums[it[0]][it[1]]) + '</button>'; }
+  h += '<div class="pnlwrap"><div class="pnl' + (CANWRITE ? ' edit' : '') + (sel ? ' placing' : '') + '" id="pnl" style="width:' + S.w * PU + 'px;height:' + S.h * PU + 'px" aria-label="' + sd + ' panel">'
+    + scr('left', 'top') + scr('right', 'top') + scr('left', 'bottom') + scr('right', 'bottom');
+  items.forEach(it => { const x = it.x, on = sel && sel[0] === it.i && sel[1] === it.k, nm = markName(it.i, it.k, x), pins = isBlock(x) && x.pinNames ? pinList(x.pinNames) : null;
+    h += '<button type="button" class="tile' + (on ? ' sel' : '') + '" style="left:' + it.gx * PU + 'px;top:' + it.gy * PU + 'px;width:' + it.tw * PU + 'px;height:' + it.th * PU + 'px" data-pi="' + it.i + '" data-pk="' + it.k + '"'
+      + ' title="' + esc(nm + ': ' + shortName(x) + (x.connector ? ' (' + x.connector + (isBlock(x) ? ', ' + blockName(x) : '') + ')' : '') + (pins ? '. Pins: ' + pins.map(n => n || '–').join(' ') : '') + (it.rot ? '. Turned ' + it.rot * 90 + '°' : '')) + '"'
+      + ' aria-label="' + esc('Port ' + nm + ', ' + shortName(x) + (pins ? ', pins ' + pins.map(n => n || 'blank').join(', ') : '') + (it.rot ? ', turned ' + it.rot * 90 + ' degrees' : '')) + '"' + dis + '>' + tileHtml(it, nums[it.i][it.k]) + '</button>'; });
   h += '</div></div>';
-  if (CANWRITE) h += '<div class="pnltools"><span class="gsz">Columns <button type="button" class="btn small quiet" data-act="grid" data-dc="-1" data-dr="0" aria-label="Fewer columns">−</button><b>' + g.cols + '</b><button type="button" class="btn small quiet" data-act="grid" data-dc="1" data-dr="0" aria-label="More columns">+</button></span>'
-    + '<span class="gsz">Rows <button type="button" class="btn small quiet" data-act="grid" data-dc="0" data-dr="-1" aria-label="Fewer rows">−</button><b>' + g.rows + '</b><button type="button" class="btn small quiet" data-act="grid" data-dc="0" data-dr="1" aria-label="More rows">+</button></span>'
+  if (CANWRITE) h += '<div class="pnltools"><span class="gsz">Width <button type="button" class="btn small quiet" data-act="face" data-dw="-4" data-dh="0" aria-label="Narrower">−</button><button type="button" class="btn small quiet" data-act="face" data-dw="4" data-dh="0" aria-label="Wider">+</button></span>'
+    + '<span class="gsz">Height <button type="button" class="btn small quiet" data-act="face" data-dw="0" data-dh="-2" aria-label="Shorter">−</button><button type="button" class="btn small quiet" data-act="face" data-dw="0" data-dh="2" aria-label="Taller">+</button></span>'
     + (tray.length ? '<button type="button" class="btn small" data-act="placerest">Place the rest (' + tray.length + ')</button>' : '')
-    + (placed ? '<button type="button" class="btn small quiet" data-act="unplace">Take ' + markName(sel[0], sel[1], sx) + ' off</button>' : '') + '</div>';
+    + (placed ? '<button type="button" class="btn small" data-act="turn">Turn ' + markName(sel[0], sel[1], sx) + ' ↻</button><button type="button" class="btn small quiet" data-act="unplace">Take ' + markName(sel[0], sel[1], sx) + ' off</button>' : '') + '</div>';
   if (tray.length) h += '<div class="tray"><span class="flab">Not placed yet</span><div class="tchips">' + tray.map(ik => { const x = EDIT.ports[ik[0]], on = sel && sel[0] === ik[0] && sel[1] === ik[1];
     return '<button type="button" class="tchip' + (on ? ' sel' : '') + '" data-pi="' + ik[0] + '" data-pk="' + ik[1] + '"' + dis + '><span class="spr">' + sprite(x, 30, 14) + '</span>' + markName(ik[0], ik[1], x) + ' ' + esc(shortName(x)) + '</button>'; }).join('') + '</div></div>';
   const n = sx ? marksOf(sx).length : 0, what = sx ? (n > 1 ? 'socket ' : 'port ') + markName(sel[0], sel[1], sx) + ' (' + shortName(sx) + ')' : '';
-  h += '<p class="hint" id="markhint">' + esc(!sel ? (CANWRITE ? 'Press Mark on a port above, or tap one under "Not placed yet", then tap its spot on the panel. Drag to move one. The small grey numbers match the rows above.' : 'The small grey numbers match the rows above.')
-    : placed ? 'Tap another spot to move ' + what + ' there (it swaps with anything already there), or drag it.'
+  h += '<p class="hint" id="markhint">' + esc(!sel ? (CANWRITE ? 'Drag a port from "Not placed yet" onto the panel (or tap it, then tap a spot). Drag one to move it anywhere; it snaps to the grid. Tap one to turn it or take it off. The small grey numbers match the rows above.' : 'The small grey numbers match the rows above.')
+    : placed ? 'Tap a spot to move ' + what + ' there, drag it, or use the arrow keys. Turn spins it a quarter turn (R on a keyboard).'
     : 'Now tap where ' + what + ' goes on the ' + sd.toLowerCase() + ' panel, or drag it there.' + (n > 1 ? ' That\'s ' + (sel[1] + 1) + ' of ' + n + ': it moves on to the next one by itself.' : '')) + '</p>';
   box.innerHTML = h; const w = box.querySelector('.pnlwrap'); if (w) w.scrollLeft = PNLX; }
 /* after a change on the panel: draw it again and update the Mark buttons */
 function refreshMarks(){ drawPanel(); document.querySelectorAll('#s_ports [data-act="markport"]').forEach(b => { const i = +b.dataset.i; if (EDIT.ports[i]) b.textContent = markLabel(EDIT.ports[i], i); }); }
 /* a tap on a spot: with a socket picked, it goes there; with none, a socket there is picked */
-function panelTap(c, r, occ){ const sd = MARKSIDE, sel = MARKPORT != null && EDIT.ports[MARKPORT] ? [MARKPORT, MARKSUB] : null;
-  if (!sel) { if (occ) { MARKPORT = occ[0]; MARKSUB = occ[1]; } refreshMarks(); return; }
-  if (occ && occ[0] === sel[0] && occ[1] === sel[1]) { MARKPORT = null; refreshMarks(); return; }
-  const x = EDIT.ports[sel[0]], cur = marksOf(x)[sel[1]], moving = !!(cur && cur.side === sd);
-  putMark(EDIT, sd, sel[0], sel[1], c, r); touch();
+/* a tap on the panel at (cx, cy) on screen: on a tile with nothing being placed, it's picked (or let go); anywhere with a
+   socket picked, the socket goes there (centred on the tap), or as near as it fits */
+function panelTap(cx, cy, occ){ const sd = MARKSIDE, sel = MARKPORT != null && EDIT.ports[MARKPORT] ? [MARKPORT, MARKSUB] : null;
+  const x = sel && EDIT.ports[sel[0]], cur = sel && marksOf(x)[sel[1]], moving = !!(cur && cur.side === sd);
+  if (occ && (!sel || moving)) { if (sel && occ[0] === sel[0] && occ[1] === sel[1]) MARKPORT = null; else { MARKPORT = occ[0]; MARKSUB = occ[1]; } refreshMarks(); return; }
+  const at = faceXY(cx, cy); if (!sel || !at) return;
+  dropAt(sel[0], sel[1], at, null); touch();
   if (moving) MARKPORT = null; else { const nx = marksOf(x).findIndex(v => !v); if (nx >= 0) MARKSUB = nx; else MARKPORT = null; }
   refreshMarks(); }
+/* a point on screen as px from the faceplate's top-left, or null when it's off the faceplate */
+function faceXY(cx, cy){ const el = $('#pnl'); if (!el) return null; const r = el.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
+  return x < 0 || y < 0 || x > r.width || y > r.height ? null : [x, y]; }
+/* the top-left (in steps) for socket k of port i dropped at a point: centred on it, or held where it was grabbed */
+function dropCorner(i, k, at, grab){ const x = EDIT.ports[i], it = layoutSide(EDIT, MARKSIDE).items.find(o => o.i === i && o.k === k), [tw, th] = it ? [it.tw, it.th] : tileSize(x, 0, panelNums(EDIT)[i][k], markName(i, k, x));
+  return [Math.round((at[0] - (grab ? grab[0] : tw * PU / 2)) / PU), Math.round((at[1] - (grab ? grab[1] : th * PU / 2)) / PU)]; }
+function dropAt(i, k, at, grab){ const c = dropCorner(i, k, at, grab); return putTile(EDIT, MARKSIDE, i, k, c[0], c[1]); }
 function limitsHtml(){
   const dis = CANWRITE ? '' : ' disabled';
   let h = '<p class="hint" style="font-size:13px;color:var(--mute);margin:0 0 8px">What it can handle that the ports don\'t show, e.g. "3 PTZ cameras over the network", "PoE budget 125 W", "8 Dante channels in".</p>';
@@ -1197,27 +1235,40 @@ ed.addEventListener('change', async e => {
     touch(); rerenderSection('files');
   } catch (err) { info('That file could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); }
 });
-/* drag a socket on the panel (or from "Not placed yet") to a spot */
+/* drag a socket on the panel (or from "Not placed yet") anywhere on the panel: a dashed outline shows where it will snap to */
 let DRAG = null, DRAGEND = 0;
-const cellAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('#pnl .cell'); };
-ed.addEventListener('pointerdown', e => { const s = e.target.closest('#pnl .cell.on, .tchip'); if (!s || !CANWRITE || !EDIT || e.button > 0) return;
-  DRAG = {el:s, i:+s.dataset.pi, k:+s.dataset.pk, x:e.clientX, y:e.clientY, id:e.pointerId, ghost:null}; });
+ed.addEventListener('pointerdown', e => { const s = e.target.closest('#pnl .tile, .tchip'); if (!s || !CANWRITE || !EDIT || e.button > 0) return;
+  const r = s.getBoundingClientRect(), tile = s.classList.contains('tile');
+  DRAG = {el:s, i:+s.dataset.pi, k:+s.dataset.pk, x:e.clientX, y:e.clientY, id:e.pointerId, ghost:null, grab:tile ? [e.clientX - r.left, e.clientY - r.top] : null}; });
 ed.addEventListener('pointermove', e => { const d = DRAG; if (!d || e.pointerId !== d.id) return;
   if (!d.ghost) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
-    d.ghost = document.createElement('div'); d.ghost.className = 'ghost'; d.ghost.innerHTML = (d.el.querySelector('.spr') || d.el).innerHTML; document.body.appendChild(d.ghost);
-    try { d.el.setPointerCapture(e.pointerId); } catch (er) {} }
-  e.preventDefault(); d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px';
-  document.querySelectorAll('#pnl .cell.tgt').forEach(c => c.classList.remove('tgt')); const t = cellAt(e.clientX, e.clientY); if (t) t.classList.add('tgt'); });
+    d.ghost = document.createElement('div'); d.ghost.className = 'ghost' + (d.grab ? ' tileghost' : '');
+    if (d.grab) { const r = d.el.getBoundingClientRect(); d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px'; d.ghost.innerHTML = d.el.innerHTML; d.el.classList.add('dragging'); }
+    else d.ghost.innerHTML = (d.el.querySelector('.spr') || d.el).innerHTML;
+    document.body.appendChild(d.ghost); try { d.el.setPointerCapture(e.pointerId); } catch (er) {} }
+  e.preventDefault(); d.ghost.style.left = (e.clientX - (d.grab ? d.grab[0] : 0)) + 'px'; d.ghost.style.top = (e.clientY - (d.grab ? d.grab[1] : 0)) + 'px';
+  const face = $('#pnl'), at = faceXY(e.clientX, e.clientY); let dr = face && face.querySelector('.drop');
+  if (!at) { if (dr) dr.remove(); return; }
+  if (!dr) { dr = document.createElement('div'); dr.className = 'drop'; face.appendChild(dr); }
+  const c = dropCorner(d.i, d.k, at, d.grab), t = tileSpot(EDIT, MARKSIDE, d.i, d.k, c[0], c[1]);
+  Object.assign(dr.style, {left:t.f[0] * PU + 'px', top:t.f[1] * PU + 'px', width:t.tw * PU + 'px', height:t.th * PU + 'px'}); });
 ed.addEventListener('pointerup', e => { const d = DRAG; if (!d || e.pointerId !== d.id) return; DRAG = null; if (!d.ghost) return;
-  d.ghost.remove(); DRAGEND = Date.now(); const t = cellAt(e.clientX, e.clientY);
-  if (!t) { refreshMarks(); return; }
-  MARKPORT = d.i; MARKSUB = d.k; panelTap(+t.dataset.c, +t.dataset.r, t.dataset.pi != null ? [+t.dataset.pi, +t.dataset.pk] : null); MARKPORT = null; refreshMarks(); });
-ed.addEventListener('pointercancel', () => { if (DRAG && DRAG.ghost) DRAG.ghost.remove(); DRAG = null; });
+  d.ghost.remove(); DRAGEND = Date.now(); const at = faceXY(e.clientX, e.clientY);
+  if (at) { dropAt(d.i, d.k, at, d.grab); touch(); }
+  MARKPORT = null; refreshMarks(); });
+ed.addEventListener('pointercancel', () => { if (DRAG && DRAG.ghost) DRAG.ghost.remove(); DRAG = null; refreshMarks(); });
+/* with a placed socket picked: the arrow keys move it a step, R turns it */
+ed.addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('#pnl .tile'); if (!t || !CANWRITE || !EDIT) return;
+  const i = +t.dataset.pi, k = +t.dataset.pk, mv = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key];
+  if (!mv && !/^r$/i.test(e.key)) return;
+  e.preventDefault(); const it = layoutSide(EDIT, MARKSIDE).items.find(o => o.i === i && o.k === k); if (!it) return;
+  if (mv) putTile(EDIT, MARKSIDE, i, k, it.gx + mv[0], it.gy + mv[1]); else turnTile(EDIT, MARKSIDE, i, k);
+  MARKPORT = i; MARKSUB = k; touch(); refreshMarks(); const n = document.querySelector('#pnl .tile[data-pi="' + i + '"][data-pk="' + k + '"]'); if (n) n.focus(); });
 ed.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('pnlwrap')) PNLX = e.target.scrollLeft; }, true);
 ed.addEventListener('click', async e => {
-  const cell = e.target.closest('#pnl .cell'), tc = e.target.closest('.tchip');
-  if ((cell || tc) && EDIT) { if (!CANWRITE || Date.now() - DRAGEND < 400) return;
-    if (cell) panelTap(+cell.dataset.c, +cell.dataset.r, cell.dataset.pi != null ? [+cell.dataset.pi, +cell.dataset.pk] : null);
+  const tile = e.target.closest('#pnl .tile'), face = e.target.closest('#pnl'), tc = e.target.closest('.tchip');
+  if ((face || tc) && EDIT) { if (!CANWRITE || Date.now() - DRAGEND < 400) return;
+    if (face) panelTap(e.clientX, e.clientY, tile ? [+tile.dataset.pi, +tile.dataset.pk] : null);
     else { const pi = +tc.dataset.pi, pk = +tc.dataset.pk; if (MARKPORT === pi && MARKSUB === pk) MARKPORT = null; else { MARKPORT = pi; MARKSUB = pk; } refreshMarks(); }
     return; }
   const nb = e.target.closest('[data-na],[data-unna]');
@@ -1240,7 +1291,8 @@ ed.addEventListener('click', async e => {
     const x = EDIT.ports[i], mk = marksOf(x), free = mk.findIndex(m => !m);
     MARKPORT = i; MARKSUB = free < 0 ? 0 : free; if (x.side && x.side !== MARKSIDE) { MARKSIDE = x.side; PNLX = 0; }
     refreshMarks(); const st = $('#pnlbox'); if (st) st.scrollIntoView({block:'nearest'}); return; }
-  if (a === 'grid') { if (resizePanel(EDIT, MARKSIDE, +b.dataset.dc, +b.dataset.dr)) touch(); else info('There are more ports placed on this side than spots. Take some off first.'); refreshMarks(); return; }
+  if (a === 'face') { if (resizeFace(EDIT, MARKSIDE, +b.dataset.dw, +b.dataset.dh)) touch(); else info('The panel can\'t get any smaller with the ports where they are. Move the ones at the edge in first.'); refreshMarks(); return; }
+  if (a === 'turn') { if (MARKPORT != null && EDIT.ports[MARKPORT] && turnTile(EDIT, MARKSIDE, MARKPORT, MARKSUB)) touch(); refreshMarks(); return; }
   if (a === 'placerest') { placeRest(EDIT, MARKSIDE); MARKPORT = null; touch(); refreshMarks(); return; }
   if (a === 'unplace') { if (MARKPORT != null && EDIT.ports[MARKPORT]) { const x = EDIT.ports[MARKPORT], m = marksOf(x); m[MARKSUB] = null; setMarks(x, m); MARKPORT = null; touch(); } refreshMarks(); return; }
   if (a === 'estimate') { applyEstimates(EDIT); touch(); rerenderSection('coverage'); renderHead(); return; }
@@ -1818,7 +1870,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, panelGrid, placeSide, putMark, resizePanel, placeRest, trayOf, sprite, sockSize, blockFacts, pinList, pinNamesHtml, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, panelSize, layoutSide, putTile, turnTile, resizeFace, tileSize, PU, placeRest, trayOf, sprite, sockSize, blockFacts, pinList, pinNamesHtml, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
