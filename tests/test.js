@@ -441,6 +441,13 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const sp1 = await p.evaluate(() => ({ s: window.__avel.SPRITES.hdmi, row: /Made by ChatGPT/.test(document.querySelector('#sprlist .sprrow').textContent),
     img: [...document.querySelectorAll('#pnl .cell.on')].filter(c => /HDMI/.test(c.title)).every(c => c.querySelector('img.sprimg')), rj: [...document.querySelectorAll('#pnl .cell.on')].filter(c => /RJ45/.test(c.title)).every(c => c.querySelector('svg')) }));
   ok(sp1.s && /^data:image\/png/.test(sp1.s.data) && sp1.row && sp1.img && sp1.rj, 'an uploaded picture is kept for everyone, and every HDMI on the port panel uses it (others keep their drawing)');
+  const cs = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 200); g.fillStyle = '#333'; g.fillRect(100, 50, 60, 40);
+    const b = await new Promise(r => c.toBlob(r, 'image/png')), f = await window.__avel.cleanSprite(new File([b], 'usb.jpg', { type: 'image/png' })), bm = await createImageBitmap(f), d = document.createElement('canvas'); d.width = bm.width; d.height = bm.height; const h = d.getContext('2d'); h.drawImage(bm, 0, 0);
+    return { w: bm.width, h: bm.height, name: f.name, type: f.type }; });
+  ok(cs.w === 60 && cs.h === 40 && cs.name === 'usb.png' && cs.type === 'image/png', 'an uploaded picture on a white background is made clear and cropped to the connector (' + JSON.stringify(cs) + ')');
+  const cs2 = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#eee'; g.fillRect(90, 40, 80, 60);
+    const b = await new Promise(r => c.toBlob(r, 'image/png')), f = await window.__avel.cleanSprite(new File([b], 'x.png', { type: 'image/png' })), bm = await createImageBitmap(f); return { w: bm.width, h: bm.height }; });
+  ok(cs2.w === 80 && cs2.h === 60, 'one with a clear background just has its empty edges cropped, keeping its light parts');
   await p.click('#sprlist [data-spr="del"][data-key="hdmi"]'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => !window.__avel.SPRITES.hdmi && !document.querySelector('#pnl img.sprimg')), 'Use the drawing goes back to the built-in drawing');
   await p.click('#sprdlg [data-close]'); await p.waitForTimeout(100);
