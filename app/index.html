@@ -126,7 +126,7 @@ section.sec h3{margin-bottom:12px}
 .pg{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px 10px}
 .pg .f label,.pg .flab{font-size:11px;margin-bottom:2px}
 .pg input,.pg select{min-height:36px;padding:4px 7px;font-size:14px}
-.pg .sig{grid-column:span 2}.pg .pnote{grid-column:span 2}
+.pg .sig{grid-column:span 2}.pg .pnote{grid-column:span 2}.pg .pinf{grid-column:span 2}
 .pg .addsig{width:auto;min-width:120px;flex:1}
 .pbtn{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 @media (min-width:1101px){.listpane{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}}
@@ -154,7 +154,13 @@ section.sec h3{margin-bottom:12px}
 .pnl .sym{display:flex;align-items:center;gap:2px;height:15px;font-size:11px;font-weight:700;line-height:1}
 .ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .ico .f{fill:#222a31}
-.pnl .spr{height:28px;display:flex;align-items:center}
+.pnl .spr{min-height:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.sprimg.fill{object-fit:fill}
+.pins{display:grid;align-items:end;line-height:1;font-weight:700;color:#e8edf1;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.pins.low{align-items:start}
+.pins i{font-style:normal;min-width:0;text-align:center;white-space:nowrap;overflow:hidden}
+.pins.up i{writing-mode:vertical-rl;transform:rotate(180deg);max-height:22px;justify-self:center;text-align:start}
+.pins.low.up i{text-align:end}
 .pnl .plab{font-size:10px;line-height:1.15;max-width:calc(var(--cw) - 6px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c9d5df}
 @media (max-width:560px){.pnl{--cw:60px;grid-auto-rows:82px;padding:8px}}
 .pnltools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px;font-size:13px}
@@ -771,7 +777,8 @@ function portsHtml(){
       + (isBlock(x) ? '<div class="f blk">' + lab(i,'pins','Pins') + '<input id="pt' + i + 'pins" data-port="' + i + '" data-k="pins" inputmode="numeric" value="' + esc(x.pins || '') + '" placeholder="' + tbPins(x) + '"' + dis + '></div>'
         + '<div class="f blk">' + lab(i,'pitch','Size (pin spacing)') + sel(WORDS.blockSizes, x.pitch, 'id="pt' + i + 'pitch" data-port="' + i + '" data-k="pitch"') + '</div>'
         + '<div class="f blk">' + lab(i,'blockColour','Colour') + sel(WORDS.blockColours, x.blockColour, 'id="pt' + i + 'blockColour" data-port="' + i + '" data-k="blockColour"') + '</div>'
-        + '<div class="f blk">' + lab(i,'blockRows','Rows of pins') + sel(['1','2'], x.blockRows === 2 ? '2' : '', 'id="pt' + i + 'blockRows" data-port="' + i + '" data-k="blockRows"') + '</div>' : '')
+        + '<div class="f blk">' + lab(i,'blockRows','Rows of pins') + sel(['1','2'], x.blockRows === 2 ? '2' : '', 'id="pt' + i + 'blockRows" data-port="' + i + '" data-k="blockRows"') + '</div>'
+        + '<div class="f pinf">' + lab(i,'pinNames','What each pin is for, left to right' + (tbRows(x) === 2 ? ' (top row first)' : '')) + '<input id="pt' + i + 'pinNames" data-port="' + i + '" data-k="pinNames" value="' + esc((x.pinNames || []).join(', ')) + '" placeholder="e.g. +, -, G or Tx, Rx, GND"' + dis + '></div>' : '')
       + '<div class="f sig"><span class="flab">Signals</span><div class="chips">' + (x.signals || []).map((g,j) => '<span class="chip">' + esc(g) + (CANWRITE ? '<button type="button" data-act="unsig" data-i="' + i + '" data-j="' + j + '" aria-label="Remove ' + esc(g) + '">×</button>' : '') + '</span>').join('')
       + (CANWRITE ? sel(WORDS.signals.filter(g => !(x.signals || []).includes(g)), '', 'data-port="' + i + '" data-k="addsig" aria-label="Add a signal" class="addsig"') : '') + '</div></div>'
       + '<div class="f">' + lab(i,'direction','Direction') + sel(DIRS, x.direction, 'id="pt' + i + 'direction" data-port="' + i + '" data-k="direction"') + '</div>'
@@ -787,7 +794,7 @@ function portsHtml(){
   if (EDIT.ports.length) h += '<div class="markbox" id="pnlbox"></div>';
   return h;
 }
-const PORT_WORDS = {label:'name', connector:'connector', signals:'signals', direction:'direction', purpose:'for', count:'count', side:'side', pins:'pins', pitch:'size', blockColour:'colour', blockRows:'rows'};
+const PORT_WORDS = {label:'name', connector:'connector', signals:'signals', direction:'direction', purpose:'for', count:'count', side:'side', pins:'pins', pitch:'size', blockColour:'colour', blockRows:'rows', pinNames:'pin names'};
 function portFlag(x, i){
   const btn = (a, t) => CANWRITE ? '<button class="btn small" type="button" data-act="' + a + '" data-i="' + i + '">' + t + '</button>' : '';
   if (x._changed && x._was) {
@@ -862,9 +869,10 @@ function blockPitch(x){ const p = parseFloat(x.pitch), s = (x.signals || []).joi
 function blockColour(x){ const s = (x.signals || []).join(' ');
   return x.blockColour || (/power/i.test(s) ? 'Orange' : /RS-232|IR control|GPIO|Network/.test(s) ? 'Black' : 'Green'); }
 const tbRows = x => x.blockRows === 2 || x.blockRows === '2' ? 2 : 1;
-/* its size in mm, [wide, tall]: a block is its pins (in a row) times their spacing, and taller for the bigger sizes */
+/* its size in mm, [wide, tall]: a block is its pins (in a row) times their spacing, and its wire side (no screws) is a little
+   taller than the spacing */
 function sockSize(x){ const k = sockKind(x);
-  if (k === 'tb' || k === 'spk') { const p = blockPitch(x), r = tbRows(x); return [pr(Math.ceil(tbPins(x) / r) * p + 1), (p < 3 ? 7 : p < 4.5 ? 8.4 : p < 6.5 ? 10.5 : 14) * r]; }
+  if (k === 'tb' || k === 'spk') { const p = blockPitch(x), r = tbRows(x); return [pr(Math.ceil(tbPins(x) / r) * p + 1), pr(pr(p * 1.2 + .6) * r)]; }
   return SOCK[k]; }
 const pr = v => Math.round(v * 100) / 100;
 /* its drawing, in mm around its centre */
@@ -937,14 +945,16 @@ function sockSvg(x){ const C = PC, k = sockKind(x), dir = x.direction;
     for (let r = 0; r < rows; r++) { const top = -h / 2 + r * hr;
       if (r) s += '<rect x="' + pr(-w / 2) + '" y="' + pr(top - .15) + '" width="' + pr(w) + '" height=".3" fill="#0d1114"/>';
       for (let i = 0; i < per && r * per + i < n; i++) { const cx = -w / 2 + 0.5 + p * (i + 0.5);
-        s += '<rect x="' + pr(cx - p * .32) + '" y="' + pr(top + .9) + '" width="' + pr(p * .64) + '" height="' + pr(hr * .42) + '" rx=".3" fill="' + C.hole + '"/>'
-          + '<circle cx="' + pr(cx) + '" cy="' + pr(top + hr - hr * .27) + '" r="' + pr(p * .28) + '" fill="' + C.dk + '"/>'; } }
+        s += '<rect x="' + pr(cx - p * .36) + '" y="' + pr(top + hr * .14) + '" width="' + pr(p * .72) + '" height="' + pr(hr * .72) + '" rx=".25" fill="' + C.hole + '"/>'
+          + '<rect x="' + pr(cx - p * .24) + '" y="' + pr(top + hr * .42) + '" width="' + pr(p * .48) + '" height="' + pr(hr * .3) + '" rx=".15" fill="' + C.metal + '" opacity=".7"/>'; } }
     return s; }
   default: return '<rect x="-4" y="-2.5" width="8" height="5" rx=".6" fill="' + C.dk + '"/><rect x="-3.2" y="-1.7" width="6.4" height="3.4" fill="' + C.hole + '"/>';
   } }
 /* the drawing as a small picture, at most bw × bh px, with the usual sizes kept in step (2 px per mm) */
-function sprite(x, bw, bh){ const s = sockSize(x), w = s[0], h = s[1], k = Math.min(2, (bw || 50) / w, (bh || 26) / h), key = spriteKey(x), u = key && SPRITES[key] && blobUrl(SPRITES[key]);
-  if (u) return '<img class="sprimg" src="' + esc(u) + '" width="' + pr(w * k) + '" height="' + pr(h * k) + '" alt="" draggable="false">';
+/* 2 px per mm, so sockets keep their sizes next to each other; terminal blocks up to 3, so what each pin is for can be read */
+const sprScale = (x, bw, bh) => { const s = sockSize(x); return Math.min(isBlock(x) ? 3 : 2, (bw || 50) / s[0], (bh || 26) / s[1]); };
+function sprite(x, bw, bh){ const s = sockSize(x), w = s[0], h = s[1], k = sprScale(x, bw, bh), key = spriteKey(x), u = key && SPRITES[key] && blobUrl(SPRITES[key]);
+  if (u) return '<img class="sprimg' + (isBlock(x) ? ' fill' : '') + '" src="' + esc(u) + '" width="' + pr(w * k) + '" height="' + pr(h * k) + '" alt="" draggable="false">';
   return '<svg width="' + pr(w * k) + '" height="' + pr(h * k) + '" viewBox="' + pr(-w / 2) + ' ' + pr(-h / 2) + ' ' + pr(w) + ' ' + pr(h) + '" aria-hidden="true">' + sockSvg(x) + '</svg>'; }
 /* symbols printed over each socket: what it's for */
 const ICONS = {
@@ -1032,8 +1042,16 @@ function placeRest(p, sd){ trayOf(p, sd).forEach(ik => { let {g, at} = placeSide
     if (Object.keys(at).length >= g.cols * g.rows) { resizePanel(p, sd, 1, 0); ({g, at} = placeSide(p, sd)); }
     let f = null; for (let r = 0; r < g.rows && !f; r++) for (let c = 0; c < g.cols && !f; c++) if (!at[c + ',' + r]) f = [c, r];
     putMark(p, sd, ik[0], ik[1], f[0], f[1]); }); }
-function sockHtml(x, i, k, num){ return '<span class="pno">' + markName(i, k, x) + '</span><span class="sym">' + iconSvg(portIcon(x)) + (num ? '<b>' + esc(num) + '</b>' : '') + '</span>'
-  + '<span class="spr">' + sprite(x) + '</span><span class="plab">' + esc(shortName(x)) + '</span>'; }
+function sockHtml(x, i, k, num){ const two = isBlock(x) && tbRows(x) === 2;
+  return '<span class="pno">' + markName(i, k, x) + '</span><span class="sym">' + iconSvg(portIcon(x)) + (num ? '<b>' + esc(num) + '</b>' : '') + '</span>'
+  + '<span class="spr">' + (isBlock(x) ? pinNamesHtml(x, 0) + sprite(x, 54) : sprite(x)) + (two ? pinNamesHtml(x, 1) : '') + '</span><span class="plab">' + esc(shortName(x)) + '</span>'; }
+/* what each pin is for, written over a block's pins (under them for its bottom row), lined up with them: across when the
+   names are short enough, otherwise up the page */
+function pinNamesHtml(x, row){ const per = Math.ceil(tbPins(x) / tbRows(x)), names = pinList(x.pinNames).slice(row * per, row * per + per);
+  if (!names.some(Boolean)) return '';
+  const wpx = sockSize(x)[0] * sprScale(x, 54), cell = wpx / per, fs = pr(Math.max(5.5, Math.min(8, cell))), across = Math.max(...names.map(n => n.length)) * fs * .62 <= cell + 1;
+  return '<span class="pins' + (across ? '' : ' up') + (row ? ' low' : '') + '" style="width:' + pr(wpx) + 'px;grid-template-columns:repeat(' + per + ',1fr);font-size:' + fs + 'px" aria-hidden="true">'
+    + Array.from({length:per}, (_, j) => '<i>' + esc(names[j] || '') + '</i>').join('') + '</span>'; }
 let PNLX = 0;   /* how far the panel is scrolled sideways, kept when it's drawn again */
 function drawPanel(){ const box = $('#pnlbox'); if (!box || !EDIT) return;
   const used = SIDES.filter(sd => sideCount(EDIT, sd) > 0);
@@ -1047,7 +1065,7 @@ function drawPanel(){ const box = $('#pnlbox'); if (!box || !EDIT) return;
   for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) { const it = at[c + ',' + r];
     if (!it) { h += '<button type="button" class="cell" data-c="' + c + '" data-r="' + r + '" aria-label="Empty spot, column ' + (c + 1) + ', row ' + (r + 1) + '"' + dis + '></button>'; continue; }
     const x = EDIT.ports[it[0]], on = sel && sel[0] === it[0] && sel[1] === it[1];
-    h += '<button type="button" class="cell on' + (on ? ' sel' : '') + '" data-c="' + c + '" data-r="' + r + '" data-pi="' + it[0] + '" data-pk="' + it[1] + '" title="' + esc(markName(it[0], it[1], x) + ': ' + shortName(x) + (x.connector ? ' (' + x.connector + (isBlock(x) ? ', ' + blockName(x) : '') + ')' : '')) + '" aria-label="' + esc('Port ' + markName(it[0], it[1], x) + ', ' + shortName(x) + ', column ' + (c + 1) + ', row ' + (r + 1)) + '"' + dis + '>' + sockHtml(x, it[0], it[1], nums[it[0]][it[1]]) + '</button>'; }
+    h += '<button type="button" class="cell on' + (on ? ' sel' : '') + '" data-c="' + c + '" data-r="' + r + '" data-pi="' + it[0] + '" data-pk="' + it[1] + '" title="' + esc(markName(it[0], it[1], x) + ': ' + shortName(x) + (x.connector ? ' (' + x.connector + (isBlock(x) ? ', ' + blockName(x) : '') + ')' : '') + (isBlock(x) && x.pinNames ? '. Pins: ' + pinList(x.pinNames).map(n => n || '–').join(' ') : '')) + '" aria-label="' + esc('Port ' + markName(it[0], it[1], x) + ', ' + shortName(x) + (isBlock(x) && x.pinNames ? ', pins ' + pinList(x.pinNames).map(n => n || 'blank').join(', ') : '') + ', column ' + (c + 1) + ', row ' + (r + 1)) + '"' + dis + '>' + sockHtml(x, it[0], it[1], nums[it[0]][it[1]]) + '</button>'; }
   h += '</div></div>';
   if (CANWRITE) h += '<div class="pnltools"><span class="gsz">Columns <button type="button" class="btn small quiet" data-act="grid" data-dc="-1" data-dr="0" aria-label="Fewer columns">−</button><b>' + g.cols + '</b><button type="button" class="btn small quiet" data-act="grid" data-dc="1" data-dr="0" aria-label="More columns">+</button></span>'
     + '<span class="gsz">Rows <button type="button" class="btn small quiet" data-act="grid" data-dc="0" data-dr="-1" aria-label="Fewer rows">−</button><b>' + g.rows + '</b><button type="button" class="btn small quiet" data-act="grid" data-dc="0" data-dr="1" aria-label="More rows">+</button></span>'
@@ -1130,7 +1148,9 @@ ed.addEventListener('input', e => {
   if (el.dataset.p && el.dataset.t !== 'multi' && el.tagName !== 'SELECT') { set(EDIT, el.dataset.p, readInput(el)); unflag(el.dataset.p); touch(); if (el.dataset.p === 'maker' || el.dataset.p === 'model') renderHead(); return; }
   if (el.dataset.col != null) { EDIT.colours[+el.dataset.col][el.dataset.k] = el.value; unflag('colours'); touch(); return; }
   if (el.dataset.port != null && el.tagName === 'INPUT') { const x = EDIT.ports[+el.dataset.port], k = el.dataset.k;
-    if (k === 'pins') { const n = Math.round(num(el.value)); if (n > 0) x.pins = Math.min(24, n); else delete x.pins; refreshMarks(); } else x[k] = k === 'count' ? (num(el.value) || 1) : el.value;
+    if (k === 'pins') { const n = Math.round(num(el.value)); if (n > 0) x.pins = Math.min(24, n); else delete x.pins; refreshMarks(); }
+    else if (k === 'pinNames') { const l = pinList(el.value); if (l.length) x.pinNames = l; else delete x.pinNames; refreshMarks(); }
+    else x[k] = k === 'count' ? (num(el.value) || 1) : el.value;
     if (k === 'count') { setMarks(x, marksOf(x)); if (MARKPORT === +el.dataset.port) MARKPORT = null; refreshMarks(); } const row = el.closest('.prow'); unflagPort(x); row.classList.remove('cl','ck','cg','cm'); const fl = row.querySelector('.pflag'); if (fl) fl.remove(); touch(); return; }
   if (el.dataset.lim != null && el.tagName === 'INPUT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.dataset.k === 'max' ? num(el.value) : el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
 });
@@ -1148,7 +1168,7 @@ ed.addEventListener('change', async e => {
     if (el.dataset.k === 'addsig') { if (el.value) { x.signals = (x.signals || []).concat([el.value]); } }
     else if (el.dataset.k === 'blockRows') { if (el.value === '2') x.blockRows = 2; else delete x.blockRows; }
     else x[el.dataset.k] = el.value;
-    if (el.dataset.k === 'connector' && !isBlock(x)) { delete x.pins; delete x.pitch; delete x.blockColour; delete x.blockRows; }
+    if (el.dataset.k === 'connector' && !isBlock(x)) { delete x.pins; delete x.pitch; delete x.blockColour; delete x.blockRows; delete x.pinNames; }
     if (el.dataset.k === 'side') { setMarks(x, marksOf(x).map(m => m && m.side === x.side ? m : null)); if (x.side) MARKSIDE = x.side; if (MARKPORT === i) MARKPORT = null; }
     unflagPort(x); touch(); rerenderSection('ports'); return; }
   if (el.dataset.lim != null && el.tagName === 'SELECT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
@@ -1412,7 +1432,7 @@ function prompt(p, text, parts){
     ' "size": {"w": number, "h": number, "d": number, "kg": number}, "mounting": [mounting], "vesa": string, "rackU": number, "clearance": string,',
     ' "power": {"source": one of power sources, "poeClass": one of PoE classes, "wattsTyp": number, "wattsMax": number, "plug": one of plugs, "brick": string, "leadM": number},',
     ' "ports": [{"label": string, "connector": one of connectors, "signals": [signals], "direction": "In"|"Out"|"Both", "purpose": one of purposes, "count": number, "side": one of sides, "note": string,',
-    '   and for Phoenix (Euroblock), terminal block and speaker terminal sockets only: "pins": number of pins on one block, "pitch": one of blockSizes (the spacing between pins), "blockColour": one of blockColours (the plug\'s colour), "blockRows": 2 only if its pins are in two rows}],',
+    '   and for Phoenix (Euroblock), terminal block and speaker terminal sockets only: "pins": number of pins on one block, "pitch": one of blockSizes (the spacing between pins), "blockColour": one of blockColours (the plug\'s colour), "blockRows": 2 only if its pins are in two rows, "pinNames": [what each pin is for, as printed on the unit or in the data sheet\'s pinout, short, left to right as you face it (top row first), e.g. ["+","-","G"] or ["Tx","Rx","GND"]]}],',
     ' "limits": [{"what": string, "max": number, "unit": one of limit units, "via": one of signals or "", "note": string}],',
     ' "coverage": {' + cov + '},',
     specsOf(p).length ? ' "specs": {' + specsOf(p).map(k => { const d = SPECS[k]; return '"' + k + '": ' + (d.t === 'num' ? 'number' + (d.u ? ' (' + d.u + ')' : '') : 'one of ' + d.o.join('|')) + ' — ' + d.l; }).join(', ') + '},' : '',
@@ -1476,7 +1496,14 @@ function blockFacts(x){ const o = {}, n = num(x.pins), p = parseFloat(x.pitch);
   if (p > 0) o.pitch = WORDS.blockSizes.find(w => parseFloat(w) === p) || p + ' mm';
   if (x.blockColour) { const c = String(x.blockColour).trim(); o.blockColour = WORDS.blockColours.find(w => lc(w) === lc(c)) || c; }
   if (+x.blockRows === 2) o.blockRows = 2;
+  const pn = pinList(x.pinNames); if (pn.length) o.pinNames = pn;
   return o; }
+/* what each pin of a block is for, left to right (the top row first): a list, or as typed ("+, -, G" or "Tx Rx G").
+   A pin with nothing to say can be left empty between commas ("12V,,G"). */
+function pinList(v){ const l = (Array.isArray(v) ? v.map(s => s == null ? '' : String(s)) : (t => !t ? [] : t.includes(',') ? t.split(',') : t.split(/\s+/))(String(v || '').trim()))
+    .map(s => s.trim().slice(0, 12)).slice(0, 24);
+  while (l.length && !l[l.length - 1]) l.pop();
+  return l; }
 /* how alike one of our ports (a) and one of Claude's (b) are: 0 means they can't be the same socket */
 function portMatch(a, b){
   const la = lc(a.label), lb = lc(b.label), sameName = !!la && la === lb;
@@ -1488,7 +1515,7 @@ function portMatch(a, b){
   if (a.side && a.side === b.side) s += 0.5;
   return s;
 }
-const PORT_FACTS = ['label','connector','signals','direction','purpose','count','side','pins','pitch','blockColour','blockRows'];
+const PORT_FACTS = ['label','connector','signals','direction','purpose','count','side','pins','pitch','blockColour','blockRows','pinNames'];
 const sameVal = (k, a, b) => k === 'signals' ? [...a].sort().join('|') === [...b].sort().join('|') : k === 'label' ? lc(a) === lc(b) : String(a) === String(b);
 /* Claude's list of every port replaces ours. A port of ours that matches one of Claude's keeps its mark on the picture
    (and its note); if Claude changed anything we had, the row is flagged with what it was. Ours that Claude didn't list
@@ -1637,15 +1664,15 @@ const SPRITE_STYLE = ['I\'m making a set of small pictures of AV connector socke
   '- The inside of each opening is a deep, dark cavity, nearly black, so the tongue, pins and contacts stand out against it.',
   '- Metal shells are thin, like real sheet metal: a narrow, bright edge round the opening, never a thick, rounded frame.',
   '- No text, no labels, no logos or brand names, and no shadow outside the socket.',
-  '- Terminal blocks (Phoenix or Euroblock style) are shown with their plug fitted, since that is how they look on a device.',
+  '- Terminal blocks (Phoenix or Euroblock style) are shown from the wire side: a plain plastic strip with a row of wire holes. No screws.',
   '- Get the shape exactly right, as I describe it: the outline of the opening, which corners are cut, and where the tongue, pins or contacts sit inside it. That matters more than shading.',
   '- Square-on and at least 1024 pixels across.',
   'Reply to this message with just "Ready". Then I\'ll name one connector per message.'].join('\n');
 function spritePrompt(it){ const s = sockSize(it.x), w = s[0], h = s[1], x = it.x;
   const what = it.group === 'block' ? (() => { const n = tbPins(x), r = tbRows(x), per = Math.ceil(n / r);
       return 'a ' + n + '-pin pluggable terminal block (Phoenix or Euroblock style), ' + blockPitch(x) + ' mm between pins, in ' + blockColour(x).toLowerCase() + ' plastic'
-        + (r === 2 ? ', with its pins in two rows of ' + per + ', one above the other' : '') + ', with its plug fitted, seen straight on as it looks on the back of a device: '
-        + (r === 2 ? 'in each row, ' : '') + 'a row of ' + per + ' square wire entry holes, each with its metal clamp inside, and the tops of ' + per + ' slotted screw heads in a row just above them. No numbers or markings on it'; })()
+        + (r === 2 ? ', with its pins in two rows of ' + per + ', one above the other' : '') + ', seen straight on from the side the wires go in: a plain plastic strip with '
+        + (r === 2 ? 'in each row ' : '') + 'a row of ' + per + ' square wire holes, each with its metal clamp inside, and a thin wall of plastic all round them. NO screws or screw heads, nothing on top, no numbers or markings'; })()
     : SPRITE_INFO[it.key] || 'a ' + it.names[0] + ' socket';
   return 'Next: ' + what + '. It is about ' + w + ' mm wide and ' + h + ' mm tall, so keep that shape (about ' + (Math.round(10 * w / h) / 10) + ' : 1). Same style as the others in this chat: straight on, a transparent background, no text or logos.'; }
 function spritesHtml(){ const up = CANWRITE && (!!ASSETS || LOCAL), all = spriteKinds(), made = it => !!(SPRITES[it.key] && blobUrl(SPRITES[it.key]));
@@ -1778,7 +1805,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, panelGrid, placeSide, putMark, resizePanel, placeRest, trayOf, sprite, sockSize, blockFacts, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, panelGrid, placeSide, putMark, resizePanel, placeRest, trayOf, sprite, sockSize, blockFacts, pinList, pinNamesHtml, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
