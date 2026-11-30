@@ -103,7 +103,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const r2 = await p.evaluate(() => ({ e: window.__avel.EDIT, msg: document.getElementById('claudebox').textContent, orange: document.querySelectorAll('#s_ports .prow.cg').length, red: document.querySelectorAll('#s_ports .prow.cm').length, flag: [...document.querySelectorAll('#s_ports .pflag')].map(x => x.textContent).join(' | '), note: document.querySelector('.flagnote').textContent }));
   ok(r2.e.ports.length === 3 && r2.e.ports[0].label === 'HDMI in' && r2.e.ports[0].count === 2 && r2.e.ports[1].purpose === 'Network uplink', 'filling again puts Claude\'s ports over the ones you typed (an empty row is dropped)');
   ok(r2.e.ports[0]._changed && r2.e.ports[0]._was.label === 'HDMI 1 (renamed)' && r2.e.ports[0]._was.count === 3 && r2.e.ports[1]._was.purpose === 'Network to a device', 'each port it changed remembers what it was');
-  ok(r2.e.ports[1].pos && r2.e.ports[1].pos.x === 0.4 && r2.e.ports[1].note === 'my note', 'a port you marked on the picture keeps its mark and your note');
+  ok(r2.e.ports[1].pos && r2.e.ports[1].pos.side === 'Back' && Math.abs(r2.e.ports[1].pos.x - 0.4) < 0.1 && r2.e.ports[1].note === 'my note', 'a port you marked keeps its mark and your note (' + JSON.stringify(r2.e.ports[1].pos) + ')');
   ok(r2.e.ports[2].label === 'RS-232' && r2.e.ports[2]._missing, 'a port of yours that Claude didn\'t list stays, flagged');
   ok(r2.orange === 2 && r2.red === 1 && /name was "HDMI 1 \(renamed\)", count was "3"/.test(r2.flag) && /didn.t find this port/.test(r2.flag), 'changed ports show orange with what they were, and the missing one has a red outline');
   ok(/changed 2 ports you had/.test(r2.msg) && /One port you had isn.t in its list/.test(r2.msg) && /keep their marks/.test(r2.msg) && /orange/.test(r2.note) && /red outline/.test(r2.note), 'the message and the note say what changed');
@@ -252,10 +252,12 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('[data-act="delete"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(300);
   await p.click('#rows tr[data-id="cisco-room-bar-pro"]'); await p.waitForTimeout(200);
 
-  // Mark with nothing to mark on says what to do
+  // ports are placed on a drawn panel, so Mark works with no pictures at all
+  const pn0 = await p.evaluate(() => ({ cells: document.querySelectorAll('#pnl .cell').length, side: window.__avel.MARKSIDE, tray: document.querySelectorAll('.tchip').length, sprite: !!document.querySelector('.tchip svg') }));
+  ok(pn0.cells >= 6 && pn0.side === 'Back' && pn0.tray > 0 && pn0.sprite, 'each product has a drawn port panel for the side its ports are on, with its ports waiting to be placed, each with a little drawing of its connector');
   await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => document.getElementById('infodlg').open && /port view of the side/.test(document.getElementById('infotext').textContent)), 'Mark with no port view explains what to add first');
-  await p.click('#infodlg [data-close]');
+  ok(await p.evaluate(() => !document.getElementById('infodlg').open && document.getElementById('pnl').classList.contains('placing') && /Now tap where/.test(document.getElementById('markhint').textContent)), 'Mark needs no picture: the panel shows its free spots and says to tap one');
+  await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
   // a photo the page can't use (iPhone HEIC) is refused with a clear reason
   await p.setInputFiles('input[data-newview]', { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: Buffer.from('not really a picture') }); await p.waitForTimeout(500);
   ok(await p.evaluate(() => document.getElementById('infodlg').open && /HEIC/.test(document.getElementById('infotext').textContent)), 'an iPhone HEIC photo is refused, saying how to fix it');
@@ -312,19 +314,51 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.setInputFiles('input[data-newview]', { name: 'back.png', mimeType: 'image/png', buffer: png });
   await p.waitForFunction(() => window.__avel.EDIT.files.views.some(x => x.side === 'Back') && !!document.getElementById('markimg'), null, { timeout: 15000 }).catch(() => {});
   const ph = await p.evaluate(() => ({ views: window.__avel.EDIT && window.__avel.EDIT.files.views.map(x => x.side), img: !!document.getElementById('markimg'), next: document.getElementById('newside').value }));
-  ok(ph.views && ph.views.join() === 'Back' && ph.img && ph.next === 'Front', 'a port view of the back is kept, ready to mark ports on, and the next one defaults to the front');
+  ok(ph.views && ph.views.join() === 'Back' && !ph.img && ph.next === 'Front', 'a port view of the back is kept (an optional extra now), and the next one defaults to the front');
   await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
-  const box = await p.$eval('#markimg', i => { const r = i.getBoundingClientRect(); return { x: r.left + r.width * 0.25, y: r.top + r.height * 0.5 }; });
-  await p.mouse.click(box.x, box.y); await p.waitForTimeout(150);
+  await p.click('#pnl .cell[data-c="2"][data-r="0"]'); await p.waitForTimeout(150);
   const mid = await p.evaluate(() => ({ c: window.__avel.EDIT.ports[0].count, hint: document.getElementById('markhint').textContent, btn: document.querySelector('#s_ports [data-act="markport"][data-i="0"]').textContent }));
   ok(mid.c === 2 && /socket 1\.2/.test(mid.hint) && /2 of 2/.test(mid.hint) && mid.btn === 'Stop marking', 'a port with a count of 2 moves straight on to its second socket (1.2)');
-  await p.mouse.click(box.x + 40, box.y); await p.waitForTimeout(150);
-  const pos = await p.evaluate(() => window.__avel.EDIT.ports[0].pos), dots = await p.evaluate(() => [...document.querySelectorAll('#stage .dot')].map(d => d.textContent));
-  ok(Array.isArray(pos) && pos.length === 2 && pos[0].side === 'Back' && Math.abs(pos[0].x - 0.25) < 0.02 && Math.abs(pos[0].y - 0.5) < 0.02 && pos[1].x > pos[0].x && dots.includes('1.1') && dots.includes('1.2'), 'each socket gets its own mark, numbered 1.1 and 1.2 (' + JSON.stringify(pos) + ')');
+  await p.click('#pnl .cell[data-c="4"][data-r="0"]'); await p.waitForTimeout(150);
+  const pk = await p.evaluate(() => { const A = window.__avel, g = A.panelGrid(A.EDIT, 'Back'); return { pos: A.EDIT.ports[0].pos, g, grid: A.EDIT.panels.Back,
+    cells: [...document.querySelectorAll('#pnl .cell.on')].map(c => c.dataset.c + ',' + c.dataset.r + ':' + c.querySelector('.pno').textContent), sym: !!document.querySelector('#pnl .cell.on .ico'), num: (document.querySelector('#pnl .cell.on .sym b') || {}).textContent }; });
+  ok(Array.isArray(pk.pos) && pk.pos.length === 2 && pk.pos[0].side === "Back" && pk.pos[0].on === "panel" && pk.pos[0].x === Math.round(10000 * 2.5 / pk.g.cols) / 10000 && pk.pos[1].x > pk.pos[0].x
+    && pk.cells.includes('2,0:1.1') && pk.cells.includes('4,0:1.2') && pk.grid && pk.grid.cols === pk.g.cols, 'each socket snaps to its own spot on the grid, numbered 1.1 and 1.2, and the side keeps its grid (' + JSON.stringify(pk.pos) + ')');
+  ok(pk.sym && pk.num === '1', 'a placed socket shows the symbol for what it\'s for, and its number among those');
   ok(await p.evaluate(() => document.querySelector('#s_ports [data-act="markport"][data-i="0"]').textContent === 'Marked all 2 ✓'), 'the button says they\'re all marked');
+  // tap one, then another spot: it moves; onto another socket: they swap
+  await p.click('#pnl .cell[data-c="4"][data-r="0"]'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => /Tap another spot to move socket 1\.2/.test(document.getElementById('markhint').textContent) && !!document.querySelector('[data-act="unplace"]')), 'tapping a placed socket picks it up, with a button to take it off');
+  await p.click('#pnl .cell[data-c="5"][data-r="0"]'); await p.waitForTimeout(100);
+  await p.click('#pnl .cell[data-c="5"][data-r="0"]'); await p.waitForTimeout(100); await p.click('#pnl .cell[data-c="2"][data-r="0"]'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => { const c = [...document.querySelectorAll('#pnl .cell.on')].map(c => c.dataset.c + ':' + c.querySelector('.pno').textContent); return c.includes('2:1.2') && c.includes('5:1.1'); }), 'a socket moves to an empty spot, and swaps with one already there');
+  // drag one to a spot
+  const from = await p.$eval('#pnl .cell[data-c="5"][data-r="0"]', c => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const to = await p.$eval('#pnl .cell[data-c="1"][data-r="0"]', c => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(from.x, from.y); await p.mouse.down(); await p.mouse.move(from.x - 20, from.y, { steps: 3 }); await p.mouse.move(to.x, to.y, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => { const c = [...document.querySelectorAll('#pnl .cell.on')].map(c => c.dataset.c + ':' + c.querySelector('.pno').textContent); return c.includes('1:1.1') && !document.querySelector('.ghost') && window.__avel.EDIT.ports[0].pos[0].on === 'panel'; }), 'a socket can be dragged to a spot');
+  // the rest go in with one press; the grid can grow and shrink
+  const pr0 = await p.evaluate(() => window.__avel.trayOf(window.__avel.EDIT, 'Back').length), on0 = await p.evaluate(() => document.querySelectorAll('#pnl .cell.on').length);
+  await p.click('[data-act="placerest"]'); await p.waitForTimeout(150);
+  const pr1 = await p.evaluate(() => ({ tray: window.__avel.trayOf(window.__avel.EDIT, 'Back').length, on: document.querySelectorAll('#pnl .cell.on').length, chips: document.querySelectorAll('.tchip').length }));
+  ok(pr0 > 0 && pr1.tray === 0 && pr1.on === pr0 + on0 && !pr1.chips, 'Place the rest puts every other port in a free spot (' + pr0 + ' → ' + JSON.stringify(pr1) + ')');
+  const g0 = await p.evaluate(() => window.__avel.EDIT.panels.Back.cols);
+  await p.click('[data-act="grid"][data-dc="1"]'); await p.waitForTimeout(100);
+  const g1 = await p.evaluate(() => ({ cols: window.__avel.EDIT.panels.Back.cols, cells: document.querySelectorAll('#pnl .cell').length, c: document.querySelector('#pnl .cell[data-pi="0"][data-pk="0"]').dataset.c }));
+  ok(g1.cols === g0 + 1 && g1.c === '1', 'More columns adds a column and nothing moves');
+  await p.click('[data-act="grid"][data-dr="1"]'); await p.waitForTimeout(100); await p.click('[data-act="grid"][data-dr="-1"]'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => window.__avel.EDIT.panels.Back.rows === 1 && document.querySelector('#pnl .cell[data-pi="0"][data-pk="0"]').dataset.c === '1'), 'rows can be added and taken away again');
+  // take one off: it goes back to "Not placed yet"
+  await p.click('#pnl .cell[data-pi="0"][data-pk="1"]'); await p.waitForTimeout(100); await p.click('[data-act="unplace"]'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => !window.__avel.EDIT.ports[0].pos[1] && /1\.2/.test(document.querySelector('.tchip').textContent)), 'Take off puts a socket back under Not placed yet');
+  await p.click('.tchip'); await p.waitForTimeout(100); await p.click('#pnl .cell:not(.on)'); await p.waitForTimeout(100);
   await p.fill('[data-port="0"][data-k="count"]', '1'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => { const x = window.__avel.EDIT.ports[0]; return x.pos && !Array.isArray(x.pos) && Math.abs(x.pos.x - 0.25) < 0.02; }), 'dropping the count to 1 keeps the first mark');
+  ok(await p.evaluate(() => { const x = window.__avel.EDIT.ports[0]; return x.pos && !Array.isArray(x.pos) && x.pos.x === Math.round(10000 * 1.5 / window.__avel.EDIT.panels.Back.cols) / 10000; }), 'dropping the count to 1 keeps the first mark');
   await p.fill('[data-port="0"][data-k="count"]', '2'); await p.waitForTimeout(100);
+  // moving a port to another side takes it off this side's panel
+  await p.selectOption('[data-port="1"][data-k="side"]', 'Front'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => { const x = window.__avel.EDIT.ports[1]; return !x.pos && window.__avel.MARKSIDE === 'Front' && document.querySelector('.tchip[data-pi="1"]') && document.querySelectorAll('[name="markside"]').length >= 2; }), 'a port moved to another side waits on that side\'s panel to be placed again');
+  await p.selectOption('[data-port="1"][data-k="side"]', 'Back'); await p.waitForTimeout(150);
 
   // colour options: each colour can have its own port view of each side
   await p.click('[data-act="addcolour"]'); await p.waitForTimeout(100); await p.fill('[data-col="0"][data-k="name"]', 'Carbon'); await p.fill('[data-col="0"][data-k="part"]', 'CS-BARPRO-K9');
@@ -344,7 +378,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('[data-act="delcolour"][data-i="0"]'); await p.waitForTimeout(100); if (await p.evaluate(() => document.getElementById('askdlg').open)) { await p.click('#askyes'); await p.waitForTimeout(150); }
   // a port view's side can be changed after it's added
   await p.selectOption('[data-view="0"][data-k="side"]', 'Left'); await p.waitForTimeout(150);
-  ok(await p.evaluate(() => window.__avel.EDIT.files.views[0].side === 'Left' && /Left/.test(document.querySelector('.markbox').textContent)), 'the side of a port view can be changed on its card');
+  ok(await p.evaluate(() => window.__avel.EDIT.files.views[0].side === 'Left' && document.querySelector('[data-view="0"][data-k="side"]').value === 'Left'), 'the side of a port view can be changed on its card');
   await p.selectOption('[data-view="0"][data-k="side"]', 'Back'); await p.waitForTimeout(150);
   // old photos and drawings become port views; the photos are flagged to be replaced
   const mg = await p.evaluate(() => window.__avel.norm({ maker: 'A', model: 'B', files: { photos: [{ side: 'Front', data: 'data:image/png;base64,AA', name: 'f.png' }], drawings: [{ side: 'Back', data: 'data:image/png;base64,BB', name: 'b.png' }] } }).files);
@@ -366,7 +400,19 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.selectOption('#newside', 'Back');
   await p.setInputFiles('input[data-newview]', { name: 'back-view-2.png', mimeType: 'image/png', buffer: png });
   await p.waitForFunction(() => window.__avel.EDIT.files.views.some(x => x.name === 'back-view-2.png'), null, { timeout: 15000 }).catch(() => {});
-  ok(await p.evaluate(() => window.__avel.EDIT.files.views.filter(x => x.side === 'Back').length === 1 && !!document.querySelector('.ph img.drw') && document.getElementById('markimg').classList.contains('drw')), 'a new port view of the same side replaces the old one, and is what ports are marked on');
+  ok(await p.evaluate(() => window.__avel.EDIT.files.views.filter(x => x.side === 'Back').length === 1 && !!document.querySelector('.ph img.drw')), 'a new port view of the same side replaces the old one');
+  // the drawings and symbols, and old marks on pictures
+  const kinds = await p.evaluate(() => { const A = window.__avel, k = c => A.sockKind({ connector: c }); return [k('HDMI'), k('HDMI (micro)'), k('IEC C14 inlet (standard IEC)'), k('IEC C8 inlet (figure 8)'), k('IEC C6 inlet (cloverleaf)'), k('IEC C20 inlet (16 A)'), k('Speaker terminal'), k('Phoenix (Euroblock)'), k('RS-232 (DB9)'), k('Fibre (LC)'), k('AU 3-pin outlet (GPO)'), k('HDMI 2.1 (new word)'), k('Something new')].join(); });
+  ok(kinds === 'hdmi,mhdmi,iec,c8,c6,c20,spk,tb,db9,lc,gpo,hdmi,gen', 'each connector word gets its own drawing, and a new word finds the nearest one (' + kinds + ')');
+  ok(await p.evaluate(() => window.__avel.words().connectors.every(c => /<svg/.test(window.__avel.sprite({ connector: c, signals: [] })))), 'every connector in the word list can be drawn');
+  const ic = await p.evaluate(() => { const A = window.__avel, i = (purpose, signals, direction) => A.portIcon({ purpose, signals, direction, connector: '' });
+    return [i('Content in', [], 'In'), i('Screen out', [], 'Out'), i('', ['Video (HDMI)'], 'In'), i('', ['Video (HDMI)'], 'Out'), i('Network uplink'), i('Power in'), i('Mic in'), i('Speaker out'), i('Control')].join(); });
+  ok(ic === 'laptop,screen,laptop,screen,network,power,mic,speaker,control', 'an input shows a laptop and an output a screen, with their own symbols for network, power, mics, speakers and control (' + ic + ')');
+  const nm = await p.evaluate(() => window.__avel.panelNums(window.__avel.norm({ maker: 'a', model: 'b', ports: [{ connector: 'HDMI', purpose: 'Content in', count: 2, signals: [] }, { connector: 'USB-C', purpose: 'Content in', count: 1, signals: [] }, { connector: 'HDMI', purpose: 'Screen out', count: 1, signals: [] }, { connector: 'RJ45', purpose: 'Network uplink', count: 1, signals: [] }, { connector: 'RJ45', purpose: 'Network to a device', label: 'RS-232', count: 1, signals: [] }] })));
+  ok(JSON.stringify(nm) === '[["1","2"],["3"],[""],["1"],["2"]]', 'inputs are numbered 1, 2, 3 in row order; one on its own has no number (' + JSON.stringify(nm) + ')');
+  const old = await p.evaluate(() => window.__avel.norm({ maker: 'a', model: 'b', size: { w: 900, h: 140 }, ports: [
+    { connector: 'HDMI', count: 1, side: 'Back', signals: [], pos: { side: 'Back', on: 'view', x: 0.52, y: 0.3 } }, { connector: 'HDMI', count: 1, side: 'Back', signals: [], pos: { side: 'Back', on: 'photo', x: 0.53, y: 0.7 } }] }));
+  ok(old.panels.Back && old.panels.Back.rows === 1 && old.ports.every(x => x.pos.on === 'panel' && x.pos.y === 0.5) && old.ports[0].pos.x !== old.ports[1].pos.x && Math.abs(old.ports[0].pos.x - 0.52) < 0.1, 'old marks on pictures snap to the nearest free spot on the panel\'s grid');
 
   // mark it checked
   await p.click('[data-act="check"]'); await p.waitForTimeout(200);

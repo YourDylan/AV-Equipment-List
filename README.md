@@ -27,7 +27,7 @@ it's shared with sees the same list:
 - Everyone needs to be signed in to Claude.
 - **Fill with Claude** reads the data sheet PDF and port views and fills in empty fields, then adds what it already knows
   about the product for anything still missing (dashed outline). What it fills shows yellow until someone checks it and
-  presses **Mark as checked**. Its list of every port replaces the old one: ports keep their marks on the pictures, a
+  presses **Mark as checked**. Its list of every port replaces the old one: ports keep their spots on the port panel, a
   port it changed shows orange with what it was, and an old port it didn't find gets a red outline.
 - **Fill with Claude** also looks the product up online, after asking (it uses Claude usage): Claude can't search the
   web from inside the page, so it starts a Claude task that can. It finds the maker's data sheet and guides,
@@ -37,9 +37,12 @@ it's shared with sees the same list:
   each side.
 - **Add product** asks what it is (the role), so the page opens with the right sections. Splitters, switchers and
   extenders have their own specs (outputs, max resolution, HDCP, HDR, EDID, distance and so on).
-- **Port views** are the only pictures: a clean render of each side with sockets, made from your own photo with
-  ChatGPT or Gemini (**Port view prompt**), with no logos or brand names, all in the style of one example (the Neat Bar
-  Pro's back). Pick which side each one is when adding it.
+- **Port panels**: each side with ports is drawn as a tidy block, with a little drawing of each connector, a symbol for
+  what it's for (laptop for inputs, screen for outputs…) and its number. Press **Mark** on a port and tap its spot (or
+  drag it); spots snap to a grid. No pictures needed.
+- **Port views** (optional) are the only pictures: a clean render of each side, made from your own photo with ChatGPT or
+  Gemini (**Port view prompt**), with no logos or brand names, in the style of one example (the Neat Bar Pro's back).
+  Fill with Claude reads them to find the ports.
 
 ## Saving to GitHub
 

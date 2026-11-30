@@ -144,11 +144,38 @@ section.sec h3{margin-bottom:12px}
 .photos{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .fileline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .fileline .flab{width:100%}
-.markbox{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px}
-.markbox .stage{position:relative;display:inline-block;max-width:100%}
-.markbox .stage img{display:block;max-width:100%;max-height:420px;cursor:crosshair}
-.dot{position:absolute;transform:translate(-50%,-50%);min-width:22px;height:22px;border-radius:11px;background:var(--mint);color:#0b2e1c;border:2px solid #0b2e1c;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px;pointer-events:none}
-.dot.act{background:#0b2e1c;color:var(--mint)}
+.markbox{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+.pnlhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:8px}
+.pnlhead .cnt{font-size:11px;color:var(--mute);font-weight:600}
+.pnlwrap{overflow-x:auto;padding:2px 2px 8px;max-width:100%}
+.pnl{--cw:68px;display:grid;grid-template-columns:repeat(var(--cols),var(--cw));grid-auto-rows:86px;width:max-content;padding:10px;border-radius:14px;
+  background:linear-gradient(#262e36,#1b2228);box-shadow:inset 0 0 0 1px #3a4651,inset 0 1px 0 #4a5866,0 2px 6px rgb(0 0 0/.25);color:#e8edf1}
+.pnl .cell{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pnl .cell:not(.on)::after{content:'';width:4px;height:4px;border-radius:2px;background:#46535f}
+.pnl .cell.on{touch-action:none}
+.pnl .cell:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+.pnl.placing .cell:not(.on){outline:1px dashed #56636f;outline-offset:-5px}
+.pnl.placing .cell:not(.on):hover,.pnl .cell.tgt{background:rgb(184 245 208/.14);outline:2px solid var(--mint);outline-offset:-4px}
+.pnl .cell.sel{background:rgb(184 245 208/.12);outline:2px solid var(--mint);outline-offset:-2px}
+.pnl .cell:disabled{cursor:default}
+.pnl .pno{position:absolute;top:3px;left:5px;font-size:9px;line-height:1;color:#7d8d9a;font-weight:600}
+.pnl .sym{display:flex;align-items:center;gap:2px;height:15px;font-size:11px;font-weight:700;line-height:1}
+.ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.ico .f{fill:#222a31}
+.pnl .spr{height:28px;display:flex;align-items:center}
+.pnl .plab{font-size:10px;line-height:1.15;max-width:calc(var(--cw) - 6px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#c9d5df}
+@media (max-width:560px){.pnl{--cw:60px;grid-auto-rows:82px;padding:8px}}
+.pnltools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px;font-size:13px}
+.gsz{display:inline-flex;align-items:center;gap:4px}
+.gsz .btn{min-width:36px;padding:0}
+.gsz b{min-width:18px;text-align:center}
+.tray{margin-top:10px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tchip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px 4px 6px;border-radius:8px;background:#1f272e;color:#e8edf1;font-size:12px;font-weight:600;cursor:grab;touch-action:none}
+.tchip .spr{display:flex;align-items:center;justify-content:center;min-width:30px}
+.tchip.sel,.tchip:focus-visible{outline:2px solid var(--mint)}
+.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%);padding:8px;border-radius:10px;background:#1f272e;box-shadow:0 6px 16px rgb(0 0 0/.35);opacity:.92}
+#markhint{font-size:12px;color:var(--mute);margin:8px 0 0}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:20px;width:min(560px,94vw)}
 dialog::backdrop{background:rgb(0 0 0/.45)}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
@@ -381,7 +408,7 @@ function blank(maker, model, part){
     power:{source:'',poeClass:'',wattsTyp:null,wattsMax:null,plug:'',brick:'',leadM:null},
     ports:[], limits:[], coverage:{}, system:'', platforms:[], lockins:'', worksNote:'',
     commercial:{priceAud:null,priceDate:'',supplier:'',warrantyYears:null,availableAu:''},
-    files:{datasheet:null,manual:null,views:[],cad:[]}, notes:'', specs:{}, claude:[], claudeKnown:[], est:{}, na:[], checked:null, lookup:null,
+    files:{datasheet:null,manual:null,views:[],cad:[]}, panels:{}, notes:'', specs:{}, claude:[], claudeKnown:[], est:{}, na:[], checked:null, lookup:null,
     createdBy:null, createdAt:today(), updatedBy:null, updatedAt:today()};
 }
 /* fill in any keys an older or imported product is missing */
@@ -398,6 +425,9 @@ function norm(p){ const b = blank(); const o = Object.assign(b, clone(p));
   old.forEach(x => { if (x && x.side && !o.files.views.some(v => (v.asset && v.asset === x.asset) || (v.data && v.data === x.data))) o.files.views.push(x); });
   delete o.files.photos; delete o.files.drawings;
   o.ports.forEach(x => { if (!Array.isArray(x.signals)) x.signals = x.signals ? [x.signals] : []; if (RENAMED.connectors[x.connector]) x.connector = RENAMED.connectors[x.connector]; });
+  /* each side's port panel: marks sit in the cells of its grid (older marks on pictures snap to the nearest cell) */
+  if (!o.panels || typeof o.panels !== 'object' || Array.isArray(o.panels)) o.panels = {};
+  SIDES.forEach(sd => placeSide(o, sd));
   if (RENAMED.plugs[o.power.plug]) o.power.plug = RENAMED.plugs[o.power.plug];
   return o; }
 function rolesOf(p){ return [p.role].concat(p.alsoRoles || []).filter(Boolean); }
@@ -577,7 +607,7 @@ function renderList(){
 function openProduct(id){
   if (OPEN && OPEN !== id) flush();
   if (!P[id]) return;
-  OPEN = id; EDIT = norm(P[id]); dirty = false; MARKSIDE = null; MARKPORT = null; NEWSIDE = '';
+  OPEN = id; EDIT = norm(P[id]); dirty = false; MARKSIDE = null; MARKPORT = null; NEWSIDE = ''; PNLX = 0;
   $('#main').classList.remove('solo'); $('#main').classList.add('open');
   try { if (location.hash !== '#p-' + id) history.replaceState(null, '', '#p-' + id); } catch (e) {}
   renderEditor(); renderList(); resolveNames();
@@ -642,7 +672,7 @@ function renderEditor(){
     h += '</section>';
   });
   if (simple) h += '<p class="hint" style="font-size:13px;color:var(--mute)">Simple mode shows the basics. Add the data sheet and port views, then press Fill with Claude, and someone checks the rest in full mode.</p>';
-  $('#editor').innerHTML = h; renderHead(); drawMarks(); showJob();
+  $('#editor').innerHTML = h; renderHead(); drawPanel(); showJob();
 }
 function renderHead(){
   const e = $('#ehead'); if (!e || !EDIT) return; const p = EDIT, s = status(p);
@@ -718,7 +748,7 @@ function filesHtml(){
   let h = one('datasheet','Data sheet (PDF or picture)','application/pdf,image/*') + one('manual','Install guide or manual','application/pdf,image/*');
   const cols = colNames(EDIT), used = EDIT.files.views.map(x => x.side), next = NEWSIDE || ['Back','Front'].concat(SIDES).find(sd => !used.includes(sd)) || 'Back';
   const sel = (k, i, v, opts, lab) => '<label class="vsel">' + lab + ' <select ' + (i == null ? 'id="new' + k + '"' : 'data-view="' + i + '" data-k="' + k + '"') + (CANWRITE ? '' : ' disabled') + '>' + opts.map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select></label>';
-  h += '<span class="flab">Port views</span><p class="hint" style="font-size:12px;color:var(--mute);margin:0 0 8px">A port view is a clean drawing of one side, made from your own photo by ChatGPT or Gemini, with no logos or brand names. Only port views are kept, so every product looks the same and nothing on the website is a maker\'s photo or logo. Add one for each side that has sockets, and say which side it is.</p>'
+  h += '<span class="flab">Port views</span><p class="hint" style="font-size:12px;color:var(--mute);margin:0 0 8px">Optional. A port view is a clean drawing of one side, made from your own photo by ChatGPT or Gemini, with no logos or brand names. Fill with Claude reads them to find the ports. Ports are placed on the drawn port panel under Ports, so you don\'t need one to mark them.</p>'
     + '<div class="photos">' + EDIT.files.views.map((v, i) => { const u = blobUrl(v);
       return '<div class="ph' + (v.fromPhoto ? ' oldph' : '') + '">' + (u ? '<img src="' + esc(u) + '" alt="Port view of the ' + esc(String(v.side).toLowerCase()) + '" class="drw">' : '<span style="color:var(--mute)">' + esc(v.name || 'Port view') + '</span>')
         + sel('side', i, v.side, SIDES, 'Side') + (cols.length ? sel('colour', i, v.colour || cols[0], cols, 'Colour') : '')
@@ -756,11 +786,7 @@ function portsHtml(){
   });
   if (!EDIT.ports.length) h += '<p class="empty" style="padding:8px 0">No ports yet.</p>';
   if (CANWRITE) h += '<button class="btn small" type="button" data-act="addport" style="margin-top:8px">Add a port</button>';
-  const sides = sideImages();
-  if (sides.length) {
-    h += '<div class="markbox"><span class="flab">Where the ports are: pick a side, press <b>Mark</b> on a port, then tap its spot on the picture. With colours, the first colour\'s port view of each side is used.</span><div class="checks">'
-      + sides.map(x => '<label><input type="radio" name="markside" value="' + esc(x.side) + '"' + ((MARKSIDE || sides[0].side) === x.side ? ' checked' : '') + '>' + esc(x.side) + '</label>').join('') + '</div><div class="stage" id="stage"></div><p class="hint" id="markhint" style="font-size:12px;color:var(--mute)"></p></div>';
-  } else h += '<p class="hint" style="font-size:12px;color:var(--mute)">To mark where each port is, first add a port view of that side under Files.</p>';
+  if (EDIT.ports.length) h += '<div class="markbox" id="pnlbox"></div>';
   return h;
 }
 const PORT_WORDS = {label:'name', connector:'connector', signals:'signals', direction:'direction', purpose:'for', count:'count', side:'side'};
@@ -779,28 +805,261 @@ function viewOf(p, sd){ const v = p.files.views.filter(x => x.side === sd && blo
   return v.find(x => !x.fromPhoto && (!x.colour || x.colour === first)) || v.find(x => !x.colour || x.colour === first) || v[0] || null; }
 let VIEWSTYLE = null;   /* settings/viewstyle: the port view every new one should look like */
 let NEWSIDE = '';
-/* where a port's sockets are on the pictures: pos is one mark {side, on, x, y} for a single socket, or a list with one
+/* where a port's sockets are on the side's port panel: pos is one mark {side, on, x, y} for a single socket, or a list with one
    mark per socket (named 3.1, 3.2, 3.3…) when the row has a count */
 function marksOf(x){ const n = Math.max(1, x.count || 1), a = Array.isArray(x.pos) ? x.pos : x.pos ? [x.pos] : []; return Array.from({length:n}, (_, k) => a[k] || null); }
 function setMarks(x, a){ const n = Math.max(1, x.count || 1); a = a.slice(0, n); x.pos = n === 1 ? (a[0] || null) : (a.some(Boolean) ? a.map(m => m || null) : null); }
 const markName = (i, k, x) => (i + 1) + ((x.count || 1) > 1 ? '.' + (k + 1) : '');
 function markLabel(x, i){ const m = marksOf(x), n = m.length, done = m.filter(Boolean).length;
   if (i === MARKPORT) return 'Stop marking';
-  return n === 1 ? (done ? 'Marked ✓' : 'Mark on port view') : done === n ? 'Marked all ' + n + ' ✓' : done ? 'Marked ' + done + ' of ' + n : 'Mark all ' + n + ' on port view'; }
-/* the picture of each side to mark ports on: its port view */
-function sideImages(){ if (!EDIT) return [];
-  return SIDES.map(sd => { const v = viewOf(EDIT, sd); return v ? {side:sd, img:v, kind:'port view'} : null; }).filter(Boolean); }
-function drawMarks(){
-  const st = $('#stage'); if (!st || !EDIT) return;
-  const sides = sideImages(); if (!sides.length) return;
-  const sd = MARKSIDE && sides.find(x => x.side === MARKSIDE) ? MARKSIDE : sides[0].side; MARKSIDE = sd;
-  const ph = sides.find(x => x.side === sd);
-  st.innerHTML = '<img src="' + esc(blobUrl(ph.img)) + '" alt="' + esc(sd) + ' of the product, for marking ports" id="markimg"' + ' class="drw"' + '>'
-    + EDIT.ports.map((x,i) => marksOf(x).map((m,k) => m && m.side === sd ? '<span class="dot' + (i === MARKPORT ? ' act' : '') + '" style="left:' + (m.x * 100) + '%;top:' + (m.y * 100) + '%">' + markName(i, k, x) + '</span>' : '').join('')).join('');
-  const mp = MARKPORT != null && EDIT.ports[MARKPORT], n = mp ? marksOf(mp).length : 0;
-  $('#markhint').textContent = mp ? 'Now tap where ' + (n > 1 ? 'socket ' : 'port ') + markName(MARKPORT, MARKSUB, mp) + ' (' + (mp.label || mp.connector || 'port') + ') is on the ' + sd.toLowerCase() + ' ' + ph.kind + '.' + (n > 1 ? ' That\'s ' + (MARKSUB + 1) + ' of ' + n + ': it moves on to the next one by itself.' : '')
-    : 'Numbers match the rows above. A row with a count gets one mark per socket: 3.1, 3.2 and so on.';
+  return n === 1 ? (done ? 'Marked ✓' : 'Mark on panel') : done === n ? 'Marked all ' + n + ' ✓' : done ? 'Marked ' + done + ' of ' + n : 'Mark all ' + n + ' on panel'; }
+/* ---------------- port panels ----------------
+   Each side with ports is drawn as a dark block with a snap grid. Every socket is a small drawing of its connector, with
+   a symbol for what it's for (a laptop for a content input, a screen for an output…), its number among those, and its
+   name under it. It shows which ports are on that side and roughly where, not what the hardware looks like.
+   The grid is p.panels[side] = {cols, rows}; a socket's mark is the centre of its cell, {side, on:'panel', x, y}, as
+   fractions of the block, so older marks made on pictures snap to the nearest cell. No logos: names are plain text. */
+const PC = {metal:'#b9c6d1', dk:'#7d8d9a', hole:'#06090c', tongue:'#d9dee3', blue:'#2f6fd6', gold:'#c9a227', led:'#3ddc84', amber:'#f0b429',
+  green:'#2f8a45', black:'#15191d', bezel:'#2b343d', rim:'#5b6a77', ivory:'#e6dfcc'};
+/* which drawing a port gets, from its connector word (so a new word still finds the nearest drawing) */
+function sockKind(x){ const c = String(x && x.connector || '');
+  if (/hdmi/i.test(c)) return /micro|mini/i.test(c) ? 'mhdmi' : 'hdmi';
+  if (/displayport|\bDP\b/i.test(c)) return 'dp';
+  if (/usb-?c\b|type-?c/i.test(c)) return 'usbc';
+  if (/micro\s*usb|usb\s*micro/i.test(c)) return 'micro';
+  if (/usb-?b\b/i.test(c)) return 'usbb';
+  if (/usb/i.test(c)) return 'usba';
+  if (/sfp/i.test(c)) return 'sfp';
+  if (/rj-?45|rj-?11|ethernet/i.test(c)) return 'rj45';
+  if (/xlr/i.test(c)) return 'xlr';
+  if (/6\.35|1\/4/i.test(c)) return 'jack6';
+  if (/jack|3\.5|\bIR\b/i.test(c)) return 'jack';
+  if (/speaker terminal|binding/i.test(c)) return 'spk';
+  if (/phoenix|euroblock|terminal/i.test(c)) return 'tb';
+  if (/rca/i.test(c)) return 'rca';
+  if (/bnc/i.test(c)) return 'bnc';
+  if (/\bLC\b|fibre|fiber/i.test(c)) return 'lc';
+  if (/db-?9|rs-?232|d-sub/i.test(c)) return 'db9';
+  if (/toslink|optical/i.test(c)) return 'toslink';
+  if (/coax|\(F\)|f-type/i.test(c)) return 'ftype';
+  if (/C19|C20/i.test(c)) return 'c20';
+  if (/C13|C14/i.test(c)) return 'iec';
+  if (/C7\b|C8\b|figure 8/i.test(c)) return 'c8';
+  if (/C5\b|C6\b|clover/i.test(c)) return 'c6';
+  if (/GPO|outlet/i.test(c)) return 'gpo';
+  if (/3-pin plug|AS\/NZS/i.test(c)) return 'lead';
+  if (/\bDC\b|barrel/i.test(c)) return 'dc';
+  return 'gen';
 }
+/* a terminal block's pins: "6-pin" in its name or note, otherwise from what it carries */
+function tbPins(x){ const m = ((x.label || '') + ' ' + (x.note || '')).match(/(\d+)\s*-?\s*pin/i), s = (x.signals || []).join(' ');
+  if (m && +m[1] > 0 && +m[1] <= 24) return +m[1];
+  if (sockKind(x) === 'spk' || /Speaker/.test(s)) return 2;
+  if (/GPIO/.test(s)) return 6;
+  return 3; }
+const SOCK = {rj45:[14.6,13.2], sfp:[14.4,10], usbc:[9.2,3.4], usba:[12.6,5.4], usbb:[8.6,7.8], micro:[7.8,2.8], hdmi:[15.2,6], mhdmi:[6.8,2.8],
+  dp:[16.2,6.4], jack:[6.8,6.8], jack6:[11,11], dc:[8.4,8.4], rca:[8.8,8.8], bnc:[12,12], xlr:[22,22], lc:[13,9], db9:[31,9.4], toslink:[10,9],
+  ftype:[10,10], iec:[27,19], c8:[18,12], c6:[20,18], c20:[32,22], gpo:[30,30], lead:[12,12], gen:[8,5]};
+/* its size in mm, [wide, tall] */
+function sockSize(x){ const k = sockKind(x);
+  if (k === 'tb' || k === 'spk') { const p = k === 'spk' || /Speaker/.test((x.signals || []).join(' ')) ? 5.08 : 3.5; return [tbPins(x) * p + 1.2, p > 4 ? 10.5 : 8.4]; }
+  return SOCK[k]; }
+const pr = v => Math.round(v * 100) / 100;
+/* its drawing, in mm around its centre */
+function sockSvg(x){ const C = PC, k = sockKind(x), dir = x.direction;
+  const hexP = (rr, cx) => { cx = cx || 0; return 'M' + pr(cx + rr) + ' 0L' + pr(cx + rr / 2) + ' ' + pr(rr * .866) + 'H' + pr(cx - rr / 2) + 'L' + pr(cx - rr) + ' 0L' + pr(cx - rr / 2) + ' ' + pr(-rr * .866) + 'H' + pr(cx + rr / 2) + 'z'; };
+  switch (k) {
+  case 'rj45': return '<rect x="-7.3" y="-6.6" width="14.6" height="13.2" rx=".6" fill="' + C.metal + '" stroke="' + C.dk + '" stroke-width=".25"/>'
+    + '<path d="M-5.8 -4.4h11.6v6.6h-3v2h-5.6v-2h-3z" fill="' + C.hole + '"/>'
+    + [0,1,2,3,4,5,6,7].map(i => '<rect x="' + pr(-4.2 + i * 1.2) + '" y="-4.4" width=".5" height="1.6" fill="' + C.gold + '"/>').join('')
+    + '<rect x="-6.4" y="-6.1" width="1.6" height="1.1" fill="' + C.led + '"/><rect x="4.8" y="-6.1" width="1.6" height="1.1" fill="' + C.amber + '"/>';
+  case 'sfp': return '<rect x="-7.2" y="-5" width="14.4" height="10" rx=".4" fill="' + C.metal + '" stroke="' + C.dk + '" stroke-width=".25"/>'
+    + '<rect x="-6.3" y="-4.1" width="12.6" height="8.2" fill="' + C.hole + '"/><rect x="-4.5" y="1.6" width="9" height="1.4" fill="#2a333c"/>';
+  case 'usbc': return '<rect x="-4.6" y="-1.7" width="9.2" height="3.4" rx="1.7" fill="' + C.metal + '"/><rect x="-3.9" y="-1.1" width="7.8" height="2.2" rx="1.1" fill="' + C.hole + '"/>'
+    + '<rect x="-2.8" y="-.35" width="5.6" height=".7" rx=".2" fill="' + C.tongue + '"/>';
+  case 'usba': return '<rect x="-6.3" y="-2.7" width="12.6" height="5.4" rx=".3" fill="' + C.metal + '"/><rect x="-5.6" y="-2" width="11.2" height="4" fill="' + C.hole + '"/>'
+    + '<rect x="-5.6" y="-2" width="11.2" height="1.7" fill="' + C.blue + '"/>';
+  case 'usbb': return '<path d="M-4.3 -2.4l1.5 -1.5h5.6l1.5 1.5v6.3h-8.6z" fill="' + C.metal + '"/><path d="M-3.6 -2.1l1.2 -1.1h4.8l1.2 1.1v5.4h-7.2z" fill="' + C.hole + '"/>'
+    + '<rect x="-2.3" y="-1.3" width="4.6" height="2.8" fill="' + C.blue + '"/>';
+  case 'micro': return '<path d="M-3.9 -1.4h7.8v1.6l-1.2 1.2h-5.4l-1.2 -1.2z" fill="' + C.metal + '"/><path d="M-3.3 -.9h6.6v1.1l-.9 .9h-4.8l-.9 -.9z" fill="' + C.hole + '"/>';
+  case 'hdmi': return '<path d="M-7.6 -3h15.2v3.6l-2.4 2.4h-10.4l-2.4 -2.4z" fill="' + C.metal + '"/>'
+    + '<path d="M-6.9 -2.3h13.8v2.6l-1.9 1.9h-10l-1.9 -1.9z" fill="' + C.hole + '"/><rect x="-5.2" y="-.9" width="10.4" height="1.1" fill="' + C.tongue + '"/>';
+  case 'mhdmi': return '<path d="M-3.4 -1.4h6.8v1.5l-1.2 1.3h-4.4l-1.2 -1.3z" fill="' + C.metal + '"/><path d="M-2.9 -.95h5.8v1.05l-.9 .95h-4l-.9 -.95z" fill="' + C.hole + '"/>'
+    + '<rect x="-2" y="-.45" width="4" height=".5" fill="' + C.tongue + '"/>';
+  case 'dp': return '<path d="M-8.1 -3.2h16.2v4.2l-2.2 2.2h-14z" fill="' + C.metal + '"/><path d="M-7.4 -2.5h14.8v3.2l-1.6 1.6h-13.2z" fill="' + C.hole + '"/>'
+    + '<rect x="-5.6" y="-1" width="11" height="1.1" fill="' + C.tongue + '"/>';
+  case 'jack': return '<circle r="3.4" fill="' + C.metal + '"/><circle r="2.3" fill="#141b22"/><circle r="1.8" fill="' + C.hole + '"/>';
+  case 'jack6': return '<path d="' + hexP(5.5) + '" fill="' + C.metal + '"/><circle r="4" fill="' + C.dk + '"/><circle r="3.2" fill="' + C.hole + '"/>';
+  case 'dc': return '<circle r="4.2" fill="' + C.dk + '"/><circle r="3.2" fill="' + C.hole + '"/><circle r="1" fill="' + C.metal + '"/>';
+  case 'rca': return '<circle r="4.4" fill="' + C.metal + '"/><circle r="3" fill="#141b22"/><circle r="1.4" fill="' + C.hole + '"/>';
+  case 'bnc': return '<rect x="-6" y="-.7" width="12" height="1.4" rx=".4" fill="' + C.metal + '"/><circle r="4.8" fill="' + C.metal + '"/><circle r="3.5" fill="' + C.hole + '"/>'
+    + '<circle r="1.7" fill="' + C.ivory + '"/><circle r=".55" fill="' + C.gold + '"/>';
+  case 'xlr': { const at = [[-3.4,-1.4],[3.4,-1.4],[0,3.6]], male = dir === 'Out';
+    return '<circle r="11" fill="' + C.bezel + '" stroke="' + C.rim + '" stroke-width=".4"/><circle r="9.2" fill="' + (male ? C.hole : '#141b22') + '"/>'
+      + (male ? at.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1" fill="' + C.metal + '"/>').join('') + '<rect x="-1.3" y="-9.6" width="2.6" height="1.8" fill="' + C.bezel + '"/>'
+        : at.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="1.5" fill="' + C.hole + '" stroke="' + C.dk + '" stroke-width=".4"/>').join('') + '<rect x="-2" y="-10.7" width="4" height="2.4" rx=".5" fill="' + C.metal + '"/>'); }
+  case 'lc': return '<rect x="-6.5" y="-4.5" width="13" height="9" rx=".8" fill="#c8bfa8"/>'
+    + '<rect x="-5.7" y="-3.5" width="4.9" height="7" rx=".5" fill="' + C.hole + '"/><rect x=".8" y="-3.5" width="4.9" height="7" rx=".5" fill="' + C.hole + '"/>'
+    + '<circle cx="-3.25" r="1" fill="' + C.ivory + '"/><circle cx="3.25" r="1" fill="' + C.ivory + '"/>';
+  case 'db9': return '<path d="' + hexP(2.4, -12.9) + '" fill="' + C.dk + '"/><path d="' + hexP(2.4, 12.9) + '" fill="' + C.dk + '"/>'
+    + '<circle cx="-12.9" r="1" fill="' + C.hole + '"/><circle cx="12.9" r="1" fill="' + C.hole + '"/>'
+    + '<path d="M-9.4 -4.2h18.8l-1.6 8.4h-15.6z" fill="' + C.metal + '"/><path d="M-8.4 -3.4h16.8l-1.3 6.8h-14.2z" fill="' + C.hole + '"/>'
+    + [0,1,2,3,4].map(i => '<circle cx="' + pr(-5.5 + i * 2.75) + '" cy="-1.3" r=".6" fill="' + C.gold + '"/>').join('')
+    + [0,1,2,3].map(i => '<circle cx="' + pr(-4.1 + i * 2.75) + '" cy="1.5" r=".6" fill="' + C.gold + '"/>').join('');
+  case 'toslink': return '<rect x="-5" y="-4.5" width="10" height="9" rx="1" fill="' + C.bezel + '" stroke="' + C.rim + '" stroke-width=".3"/>'
+    + '<path d="M-3.2 -3h6.4v3.8l-2.2 2.2h-4.2z" fill="' + C.hole + '"/><circle cy="-.4" r=".8" fill="#d33a3a"/>';
+  case 'ftype': return '<path d="' + hexP(5) + '" fill="' + C.metal + '"/><circle r="3.6" fill="' + C.dk + '"/><circle r="2.8" fill="' + C.ivory + '"/><circle r=".5" fill="' + C.hole + '"/>';
+  case 'iec': return '<rect x="-13.5" y="-9.5" width="27" height="19" rx="1.5" fill="' + C.bezel + '" stroke="' + C.rim + '" stroke-width=".3"/>'
+    + '<path d="M-8.4 -6.2h16.8v8.8l-3.6 3.6h-9.6l-3.6 -3.6z" fill="' + C.hole + '" stroke="#3a4651" stroke-width=".4"/>'
+    + '<rect x="-5.5" y="-2.8" width="1.4" height="5" fill="' + C.metal + '"/><rect x="4.1" y="-2.8" width="1.4" height="5" fill="' + C.metal + '"/><rect x="-.7" y="-4.6" width="1.4" height="5" fill="' + C.metal + '"/>';
+  case 'c8': return '<rect x="-9" y="-6" width="18" height="12" rx="1.5" fill="' + C.bezel + '" stroke="' + C.rim + '" stroke-width=".3"/>'
+    + '<circle cx="-3" r="3.6" fill="' + C.hole + '"/><circle cx="3" r="3.6" fill="' + C.hole + '"/><circle cx="-3" r=".9" fill="' + C.metal + '"/><circle cx="3" r=".9" fill="' + C.metal + '"/>';
+  case 'c6': { const at = [[-3.4,1.6],[3.4,1.6],[0,-3]];
+    return '<rect x="-10" y="-9" width="20" height="18" rx="1.5" fill="' + C.bezel + '" stroke="' + C.rim + '" stroke-width=".3"/>'
+      + at.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.4" fill="' + C.hole + '"/>').join('') + at.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r=".9" fill="' + C.metal + '"/>').join(''); }
+  case 'c20': return '<rect x="-16" y="-11" width="32" height="22" rx="2" fill="' + C.bezel + '" stroke="' + C.rim + '" stroke-width=".3"/>'
+    + '<path d="M-11 -6h22v8l-4 4h-14l-4 -4z" fill="' + C.hole + '" stroke="#3a4651" stroke-width=".4"/>'
+    + '<rect x="-8.5" y="1" width="5.5" height="1.6" fill="' + C.metal + '"/><rect x="3" y="1" width="5.5" height="1.6" fill="' + C.metal + '"/><rect x="-2.75" y="-3.6" width="5.5" height="1.6" fill="' + C.metal + '"/>';
+  case 'gpo': return '<rect x="-15" y="-15" width="30" height="30" rx="3" fill="#e8ecef" stroke="#9aa7b2" stroke-width=".4"/>'
+    + '<rect x="-.8" y="-3.4" width="1.6" height="6.8" rx=".3" fill="' + C.bezel + '" transform="translate(-4.6 -2.5) rotate(30)"/>'
+    + '<rect x="-.8" y="-3.4" width="1.6" height="6.8" rx=".3" fill="' + C.bezel + '" transform="translate(4.6 -2.5) rotate(-30)"/>'
+    + '<rect x="-.8" y="2.6" width="1.6" height="7" rx=".3" fill="' + C.bezel + '"/>';
+  case 'lead': return '<circle r="5.8" fill="#1a1f24" stroke="' + C.rim + '" stroke-width=".3"/><circle r="3.6" fill="' + C.bezel + '"/><circle r="2.2" fill="#0d1114"/>';
+  case 'tb': case 'spk': { const n = tbPins(x), sz = sockSize(x), w = sz[0], h = sz[1], p = (w - 1.2) / n, audio = /audio|mic|Speaker|Dante/i.test((x.signals || []).join(' ')) || k === 'spk';
+    let s = '<rect x="' + pr(-w / 2) + '" y="' + pr(-h / 2) + '" width="' + pr(w) + '" height="' + pr(h) + '" rx=".6" fill="' + (audio ? C.green : C.black) + '" stroke="' + (audio ? '#0d1114' : C.rim) + '" stroke-width=".3"/>';
+    for (let i = 0; i < n; i++) { const cx = -w / 2 + 0.6 + p * (i + 0.5);
+      s += '<rect x="' + pr(cx - p * .32) + '" y="' + pr(-h / 2 + .9) + '" width="' + pr(p * .64) + '" height="' + pr(h * .42) + '" rx=".3" fill="' + C.hole + '"/>'
+        + '<circle cx="' + pr(cx) + '" cy="' + pr(h / 2 - h * .27) + '" r="' + pr(p * .28) + '" fill="' + C.dk + '"/>'; }
+    return s; }
+  default: return '<rect x="-4" y="-2.5" width="8" height="5" rx=".6" fill="' + C.dk + '"/><rect x="-3.2" y="-1.7" width="6.4" height="3.4" fill="' + C.hole + '"/>';
+  } }
+/* the drawing as a small picture, at most bw × bh px, with the usual sizes kept in step (2 px per mm) */
+function sprite(x, bw, bh){ const s = sockSize(x), w = s[0], h = s[1], k = Math.min(2, (bw || 50) / w, (bh || 26) / h);
+  return '<svg width="' + pr(w * k) + '" height="' + pr(h * k) + '" viewBox="' + pr(-w / 2) + ' ' + pr(-h / 2) + ' ' + pr(w) + ' ' + pr(h) + '" aria-hidden="true">' + sockSvg(x) + '</svg>'; }
+/* symbols printed over each socket: what it's for */
+const ICONS = {
+  laptop:'<rect x="3" y="3" width="10" height="7" rx="1"/><path d="M1 13h14l-1.6-2.5H2.6z"/>',
+  screen:'<rect x="1.5" y="2" width="13" height="9" rx="1"/><path d="M8 11v3M5 14h6"/>',
+  camera:'<rect x="1" y="4" width="10" height="8" rx="1.5"/><path d="M11 7l4-2.5v7L11 9z"/>',
+  mic:'<rect x="6" y="1.5" width="4" height="8" rx="2"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M5.5 14.5h5"/>',
+  speaker:'<path d="M2 6h3l4-3.5v11L5 10H2z"/><path d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.5 6.5 0 0 1 0 9"/>',
+  note:'<path d="M6 12.5V3.2l8-1.7v9"/><circle cx="4.2" cy="12.5" r="1.8"/><circle cx="12.2" cy="10.5" r="1.8"/>',
+  network:'<rect x="5.5" y="1.5" width="5" height="4" rx=".6"/><rect x="1" y="10.5" width="5" height="4" rx=".6"/><rect x="10" y="10.5" width="5" height="4" rx=".6"/><path d="M8 5.5V8M3.5 10.5V8h9v2.5"/>',
+  power:'<path d="M9.5 1.5L3.5 9h4.2l-1.2 5.5L12.5 7H8.3z"/>',
+  control:'<path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6" class="f"/><circle cx="10.5" cy="8" r="1.6" class="f"/><circle cx="7" cy="12" r="1.6" class="f"/>',
+  tablet:'<rect x="2.5" y="1.5" width="11" height="13" rx="1.5"/><path d="M7 12.3h2"/>',
+  plug:'<path d="M6 1.5v3M10 1.5v3M4 4.5h8v3a4 4 0 0 1-8 0zM8 11.5v3"/>',
+  link:'<path d="M6.5 9.5l3-3M7 4.5l1.5-1.5a2.8 2.8 0 0 1 4 4L11 8.5M9 11.5L7.5 13a2.8 2.8 0 0 1-4-4L5 7.5"/>'};
+const PURPOSE_ICON = {'Camera in':'camera', 'Content in':'laptop', 'Screen out':'screen', 'Mic in':'mic', 'Audio in':'note', 'Audio out':'speaker', 'Speaker out':'speaker',
+  'Network uplink':'network', 'Network to a device':'network', 'Power in':'power', 'Power out':'power', 'Control':'control', 'Touch panel link':'tablet',
+  'USB to computer':'laptop', 'USB to peripheral':'plug', 'Link to its own kit':'link'};
+function portIcon(x){ const s = (x.signals || []).join(' '), d = x.direction, k = sockKind(x);
+  if (PURPOSE_ICON[x.purpose]) return PURPOSE_ICON[x.purpose];
+  if (/Video|HDBaseT/.test(s)) return d === 'Out' ? 'screen' : 'laptop';
+  if (/Network|PoE|Dante|AES67|AV over IP/.test(s)) return 'network';
+  if (/power/i.test(s)) return 'power';
+  if (/mic/i.test(s)) return 'mic';
+  if (/audio|Speaker/i.test(s)) return d === 'Out' ? 'speaker' : 'note';
+  if (/RS-232|IR control|GPIO/.test(s)) return 'control';
+  if (/USB/.test(s)) return 'plug';
+  if (/^(iec|c8|c6|c20|dc|lead|gpo)$/.test(k)) return 'power';
+  if (/^(rj45|sfp|lc)$/.test(k)) return 'network';
+  return ''; }
+const iconSvg = n => n && ICONS[n] ? '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true">' + ICONS[n] + '</svg>' : '';
+/* each socket's number among the ones with the same symbol, in the order of the rows (inputs 1, 2, 3…); none when it's the only one */
+function panelNums(p){ const tot = {}, seen = {};
+  p.ports.forEach(x => { const ic = portIcon(x); tot[ic] = (tot[ic] || 0) + Math.max(1, x.count || 1); });
+  return p.ports.map(x => { const ic = portIcon(x), n = Math.max(1, x.count || 1);
+    return Array.from({length:n}, () => { seen[ic] = (seen[ic] || 0) + 1; return !ic || tot[ic] < 2 ? '' : String(seen[ic]); }); }); }
+const shortName = x => String(x.label || '').trim().replace(/(.)\s+port$/i, '$1') || String(x.connector || '').replace(/\s*\(.*\)$/, '') || 'Port';
+/* how many sockets are on a side: ports set to that side, and marks on it */
+function sideCount(p, sd){ return p.ports.reduce((n, x) => n + (x.side === sd ? Math.max(1, x.count || 1) : marksOf(x).filter(m => m && m.side === sd).length), 0); }
+function panelGrid(p, sd){ const g = p.panels && p.panels[sd];
+  if (g && g.cols >= 1 && g.rows >= 1) return {cols:Math.min(40, Math.round(g.cols)), rows:Math.min(8, Math.round(g.rows))};
+  const n = sideCount(p, sd), f = FACE[sd] || FACE.Back, a = p.size[f[0]], b = p.size[f[1]], wide = !(a && b) || a / b >= 3;
+  const rows = n > 12 || (!wide && n > 6) ? 2 : 1;
+  return {cols:Math.min(40, Math.max(6, Math.ceil(n / rows) + 1)), rows}; }
+const cellX = (c, g) => Math.round(10000 * (c + 0.5) / g.cols) / 10000, cellY = (r, g) => Math.round(10000 * (r + 0.5) / g.rows) / 10000;
+const cellMark = (sd, g, c, r) => ({side:sd, on:'panel', x:cellX(c, g), y:cellY(r, g)});
+function freeNear(g, at, c, r){ let best = null, bd = 1e9;
+  for (let rr = 0; rr < g.rows; rr++) for (let cc = 0; cc < g.cols; cc++) if (!at[cc + ',' + rr]) { const d = Math.abs(cc - c) + 3 * Math.abs(rr - r) + (cc < c ? .5 : 0); if (d < bd) { bd = d; best = [cc, rr]; } }
+  return best; }
+/* puts every mark on a side in a cell of its own (the nearest free one to where it was), and keeps the side's grid */
+function placeSide(p, sd){ const g = panelGrid(p, sd), at = {}, list = [];
+  p.ports.forEach((x, i) => marksOf(x).forEach((m, k) => { if (m && m.side === sd) list.push([i, k, m]); }));
+  while (list.length > g.cols * g.rows) g.cols++;
+  list.forEach(([i, k, m]) => {
+    const want = [Math.min(g.cols - 1, Math.max(0, Math.floor((+m.x || 0) * g.cols))), Math.min(g.rows - 1, Math.max(0, Math.floor((+m.y || 0) * g.rows)))],
+      f = freeNear(g, at, want[0], want[1]), nm = cellMark(sd, g, f[0], f[1]);
+    at[f[0] + ',' + f[1]] = [i, k];
+    if (m.on !== 'panel' || m.x !== nm.x || m.y !== nm.y) { const a = marksOf(p.ports[i]); a[k] = nm; setMarks(p.ports[i], a); } });
+  if (list.length && (!p.panels[sd] || p.panels[sd].cols !== g.cols || p.panels[sd].rows !== g.rows)) p.panels[sd] = {cols:g.cols, rows:g.rows};
+  return {g, at}; }
+/* more or fewer columns or rows: sockets keep their column and row, and ones that no longer fit move to the nearest free spot */
+function resizePanel(p, sd, dc, dr){ const {g, at} = placeSide(p, sd), ng = {cols:Math.max(1, Math.min(40, g.cols + dc)), rows:Math.max(1, Math.min(8, g.rows + dr))};
+  if (ng.cols * ng.rows < Object.keys(at).length) return false;
+  p.panels[sd] = ng;
+  Object.entries(at).forEach(([key, ik]) => { const cr = key.split(',').map(Number), a = marksOf(p.ports[ik[0]]);
+    a[ik[1]] = {side:sd, on:'panel', x:(Math.min(cr[0], ng.cols - 1) + .5) / ng.cols, y:(Math.min(cr[1], ng.rows - 1) + .5) / ng.rows}; setMarks(p.ports[ik[0]], a); });
+  placeSide(p, sd); return true; }
+/* puts socket k of port i in a cell: one already there swaps places with it, or moves to the nearest free spot */
+function putMark(p, sd, i, k, c, r){
+  let {g, at} = placeSide(p, sd); const x = p.ports[i], cur = marksOf(x)[k], was = cur && cur.side === sd ? cur : null;
+  let here = at[c + ',' + r];
+  if (here && here[0] === i && here[1] === k) return false;
+  if (here && !was && Object.keys(at).length >= g.cols * g.rows) { resizePanel(p, sd, 1, 0); ({g, at} = placeSide(p, sd)); here = at[c + ',' + r]; }
+  if (here) { const o = p.ports[here[0]], b = marksOf(o);
+    if (was) b[here[1]] = Object.assign({}, was);
+    else { at[c + ',' + r] = [i, k]; const f = freeNear(g, at, c, r); b[here[1]] = cellMark(sd, g, f[0], f[1]); }
+    setMarks(o, b); }
+  const a = marksOf(x); a[k] = cellMark(sd, g, c, r); setMarks(x, a); if (!x.side) x.side = sd;
+  if (!p.panels[sd]) p.panels[sd] = {cols:g.cols, rows:g.rows};
+  return true; }
+/* sockets not placed yet that belong on this side (or have no side yet) */
+function trayOf(p, sd){ const t = []; p.ports.forEach((x, i) => { if (x.side && x.side !== sd) return; marksOf(x).forEach((m, k) => { if (!m) t.push([i, k]); }); }); return t; }
+/* puts the rest in the free spots, left to right, top to bottom, adding a column when it's full */
+function placeRest(p, sd){ trayOf(p, sd).forEach(ik => { let {g, at} = placeSide(p, sd);
+    if (Object.keys(at).length >= g.cols * g.rows) { resizePanel(p, sd, 1, 0); ({g, at} = placeSide(p, sd)); }
+    let f = null; for (let r = 0; r < g.rows && !f; r++) for (let c = 0; c < g.cols && !f; c++) if (!at[c + ',' + r]) f = [c, r];
+    putMark(p, sd, ik[0], ik[1], f[0], f[1]); }); }
+function sockHtml(x, i, k, num){ return '<span class="pno">' + markName(i, k, x) + '</span><span class="sym">' + iconSvg(portIcon(x)) + (num ? '<b>' + esc(num) + '</b>' : '') + '</span>'
+  + '<span class="spr">' + sprite(x) + '</span><span class="plab">' + esc(shortName(x)) + '</span>'; }
+let PNLX = 0;   /* how far the panel is scrolled sideways, kept when it's drawn again */
+function drawPanel(){ const box = $('#pnlbox'); if (!box || !EDIT) return;
+  const used = SIDES.filter(sd => sideCount(EDIT, sd) > 0);
+  if (!MARKSIDE || !SIDES.includes(MARKSIDE)) MARKSIDE = used.slice().sort((a, b) => sideCount(EDIT, b) - sideCount(EDIT, a))[0] || 'Back';
+  const sd = MARKSIDE, tabs = used.includes(sd) ? used : used.concat([sd]).sort((a, b) => SIDES.indexOf(a) - SIDES.indexOf(b));
+  const {g, at} = placeSide(EDIT, sd), nums = panelNums(EDIT), tray = trayOf(EDIT, sd);
+  const sel = MARKPORT != null && EDIT.ports[MARKPORT] ? [MARKPORT, MARKSUB] : null, sx = sel && EDIT.ports[sel[0]], sm = sel && marksOf(sx)[sel[1]], placed = !!(sm && sm.side === sd);
+  const dis = CANWRITE ? '' : ' disabled';
+  let h = '<div class="pnlhead"><span class="flab">Port panel</span><div class="checks">' + tabs.map(s => '<label><input type="radio" name="markside" value="' + s + '"' + (s === sd ? ' checked' : '') + '>' + s + ' <span class="cnt">' + sideCount(EDIT, s) + '</span></label>').join('') + '</div></div>';
+  h += '<div class="pnlwrap"><div class="pnl' + (sel ? ' placing' : '') + '" id="pnl" style="--cols:' + g.cols + '" aria-label="' + sd + ' panel">';
+  for (let r = 0; r < g.rows; r++) for (let c = 0; c < g.cols; c++) { const it = at[c + ',' + r];
+    if (!it) { h += '<button type="button" class="cell" data-c="' + c + '" data-r="' + r + '" aria-label="Empty spot, column ' + (c + 1) + ', row ' + (r + 1) + '"' + dis + '></button>'; continue; }
+    const x = EDIT.ports[it[0]], on = sel && sel[0] === it[0] && sel[1] === it[1];
+    h += '<button type="button" class="cell on' + (on ? ' sel' : '') + '" data-c="' + c + '" data-r="' + r + '" data-pi="' + it[0] + '" data-pk="' + it[1] + '" title="' + esc(markName(it[0], it[1], x) + ': ' + shortName(x) + (x.connector ? ' (' + x.connector + ')' : '')) + '" aria-label="' + esc('Port ' + markName(it[0], it[1], x) + ', ' + shortName(x) + ', column ' + (c + 1) + ', row ' + (r + 1)) + '"' + dis + '>' + sockHtml(x, it[0], it[1], nums[it[0]][it[1]]) + '</button>'; }
+  h += '</div></div>';
+  if (CANWRITE) h += '<div class="pnltools"><span class="gsz">Columns <button type="button" class="btn small quiet" data-act="grid" data-dc="-1" data-dr="0" aria-label="Fewer columns">−</button><b>' + g.cols + '</b><button type="button" class="btn small quiet" data-act="grid" data-dc="1" data-dr="0" aria-label="More columns">+</button></span>'
+    + '<span class="gsz">Rows <button type="button" class="btn small quiet" data-act="grid" data-dc="0" data-dr="-1" aria-label="Fewer rows">−</button><b>' + g.rows + '</b><button type="button" class="btn small quiet" data-act="grid" data-dc="0" data-dr="1" aria-label="More rows">+</button></span>'
+    + (tray.length ? '<button type="button" class="btn small" data-act="placerest">Place the rest (' + tray.length + ')</button>' : '')
+    + (placed ? '<button type="button" class="btn small quiet" data-act="unplace">Take ' + markName(sel[0], sel[1], sx) + ' off</button>' : '') + '</div>';
+  if (tray.length) h += '<div class="tray"><span class="flab">Not placed yet</span><div class="tchips">' + tray.map(ik => { const x = EDIT.ports[ik[0]], on = sel && sel[0] === ik[0] && sel[1] === ik[1];
+    return '<button type="button" class="tchip' + (on ? ' sel' : '') + '" data-pi="' + ik[0] + '" data-pk="' + ik[1] + '"' + dis + '><span class="spr">' + sprite(x, 30, 14) + '</span>' + markName(ik[0], ik[1], x) + ' ' + esc(shortName(x)) + '</button>'; }).join('') + '</div></div>';
+  const n = sx ? marksOf(sx).length : 0, what = sx ? (n > 1 ? 'socket ' : 'port ') + markName(sel[0], sel[1], sx) + ' (' + shortName(sx) + ')' : '';
+  h += '<p class="hint" id="markhint">' + esc(!sel ? (CANWRITE ? 'Press Mark on a port above, or tap one under "Not placed yet", then tap its spot on the panel. Drag to move one. The small grey numbers match the rows above.' : 'The small grey numbers match the rows above.')
+    : placed ? 'Tap another spot to move ' + what + ' there (it swaps with anything already there), or drag it.'
+    : 'Now tap where ' + what + ' goes on the ' + sd.toLowerCase() + ' panel, or drag it there.' + (n > 1 ? ' That\'s ' + (sel[1] + 1) + ' of ' + n + ': it moves on to the next one by itself.' : '')) + '</p>';
+  box.innerHTML = h; const w = box.querySelector('.pnlwrap'); if (w) w.scrollLeft = PNLX; }
+/* after a change on the panel: draw it again and update the Mark buttons */
+function refreshMarks(){ drawPanel(); document.querySelectorAll('#s_ports [data-act="markport"]').forEach(b => { const i = +b.dataset.i; if (EDIT.ports[i]) b.textContent = markLabel(EDIT.ports[i], i); }); }
+/* a tap on a spot: with a socket picked, it goes there; with none, a socket there is picked */
+function panelTap(c, r, occ){ const sd = MARKSIDE, sel = MARKPORT != null && EDIT.ports[MARKPORT] ? [MARKPORT, MARKSUB] : null;
+  if (!sel) { if (occ) { MARKPORT = occ[0]; MARKSUB = occ[1]; } refreshMarks(); return; }
+  if (occ && occ[0] === sel[0] && occ[1] === sel[1]) { MARKPORT = null; refreshMarks(); return; }
+  const x = EDIT.ports[sel[0]], cur = marksOf(x)[sel[1]], moving = !!(cur && cur.side === sd);
+  putMark(EDIT, sd, sel[0], sel[1], c, r); touch();
+  if (moving) MARKPORT = null; else { const nx = marksOf(x).findIndex(v => !v); if (nx >= 0) MARKSUB = nx; else MARKPORT = null; }
+  refreshMarks(); }
 function limitsHtml(){
   const dis = CANWRITE ? '' : ' disabled';
   let h = '<p class="hint" style="font-size:13px;color:var(--mute);margin:0 0 8px">What it can handle that the ports don\'t show, e.g. "3 PTZ cameras over the network", "PoE budget 125 W", "8 Dante channels in".</p>';
@@ -862,12 +1121,12 @@ ed.addEventListener('input', e => {
   if (el.dataset.col != null) { EDIT.colours[+el.dataset.col][el.dataset.k] = el.value; unflag('colours'); touch(); return; }
   if (el.id === 'newside') { NEWSIDE = el.value; return; }
   if (el.dataset.view != null) { const v = EDIT.files.views[+el.dataset.view]; if (v) { v[el.dataset.k] = el.value; touch(); rerenderSection('ports'); } return; }
-  if (el.dataset.port != null && el.tagName === 'INPUT') { const x = EDIT.ports[+el.dataset.port]; x[el.dataset.k] = el.dataset.k === 'count' ? (num(el.value) || 1) : el.value; if (el.dataset.k === 'count') { setMarks(x, marksOf(x)); if (MARKPORT === +el.dataset.port) MARKPORT = null; drawMarks(); } const row = el.closest('.prow'); unflagPort(x); row.classList.remove('cl','ck','cg','cm'); const fl = row.querySelector('.pflag'); if (fl) fl.remove(); touch(); return; }
+  if (el.dataset.port != null && el.tagName === 'INPUT') { const x = EDIT.ports[+el.dataset.port]; x[el.dataset.k] = el.dataset.k === 'count' ? (num(el.value) || 1) : el.value; if (el.dataset.k === 'count') { setMarks(x, marksOf(x)); if (MARKPORT === +el.dataset.port) MARKPORT = null; refreshMarks(); } const row = el.closest('.prow'); unflagPort(x); row.classList.remove('cl','ck','cg','cm'); const fl = row.querySelector('.pflag'); if (fl) fl.remove(); touch(); return; }
   if (el.dataset.lim != null && el.tagName === 'INPUT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.dataset.k === 'max' ? num(el.value) : el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
 });
 ed.addEventListener('change', async e => {
   const el = e.target; if (!EDIT) return;
-  if (el.name === 'markside') { MARKSIDE = el.value; drawMarks(); return; }
+  if (el.name === 'markside') { MARKSIDE = el.value; PNLX = 0; if (MARKPORT != null && EDIT.ports[MARKPORT] && EDIT.ports[MARKPORT].side && EDIT.ports[MARKPORT].side !== MARKSIDE) MARKPORT = null; refreshMarks(); return; }
   if (!CANWRITE) return;
   if (el.dataset.col != null) { if (el.dataset.k === 'name') { const old = (el.dataset.old || '').trim(), now = el.value.trim();
       if (old && old !== now) EDIT.files.views.forEach(x => { if (x.colour === old) { if (now) x.colour = now; else delete x.colour; } });
@@ -880,6 +1139,7 @@ ed.addEventListener('change', async e => {
   if (el.dataset.port != null && el.tagName === 'SELECT') { const i = +el.dataset.port, x = EDIT.ports[i];
     if (el.dataset.k === 'addsig') { if (el.value) { x.signals = (x.signals || []).concat([el.value]); } }
     else x[el.dataset.k] = el.value;
+    if (el.dataset.k === 'side') { setMarks(x, marksOf(x).map(m => m && m.side === x.side ? m : null)); if (x.side) MARKSIDE = x.side; if (MARKPORT === i) MARKPORT = null; }
     unflagPort(x); touch(); rerenderSection('ports'); return; }
   if (el.dataset.lim != null && el.tagName === 'SELECT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
   if (el.dataset.link) { const v = el.value.trim(); if (!/^https:\/\//.test(v)) { info('That link needs to start with https://'); return; }
@@ -897,14 +1157,29 @@ ed.addEventListener('change', async e => {
     touch(); rerenderSection('files'); rerenderSection('ports');
   } catch (err) { info('That file could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); }
 });
+/* drag a socket on the panel (or from "Not placed yet") to a spot */
+let DRAG = null, DRAGEND = 0;
+const cellAt = (x, y) => { const el = document.elementFromPoint(x, y); return el && el.closest('#pnl .cell'); };
+ed.addEventListener('pointerdown', e => { const s = e.target.closest('#pnl .cell.on, .tchip'); if (!s || !CANWRITE || !EDIT || e.button > 0) return;
+  DRAG = {el:s, i:+s.dataset.pi, k:+s.dataset.pk, x:e.clientX, y:e.clientY, id:e.pointerId, ghost:null}; });
+ed.addEventListener('pointermove', e => { const d = DRAG; if (!d || e.pointerId !== d.id) return;
+  if (!d.ghost) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
+    d.ghost = document.createElement('div'); d.ghost.className = 'ghost'; d.ghost.innerHTML = (d.el.querySelector('.spr') || d.el).innerHTML; document.body.appendChild(d.ghost);
+    try { d.el.setPointerCapture(e.pointerId); } catch (er) {} }
+  e.preventDefault(); d.ghost.style.left = e.clientX + 'px'; d.ghost.style.top = e.clientY + 'px';
+  document.querySelectorAll('#pnl .cell.tgt').forEach(c => c.classList.remove('tgt')); const t = cellAt(e.clientX, e.clientY); if (t) t.classList.add('tgt'); });
+ed.addEventListener('pointerup', e => { const d = DRAG; if (!d || e.pointerId !== d.id) return; DRAG = null; if (!d.ghost) return;
+  d.ghost.remove(); DRAGEND = Date.now(); const t = cellAt(e.clientX, e.clientY);
+  if (!t) { refreshMarks(); return; }
+  MARKPORT = d.i; MARKSUB = d.k; panelTap(+t.dataset.c, +t.dataset.r, t.dataset.pi != null ? [+t.dataset.pi, +t.dataset.pk] : null); MARKPORT = null; refreshMarks(); });
+ed.addEventListener('pointercancel', () => { if (DRAG && DRAG.ghost) DRAG.ghost.remove(); DRAG = null; });
+ed.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('pnlwrap')) PNLX = e.target.scrollLeft; }, true);
 ed.addEventListener('click', async e => {
-  const img = e.target.closest('#markimg');
-  if (img && MARKPORT != null && EDIT.ports[MARKPORT]) { const r = img.getBoundingClientRect();
-    const x = EDIT.ports[MARKPORT], m = marksOf(x);
-    m[MARKSUB] = {side:MARKSIDE, on:'view', x:Math.round(1000 * (e.clientX - r.left) / r.width) / 1000, y:Math.round(1000 * (e.clientY - r.top) / r.height) / 1000};
-    setMarks(x, m); x.side = x.side || MARKSIDE;
-    if (MARKSUB + 1 < m.length) MARKSUB++; else MARKPORT = null;
-    touch(); rerenderSection('ports'); return; }
+  const cell = e.target.closest('#pnl .cell'), tc = e.target.closest('.tchip');
+  if ((cell || tc) && EDIT) { if (!CANWRITE || Date.now() - DRAGEND < 400) return;
+    if (cell) panelTap(+cell.dataset.c, +cell.dataset.r, cell.dataset.pi != null ? [+cell.dataset.pi, +cell.dataset.pk] : null);
+    else { const pi = +tc.dataset.pi, pk = +tc.dataset.pk; if (MARKPORT === pi && MARKSUB === pk) MARKPORT = null; else { MARKPORT = pi; MARKSUB = pk; } refreshMarks(); }
+    return; }
   const nb = e.target.closest('[data-na],[data-unna]');
   if (nb && EDIT && CANWRITE) { e.preventDefault(); const k = nb.dataset.na || nb.dataset.unna, sec = (SECTIONS.find(s => s.f && s.f.some(f => f.p === k)) || {id:'coverage'}).id;
     if (nb.dataset.na) { unflag(k); if (!EDIT.na.includes(k)) EDIT.na.push(k); } else EDIT.na = EDIT.na.filter(x => x !== k);
@@ -921,12 +1196,13 @@ ed.addEventListener('click', async e => {
   if (a === 'dupport') { EDIT.ports.splice(i + 1, 0, Object.assign(clone(EDIT.ports[i]), {pos:null})); touch(); rerenderSection('ports'); return; }
   if (a === 'delport') { EDIT.ports.splice(i,1); MARKPORT = null; touch(); rerenderSection('ports'); return; }
   if (a === 'unsig') { const x = EDIT.ports[i]; x.signals.splice(+b.dataset.j,1); unflagPort(x); touch(); rerenderSection('ports'); return; }
-  if (a === 'markport') { const im = sideImages();
-    if (!im.length) { info('First add a port view of the side this port is on, under Files. Then press Mark and tap where the port is on the picture.', 'Nothing to mark on yet'); return; }
-    if (MARKPORT === i) { MARKPORT = null; rerenderSection('ports'); return; }
-    const mk = marksOf(EDIT.ports[i]), free = mk.findIndex(m => !m);
-    MARKPORT = i; MARKSUB = free < 0 ? 0 : free; const ps = EDIT.ports[i].side; if (ps && im.some(x => x.side === ps)) MARKSIDE = ps; else if (!im.some(x => x.side === MARKSIDE)) MARKSIDE = im[0].side;
-    rerenderSection('ports'); const st = $('#stage'); if (st) st.scrollIntoView({block:'nearest'}); return; }
+  if (a === 'markport') { if (MARKPORT === i) { MARKPORT = null; refreshMarks(); return; }
+    const x = EDIT.ports[i], mk = marksOf(x), free = mk.findIndex(m => !m);
+    MARKPORT = i; MARKSUB = free < 0 ? 0 : free; if (x.side && x.side !== MARKSIDE) { MARKSIDE = x.side; PNLX = 0; }
+    refreshMarks(); const st = $('#pnlbox'); if (st) st.scrollIntoView({block:'nearest'}); return; }
+  if (a === 'grid') { if (resizePanel(EDIT, MARKSIDE, +b.dataset.dc, +b.dataset.dr)) touch(); else info('There are more ports placed on this side than spots. Take some off first.'); refreshMarks(); return; }
+  if (a === 'placerest') { placeRest(EDIT, MARKSIDE); MARKPORT = null; touch(); refreshMarks(); return; }
+  if (a === 'unplace') { if (MARKPORT != null && EDIT.ports[MARKPORT]) { const x = EDIT.ports[MARKPORT], m = marksOf(x); m[MARKSUB] = null; setMarks(x, m); MARKPORT = null; touch(); } refreshMarks(); return; }
   if (a === 'drawprompt') { drawPrompt(($('#newside') || {}).value || 'Back'); return; }
   if (a === 'unview') { EDIT.files.views.splice(i, 1); touch(); rerenderSection('files'); rerenderSection('ports'); return; }
   if (a === 'viewstyle') { const v = EDIT.files.views[i]; if (v && v.asset) { saveViewStyle({asset:v.asset, name:v.name || '', type:v.type || 'image/png', from:EDIT.id, side:v.side}); } return; }
@@ -947,7 +1223,7 @@ function rerenderSection(id){
   const s = $('#s_' + id); if (!s) return;
   const t = SECTIONS.find(x => x.id === id);
   const body = id === 'files' ? filesHtml() : id === 'ports' ? portsHtml() : id === 'limits' ? limitsHtml() : id === 'coverage' ? coverHtml() : id === 'specs' ? specsHtml() : t && t.f ? '<div class="grid">' + t.f.filter(f => MODE !== 'simple' || f.simple).map(fieldHtml).join('') + '</div>' : '';
-  s.innerHTML = '<h3>' + esc(t.title ? t.title(EDIT) : t.t) + '</h3>' + body; if (id === 'ports') drawMarks(); renderHead();
+  s.innerHTML = '<h3>' + esc(t.title ? t.title(EDIT) : t.t) + '</h3>' + body; if (id === 'ports') drawPanel(); renderHead();
 }
 /* re-draw the product page where it is, e.g. when the last orange or red port is dealt with and the note above changes */
 function renderEditorKeep(){ const y = window.scrollY; renderEditor(); window.scrollTo(0, y); }
@@ -1374,7 +1650,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, viewOf, drawingPrompt, setViewStyle:v => { VIEWSTYLE = v; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, viewOf, drawingPrompt, sockKind, portIcon, panelNums, panelGrid, placeSide, putMark, resizePanel, placeRest, trayOf, sprite, get MARKSIDE(){ return MARKSIDE; }, setViewStyle:v => { VIEWSTYLE = v; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }

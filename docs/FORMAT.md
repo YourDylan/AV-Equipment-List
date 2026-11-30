@@ -63,7 +63,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `claude` | Paths of fields filled by Claude (or brought across from the old builder) that nobody has checked yet, e.g. `size.w` |
 | `claudeKnown` | The ones of those that Claude filled from what it already knows about the product, not from a file in the page. Shown with a dashed outline: check them against the maker's website |
 | `specs` | The role's own specs (`ROLE_SPECS` in `app/index.html`): a splitter's or switcher's `inputs`, `outputs`, `maxRes` (`1080p60`, `4K30`, `4K60 4:2:0`, `4K60 4:4:4`, `8K60`), `hdcp`, `hdr`, `bandwidth` (Gbps), `edid`, `scaling`, `audioOut`, `cascade` or `autoSwitch`; an extender's `maxDistM`, `cable`, `hdbt`, `maxRes`, `hdcp`, `hdr`, `bandwidth`, `poh`, `usbOver`, `irOver`, `rs232Over`. Yes/no ones are `Yes` or `No` |
-| `colours` | Colour options it's sold in, each with its own part number: `[{name, part}]`, e.g. `[{"name": "Carbon", "part": "CS-BARPRO-K9"}]`. Empty if it comes in one colour. Each colour can have its own port view of each side; the marks are shared |
+| `colours` | Colour options it's sold in, each with its own part number: `[{name, part}]`, e.g. `[{"name": "Carbon", "part": "CS-BARPRO-K9"}]`. Empty if it comes in one colour. Each colour can have its own port view of each side |
 | `est` | Figures that are estimates, not published: `{path: how it was worked out}`, e.g. `{"coverage.camVFov": "Worked out from the 113° horizontal view, for a 4:3 sensor"}`. Shown with a dashed box and the reason. Typing over one makes it a real figure |
 | `na` | Paths of figures the maker doesn't publish, or that don't apply (`coverage.spkSpl`, `rackU`). Shown as N/A, and counted as done |
 | `checked` | `{by, at}` once someone has checked the product, or `null` |
@@ -81,7 +81,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `purpose` | One word from `purposes` |
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
-| `pos` | Where it is on that side's picture: `{side, on, x, y}`. `on` is `view` (older marks say `drawing` or `photo`); `x` and `y` are fractions of that picture's width and height. A row with a `count` above 1 has a list instead, one mark per socket in order (shown as 3.1, 3.2…), with `null` for one not marked yet |
+| `pos` | Where it is on that side's port panel: `{side, on, x, y}`, with `on` `panel` and `x`, `y` the centre of its spot on the grid, as fractions of the panel's width and height (so x runs left to right along that side). Older marks (`on` `view`, `drawing` or `photo`, made on pictures) snap to the nearest free spot when the product is read. A row with a `count` above 1 has a list instead, one mark per socket in order (shown as 3.1, 3.2…), with `null` for one not marked yet |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
 | `_known` | `true` if Claude added it from what it already knows (see `claudeKnown`) |
@@ -114,7 +114,21 @@ The page writes the prompt for each side (**Port view prompt**): the product, th
 and a fixed catalogue style (even lighting, detailed sockets, white printed labels, white background). Video bars get a
 line about showing the whole connection panel. `settings/viewstyle` (`{asset, name, type, from, side}`) is the **style
 example**, a port view everyone matches: the prompt asks for it to be attached too, and **Save the style example**
-downloads it. Any port view's **Use as the style example** button sets it. Ports are marked on the port views.
+downloads it. Any port view's **Use as the style example** button sets it. Port views are optional: ports are placed on
+the port panel (below), and Fill with Claude reads the views to find ports.
+
+## Port panels
+
+Each side with ports is drawn as a dark block with a snap grid. Every socket is a small drawing of its connector (picked
+from the connector word, so a new word finds the nearest drawing), with a symbol for what it's for (a laptop for a
+content input, a screen for an output, network, power, mic, speaker, control…), its number among the ones with the same
+symbol (1, 2, 3 in the order of the rows; none when it's the only one), and its name. It shows which ports are on a side
+and roughly where, not what the hardware looks like, and has no logos. Press **Mark** on a port (or tap one under
+**Not placed yet**) and tap a spot, or drag it there; **Place the rest** fills the free spots in order.
+
+| Field | What it holds |
+|---|---|
+| `panels` | Each side's grid: `{"Back": {"cols": 9, "rows": 1}}`. Set when the first port is placed on that side (until then the page picks a size from the side's shape and how many ports it has). More or fewer columns or rows keep every socket in its column and row. |
 
 ## Status
 
