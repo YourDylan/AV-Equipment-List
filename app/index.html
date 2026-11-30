@@ -886,10 +886,11 @@ function blockPitch(x){ const p = parseFloat(x.pitch), s = (x.signals || []).joi
 function blockColour(x){ const s = (x.signals || []).join(' ');
   return x.blockColour || (/power/i.test(s) ? 'Orange' : /RS-232|IR control|GPIO|Network/.test(s) ? 'Black' : 'Green'); }
 const tbRows = x => x.blockRows === 2 || x.blockRows === '2' ? 2 : 1;
-/* its size in mm, [wide, tall]: a block is its pins (in a row) times their spacing, and its wire side (no screws) is a little
-   taller than the spacing */
+/* its size in mm, [wide, tall]: a block is its pins (in a row) times their spacing; seen from the wire side, each row of
+   holes is a little taller than the spacing, under a short plain forehead where the screws are (blanked out) */
+const blockBrow = p => pr(p * .7);
 function sockSize(x){ const k = sockKind(x);
-  if (k === 'tb' || k === 'spk') { const p = blockPitch(x), r = tbRows(x); return [pr(Math.ceil(tbPins(x) / r) * p + 1), pr(pr(p * 1.2 + .6) * r)]; }
+  if (k === 'tb' || k === 'spk') { const p = blockPitch(x), r = tbRows(x); return [pr(Math.ceil(tbPins(x) / r) * p + 1), pr(pr(p * 1.2 + .6) * r + blockBrow(p))]; }
   return SOCK[k]; }
 const pr = v => Math.round(v * 100) / 100;
 /* its drawing, in mm around its centre */
@@ -957,9 +958,11 @@ function sockSvg(x){ const C = PC, k = sockKind(x), dir = x.direction;
     + '<rect x="-.8" y="-3.4" width="1.6" height="6.8" rx=".3" fill="' + C.bezel + '" transform="translate(4.6 -2.5) rotate(-30)"/>'
     + '<rect x="-.8" y="2.6" width="1.6" height="7" rx=".3" fill="' + C.bezel + '"/>';
   case 'lead': return '<circle r="5.8" fill="#1a1f24" stroke="' + C.rim + '" stroke-width=".3"/><circle r="3.6" fill="' + C.bezel + '"/><circle r="2.2" fill="#0d1114"/>';
-  case 'tb': case 'spk': { const n = tbPins(x), rows = tbRows(x), per = Math.ceil(n / rows), sz = sockSize(x), w = sz[0], h = sz[1], hr = h / rows, p = (w - 1) / per, col = blockColour(x), hex = BLOCK_HEX[lc(col)] || '#2f8a45', dark = /^(black|blue)$/i.test(col);
-    let s = '<rect x="' + pr(-w / 2) + '" y="' + pr(-h / 2) + '" width="' + pr(w) + '" height="' + pr(h) + '" rx=".6" fill="' + hex + '" stroke="' + (dark ? C.rim : '#0d1114') + '" stroke-width=".3"/>';
-    for (let r = 0; r < rows; r++) { const top = -h / 2 + r * hr;
+  case 'tb': case 'spk': { const n = tbPins(x), rows = tbRows(x), per = Math.ceil(n / rows), sz = sockSize(x), w = sz[0], h = sz[1], p = (w - 1) / per, fh = blockBrow(blockPitch(x)), hr = (h - fh) / rows, col = blockColour(x), hex = BLOCK_HEX[lc(col)] || '#2f8a45', dark = /^(black|blue)$/i.test(col);
+    let s = '<rect x="' + pr(-w / 2) + '" y="' + pr(-h / 2) + '" width="' + pr(w) + '" height="' + pr(h) + '" rx=".6" fill="' + hex + '" stroke="' + (dark ? C.rim : '#0d1114') + '" stroke-width=".3"/>'
+      + '<rect x="' + pr(-w / 2 + .3) + '" y="' + pr(-h / 2 + .3) + '" width="' + pr(w - .6) + '" height="' + pr(fh * .35) + '" rx=".3" fill="#fff" opacity=".14"/>'
+      + '<rect x="' + pr(-w / 2) + '" y="' + pr(-h / 2 + fh - .2) + '" width="' + pr(w) + '" height=".4" fill="#000" opacity=".45"/>';
+    for (let r = 0; r < rows; r++) { const top = -h / 2 + fh + r * hr;
       if (r) s += '<rect x="' + pr(-w / 2) + '" y="' + pr(top - .15) + '" width="' + pr(w) + '" height=".3" fill="#0d1114"/>';
       for (let i = 0; i < per && r * per + i < n; i++) { const cx = -w / 2 + 0.5 + p * (i + 0.5);
         s += '<rect x="' + pr(cx - p * .36) + '" y="' + pr(top + hr * .14) + '" width="' + pr(p * .72) + '" height="' + pr(hr * .72) + '" rx=".25" fill="' + C.hole + '"/>'
@@ -1760,15 +1763,15 @@ const SPRITE_STYLE = ['I\'m making a set of small pictures of AV connector socke
   '- The inside of each opening is a deep, dark cavity, nearly black, so the tongue, pins and contacts stand out against it.',
   '- Metal shells are thin, like real sheet metal: a narrow, bright edge round the opening, never a thick, rounded frame.',
   '- No text, no labels, no logos or brand names, and no shadow outside the socket.',
-  '- Terminal blocks (Phoenix or Euroblock style) are shown from the wire side: a plain plastic strip with a row of wire holes. No screws.',
+  '- Terminal blocks (Phoenix or Euroblock style) are shown from the wire side: a short plain band on top, then a row of wire holes. No screws.',
   '- Get the shape exactly right, as I describe it: the outline of the opening, which corners are cut, and where the tongue, pins or contacts sit inside it. That matters more than shading.',
   '- Square-on and at least 1024 pixels across.',
   'Reply to this message with just "Ready". Then I\'ll name one connector per message.'].join('\n');
 function spritePrompt(it){ const s = sockSize(it.x), w = s[0], h = s[1], x = it.x;
   const what = it.group === 'block' ? (() => { const n = tbPins(x), r = tbRows(x), per = Math.ceil(n / r);
       return 'a ' + n + '-pin pluggable terminal block (Phoenix or Euroblock style), ' + blockPitch(x) + ' mm between pins, in ' + blockColour(x).toLowerCase() + ' plastic'
-        + (r === 2 ? ', with its pins in two rows of ' + per + ', one above the other' : '') + ', seen straight on from the side the wires go in: a plain plastic strip with '
-        + (r === 2 ? 'in each row ' : '') + 'a row of ' + per + ' square wire holes, each with its metal clamp inside, and a thin wall of plastic all round them. NO screws or screw heads, nothing on top, no numbers or markings'; })()
+        + (r === 2 ? ', with its pins in two rows of ' + per + ', one above the other' : '') + ', seen straight on from the side the wires go in: along the top, a short plain band of plastic (about a third of its height) with a small step under it; below that, '
+        + (r === 2 ? 'in each row, ' : '') + 'a row of ' + per + ' square wire holes, each with its metal clamp inside, and a thin wall of plastic round them. NO screws or screw heads (the band on top is plain), no numbers or markings'; })()
     : SPRITE_INFO[it.key] || 'a ' + it.names[0] + ' socket';
   return 'Next: ' + what + '. It is about ' + w + ' mm wide and ' + h + ' mm tall, so keep that shape (about ' + (Math.round(10 * w / h) / 10) + ' : 1). Same style as the others in this chat: straight on, a transparent background, no text or logos.'; }
 function spritesHtml(){ const up = CANWRITE && (!!ASSETS || LOCAL), all = spriteKinds(), made = it => !!(SPRITES[it.key] && blobUrl(SPRITES[it.key]));
