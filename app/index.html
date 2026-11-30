@@ -175,6 +175,7 @@ section.sec h3{margin-bottom:12px}
 .pins.low i{bottom:auto;top:0}
 .pins.up i{writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);max-height:24px;text-align:start}
 .pins.low.up i{text-align:end}
+.pins.turn i{top:50%;bottom:auto;overflow:visible}
 .hdrpic{display:flex;flex-direction:column;flex:none}
 .hdrrow{display:flex;flex:1}
 .hdrrow i{display:block;flex:none;height:100%;background-image:var(--u);background-repeat:no-repeat}
@@ -1070,7 +1071,7 @@ function labelW(t){ t = String(t).toUpperCase();
   try { if (!MEASURE) { MEASURE = document.createElement('canvas').getContext('2d'); MEASURE.font = '600 9px system-ui,-apple-system,"Segoe UI",sans-serif'; }
     return Math.min(96, Math.ceil(MEASURE.measureText(t).width + t.length * .36)); } catch (e) { return Math.min(96, Math.ceil(t.length * 6.2)); } }
 /* a tile's box round the middle of its drawing, in px: how wide, and how far it reaches up and down */
-function tileBox(x, rot, num, pno){ const b = panelBox(x), w0 = sockSize(x)[0] * sprScale(x, b[0], b[1]), h0 = sprHeight(x), turn = (rot & 1) === 1, sw = turn ? h0 : w0, sh = turn ? w0 : h0;
+function tileBox(x, rot, num, pno){ const b = panelBox(x), w0 = sockSize(x)[0] * sprScale(x, b[0], b[1]), h0 = sprHeight(x, rot), turn = (rot & 1) === 1, sw = turn ? h0 : w0, sh = turn ? w0 : h0;
   const sym = String(pno || '').length * 5 + 3 + (portIcon(x) ? 18 : 0) + String(num || '').length * 7;
   return {w:Math.ceil(Math.max(sw, labelW(shortName(x)), sym) + 6), up:sh / 2 + 17, down:sh / 2 + 15, sw, sh}; }
 const boxAt = (B, cx, cy) => ({x0:cx * PU - B.w / 2, x1:cx * PU + B.w / 2, y0:cy * PU - B.up, y1:cy * PU + B.down});
@@ -1148,23 +1149,28 @@ function placeRest(p, sd){ const tray = trayOf(p, sd), nums = panelNums(p), box 
     let f = null; for (let cy = Math.max(R.y0, top); cy <= R.y1 && !f; cy += SNAP) for (let cx = R.x0; cx <= R.x1 && !f; cx += SNAP) if (!items.some(o => hits(boxAt(B, cx, cy), o.r))) f = [cx, cy];
     if (!f) f = [S.w, Math.max(R.y0, top)];
     putTile(p, sd, i, k, f[0], f[1], 0); }); }
-function tileHtml(it, num){ const x = it.x, b = panelBox(x), w0 = sockSize(x)[0] * sprScale(x, b[0], b[1]), h0 = sprHeight(x), turn = (it.rot & 1) === 1, two = isBlock(x) && tbRows(x) === 2;
+function tileHtml(it, num){ const x = it.x, b = panelBox(x), w0 = sockSize(x)[0] * sprScale(x, b[0], b[1]), h0 = sprHeight(x, it.rot), turn = (it.rot & 1) === 1, two = isBlock(x) && tbRows(x) === 2;
   return '<span class="sym"><span class="pno">' + markName(it.i, it.k, x) + '</span>' + iconSvg(portIcon(x)) + (num ? '<b>' + esc(num) + '</b>' : '') + '</span>'
     + '<span class="spr" style="width:' + pr(turn ? h0 : w0) + 'px;height:' + pr(turn ? w0 : h0) + 'px"><span class="rot" style="width:' + pr(w0) + 'px;height:' + pr(h0) + 'px' + (it.rot ? ';transform:rotate(' + it.rot * 90 + 'deg)' : '') + '">'
-    + (isBlock(x) ? pinNamesHtml(x, 0) : '') + sprite(x, b[0], b[1]) + (two ? pinNamesHtml(x, 1) : '') + '</span></span><span class="plab">' + esc(shortName(x)) + '</span>'; }
+    + (isBlock(x) ? pinNamesHtml(x, 0, it.rot) : '') + sprite(x, b[0], b[1]) + (two ? pinNamesHtml(x, 1, it.rot) : '') + '</span></span><span class="plab">' + esc(shortName(x)) + '</span>'; }
 /* what each pin is for, written over a block's pins (under them for its bottom row), lined up with them: across when the
    names are short enough, otherwise up the page */
-function pinNamesHtml(x, row){ const L = pinLayout(x, row); if (!L) return ''; const xs = pinXs(x, L.w);
-  return '<span class="pins' + (L.across ? '' : ' up') + (row ? ' low' : '') + '" style="width:' + pr(L.w) + 'px;height:' + pr(L.h) + 'px;font-size:' + L.fs + 'px" aria-hidden="true">'
-    + Array.from({length:L.per}, (_, j) => '<i style="left:' + pr(xs[j]) + 'px;max-width:' + pr(L.across ? L.w / L.per + 2 : L.fs + 3) + 'px">' + esc(L.names[j] || '') + '</i>').join('') + '</span>'; }
+function pinNamesHtml(x, row, rot){ rot = (rot | 0) & 3; const L = pinLayout(x, row, rot); if (!L) return ''; const xs = pinXs(x, L.w);
+  /* a turned block turns its names with it; each is turned back so it reads level, beside its pin, like the printing on a real panel */
+  const back = rot === 2 ? (L.across ? 'translateX(-50%) rotate(180deg)' : 'translateX(-50%)') : rot ? 'translate(-50%,-50%) rotate(' + (-rot * 90) + 'deg)' : '';
+  return '<span class="pins' + (L.across ? '' : ' up') + (row ? ' low' : '') + (rot & 1 ? ' turn' : '') + '" style="width:' + pr(L.w) + 'px;height:' + pr(L.h) + 'px;font-size:' + L.fs + 'px" aria-hidden="true">'
+    + Array.from({length:L.per}, (_, j) => '<i style="left:' + pr(xs[j]) + 'px;max-width:' + pr(rot & 1 ? L.h : L.across ? L.w / L.per + 2 : L.fs + 3) + 'px' + (back ? ';transform:' + back : '') + '">' + esc(L.names[j] || '') + '</i>').join('') + '</span>'; }
 /* how one row of pin names is laid out: as wide as the block, and how tall (across, or up the page to at most 24 px) */
-function pinLayout(x, row){ const per = Math.ceil(tbPins(x) / tbRows(x)), names = pinList(x.pinNames).slice(row * per, row * per + per);
+function pinLayout(x, row, rot){ const per = Math.ceil(tbPins(x) / tbRows(x)), names = pinList(x.pinNames).slice(row * per, row * per + per);
   if (!names.some(Boolean)) return null;
-  const b = panelBox(x), w = sockSize(x)[0] * sprScale(x, b[0], b[1]), cell = w / per, up = pr(Math.max(5.5, Math.min(9, cell * .8))), long = Math.max(...names.map(n => n.length)), fit = (cell - 2) / (long * .66), across = fit >= 7, fs = across ? pr(Math.min(up, fit)) : up;
+  const b = panelBox(x), w = sockSize(x)[0] * sprScale(x, b[0], b[1]), cell = w / per, up = pr(Math.max(5.5, Math.min(9, cell * .8))), long = Math.max(...names.map(n => n.length));
+  /* turned on its side, each name sits level beside its pin: the strip is as deep as the longest name is wide */
+  if ((rot | 0) & 1) { const fs = pr(Math.min(up, cell - 2)); return {per, names, w, fs, across:true, h:Math.min(40, Math.ceil(long * fs * .62) + 3)}; }
+  const fit = (cell - 2) / (long * .66), across = fit >= 7, fs = across ? pr(Math.min(up, fit)) : up;
   return {per, names, w, fs, across, h:across ? fs + 1 : Math.min(24, Math.ceil(long * fs * .62) + 1)}; }
 /* how tall a socket's drawing is on the panel, with its pin names */
-function sprHeight(x){ const b = panelBox(x), h = sockSize(x)[1] * sprScale(x, b[0], b[1]); if (!isBlock(x)) return h;
-  return [0, 1].slice(0, tbRows(x)).reduce((t, r) => { const L = pinLayout(x, r); return t + (L ? L.h + 1 : 0); }, h); }
+function sprHeight(x, rot){ const b = panelBox(x), h = sockSize(x)[1] * sprScale(x, b[0], b[1]); if (!isBlock(x)) return h;
+  return [0, 1].slice(0, tbRows(x)).reduce((t, r) => { const L = pinLayout(x, r, rot); return t + (L ? L.h + 1 : 0); }, h); }
 let PNLX = 0;   /* how far the panel is scrolled sideways, kept when it's drawn again */
 function drawPanel(){ const box = $('#pnlbox'); if (!box || !EDIT) return;
   const used = SIDES.filter(sd => sideCount(EDIT, sd) > 0);

@@ -178,7 +178,8 @@ showing a port in use later: seen from the wire side, a short plain forehead whe
 its row of wire holes (or the page's drawing until there is a picture). Both are as wide as the pins times their
 spacing, in the block's colour. The pin names (`pinNames`) are
 written over the pins by the page, not on the picture, since they differ from product to product: across when they fit,
-otherwise up the page, and under the bottom row of a two-row block. On the port panel sockets are drawn at 3 px per mm
+otherwise up the page, and under the bottom row of a two-row block. A block turned on its side (like the cards in a
+rack processor) keeps its names level, each beside its pin; one turned upside down has them level underneath. On the port panel sockets are drawn at 3 px per mm
 (within 64 × 42 px), so they keep their sizes next to each other; a block gets at least 12 px per pin so its names can
 be read, and its tile is as wide as that takes. The sizes in use in AV:
 
