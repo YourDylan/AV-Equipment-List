@@ -893,7 +893,7 @@ function tbPins(x){ const m = ((x.label || '') + ' ' + (x.note || '')).match(/(\
   if (sockKind(x) === 'spk' || /Speaker/.test(s)) return 2;
   if (/GPIO/.test(s)) return 6;
   return 3; }
-const SOCK = {rj45:[14.6,13.2], sfp:[14.4,10], usbc:[9.2,3.4], usba:[12.6,5.4], usba3:[12.6,5.4], usbb:[8.6,7.8], usbb3:[8.6,10.6], micro:[7.5,2.5], hdmi:[15.2,6], mhdmi:[6.8,2.8],
+const SOCK = {rj45:[14.6,13.2], sfp:[14.4,10], usbc:[9.2,3.4], usba:[12.6,5.4], usba3:[12.6,5.4], usbb:[8.6,7.8], usbb3:[10.3,12.4], micro:[7.5,2.5], hdmi:[15.2,6], mhdmi:[6.8,2.8],
   dp:[16.2,6.4], jack:[6.8,6.8], jack6:[11,11], dc:[8.4,8.4], rca:[8.8,8.8], bnc:[12,12], xlr:[26,31], lc:[13,9], db9:[31,9.4], toslink:[10,9],
   ftype:[10,10], iec:[27,19], c8:[18,12], c6:[20,18], c20:[32,22], gpo:[30,30], lead:[12,12], gen:[8,5]};
 /* a Phoenix block's pin spacing and colour: as recorded, otherwise the usual ones for what it carries
@@ -1147,6 +1147,9 @@ const conWhat = x => shortCon(x) + (isBlock(x) ? ' ' + tbPins(x) + '-pin' + (tbR
    at its mark, at its real size, turned by the mark's r (quarter turns clockwise). The photo is for marking, and can be
    shown instead of the drawing, or under it (Overlay) to line the sockets up with Move ports. */
 let PVMODE = 'draw', MOVE = false, PSEL = null;   /* what's shown (draw, photo, or both: the drawing over the photo); moving sockets; the socket picked, [i, k] */
+/* a socket's size as drawn, in mm the way its picture is drawn (before any turn): the mark's own s when it has one
+   (set to match the photo), otherwise the connector's usual size */
+const markSize = (x, m) => m && Array.isArray(m.s) && m.s.length === 2 && m.s.every(v => +v > 0) ? [+m.s[0], +m.s[1]] : sockSize(x);
 const turnOf = m => { const r = Math.round(+(m && m.r) || 0) % 4; return r < 0 ? r + 4 : r; };
 /* the side's size in mm as photographed: its height (from the product's size) times the picture's shape, so a rack
    unit photographed without its ears still comes out right; or from its width if there's no height; null with neither */
@@ -1161,7 +1164,7 @@ function blockGroup(x){ if (!isBlock(x)) return 0; const n = tbPins(x), c = bloc
   const pn = (x.pinNames || []).map(t => String(t).trim()); if (pn.length !== n) return 0;
   for (let g = 2; g <= 4; g++) if (n % g === 0 && n / g >= 2 && new Set(pn.slice(0, g)).size === g && pn.every((t, i) => t === pn[i % g])) return g;
   return 0; }
-function sockDrawn(x){ const s = sockSize(x), w = s[0], h = s[1];
+function sockDrawn(x, size){ const s = size || sockSize(x), w = s[0], h = s[1];
   if (isBlock(x)) { const H = headerParts(x);
     if (H) { const rows = tbRows(x), rh = h / rows, sx = w / H.nat, ih = H.v.ih || Math.round(H.v.iw / 2), ov = Math.min(H.C * .1, 8);
       /* each piece runs on a little past its end and the next is drawn over that, so no seam shows where they join */
@@ -1181,10 +1184,10 @@ function sockDrawn(x){ const s = sockSize(x), w = s[0], h = s[1];
 function viewFig(p, sd, V, w){ const c = V.crop, ar = V.ar > 0 ? V.ar : 4, ih = Math.round(w / ar), T = 46, B = 46, H = T + ih + B, R = 11;
   const Dm = panelMm(p, sd, V), mode = MARKING || !Dm ? 'photo' : MOVE && PVMODE === 'photo' ? 'both' : PVMODE, D = mode !== 'photo' && Dm, k = Dm ? ih / Dm[1] : 0, stacks = [];
   let socks = '';
-  sidePorts(p, sd).forEach(o => { const sz = sockSize(o.x), mine = [];
-    marksOf(o.x).forEach((m, j) => { if (!picMark(m, sd)) return; const r = turnOf(m);
+  sidePorts(p, sd).forEach(o => { const mine = [];
+    marksOf(o.x).forEach((m, j) => { if (!picMark(m, sd)) return; const r = turnOf(m), sz = markSize(o.x, m);
       if (D) socks += '<g class="pvsock' + (PSEL && PSEL[0] === o.i && PSEL[1] === j ? ' sel' : '') + '" data-pi="' + o.i + '" data-pk="' + j + '" transform="translate(' + pr(+m.x * D[0]) + ' ' + pr(+m.y * D[1]) + ')' + (r ? ' rotate(' + r * 90 + ')' : '') + '">'
-        + sockDrawn(o.x) + '<rect class="pvgrab" x="' + pr(-sz[0] / 2 - .8) + '" y="' + pr(-sz[1] / 2 - .8) + '" width="' + pr(sz[0] + 1.6) + '" height="' + pr(sz[1] + 1.6) + '" rx="1"><title>' + esc(sockName(o.x, j)) + '</title></rect></g>';
+        + sockDrawn(o.x, sz) + '<rect class="pvgrab" x="' + pr(-sz[0] / 2 - .8) + '" y="' + pr(-sz[1] / 2 - .8) + '" width="' + pr(sz[0] + 1.6) + '" height="' + pr(sz[1] + 1.6) + '" rx="1"><title>' + esc(sockName(o.x, j)) + '</title></rect></g>';
       mine.push({x:+m.x * w, y:T + +m.y * ih, hw:(r % 2 ? sz[1] : sz[0]) * k / 2, hh:(r % 2 ? sz[0] : sz[1]) * k / 2}); });
     /* a port's sockets one above another (a stack) get one line, to the stack's near edge */
     mine.sort((a, b) => a.x - b.x).forEach(q => { const st = stacks.find(t => t.i === o.i && Math.abs(t.x - q.x) < Math.max(t.hw, q.hw, 6)); if (st) st.pts.push(q); else stacks.push({i:o.i, n:o.n, x:q.x, hw:q.hw, pts:[q]}); }); });
@@ -1210,7 +1213,14 @@ function viewFig(p, sd, V, w){ const c = V.crop, ar = V.ar > 0 ? V.ar : 4, ih = 
 function moveBar(){ const x = PSEL && EDIT.ports[PSEL[0]];
   if (!x) return '<p class="pvask pvmove" role="status">Drag a socket to move it (Overlay puts the photo under the drawing, to line them up). Tap one to nudge or turn it.</p>';
   return '<p class="pvask pvmove" role="status"><b>' + esc(sockName(x, PSEL[1])) + '</b><span class="nudge">' + [['l', '←', 'left'], ['u', '↑', 'up'], ['d', '↓', 'down'], ['r', '→', 'right']].map(([d, g, t]) => '<button type="button" class="btn small quiet" data-act="pvnudge" data-dir="' + d + '" aria-label="Nudge it ' + t + '" title="0.5 mm ' + t + '">' + g + '</button>').join('')
-    + '</span><button type="button" class="btn small quiet" data-act="pvturn">Turn it</button></p>'; }
+    + '</span><button type="button" class="btn small quiet" data-act="pvturn">Turn it</button><span class="nudge" role="group" aria-label="Size">'
+    + [['w', -1, 'Narrower'], ['w', 1, 'Wider'], ['h', -1, 'Shorter'], ['h', 1, 'Taller']].map(([d, k, t]) => '<button type="button" class="btn small quiet" data-act="pvsize" data-dim="' + d + '" data-k="' + k + '">' + t + '</button>').join('')
+    + (Array.isArray((marksOf(x)[PSEL[1]] || {}).s) ? '<button type="button" class="btn small quiet" data-act="pvsize0">Usual size</button>' : '') + '</span></p>'; }
+/* a picked socket a little narrower, wider, shorter or taller as it shows on screen (so a turned one's width is its height) */
+function sizeSel(dim, k){ const x = PSEL && EDIT.ports[PSEL[0]], a = x && marksOf(x), m = a && a[PSEL[1]]; if (!picMark(m, VIEW)) return;
+  const s = markSize(x, m).slice(), i = (dim === 'w') === !(turnOf(m) % 2) ? 0 : 1; s[i] = Math.max(1, Math.round((s[i] + k * Math.max(.25, s[i] * .02)) * 100) / 100);
+  a[PSEL[1]] = Object.assign({}, m, {s}); setMarks(x, a); touch(); drawBlock(); }
+function sizeSel0(){ const x = PSEL && EDIT.ports[PSEL[0]], a = x && marksOf(x), m = a && a[PSEL[1]]; if (!m) return; a[PSEL[1]] = Object.assign({}, m); delete a[PSEL[1]].s; setMarks(x, a); touch(); drawBlock(); }
 function nudgeSel(dir, mm){ const x = PSEL && EDIT.ports[PSEL[0]], V = x && portView(EDIT, VIEW), D = V && panelMm(EDIT, VIEW, V), m = x && marksOf(x)[PSEL[1]]; if (!D || !picMark(m, VIEW)) return;
   const f = v => Math.round(Math.min(1, Math.max(0, v)) * 1e4) / 1e4, dx = {l:-1, r:1}[dir] || 0, dy = {u:-1, d:1}[dir] || 0;
   putPicMark(PSEL[0], PSEL[1], [f(+m.x + dx * mm / D[0]), f(+m.y + dy * mm / D[1])]); touch(); drawBlock(); }
@@ -1250,7 +1260,7 @@ window.addEventListener('resize', () => { if (EDIT && VIEW && VIEW !== 'schem') 
 /* a point on the picture as fractions across and down it, or null when it's off the picture */
 function picXY(cx, cy){ const r = $('#schbox .pvhit'); if (!r) return null; const b = r.getBoundingClientRect(), x = (cx - b.left) / b.width, y = (cy - b.top) / b.height;
   return x < -.01 || y < -.01 || x > 1.01 || y > 1.01 ? null : [Math.round(Math.min(1, Math.max(0, x)) * 1e4) / 1e4, Math.round(Math.min(1, Math.max(0, y)) * 1e4) / 1e4]; }
-function putPicMark(i, k, at){ const x = EDIT.ports[i], a = marksOf(x), r = a[k] && turnOf(a[k]); a[k] = Object.assign({side:VIEW, on:'pic', x:at[0], y:at[1]}, r ? {r} : {}); setMarks(x, a); if (!x.side) x.side = VIEW; }
+function putPicMark(i, k, at){ const x = EDIT.ports[i], a = marksOf(x), o = a[k] || {}, r = turnOf(o); a[k] = Object.assign({side:VIEW, on:'pic', x:at[0], y:at[1]}, r ? {r} : {}, Array.isArray(o.s) ? {s:o.s.slice()} : {}); setMarks(x, a); if (!x.side) x.side = VIEW; }
 /* the next socket to ask for after [i, k], or null */
 function nextUnmarked(after){ const l = unmarked(EDIT, VIEW); if (!after) return l[0] || null; const j = l.findIndex(q => q[0] > after[0] || (q[0] === after[0] && q[1] > after[1])); return j >= 0 ? l[j] : null; }
 /* Adding a port photo: it's cropped to the unit's edges (found by itself on a plain background, or by tapping two
@@ -1472,6 +1482,8 @@ ed.addEventListener('click', async e => {
   if (a === 'pvmove') { MOVE = !MOVE; PSEL = null; MARKING = null; drawBlock(); return; }
   if (a === 'pvnudge') { nudgeSel(b.dataset.dir, .5); return; }
   if (a === 'pvturn') { turnSel(); return; }
+  if (a === 'pvsize') { sizeSel(b.dataset.dim, +b.dataset.k); return; }
+  if (a === 'pvsize0') { sizeSel0(); return; }
   if (a === 'markskip') { MARKING = nextUnmarked(MARKING); drawBlock(); return; }
   if (a === 'markstop') { MARKING = null; drawBlock(); return; }
   if (a === 'delport') { EDIT.ports.splice(i,1); MARKING = null; PSEL = null; touch(); rerenderSection('ports'); return; }
@@ -1827,7 +1839,7 @@ const SPRITE_INFO = {
   usba:'a USB-A socket (USB 2.0, with a black plastic tongue). The opening is a plain rectangle in a metal shell. The tongue is NOT in the middle: it is a flat black plastic bar against the TOP of the opening, filling only the top half, with its four gold contacts on its underside facing down, just showing under its front edge. The bottom half of the opening is an empty slot where the plug goes. Small springy metal tabs grip from the shell, top and bottom',
   usba3:'a USB-A socket (USB 3, with a blue tongue). The opening is a plain rectangle in a metal shell. The tongue is NOT in the middle: it is a flat blue plastic bar against the TOP of the opening, filling only the top half, with its gold contacts on its underside facing down, just showing under its front edge. The bottom half of the opening is an empty slot where the plug goes. Small springy metal tabs grip from the shell, top and bottom',
   usbb:'a USB-B socket (USB 2.0, the squarish kind). The opening is about 8.5 mm wide and 7.8 mm tall, almost square, with its two TOP corners cut off at an angle like a little house shape, edged by a thin, even metal shell. The inside is a deep, dark cavity, nearly black. Centred in it stands a small black plastic post (the tongue), only about half the width of the opening (about 4.5 mm wide and 3.3 mm tall), with a clear dark gap of about 1.5 mm all round it where the plug\'s shell goes. Its gold contacts lie flat on its top and bottom faces, so seen straight on you only see their thin front edges: two along the top of the post and two along the bottom',
-  usbb3:'a USB-B 3.0 (SuperSpeed) socket. Its outline is the USB-B house shape (about 8.5 mm wide and 7.8 mm tall, almost square, its two top corners cut off at an angle) with an extra, narrower box (about 5 mm wide and 3 mm tall) sitting on top in the middle, like a box on the roof, so the whole opening is taller than wide; a thin, even metal shell edges it all. The inside is a deep, dark cavity, nearly black, NOT blue. Centred in the lower part stands a small blue plastic tongue, a post only about half the width of the opening (about 4.5 mm wide and 3.3 mm tall), with a clear dark gap of about 1.5 mm all round it; a thinner blue bar (about 2.5 mm wide) rises from the top of the post up into the roof box, with a dark gap either side of it too. Its gold contacts lie flat on the faces of the post and the bar, so seen straight on you only see their thin front edges: two along the top of the post, two along its bottom, and five fine ones along the bar. Keep it simple and slim: the tongue must not fill the opening',
+  usbb3:'a USB-B 3.0 (SuperSpeed) socket, with its shell about 10.3 mm wide and 12.4 mm tall. Its outline is a tall narrow box (about 6 mm wide) on top, whose sides slope out at 45 degrees to a wider base (the full 10.3 mm) below, like a house with a tall chimney; a thin, even metal shell edges it all, with the opening the same shape inside it. The inside is a deep, dark cavity, nearly black, NOT blue. Centred in the lower part stands a small blue plastic tongue, a post only about half the width of the opening (about 4.5 mm wide and 3.3 mm tall), with a clear dark gap of about 1.5 mm all round it; a thinner blue bar (about 2.5 mm wide) rises from the top of the post up into the roof box, with a dark gap either side of it too. Its gold contacts lie flat on the faces of the post and the bar, so seen straight on you only see their thin front edges: two along the top of the post, two along its bottom, and five fine ones along the bar. Keep it simple and slim: the tongue must not fill the opening',
   usbc:'a USB-C socket. The opening is a small slot with fully rounded ends (a long, flat oval), about 8.3 mm wide and 2.5 mm tall, edged by a thin sheet-metal shell. Here the tongue IS in the middle: a thin flat tongue runs along the centre of the slot with a row of fine gold contacts on its top and bottom faces, and an even gap all round it',
   micro:'a Micro USB (Micro-B) socket. The opening is very flat, about 6.9 mm wide and only 1.8 mm tall (about 4 : 1), with its two BOTTOM corners cut off at a small, shallow angle, so the bottom edge is only a little shorter than the top; a thin sheet-metal edge goes round it. A thin black plastic tongue runs along the TOP inside edge, with five tiny gold contacts on its underside facing down; the rest of the opening below it is an empty dark slot. Two tiny latch dimples in the bottom edge of the shell',
   rj45:'an RJ45 network socket, the right way up as it is on most equipment: the opening is roughly square, with a narrower notch for the plug\'s clip cut UP out of the middle of its TOP edge. Eight thin gold spring contacts sit side by side along the BOTTOM inside edge, angling up from the back of the socket (not hanging from the top). A small green light sits in one top corner, outside the opening, and an amber one in the other, either side of the notch',
@@ -2154,7 +2166,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PSEL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PSEL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
