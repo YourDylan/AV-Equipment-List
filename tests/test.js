@@ -457,6 +457,15 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(JSON.stringify(grp) === '{"g":[3,0,3,3,2],"lines":[3,0,1,0,1],"inside":true}', 'a block in groups of pins (a channel\'s + - ⏚, a speaker\'s + -, a repeated TX RX ⏚) gets a line between groups inside its opening only, but not between rows (' + JSON.stringify(grp) + ')');
   const pm = await p.evaluate(() => { const A = window.__avel, V = { ar: 5 }; return [A.panelMm({ size: { w: 100, h: 20 } }, 'Back', V), A.panelMm({ size: { w: 100 } }, 'Back', V), A.panelMm({ size: { d: 50, h: 10 } }, 'Left', V), A.panelMm({ size: { w: 80, d: 40 } }, 'Top', V), A.panelMm({ size: {} }, 'Back', V)]; });
   ok(JSON.stringify(pm) === '[[100,20],[100,20],[50,10],[200,40],null]', 'a side\'s size comes from its height and the photo\'s shape, or its width, or nothing (' + JSON.stringify(pm) + ')');
+  // a photo and a size that don't agree (height and depth swapped): the page says so, and swaps them
+  const keepSize = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews.Back, k = JSON.stringify(A.EDIT.size); A.EDIT.size = { w: Math.round(V.ar * 30), h: 142, d: 30, kg: null }; A.drawBlock(); return k; });
+  const hw = await p.evaluate(() => ({ t: (document.querySelector('#schbox .pvwarn') || {}).textContent || '', btn: !!document.querySelector('#schbox [data-act="swaphd"]') }));
+  await p.click('#schbox [data-act="swaphd"]'); await p.waitForTimeout(150);
+  const hs = await p.evaluate(() => ({ size: window.__avel.EDIT.size, warn: !!document.querySelector('#schbox .pvwarn'), field: (document.querySelector('[data-k="size.h"], [data-p="size.h"], #f_size_h') || {}).value }));
+  const odd = await p.evaluate(() => window.__avel.sizeHint({ size: { w: 158, h: 64, d: 64 } }, 'Back', { ar: 6.84 }));
+  await p.evaluate(k => { window.__avel.EDIT.size = JSON.parse(k); window.__avel.drawBlock(); }, keepSize);
+  ok(/don't agree/.test(hw.t) && /height and depth look swapped/.test(hw.t) && hw.btn && hs.size.h === 30 && hs.size.d === 142 && !hs.warn && /Check its height and width/.test(odd) && !/swaphd/.test(odd),
+    'when the photo and the size don\'t agree the port view says so, offers to swap a swapped height and depth, and the swap fixes it (' + JSON.stringify([hw, hs]) + ')');
   // crop again: the photo as taken, with its corners where they were; drag inside to move them all, drag a circle (with the magnifier) to move one
   const q0 = await p.evaluate(() => window.__avel.EDIT.portViews.Back.src.quad);
   await p.click('[data-act="piccrop"]'); await p.waitForTimeout(500);

@@ -155,7 +155,10 @@ switch what's shown, so you can check every socket sits on its real one.
 
 The panel's size is the side's height (from the product's size; its depth for the top and bottom) times the cropped
 photo's shape, so a rack unit photographed without its ears comes out right. With no height it uses the width, and with
-neither the photo is shown, with a note to add the size.
+neither the photo is shown, with a note to add the size. When the front or back drawn from the height comes out more
+than about 12% off the product's width (a rack unit without its ears aside), the port view says the photo and the size
+don't agree, since every socket then looks the wrong size; when the photo fits the depth instead, it offers **Swap
+height and depth** (the old builder's parts often have them swapped).
 
 Each port on that side gets a **numbered callout** outside the unit, above it for sockets in the top half and below for
 the bottom half, with a thin line to the near edge of its socket. A port's sockets share its number: a stack of them

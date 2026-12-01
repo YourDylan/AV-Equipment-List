@@ -3,7 +3,7 @@
 //
 //   node tools/check-views.js products.json
 //
-// products.json  a list of products as stored (each document's data from db_list products), or {"<id>": product}
+// products.json  a list of products as stored (each document's data from db_list products), {"<id>": product}, or one product
 //
 // For each side with a photo it reports: no size to draw it from, the photo's shape not matching the product's size,
 // sockets not marked, marks off the photo, sockets that would be drawn on top of each other or past the panel's edge,
@@ -15,7 +15,7 @@ let playwright; try { playwright = require('playwright'); } catch (e) { playwrig
 const file = process.argv[2];
 if (!file) { console.error('Usage: node tools/check-views.js products.json'); process.exit(2); }
 let products = JSON.parse(fs.readFileSync(file, 'utf8'));
-if (!Array.isArray(products)) products = Object.values(products);
+if (!Array.isArray(products)) products = products && Array.isArray(products.ports) ? [products] : Object.values(products);   /* one product, a list, or {id: product} */
 products = products.map(p => p && p.data && p.id ? Object.assign({ id: p.id }, p.data) : p);
 
 const root = path.resolve(__dirname, '../app');

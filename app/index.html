@@ -169,6 +169,7 @@ section.sec h3{margin-bottom:12px}
 .pvsvg.moving .pvsock{cursor:grab;touch-action:none}
 .pvsvg.moving .pvgrab{stroke:var(--mint);stroke-width:.3;stroke-dasharray:1 .8;stroke-opacity:.8}
 .pvsock.sel .pvgrab{fill:rgb(29 158 117/.16);stroke:var(--mint);stroke-width:.5;stroke-dasharray:none;stroke-opacity:1}
+.pvwarn{font-size:13px;margin:4px 0 8px;padding:7px 10px;border-left:3px solid var(--warn);background:var(--soft);border-radius:4px}
 .pvmove .nudge{display:inline-flex;gap:4px;margin:0 4px}
 .pvlab{font-size:12px;color:var(--mute);align-self:center;margin-right:2px}
 .tbgap{stroke:#fff;stroke-width:.35;stroke-linecap:round;opacity:.6}
@@ -1212,6 +1213,13 @@ function viewFig(p, sd, V, w){ const c = V.crop, ar = V.ar > 0 ? V.ar : 4, ih = 
     g.pts.forEach(q => { h += '<path class="pvline" d="M' + pr(g.cx) + ' ' + pr(g.up ? cy + R : cy - R) + 'L' + pr(g.cx) + ' ' + pr(ky) + 'L' + pr(q.ex) + ' ' + pr(q.ey) + '" fill="none"/><circle class="pvdot" cx="' + pr(q.ex) + '" cy="' + pr(q.ey) + '" r="2.6"/>'; });
     h += '<g class="pvcall" data-pi="' + g.i + '"><circle cx="' + pr(g.cx) + '" cy="' + pr(cy) + '" r="' + R + '"/><text x="' + pr(g.cx) + '" y="' + pr(cy) + '" text-anchor="middle" dominant-baseline="central">' + g.n + '</text></g>'; });
   return h + '</svg>'; }
+/* When the photo's shape and the product's size don't agree, the panel comes out the wrong width and every socket looks
+   the wrong size: say so, and if its height and depth look swapped (common in the old builder's parts), offer to swap them */
+function sizeHint(p, sd, V){ if (!/^(Front|Back)$/.test(sd)) return ''; const s = p.size || {}, D = panelMm(p, sd, V), w = +s.w; if (!D || !(w > 0)) return '';
+  if ((w > 470 && w < 495 && D[0] > 395 && D[0] < 455) || Math.abs(D[0] - w) / w <= .12) return '';   /* a rack unit photographed without its ears is fine */
+  const swapped = +s.d > 0 && Math.abs(V.ar * s.d - w) / w <= .12;
+  return '<p class="pvwarn">The photo and the size don\'t agree: from its height (' + s.h + ' mm) the ' + sd.toLowerCase() + ' comes out ' + Math.round(D[0]) + ' mm wide, but its width is ' + w + ' mm, so the sockets look the wrong size. '
+    + (swapped ? 'Its height and depth look swapped.' + (CANWRITE ? ' <button type="button" class="btn small" data-act="swaphd">Swap height and depth</button>' : '') : 'Check its height and width, or the crop.') + '</p>'; }
 /* Moving sockets: a bar under the figure, with nudges (0.5 mm) and a turn for the socket picked */
 function moveBar(){ const x = PSEL && EDIT.ports[PSEL[0]];
   if (!x) return '<p class="pvask pvmove" role="status">Drag a socket to move it (Overlay puts the photo under the drawing, to line them up). Tap one to nudge or turn it.</p>';
@@ -1250,6 +1258,7 @@ function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; const
     if (V) { const fit = Math.max(280, Math.min(1100, box.clientWidth - 26)), w = MOVE && D0 ? Math.max(fit, Math.round(D0[0] * 3)) : fit;   /* at least 3 px a mm while moving: scroll sideways on a phone */
       h += '<div class="pvfig' + (mk ? ' marking' : '') + '">' + viewFig(EDIT, sd, V, w) + '</div>';
       if (MOVE && D0 && !mk) h += moveBar();
+      if (!mk) h += sizeHint(EDIT, sd, V);
       if (!mk && !panelMm(EDIT, sd, V)) h += '<p class="hint pvhint">Add its size (height) to have the ' + sd.toLowerCase() + ' drawn from its marks instead of the photo.</p>';
       if (mk) h += '<p class="pvask" role="status">Tap <b>' + esc(sockName(EDIT.ports[mk[0]], mk[1])) + '</b> on the photo. <button type="button" class="btn small quiet" data-act="markskip">Skip</button> <button type="button" class="btn small quiet" data-act="markstop">Done</button></p>';
       else if (left.length && CANWRITE && !MOVE) h += '<p class="pvask">' + left.length + ' socket' + (left.length > 1 ? 's' : '') + ' not marked on the photo yet. <button type="button" class="btn small" data-act="markrest">Mark them</button></p>'; }
@@ -1487,6 +1496,7 @@ ed.addEventListener('click', async e => {
   if (a === 'pvturn') { turnSel(); return; }
   if (a === 'pvsize') { sizeSel(b.dataset.dim, +b.dataset.k); return; }
   if (a === 'pvsize0') { sizeSel0(); return; }
+  if (a === 'swaphd') { const z = EDIT.size; [z.h, z.d] = [z.d, z.h]; touch(); rerenderSection('size'); drawBlock(); return; }
   if (a === 'markskip') { MARKING = nextUnmarked(MARKING); drawBlock(); return; }
   if (a === 'markstop') { MARKING = null; drawBlock(); return; }
   if (a === 'delport') { EDIT.ports.splice(i,1); MARKING = null; PSEL = null; touch(); rerenderSection('ports'); return; }
@@ -2169,7 +2179,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PSEL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {sizeHint, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PSEL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
