@@ -15,7 +15,7 @@ can use it without any new code.
 | `data/words.json` | The word lists: roles, connectors, signals, purposes, systems and the rest |
 | `data/seed/` | The 90 parts brought across from the old Board Kit Builder, all marked for checking |
 | `docs/FORMAT.md` | What every field means, and how the algorithm will use it |
-| `tools/` | `from-builder.py`, which made the starting list |
+| `tools/` | `merge-answer.js` (a look-up done in a chat, merged like the page does), `clean-photo.py` (levels and crops a port photo on white), `check-views.js` (checks every port view), and `from-builder.py`, which made the starting list |
 | `tests/test.js` | Browser checks for the page |
 
 ## The page
