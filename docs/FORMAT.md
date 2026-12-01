@@ -160,6 +160,16 @@ than about 12% off the product's width (a rack unit without its ears aside), the
 don't agree, since every socket then looks the wrong size; when the photo fits the depth instead, it offers **Swap
 height and depth** (the old builder's parts often have them swapped).
 
+**Getting the sizes right**, in this order:
+
+1. **The product's size** from the maker's data sheet, as installed: width, height and depth in mm. Everything is
+   scaled from it.
+2. **The crop** right on the unit's edges (not its feet's shadow, not a box round it). If the size warning shows,
+   one of these two is wrong: fix it before touching any socket.
+3. **Each socket** is drawn at its connector's real size. If the photo shows one bigger (a cut-out or a bezel round it,
+   or a maker's drawing that draws small sockets larger than life), drag the dot on its corner in **Move ports** until
+   it covers the photo's, then pick the rest of that kind and press **Same size**. **Usual size** goes back.
+
 Each port on that side gets a **numbered callout** outside the unit, above it for sockets in the top half and below for
 the bottom half, with a thin line to the near edge of its socket. A port's sockets share its number: a stack of them
 (one above another) gets one line to the stack's near edge, stacks a few mm apart share a callout with a line to each,
@@ -169,13 +179,14 @@ names. All the words come from the port list, so every product looks the same, l
 
 **Marking**: each socket's mark is its centre on the photo. **Mark them** shows the photo and asks for each socket not
 marked yet, by name ("Tap HDMI in 2"), one tap each (**Skip**, **Done**). **Move ports** lets sockets be dragged
-(nowhere else, so scrolling on a phone can't move one), drawn at least 3 px a mm so they're big enough to grab; a
-tapped socket can be nudged 0.5 mm with the arrow buttons or keys (2 mm with Shift), turned a quarter turn, and made
-**Narrower**, **Wider**, **Shorter** or **Taller** (2%, at least 0.25 mm, a press) to match the photo; **Usual size**
-goes back to the connector's own size. **Pick several** lets taps pick (and unpick) a group: **Same height** levels
-their centres, **Same column** puts them one above another, and **Space evenly** (three or more) keeps the outer two
-where they are and makes the gaps between the sockets' edges equal, across or down, whichever way they're spread.
-Nudges, turns, sizes and drags then work on the whole group. Sockets
+(nowhere else, so scrolling on a phone can't move one), drawn at least 3 px a mm so they're big enough to grab, and a
+figure scrolled sideways stays where it is while you work. A tapped socket can be turned a quarter turn (**Rotate**)
+and resized by dragging the dot on its corner (about its centre, to 0.1 mm; a round socket keeps its shape) to match
+the photo; **Usual size** goes back to the connector's own size. On a computer the arrow keys nudge it 0.5 mm (2 mm
+with Shift). **Pick several** lets taps pick (and unpick) a group: **Same height** levels their centres, **Same
+column** puts them one above another, **Space evenly** (three or more) keeps the outer two where they are and makes the
+gaps between the sockets' edges equal, across or down, whichever way they're spread, and **Same size** (all one kind of
+connector) gives them the size of the first one picked. Rotate, the arrow keys and drags then work on the whole group. Sockets
 not marked are tagged in the table, and not drawn. A socket fitted turned (an upright power inlet, the lower of two
 stacked network sockets) has `r` in its mark, quarter turns clockwise from the way its connector picture is drawn.
 Claude marks a product's sockets from its photo, turns included, when asked. A few mm out is fine: the marks are for

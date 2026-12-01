@@ -405,7 +405,8 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const t1 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await p.mouse.click(t1.x, t1.y); await p.waitForTimeout(150);
   const before = await p.evaluate(() => Object.assign({}, window.__avel.EDIT.ports[0].pos[1])), bar = await p.evaluate(() => (document.querySelector('#schbox .pvmove') || {}).textContent || '');
-  await p.click('[data-act="pvturn"]'); await p.waitForTimeout(100); await p.click('[data-act="pvnudge"][data-dir="r"]'); await p.waitForTimeout(100);
+  const btns = await p.evaluate(() => [...document.querySelectorAll('#schbox .pvmove button')].map(b => b.textContent));
+  await p.click('[data-act="pvturn"]'); await p.waitForTimeout(100); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(100);
   const after = await p.evaluate(() => Object.assign({}, window.__avel.EDIT.ports[0].pos[1])), D = await p.evaluate(() => window.__avel.panelMm(window.__avel.EDIT, 'Back', window.__avel.EDIT.portViews.Back));
   await p.keyboard.press('ArrowUp'); await p.waitForTimeout(100);
   const key = await p.evaluate(() => Object.assign({}, window.__avel.EDIT.ports[0].pos[1]));
@@ -413,25 +414,43 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.mouse.move(t2.x, t2.y); await p.mouse.down(); await p.mouse.move(t2.x + 30, t2.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(200);
   const kept = await p.evaluate(() => window.__avel.EDIT.ports[0].pos[1]);
   await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
-  ok(/rotate\(90\)/.test(tn.tf) && tn.t === 3 && tn.n === 3 && /HDMI in 2/.test(bar) && after.r === 2 && Math.abs(after.x - before.x - .5 / D[0]) < .0002 && Math.abs(before.y - key.y - .5 / D[1]) < .0002 && kept.r === 2 && kept.x > key.x && Math.abs(kept.y - key.y) < .01 && !await p.evaluate(() => window.__avel.MOVE),
-    'a mark\'s r turns its socket; in Move ports a tapped socket can be turned, nudged 0.5 mm (buttons or arrow keys) and dragged, keeping its turn (' + JSON.stringify([tn, before, after, key, kept]) + ')');
-  // a socket's own size, to match the photo: Narrower, Wider, Shorter, Taller; Usual size goes back
+  ok(/rotate\(90\)/.test(tn.tf) && tn.t === 3 && tn.n === 3 && /HDMI in 2/.test(bar) && btns.includes('Rotate') && !btns.some(t => /Turn|←|→|↑|↓|Narrower|Wider/.test(t)) && after.r === 2 && Math.abs(after.x - before.x - .5 / D[0]) < .0002 && Math.abs(before.y - key.y - .5 / D[1]) < .0002 && kept.r === 2 && kept.x > key.x && Math.abs(kept.y - key.y) < .01 && !await p.evaluate(() => window.__avel.MOVE),
+    'a mark\'s r turns its socket; in Move ports a tapped socket has a Rotate button (no nudge arrows), the arrow keys nudge it 0.5 mm, and it can be dragged, keeping its turn (' + JSON.stringify([tn, btns, before, after, key, kept]) + ')');
+  // a socket's own size, to match the photo: drag the dot on its corner; Usual size goes back
   await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
   await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(150);
   const z1 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const noDot = await p.evaluate(() => !document.querySelector('#schbox .pvsz'));
   await p.mouse.click(z1.x, z1.y); await p.waitForTimeout(120);
   const usual = await p.evaluate(() => { const A = window.__avel; return A.markSize(A.EDIT.ports[0], A.EDIT.ports[0].pos[1]); });
-  await p.click('[data-act="pvsize"][data-dim="w"][data-k="1"]'); await p.waitForTimeout(80); await p.click('[data-act="pvsize"][data-dim="w"][data-k="1"]'); await p.waitForTimeout(80); await p.click('[data-act="pvsize"][data-dim="h"][data-k="-1"]'); await p.waitForTimeout(80);
-  const sz = await p.evaluate(() => { const A = window.__avel, m = A.EDIT.ports[0].pos[1], g = document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab'); return { s: m.s, grab: +g.getAttribute('width'), reset: !!document.querySelector('[data-act="pvsize0"]') }; });
+  const dot = await p.evaluate(() => { const A = window.__avel, z = document.querySelector('#schbox .pvsz'), r = z && z.querySelector('.pvszdot').getBoundingClientRect(), hit = document.querySelector('#schbox .pvhit').getBoundingClientRect(), D = A.panelMm(A.EDIT, 'Back', A.EDIT.portViews.Back);
+    return z && { x: r.left + r.width / 2, y: r.top + r.height / 2, k: hit.width / D[0], n: document.querySelectorAll('#schbox .pvsz').length, tip: /corner/.test(document.querySelector('#schbox .pvmove').textContent) }; });
+  await p.mouse.move(dot.x, dot.y); await p.mouse.down(); await p.mouse.move(dot.x + 30, dot.y + 6, { steps: 5 });
+  const live = await p.evaluate(() => /scale\(/.test(document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="1"]').getAttribute('transform')));
+  await p.mouse.up(); await p.waitForTimeout(150);
+  const sz = await p.evaluate(() => { const A = window.__avel, m = A.EDIT.ports[0].pos[1], g = document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab'); return { s: m.s, r: m.r, grab: +g.getAttribute('width'), reset: !!document.querySelector('[data-act="pvsize0"]') }; });
   const z2 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   await p.mouse.move(z2.x, z2.y); await p.mouse.down(); await p.mouse.move(z2.x + 20, z2.y, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(150);
   const keptS = await p.evaluate(() => window.__avel.EDIT.ports[0].pos[1].s);
   await p.click('[data-act="pvsize0"]'); await p.waitForTimeout(100);
   const sback = await p.evaluate(() => ({ s: window.__avel.EDIT.ports[0].pos[1].s, r: window.__avel.EDIT.ports[0].pos[1].r }));
   await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
-  const step = v => Math.max(.25, v * .02), sw1 = Math.round((usual[0] + step(usual[0])) * 100) / 100, sw2 = Math.round((sw1 + step(sw1)) * 100) / 100, sh1 = Math.round((usual[1] - step(usual[1])) * 100) / 100;
-  ok(JSON.stringify(sz.s) === JSON.stringify([sw2, sh1]) && Math.abs(sz.grab - (sw2 + 1.6)) < .01 && sz.reset && JSON.stringify(keptS) === JSON.stringify(sz.s) && sback.s === undefined && sback.r === 2,
-    'a picked socket can be made narrower, wider, shorter or taller to match the photo (its own size, s, in mm), keeps it when moved, and Usual size goes back (' + JSON.stringify([usual, sz, keptS, sback]) + ')');
+  const wantW = Math.round((usual[0] + 60 / dot.k) * 10) / 10, wantH = Math.round((usual[1] + 12 / dot.k) * 10) / 10;   /* turned twice, so it shows as drawn */
+  ok(noDot && dot && dot.n === 1 && dot.tip && live && sz.r === 2 && Math.abs(sz.s[0] - wantW) < .25 && Math.abs(sz.s[1] - wantH) < .25 && Math.abs(sz.grab - (sz.s[0] + 1.6)) < .01 && sz.reset && JSON.stringify(keptS) === JSON.stringify(sz.s) && sback.s === undefined && sback.r === 2,
+    'a picked socket has a dot on its corner: dragging it resizes the socket about its centre to match the photo (its own size, s, in mm), it keeps it when moved, and Usual size goes back (' + JSON.stringify([usual, dot, wantW, wantH, sz, keptS, sback]) + ')');
+  // a round socket keeps its shape when resized; a wide figure keeps its sideways scroll when it's redrawn
+  const rd = await p.evaluate(() => { const A = window.__avel; A.EDIT.ports.push({ label: 'Mic', connector: '3.5 mm jack', signals: [], direction: 'In', purpose: '', count: 1, side: 'Back', note: '', pos: { side: 'Back', on: 'pic', x: .6, y: .5 } }); A.drawBlock(); return A.EDIT.ports.length - 1; });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  await p.$eval('#schbox .pvsock[data-pi="' + rd + '"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(100);
+  const j1 = await p.$eval('#schbox .pvsock[data-pi="' + rd + '"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); await p.mouse.click(j1.x, j1.y); await p.waitForTimeout(120);
+  const jd = await p.$eval('#schbox .pvsz .pvszdot', c => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(jd.x, jd.y); await p.mouse.down(); await p.mouse.move(jd.x + 25, jd.y + 3, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(150);
+  const js = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.s, rd);
+  const sc = await p.evaluate(() => { const A = window.__avel, box = document.querySelector('#schbox'); box.style.width = '360px'; A.drawBlock(); const f = box.querySelector('.pvfig'), wide = f.scrollWidth > f.clientWidth + 50; f.scrollLeft = 150; const at = f.scrollLeft;
+    A.drawBlock(); const f2 = box.querySelector('.pvfig'), kept = f2.scrollLeft; box.style.width = ''; A.drawBlock(); return { wide, at, kept }; });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(100); await p.evaluate(() => { window.__avel.EDIT.ports.pop(); window.__avel.drawBlock(); });
+  ok(js && js[0] === js[1] && js[0] > 6.8 && sc.wide && sc.at > 100 && Math.abs(sc.kept - sc.at) < 3,
+    'a round socket keeps its shape when its dot is dragged, and a figure scrolled sideways stays where it was when it\'s redrawn (' + JSON.stringify([js, sc]) + ')');
   ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'USB-B (USB 3)', signals: [] }; return JSON.stringify(A.markSize(x, { s: [9, 8] })) === '[9,8]' && JSON.stringify(A.markSize(x, {})) === '[10.3,12.4]' && JSON.stringify(A.markSize(x, { s: [0, 3] })) === '[10.3,12.4]'; }),
     'a mark\'s own size is used when it has one; otherwise the connector\'s usual size (a USB-B 3.0 with its shell is 10.3 x 12.4 mm)');
   ok(await p.evaluate(png => { const A = window.__avel; A.SPRITES.usba3 = { data: png }; A.SPRITES.xlr = { data: png };
@@ -449,7 +468,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const rowY = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => m.y), lu0);
   await p.click('[data-act="pvline"][data-how="space"]'); await p.waitForTimeout(100);
   const gaps = await p.evaluate(i => { const A = window.__avel, D = A.panelMm(A.EDIT, 'Back', A.EDIT.portViews.Back), w = A.sockSize(A.EDIT.ports[i])[0], xs = A.EDIT.ports[i].pos.map(m => m.x * D[0]).sort((a, b) => a - b); return [xs[1] - xs[0] - w, xs[2] - xs[1] - w, xs[0], xs[2]]; }, lu0);
-  await p.click('[data-act="pvnudge"][data-dir="u"]'); await p.waitForTimeout(100);
+  await p.keyboard.press('ArrowUp'); await p.waitForTimeout(100);
   const nudged = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => m.y), lu0);
   const g0 = await p.$eval('#schbox .pvsock[data-pi="' + lu0 + '"][data-pk="0"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
   const before2 = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => [m.x, m.y]), lu0);
@@ -457,13 +476,18 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const after2 = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => [m.x, m.y]), lu0);
   await p.click('[data-act="pvline"][data-how="col"]'); await p.waitForTimeout(100);
   const colX = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => m.x), lu0);
+  await p.evaluate(i => { window.__avel.EDIT.ports[i].pos[0].s = [14, 7]; window.__avel.drawBlock(); }, lu0);
+  const sameBtn = await p.evaluate(() => !!document.querySelector('[data-act="pvsame"]'));
+  await p.click('[data-act="pvsame"]'); await p.waitForTimeout(80); await p.click('[data-act="pvturn"]'); await p.waitForTimeout(80);
+  const same = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => [m.s, m.r || 0]), lu0);
   await p.click('[data-act="pvclear"]'); await p.waitForTimeout(80);
   const cleared = await p.evaluate(() => window.__avel.PICK.length);
   await p.click('[data-act="pvmove"]'); await p.waitForTimeout(100); await p.evaluate(() => { window.__avel.EDIT.ports.pop(); window.__avel.drawBlock(); });
   const dxs = after2.map((v, j) => v[0] - before2[j][0]), dys = after2.map((v, j) => v[1] - before2[j][1]);
   ok(pk3.pick.length === 3 && pk3.sel === 3 && /3 sockets/.test(pk3.bar) && pk3.btns.join() === 'row,col,space' && rowY.every(y => Math.abs(y - rowY[0]) < 1e-4) && Math.abs(gaps[0] - gaps[1]) < .05 && Math.abs(gaps[2] - .3 * gaps[3] / .8) < .5
-    && nudged.every((y, j) => Math.abs(rowY[j] - y - .5 / 140 * 0) < 1 && y < rowY[j]) && dxs.every(d => Math.abs(d - dxs[0]) < 2e-4 && d > 0) && dys.every(d => Math.abs(d - dys[0]) < 2e-4) && colX.every(x => Math.abs(x - colX[0]) < 1e-4) && cleared === 0,
-    'Pick several: taps pick and unpick sockets; Same height levels them, Space evenly makes the gaps between them equal (the outer two stay), nudges and drags move them all together, Same column stacks them, Clear unpicks (' + JSON.stringify([pk3, rowY, gaps, dxs, dys, colX]) + ')');
+    && nudged.every((y, j) => Math.abs(rowY[j] - y - .5 / 140 * 0) < 1 && y < rowY[j]) && dxs.every(d => Math.abs(d - dxs[0]) < 2e-4 && d > 0) && dys.every(d => Math.abs(d - dys[0]) < 2e-4) && colX.every(x => Math.abs(x - colX[0]) < 1e-4) && cleared === 0
+    && sameBtn && same.every(q => JSON.stringify(q[0]) === '[14,7]' && q[1] === 1),
+    'Pick several: taps pick and unpick sockets; Same height levels them, Space evenly makes the gaps between them equal (the outer two stay), the arrow keys and drags move them all together, Same column stacks them, Same size gives them the first one\'s size, Rotate turns every one (even of the same port), Clear unpicks (' + JSON.stringify([pk3, rowY, gaps, dxs, dys, colX, same]) + ')');
   // callouts: a stack of one port's sockets gets one line; two close side by side share a callout; far apart, one each
   const st = await p.evaluate(png => { const A = window.__avel, P = (c, pos) => ({ connector: c, count: pos.length, side: 'Back', signals: [], pos: pos.map(([x, y]) => ({ side: 'Back', on: 'pic', x, y })) });
     const fig = ports => { const d = document.createElement('div'); d.innerHTML = A.viewFig(A.norm({ maker: 'a', model: 'b', size: { w: 200, h: 40 }, ports }), 'Back', { ar: 5, crop: [0, 0, 1, 1], pic: { data: png } }, 1000); return { calls: d.querySelectorAll('.pvcall').length, lines: d.querySelectorAll('.pvline').length }; };
