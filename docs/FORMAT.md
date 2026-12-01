@@ -142,7 +142,8 @@ The schematic shows first until a side has a picture.
 
 A side's tab shows that side **drawn**, the same way for every product: a plain panel the side's size, with each
 marked socket's connector picture (see Connector pictures) at its mark, at its real size. Terminal blocks are joined up
-from their colour's header picture, one pin at a time, with a thin line between groups of pins: each channel's
+from their colour's header picture, one pin at a time, with a thin line between groups of pins, inside the dark
+opening only (the header picture's `open`, its top and bottom as fractions): each channel's
 `+ - ⏚` on an audio block (`+ -` for speakers), or a pattern its pin names repeat (`TX RX ⏚ TX RX ⏚`). The drawing comes from a **port photo** of that side: a
 straight-on photo (your own, or ChatGPT's clean redraw of it with **ChatGPT prompt**), used only to mark where each
 socket is. **Add a photo** takes it: the page finds the unit on its plain background and shows the crop, or tap the
