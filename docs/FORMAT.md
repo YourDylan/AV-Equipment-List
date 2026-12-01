@@ -193,7 +193,10 @@ names. All the words come from the port list, so every product looks the same, l
 **Marking**: each socket's mark is its centre on the photo. **Mark them** shows the photo and asks for each socket not
 marked yet, by name ("Tap HDMI in 2"), one tap each (**Skip**, **Done**). **Move ports** lets sockets be dragged
 (nowhere else, so scrolling on a phone can't move one), drawn at least 3 px a mm so they're big enough to grab, and a
-figure scrolled sideways stays where it is while you work. A tapped socket can be turned a quarter turn (**Rotate**)
+figure scrolled sideways stays where it is while you work. A drag follows your finger anywhere (past the panel's
+edge the socket stops at the edge), scrolls a wide figure when held near its side, and nothing redraws the view until
+it's let go: not a save coming back from the shared list, nor a phone's toolbar showing or hiding. Where two sockets'
+edges overlap, the one whose centre is nearer your finger is the one picked. A tapped socket can be turned a quarter turn (**Rotate**)
 and resized by dragging the dot on its corner (about its centre, to 0.1 mm; a round socket keeps its shape) to match
 the photo; **Usual size** goes back to the connector's own size. On a computer the arrow keys nudge it 0.5 mm (2 mm
 with Shift). **Pick several** lets taps pick (and unpick) a group: **Same height** levels their centres, **Same
