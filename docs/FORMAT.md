@@ -144,28 +144,33 @@ A side's tab shows that side **drawn**, the same way for every product: a plain 
 marked socket's connector picture (see Connector pictures) at its mark, at its real size. Terminal blocks are joined up
 from their colour's header picture, one pin at a time, with a thin line between groups of pins, inside the dark
 opening only (the header picture's `open`, its top and bottom as fractions): each channel's
-`+ - ⏚` on an audio block (`+ -` for speakers), or a pattern its pin names repeat (`TX RX ⏚ TX RX ⏚`). The drawing comes from a **port photo** of that side: a
-straight-on photo (your own, or ChatGPT's clean redraw of it with **ChatGPT prompt**), used only to mark where each
-socket is. **Add a photo** takes it: the page finds the unit on its plain background and shows the crop, or tap the
-unit's top-left and bottom-right corners; **Use this** keeps it. **Show the photo** swaps the drawing for the photo.
+`+ - ⏚` on an audio block (`+ -` for speakers), or a pattern its pin names repeat (`TX RX ⏚ TX RX ⏚`). The drawing comes from a **port photo** of that side: your own
+straight-on photo, used to mark where each socket is. **Add a photo** takes it: the page finds the unit on a plain
+background and shows the crop, or tap the unit's top-left and bottom-right corners, then drag any corner to fine-tune
+it; **Use this** keeps it. Over the figure, **Drawing**, **Photo** and **Overlay** (the drawing, faded, over the photo)
+switch what's shown, so you can check every socket sits on its real one.
 
 The panel's size is the side's height (from the product's size; its depth for the top and bottom) times the cropped
 photo's shape, so a rack unit photographed without its ears comes out right. With no height it uses the width, and with
 neither the photo is shown, with a note to add the size.
 
 Each port on that side gets a **numbered callout** outside the unit, above it for sockets in the top half and below for
-the bottom half, with a thin line to the near edge of each of its sockets (a port's sockets share one number). Under
+the bottom half, with a thin line to the near edge of its socket. A port's sockets share its number: a stack of them
+(one above another) gets one line to the stack's near edge, stacks a few mm apart share a callout with a line to each,
+and stacks further apart get a callout each. Tapping a socket, a callout or a table row brings its row into view. Under
 it, a **table** of that side's ports, numbered the same: name (with how many), connector, what it's for and the pin
 names. All the words come from the port list, so every product looks the same, like a maker's connector-panel page.
-Tap a callout or a table row to bring its row into view.
 
 **Marking**: each socket's mark is its centre on the photo. **Mark them** shows the photo and asks for each socket not
-marked yet, by name ("Tap HDMI in 2"), one tap each (**Skip**, **Done**); a mark can be dragged to move it. Sockets
+marked yet, by name ("Tap HDMI in 2"), one tap each (**Skip**, **Done**). **Move ports** lets sockets be dragged
+(nowhere else, so scrolling on a phone can't move one), drawn at least 3 px a mm so they're big enough to grab; a
+tapped socket can be nudged 0.5 mm with the arrow buttons or keys (2 mm with Shift) and turned a quarter turn. Sockets
 not marked are tagged in the table, and not drawn. A socket fitted turned (an upright power inlet, the lower of two
 stacked network sockets) has `r` in its mark, quarter turns clockwise from the way its connector picture is drawn.
 Claude marks a product's sockets from its photo, turns included, when asked. A few mm out is fine: the marks are for
-knowing where each socket is (for routing cables), not for measuring. **Crop the photo**, **New photo** and **Remove
-photo** (which keeps the marks, for a new photo of the same side) are under the table. Port photos go with the list
+knowing where each socket is (for routing cables), not for measuring. Under the table, **Photo: Replace**, **Crop** and
+**Remove** (which keeps the marks, for a new photo of the same side). A new photo cropped to the unit's edges keeps
+the marks where they were on the unit, so Overlay shows at once what needs moving. Port photos go with the list
 when it's exported.
 
 | Field | What it holds |
