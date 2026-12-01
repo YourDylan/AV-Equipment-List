@@ -43,10 +43,21 @@ Data sheets and guides stay in the page: their `asset` ids only open there.
 
 ## Pictures
 
-Products have no pictures: each one is drawn as a **schematic block** from its ports (see FORMAT.md), so getting the
-ports right is all it needs. Never add a maker's photo, logo or marketing image to a product. Port pictures
-(`portViews`), panel sizes (`panels`) and marks (`pos`) from the old port panels are kept in the data as they were,
-unused: leave them alone. Connector pictures (`sprites`) are made by ChatGPT from the page's prompts, by people.
+A product's only pictures are its **port pictures** (`portViews`, one per side): the owner's own photo of that side,
+redrawn by ChatGPT with the page's prompt (no printed text, logos or brand names). Each product is also drawn as a
+**schematic block** from its ports. Never add a maker's photo, logo or marketing image to a product, and don't make port
+pictures yourself; people do. Connector pictures (`sprites`) are made by ChatGPT from the page's prompts, by people.
+
+When asked to **mark the new pictures** (or a product's picture):
+
+1. Find products with a port picture and sockets on that side with no `{on: "pic"}` mark (`db_list` products).
+2. Read the picture (`read_asset`) and check it against the ports: every socket there, each block's pin count, the
+   order. Say what doesn't match (a dropped pin, a socket that isn't there) rather than guessing.
+3. Mark each socket's centre as `{side, on: "pic", x, y}`, fractions across and down the cropped picture (`crop`). A
+   few mm out is fine. Keep the rest of the product as it is, and write it back with `ifVersion`.
+4. Tell the owner, per product, what was marked and anything that didn't match.
+
+Panel sizes (`panels`) and marks from the old port panels (`on` other than `pic`) are kept as they were, unused.
 
 ## Filling in products
 

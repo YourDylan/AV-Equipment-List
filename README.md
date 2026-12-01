@@ -36,10 +36,13 @@ it's shared with sees the same list:
 - **Colour options** (e.g. Carbon or First Light) stay on one product, each with its part number.
 - **Add product** asks what it is (the role), so the page opens with the right sections. Splitters, switchers and
   extenders have their own specs (outputs, max resolution, HDCP, HDR, EDID, distance and so on).
-- **Schematic block**: each product is drawn as a block from its ports, the same way every time: inputs on the left,
-  outputs on the right, two-way ports (network, USB, control) and power under lines, each pin coloured by what it
-  carries with its connector beside it. Nothing to place or draw, and no pictures of products, so nothing on the
-  website is a maker's photo or logo. Connections between products are for the room design, not this list.
+- **Port view**: a tab for each side with ports shows a clean picture of it (your own photo, redrawn by ChatGPT with
+  the page's prompt: no text, logos or brand names), with a numbered callout for each port and a table of them, all
+  from the port list. Mark each socket with one tap when the page asks for it (or ask Claude to). Nothing on the
+  website is a maker's photo or logo.
+- **Schematic block**: each product is also drawn as a block from its ports, the same way every time: inputs on the
+  left, outputs on the right, two-way ports (network, USB, control) and power under lines, each pin coloured by what it
+  carries with its connector beside it. Connections between products are for the room design, not this list.
 - **Connector pictures**: each kind of connector, and each Phoenix block (pins, size and colour), can use a picture made
   by ChatGPT, shared by everyone. The page gives the prompts (the style once, then one per connector) so they can all be
   made in one ChatGPT chat and match, and counts how many are done. The Phoenix blocks AMX, Biamp and Q-SYS gear uses
