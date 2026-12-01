@@ -92,7 +92,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
 | `pins`, `pitch`, `blockColour`, `blockRows`, `pinNames` | Phoenix (Euroblock), terminal block and speaker terminal sockets only (below): how many pins on one block, the pin spacing (from `blockSizes`, e.g. `3.5 mm`), the plug's colour (from `blockColours`), `blockRows: 2` if its pins are in two rows, and what each pin is for, left to right as you face it (the top row first), short, as printed on the unit, e.g. `["+", "-", "G"]` (`""` for a pin with nothing printed). Left out for other connectors |
-| `pos` | Where each socket is on its side's port picture: `{side, on: "pic", x, y}` (see Port view). A row with a `count` above 1 has a list, one mark per socket in order (3.1, 3.2…), `null` for one not marked yet. Marks from the old port panels (`on` `panel`, `view`, `drawing` or `photo`) are kept as they were, unused. Changing a port's side drops marks for other sides. |
+| `pos` | Where each socket is on its side's port photo: `{side, on: "pic", x, y}`, with `r` (1 to 3, quarter turns clockwise) for one fitted turned (see Port view). A row with a `count` above 1 has a list, one mark per socket in order (3.1, 3.2…), `null` for one not marked yet. Marks from the old port panels (`on` `panel`, `view`, `drawing` or `photo`) are kept as they were, unused. Changing a port's side drops marks for other sides. |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
 | `_known` | `true` if Claude added it from what it already knows (see `claudeKnown`) |
@@ -140,30 +140,35 @@ looks the same. Under the ports on the product page:
 Under the ports there's a tab for each side with ports (a port with no side counts as the back), then **Schematic**.
 The schematic shows first until a side has a picture.
 
-A side's tab shows its **port picture**: one clean picture of that side, made by ChatGPT from your own straight-on photo.
-**ChatGPT prompt** gives the prompt: straight-on, flat light, plain white background, every socket, vent and screw kept
-where it is, no printed text, logos, brand names or model names, and it never names the maker. It also lists what's on
-that side from its ports ("2 × 12-pin orange terminal blocks, 4 × RJ45 network sockets…") and asks ChatGPT to keep
-exactly that many pins on every block, since it tends to drop one or two. **Add a port picture** takes what ChatGPT
-made: the page finds the unit on its plain background and shows the crop, or tap the unit's top-left and bottom-right
-corners; **Use this** keeps it.
+A side's tab shows that side **drawn**, the same way for every product: a plain panel the side's size, with each
+marked socket's connector picture (see Connector pictures) at its mark, at its real size. Terminal blocks are joined up
+from their colour's header picture, one pin at a time. The drawing comes from a **port photo** of that side: a
+straight-on photo (your own, or ChatGPT's clean redraw of it with **ChatGPT prompt**), used only to mark where each
+socket is. **Add a photo** takes it: the page finds the unit on its plain background and shows the crop, or tap the
+unit's top-left and bottom-right corners; **Use this** keeps it. **Show the photo** swaps the drawing for the photo.
 
-Over the picture, each port on that side gets a **numbered callout** outside the unit, above it for sockets in the top
-half and below for the bottom half, with a thin line to each of its sockets (a port's sockets share one number). Under
+The panel's size is the side's height (from the product's size; its depth for the top and bottom) times the cropped
+photo's shape, so a rack unit photographed without its ears comes out right. With no height it uses the width, and with
+neither the photo is shown, with a note to add the size.
+
+Each port on that side gets a **numbered callout** outside the unit, above it for sockets in the top half and below for
+the bottom half, with a thin line to the near edge of each of its sockets (a port's sockets share one number). Under
 it, a **table** of that side's ports, numbered the same: name (with how many), connector, what it's for and the pin
 names. All the words come from the port list, so every product looks the same, like a maker's connector-panel page.
 Tap a callout or a table row to bring its row into view.
 
-**Marking**: each socket's mark is where it is on the picture. **Mark them** asks for each socket not marked yet, by
-name ("Tap HDMI in 2"), one tap each (**Skip**, **Done**); a mark can be dragged to move it. Sockets not marked are
-tagged in the table. Claude can mark a product's sockets from its picture when asked. A few mm out is fine: the marks
-are for knowing where each socket is (for routing cables), not for measuring. **Crop the picture**, **New picture**
-and **Remove picture** (which keeps the marks, for a new picture of the same side) are under the table. Port pictures
-go with the list when it's exported.
+**Marking**: each socket's mark is its centre on the photo. **Mark them** shows the photo and asks for each socket not
+marked yet, by name ("Tap HDMI in 2"), one tap each (**Skip**, **Done**); a mark can be dragged to move it. Sockets
+not marked are tagged in the table, and not drawn. A socket fitted turned (an upright power inlet, the lower of two
+stacked network sockets) has `r` in its mark, quarter turns clockwise from the way its connector picture is drawn.
+Claude marks a product's sockets from its photo, turns included, when asked. A few mm out is fine: the marks are for
+knowing where each socket is (for routing cables), not for measuring. **Crop the photo**, **New photo** and **Remove
+photo** (which keeps the marks, for a new photo of the same side) are under the table. Port photos go with the list
+when it's exported.
 
 | Field | What it holds |
 |---|---|
-| `portViews` | One port picture per side: `{"Back": {"pic": {"name", "asset", "type"}, "crop": [x0, y0, x1, y1], "ar": 4.96, "at", "by"}}`. `pic` is the file (`data` instead of `asset` in a browser-only list); `crop` is the unit's edges as fractions of the picture; `ar` the cropped part's width over its height. |
+| `portViews` | One port photo per side: `{"Back": {"pic": {"name", "asset", "type"}, "crop": [x0, y0, x1, y1], "ar": 4.96, "at", "by"}}`. `pic` is the file (`data` instead of `asset` in a browser-only list); `crop` is the unit's edges as fractions of the picture; `ar` the cropped part's width over its height. |
 | `panels` | Kept from the old port panels, unused: a side's panel size. |
 
 A mark on a picture is `{side, on: "pic", x, y}`: fractions across and down the cropped picture, from its top-left.
@@ -184,6 +189,11 @@ out because ChatGPT gets them wrong when it isn't told. On upload the page
 makes a plain white background clear and crops off the empty edges. The picture is shown at the connector's real
 proportions; until there is one, the page draws it.
 
+The set now on the page is **line drawings**: one ChatGPT sheet of 30 sockets (dark grey outlines, white fills, the
+only colour a light blue USB 3 tongue and a block's tinted body), cut into one picture each, with the lines thinned or
+thickened so they come out the same weight (about 0.5 mm) at each socket's real size. The style prompt asks for the
+same look, so new ones match.
+
 The Phoenix blocks listed are the ones AMX, Biamp and Q-SYS gear uses, the usual power and speaker ones, any block a
 product on the list uses, and any added by hand (or every listed size in every colour, with the box ticked):
 
@@ -203,8 +213,8 @@ one per colour (`sprites/hd-<colour>`): a 3-pin header that ChatGPT draws, which
 into a left end, the middle pin and a right end when it's uploaded (`cuts`, as fractions of its width, with its size in
 `iw` and `ih`), then joins up again for any number of pins (left, a middle for each pin between, right; a row each for
 two rows), stretched to the block's real width. Until a colour has a picture, the page
-draws the header itself. The six colours on the list now were made from one green picture, recoloured, so they all
-share its cuts.
+draws the header itself. The six colours on the list now are one line drawing with its body tinted each colour, so
+they all share its cuts.
 Its **plug** (the part the wires go into) has a picture per pins, size and colour under Connector pictures, kept for
 showing a port in use later: seen from the wire side, a short plain forehead where the screws are (blanked out), then
 its row of wire holes (or the page's drawing until there is a picture). Both are as wide as the pins times their
