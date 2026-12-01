@@ -155,7 +155,7 @@ section.sec h3{margin-bottom:12px}
 .pvcall text{fill:var(--ink);font-size:12px;font-weight:700}
 .pvfig.marking .pvhit{cursor:crosshair}
 .pvpanel{fill:#f3f3f1;stroke:#303030;stroke-width:.5}
-.tbgap{stroke:#fff;stroke-width:.3;stroke-linecap:round;opacity:.35}
+.tbgap{stroke:#fff;stroke-width:.35;stroke-linecap:round;opacity:.6}
 .pvhint{margin:0 0 6px}
 .pvask{font-size:13px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pvnone{font-size:13px;color:var(--mute);background:var(--soft);border:1px dashed var(--line);border-radius:8px;padding:12px;margin:0 0 10px}
@@ -1151,9 +1151,9 @@ function sockDrawn(x){ const s = sockSize(x), w = s[0], h = s[1];
         o += piece(0, H.L, at, y); at += H.L * sx;
         for (let j = 0; j < H.per - 2; j++) { o += piece(H.L, H.C, at, y); at += H.C * sx; }
         o += piece(H.v.cuts[1] * H.v.iw, H.R, at, y, true);
-        /* a line where one group of pins ends and the next starts (halfway between the two pins) */
-        if (g) for (let j = 1; j < H.per; j++) if ((r * H.per + j) % g === 0) { const lx = pr(-w / 2 + (H.L + (j - 1) * H.C) * sx);
-          lines += '<line class="tbgap" x1="' + lx + '" y1="' + pr(y + rh * .1) + '" x2="' + lx + '" y2="' + pr(y + rh * .9) + '"/>'; } }
+        /* a line where one group of pins ends and the next starts (halfway between the two pins), inside the opening only */
+        if (g) for (let j = 1; j < H.per; j++) if ((r * H.per + j) % g === 0) { const lx = pr(-w / 2 + (H.L + (j - 1) * H.C) * sx), op = H.v.open || [.23, .8], ins = (op[1] - op[0]) * .12;
+          lines += '<line class="tbgap" x1="' + lx + '" y1="' + pr(y + rh * (op[0] + ins)) + '" x2="' + lx + '" y2="' + pr(y + rh * (op[1] - ins)) + '"/>'; } }
       return o + lines; } }
   else { const key = spriteKey(x), u = key && SPRITES[key] && blobUrl(SPRITES[key]);
     if (u) return '<image href="' + esc(u) + '" x="' + pr(-w / 2) + '" y="' + pr(-h / 2) + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMid meet"/>'; }
@@ -1903,7 +1903,11 @@ async function headerCuts(file){ const bmp = await createImageBitmap(file), w = 
   const pins = merged.filter(r => r[0] > w * .04 && r[1] < w * .96).map(r => (r[0] + r[1]) / 2);
   if (pins.length !== 3) throw {message:'it needs exactly 3 pins to be cut up, and ' + pins.length + ' were found. Ask ChatGPT for 3 pins, evenly lit'};
   const a = pins[1] - pins[0], b = pins[2] - pins[1]; if (Math.abs(a - b) > Math.max(a, b) * .15) throw {message:'its pins aren\'t evenly spaced, so the joins would show. Try another picture'};
-  return {cuts:[(pins[0] + pins[1]) / 2 / w, (pins[1] + pins[2]) / 2 / w].map(v => Math.round(v * 10000) / 10000), iw:w, ih:h}; }
+  /* the opening's top and bottom: the longest unbroken run of dark rows (the outline's own rows are short runs) */
+  let best = [0, 0], from = -1; for (let j = 0; j <= rows.length; j++) { if (j < rows.length && from >= 0 && rows[j] === rows[j - 1] + 1) continue;
+    if (from >= 0 && rows[j - 1] - rows[from] > best[1] - best[0]) best = [rows[from], rows[j - 1] + 1]; from = j; }
+  const r4 = v => Math.round(v * 10000) / 10000;
+  return {cuts:[(pins[0] + pins[1]) / 2 / w, (pins[1] + pins[2]) / 2 / w].map(r4), open:[r4(best[0] / h), r4(best[1] / h)], iw:w, ih:h}; }
 async function copyText(t, done){ try { await navigator.clipboard.writeText(t); $('#sprmsg').textContent = done; } catch (e) { info('Copying isn\'t allowed here. Copy this yourself:', 'Prompt', t); } }
 async function saveSprite(key, v){
   if (LOCAL) { if (v) SPRITES[key] = v; else delete SPRITES[key]; localSave(); }
