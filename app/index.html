@@ -154,6 +154,8 @@ section.sec h3{margin-bottom:12px}
 .pvcall circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
 .pvcall text{fill:var(--ink);font-size:12px;font-weight:700}
 .pvfig.marking .pvhit{cursor:crosshair}
+.pvpanel{fill:#f3f3f1;stroke:#303030;stroke-width:.5}
+.pvhint{margin:0 0 6px}
 .pvask{font-size:13px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pvnone{font-size:13px;color:var(--mute);background:var(--soft);border:1px dashed var(--line);border-radius:8px;padding:12px;margin:0 0 10px}
 .pvcols{display:grid;grid-template-columns:1fr;gap:0 24px;align-items:start}
@@ -576,7 +578,7 @@ async function start(){
       renderAll(); resolveNames();
     }, e => { clearTimeout(timer); banner('The shared list stopped answering (' + (e && e.code) + '). Reload the page to reconnect.'); });
     DB.doc('settings/lookups').onSnapshot(s => { LOOKCFG = s.exists ? s.data() : null; renderLook(); }, () => {});
-    DB.collection('sprites').onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); SPRITES = o; if ($('#sprdlg').open) openSprites(); }, () => {});
+    DB.collection('sprites').onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); SPRITES = o; if ($('#sprdlg').open) openSprites(); if (EDIT && VIEW && VIEW !== 'schem') drawBlockSoon(); }, () => {});
     DB.doc('settings/words').onSnapshot(s => { WORDS = s.exists ? mergeWords(s.data()) : clone(DEFAULT_WORDS); fillFilters(); if (EDIT && !editorFocused()) renderEditor(); }, () => {});
     if (!CANWRITE) banner('You can look but not change anything. Ask the owner to share it with you as an Editor.');
     else if (!ASSETS) banner('You can edit, but only Editors can upload data sheets. Ask the owner to share it with you as an Editor.');
@@ -637,7 +639,7 @@ function renderList(){
 function openProduct(id){
   if (OPEN && OPEN !== id) flush();
   if (!P[id]) return;
-  OPEN = id; EDIT = norm(P[id]); dirty = false; VIEW = null; MARKING = null;
+  OPEN = id; EDIT = norm(P[id]); dirty = false; VIEW = null; MARKING = null; PVPHOTO = false;
   $('#main').classList.remove('solo'); $('#main').classList.add('open');
   try { if (location.hash !== '#p-' + id) history.replaceState(null, '', '#p-' + id); } catch (e) {}
   renderEditor(); renderList(); resolveNames();
@@ -1120,20 +1122,50 @@ function pinsShort(l){ l = l.map(v => v || '–'); for (let g = 1; g <= l.length
 const conWhat = x => shortCon(x) + (isBlock(x) ? ' ' + tbPins(x) + '-pin' + (tbRows(x) === 2 ? ', 2 rows' : '') : '');
 /* the picture with its callouts, w px wide: numbers above the unit for sockets in its top half, below for the bottom half,
    spread so they don't touch, each with a line to its sockets */
+/* The side is drawn, not shown as its photo: a plain panel the side's size, with each marked socket's connector picture
+   at its mark, at its real size, turned by the mark's r (quarter turns clockwise). The photo is only for marking, or
+   shown on request (PVPHOTO). */
+let PVPHOTO = false;
+const turnOf = m => { const r = Math.round(+(m && m.r) || 0) % 4; return r < 0 ? r + 4 : r; };
+/* the side's size in mm as photographed: its height (from the product's size) times the picture's shape, so a rack
+   unit photographed without its ears still comes out right; or from its width if there's no height; null with neither */
+function panelMm(p, sd, V){ const s = p.size || {}, ar = V && V.ar > 0 ? +V.ar : 0; if (!ar) return null;
+  const h = /^(Top|Bottom)$/.test(sd) ? +s.d : +s.h, w = /^(Left|Right)$/.test(sd) ? +s.d : +s.w;
+  return h > 0 ? [pr(h * ar), h] : w > 0 ? [w, pr(w / ar)] : null; }
+/* one socket in mm around (0, 0): its connector picture, a terminal block joined up from its colour's header picture
+   (a row each), or the page's own drawing if there's no picture */
+function sockDrawn(x){ const s = sockSize(x), w = s[0], h = s[1];
+  if (isBlock(x)) { const H = headerParts(x);
+    if (H) { const rows = tbRows(x), rh = h / rows, sx = w / H.nat, ih = H.v.ih || Math.round(H.v.iw / 2);
+      const piece = (x0, pw, at, y) => '<svg x="' + pr(at) + '" y="' + pr(y) + '" width="' + pr(pw * sx + .03) + '" height="' + pr(rh) + '" viewBox="' + pr(x0) + ' 0 ' + pr(pw) + ' ' + ih + '" preserveAspectRatio="none"><image href="' + esc(H.u) + '" width="' + H.v.iw + '" height="' + ih + '" preserveAspectRatio="none"/></svg>';
+      let o = '';
+      for (let r = 0; r < rows; r++) { const y = -h / 2 + r * rh; let at = -w / 2;
+        o += piece(0, H.L, at, y); at += H.L * sx;
+        for (let j = 0; j < H.per - 2; j++) { o += piece(H.L, H.C, at, y); at += H.C * sx; }
+        o += piece(H.v.cuts[1] * H.v.iw, H.R, at, y); }
+      return o; } }
+  else { const key = spriteKey(x), u = key && SPRITES[key] && blobUrl(SPRITES[key]);
+    if (u) return '<image href="' + esc(u) + '" x="' + pr(-w / 2) + '" y="' + pr(-h / 2) + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMid meet"/>'; }
+  return sockSvg(x); }
 function viewFig(p, sd, V, w){ const c = V.crop, ar = V.ar > 0 ? V.ar : 4, ih = Math.round(w / ar), T = 46, B = 46, H = T + ih + B, R = 11;
-  const groups = {};
-  sidePorts(p, sd).forEach(o => marksOf(o.x).forEach((m, k) => { if (!picMark(m, sd)) return; const up = +m.y < .5, key = o.n + (up ? 'u' : 'd');
-    (groups[key] = groups[key] || {n:o.n, i:o.i, up, pts:[]}).pts.push({k, x:+m.x * w, y:T + +m.y * ih}); }));
+  const D = !PVPHOTO && !MARKING && panelMm(p, sd, V), k = D ? ih / D[1] : 0, groups = {};
+  let socks = '';
+  sidePorts(p, sd).forEach(o => marksOf(o.x).forEach((m, j) => { if (!picMark(m, sd)) return; const up = +m.y < .5, key = o.n + (up ? 'u' : 'd'), r = turnOf(m);
+    /* drawn: the leader ends at the socket's near edge, not on top of it */
+    const half = D ? (sockSize(o.x)[r % 2 ? 0 : 1] / 2 + .4) * k : 0;
+    if (D) socks += '<g class="pvsock" transform="translate(' + pr(+m.x * D[0]) + ' ' + pr(+m.y * D[1]) + ')' + (r ? ' rotate(' + r * 90 + ')' : '') + '">' + sockDrawn(o.x) + '</g>';
+    (groups[key] = groups[key] || {n:o.n, i:o.i, up, pts:[]}).pts.push({k:j, x:+m.x * w, y:T + +m.y * ih + (up ? -half : half), dy:up ? -half : half}); }));
   const spread = l => { l.sort((a, b) => a.cx - b.cx); for (let t = 0; t < 60; t++) { let moved = false; for (let j = 1; j < l.length; j++) if (l[j].cx - l[j - 1].cx < 2 * R + 6) { const m = (l[j].cx + l[j - 1].cx) / 2; l[j - 1].cx = m - R - 3; l[j].cx = m + R + 3; moved = true; } if (!moved) break; }
     if (l.length) { const lo = R + 2 - l[0].cx, hi = w - R - 2 - l[l.length - 1].cx; if (lo > 0) l.forEach(g => g.cx += lo); else if (hi < 0) l.forEach(g => g.cx += hi); } return l; };
   const gs = Object.values(groups).map(g => Object.assign(g, {cx:g.pts.reduce((t, q) => t + q.x, 0) / g.pts.length}));
   const all = spread(gs.filter(g => g.up)).concat(spread(gs.filter(g => !g.up)));
-  let h = '<svg class="pvsvg" viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" role="img" aria-label="' + esc(sd + ' of the ' + [p.maker, p.model].filter(Boolean).join(' ') + ', with its ports numbered') + '">'
-    + '<svg x="0" y="' + T + '" width="' + w + '" height="' + ih + '" viewBox="' + [c[0], c[1], c[2] - c[0], c[3] - c[1]].join(' ') + '" preserveAspectRatio="none"><image class="pvimg" href="' + esc(blobUrl(V.pic)) + '" x="0" y="0" width="1" height="1" preserveAspectRatio="none"/></svg>'
+  let h = '<svg class="pvsvg' + (D ? ' drawn' : '') + '" viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" role="img" aria-label="' + esc(sd + ' of the ' + [p.maker, p.model].filter(Boolean).join(' ') + ', with its ports numbered') + '">'
+    + (D ? '<svg class="pvdraw" x="0" y="' + T + '" width="' + w + '" height="' + ih + '" viewBox="0 0 ' + D[0] + ' ' + D[1] + '" preserveAspectRatio="none"><rect class="pvpanel" x=".3" y=".3" width="' + pr(D[0] - .6) + '" height="' + pr(D[1] - .6) + '" rx="1.2"/>' + socks + '</svg>'
+      : '<svg x="0" y="' + T + '" width="' + w + '" height="' + ih + '" viewBox="' + [c[0], c[1], c[2] - c[0], c[3] - c[1]].join(' ') + '" preserveAspectRatio="none"><image class="pvimg" href="' + esc(blobUrl(V.pic)) + '" x="0" y="0" width="1" height="1" preserveAspectRatio="none"/></svg>')
     + '<rect class="pvhit" x="0" y="' + T + '" width="' + w + '" height="' + ih + '" fill="transparent"/>';
   all.forEach(g => { const cy = g.up ? T / 2 - 4 : T + ih + B / 2 + 4, ky = g.up ? cy + R + 7 : cy - R - 7;
     g.pts.forEach(q => { h += '<path class="pvline" d="M' + pr(g.cx) + ' ' + pr(g.up ? cy + R : cy - R) + 'L' + pr(g.cx) + ' ' + pr(ky) + 'L' + pr(q.x) + ' ' + pr(q.y) + '" fill="none"/>'; });
-    g.pts.forEach(q => { h += '<circle class="pvdot" cx="' + pr(q.x) + '" cy="' + pr(q.y) + '" r="3.2" data-pi="' + g.i + '" data-pk="' + q.k + '"><title>' + esc(sockName(p.ports[g.i], q.k)) + '</title></circle>'; });
+    g.pts.forEach(q => { h += '<circle class="pvdot" cx="' + pr(q.x) + '" cy="' + pr(q.y) + '" r="' + (D ? 2.6 : 3.2) + '" data-pi="' + g.i + '" data-pk="' + q.k + '" data-dy="' + pr(q.dy) + '"><title>' + esc(sockName(p.ports[g.i], q.k)) + '</title></circle>'; });
     h += '<g class="pvcall" data-pi="' + g.i + '"><circle cx="' + pr(g.cx) + '" cy="' + pr(cy) + '" r="' + R + '"/><text x="' + pr(g.cx) + '" y="' + pr(cy) + '" text-anchor="middle" dominant-baseline="central">' + g.n + '</text></g>'; });
   return h + '</svg>'; }
 /* the table of that side's ports, in two columns on a wide screen */
@@ -1154,19 +1186,22 @@ function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; const
   else { const sd = VIEW, V = portView(EDIT, sd), left = unmarked(EDIT, sd);
     if (V) { const w = Math.max(280, Math.min(1100, box.clientWidth - 26));
       h += '<div class="pvfig' + (mk ? ' marking' : '') + '">' + viewFig(EDIT, sd, V, w) + '</div>';
-      if (mk) h += '<p class="pvask" role="status">Tap <b>' + esc(sockName(EDIT.ports[mk[0]], mk[1])) + '</b> on the picture. <button type="button" class="btn small quiet" data-act="markskip">Skip</button> <button type="button" class="btn small quiet" data-act="markstop">Done</button></p>';
-      else if (left.length && CANWRITE) h += '<p class="pvask">' + left.length + ' socket' + (left.length > 1 ? 's' : '') + ' not marked on the picture yet. <button type="button" class="btn small" data-act="markrest">Mark them</button></p>'; }
-    else h += '<div class="pvnone"><b>No picture of the ' + sd.toLowerCase() + ' yet.</b> Take a straight-on photo of it, then give it to ChatGPT with the page\'s prompt, and add what it makes here.</div>';
+      if (!mk && !panelMm(EDIT, sd, V)) h += '<p class="hint pvhint">Add its size (height) to have the ' + sd.toLowerCase() + ' drawn from its marks instead of the photo.</p>';
+      if (mk) h += '<p class="pvask" role="status">Tap <b>' + esc(sockName(EDIT.ports[mk[0]], mk[1])) + '</b> on the photo. <button type="button" class="btn small quiet" data-act="markskip">Skip</button> <button type="button" class="btn small quiet" data-act="markstop">Done</button></p>';
+      else if (left.length && CANWRITE) h += '<p class="pvask">' + left.length + ' socket' + (left.length > 1 ? 's' : '') + ' not marked on the photo yet. <button type="button" class="btn small" data-act="markrest">Mark them</button></p>'; }
+    else h += '<div class="pvnone"><b>No photo of the ' + sd.toLowerCase() + ' yet.</b> Take a straight-on photo of it and add it here. Once each socket is marked on it, the ' + sd.toLowerCase() + ' is drawn from the connector pictures.</div>';
     h += viewTable(EDIT, sd, box.clientWidth > 900);
-    if (CANWRITE) h += '<div class="pvtools">' + (V ? '<button type="button" class="btn small quiet" data-act="piccrop">Crop the picture</button><button type="button" class="btn small quiet" data-act="picadd">New picture</button><button type="button" class="btn small quiet" data-act="picdel">Remove picture</button>'
-      : '<button type="button" class="btn small" data-act="picadd">Add a port picture</button>') + '<button type="button" class="btn small quiet" data-act="picprompt">ChatGPT prompt</button></div>'; }
+    const sw = V && !mk && panelMm(EDIT, sd, V) ? '<button type="button" class="btn small quiet" data-act="pvphoto">' + (PVPHOTO ? 'Show the drawing' : 'Show the photo') + '</button>' : '';
+    if (CANWRITE) h += '<div class="pvtools">' + sw + (V ? '<button type="button" class="btn small quiet" data-act="piccrop">Crop the photo</button><button type="button" class="btn small quiet" data-act="picadd">New photo</button><button type="button" class="btn small quiet" data-act="picdel">Remove photo</button>'
+      : '<button type="button" class="btn small" data-act="picadd">Add a photo</button>') + '<button type="button" class="btn small quiet" data-act="picprompt">ChatGPT prompt</button></div>';
+    else if (sw) h += '<div class="pvtools">' + sw + '</div>'; }
   box.innerHTML = h; }
 let BLOCKT = 0; const drawBlockSoon = () => { clearTimeout(BLOCKT); BLOCKT = setTimeout(drawBlock, 120); };
 window.addEventListener('resize', () => { if (EDIT && VIEW && VIEW !== 'schem') drawBlockSoon(); });
 /* a point on the picture as fractions across and down it, or null when it's off the picture */
 function picXY(cx, cy){ const r = $('#schbox .pvhit'); if (!r) return null; const b = r.getBoundingClientRect(), x = (cx - b.left) / b.width, y = (cy - b.top) / b.height;
   return x < -.01 || y < -.01 || x > 1.01 || y > 1.01 ? null : [Math.round(Math.min(1, Math.max(0, x)) * 1e4) / 1e4, Math.round(Math.min(1, Math.max(0, y)) * 1e4) / 1e4]; }
-function putPicMark(i, k, at){ const x = EDIT.ports[i], a = marksOf(x); a[k] = {side:VIEW, on:'pic', x:at[0], y:at[1]}; setMarks(x, a); if (!x.side) x.side = VIEW; }
+function putPicMark(i, k, at){ const x = EDIT.ports[i], a = marksOf(x), r = a[k] && turnOf(a[k]); a[k] = Object.assign({side:VIEW, on:'pic', x:at[0], y:at[1]}, r ? {r} : {}); setMarks(x, a); if (!x.side) x.side = VIEW; }
 /* the next socket to ask for after [i, k], or null */
 function nextUnmarked(after){ const l = unmarked(EDIT, VIEW); if (!after) return l[0] || null; const j = l.findIndex(q => q[0] > after[0] || (q[0] === after[0] && q[1] > after[1])); return j >= 0 ? l[j] : null; }
 /* Adding a port picture: the page's prompt for ChatGPT, then the picture is cropped to the unit's edges (found by itself
@@ -1311,8 +1346,8 @@ ed.addEventListener('change', async e => {
 let PVDRAG = null;
 ed.addEventListener('pointerdown', e => { const d = e.target.closest && e.target.closest('#schbox .pvdot'); if (!d || !CANWRITE || !EDIT || MARKING) return;
   e.preventDefault(); PVDRAG = {el:d, i:+d.dataset.pi, k:+d.dataset.pk, id:e.pointerId, moved:false}; try { d.setPointerCapture(e.pointerId); } catch (er) {} });
-ed.addEventListener('pointermove', e => { const g = PVDRAG; if (!g || e.pointerId !== g.id) return; const at = picXY(e.clientX, e.clientY); if (!at) return; e.preventDefault(); g.moved = true; g.at = at;
-  const s = $('#schbox .pvsvg'), k = s.viewBox.baseVal.width / s.getBoundingClientRect().width; g.el.setAttribute('cx', pr((e.clientX - s.getBoundingClientRect().left) * k)); g.el.setAttribute('cy', pr((e.clientY - s.getBoundingClientRect().top) * k)); });
+ed.addEventListener('pointermove', e => { const g = PVDRAG; if (!g || e.pointerId !== g.id) return; const s = $('#schbox .pvsvg'), k = s.viewBox.baseVal.width / s.getBoundingClientRect().width;
+  const at = picXY(e.clientX, e.clientY - (+g.el.dataset.dy || 0) / k); if (!at) return; e.preventDefault(); g.moved = true; g.at = at; g.el.setAttribute('cx', pr((e.clientX - s.getBoundingClientRect().left) * k)); g.el.setAttribute('cy', pr((e.clientY - s.getBoundingClientRect().top) * k)); });
 ed.addEventListener('pointerup', e => { const g = PVDRAG; if (!g || e.pointerId !== g.id) return; PVDRAG = null; if (g.moved && g.at) { putPicMark(g.i, g.k, g.at); touch(); drawBlock(); } });
 ed.addEventListener('keydown', e => { const q = e.target.closest && e.target.closest('#schbox .schpin'); if (q && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showRow(+q.dataset.pi); } });
 ed.addEventListener('click', async e => {
@@ -1329,7 +1364,7 @@ ed.addEventListener('click', async e => {
   if (a === 'back' || a === 'close') { closeEditor(); return; }
   if (a === 'claude') { startFill(EDIT.id); return; }
   if (a === 'stopclaude') { const j = JOBS[EDIT.id]; if (j && !j.done) j.ctl.abort(); return; }
-  if (a === 'picprompt') { const sd = VIEW && VIEW !== 'schem' ? VIEW : 'Back'; info('Take a straight-on photo of the ' + sd.toLowerCase() + ', and give it to ChatGPT with this prompt: one product per message, all in one chat so they match. Then press Add a port picture and pick what it made.', 'ChatGPT prompt for the port picture', portPicPrompt(sd, EDIT)); return; }
+  if (a === 'picprompt') { const sd = VIEW && VIEW !== 'schem' ? VIEW : 'Back'; info('Take a straight-on photo of the ' + sd.toLowerCase() + ', and give it to ChatGPT with this prompt: one product per message, all in one chat so they match. Then press Add a photo and pick what it made. A plain straight-on photo works too.', 'ChatGPT prompt for the port photo', portPicPrompt(sd, EDIT)); return; }
   if (a === 'jobclear') { if (JOBS[EDIT.id] && JOBS[EDIT.id].done) delete JOBS[EDIT.id]; const b = $('#claudebox'); if (b) { b.hidden = true; b.innerHTML = ''; } return; }
   if (!CANWRITE) return;
   if (a === 'check') { flagsOff(); EDIT.checked = {by:ME, at:today()}; touch(); flush(); renderEditor(); return; }
@@ -1338,8 +1373,9 @@ ed.addEventListener('click', async e => {
   if (a === 'dupport') { EDIT.ports.splice(i + 1, 0, Object.assign(clone(EDIT.ports[i]), {pos:null})); touch(); rerenderSection('ports'); return; }
   if (a === 'picadd') { const fi = $('#picfile'); fi.value = ''; fi.click(); return; }
   if (a === 'piccrop') { const V = portView(EDIT, VIEW); if (V) openCrop(blobUrl(V.pic), V.crop, null); return; }
-  if (a === 'picdel') { if (await ask('Remove the ' + VIEW.toLowerCase() + '\'s picture? Its marks are kept, for a new picture of the same side.')) { delete EDIT.portViews[VIEW]; MARKING = null; touch(); drawBlock(); } return; }
+  if (a === 'picdel') { if (await ask('Remove the ' + VIEW.toLowerCase() + '\'s photo? Its marks are kept, for a new photo of the same side.')) { delete EDIT.portViews[VIEW]; MARKING = null; touch(); drawBlock(); } return; }
   if (a === 'markrest') { MARKING = nextUnmarked(null); drawBlock(); return; }
+  if (a === 'pvphoto') { PVPHOTO = !PVPHOTO; drawBlock(); return; }
   if (a === 'markskip') { MARKING = nextUnmarked(MARKING); drawBlock(); return; }
   if (a === 'markstop') { MARKING = null; drawBlock(); return; }
   if (a === 'delport') { EDIT.ports.splice(i,1); MARKING = null; touch(); rerenderSection('ports'); return; }
@@ -1775,13 +1811,11 @@ function spriteKinds(){ const m = new Map();
 const headerKey = x => 'hd-' + slug(blockColour(x));
 const SPRITE_STYLE = ['I\'m making a set of small pictures of AV connector sockets for an equipment catalogue, one picture per message. Every picture in this chat must match:',
   '- The socket as fitted to the back of a device, seen dead straight on: no angle, no perspective, nothing plugged in.',
-  '- Only the socket: its metal shell or plastic surround, and its flange, nut or lights if it has them. No device panel around it, no cables, no hands.',
-  '- A transparent background (PNG with transparency), cropped tight to the socket\'s outer edge.',
-  '- A clean, crisp technical render, like a catalogue image: soft even light from the front, gentle shading, and fine detail in the contacts, tongues and latches, so each kind is easy to tell apart.',
-  '- Real colours and materials: nickel-silver metal shells, black or dark grey plastic, gold contacts, and the usual coloured inserts.',
-  '- The inside of each opening is a deep, dark cavity, nearly black, so the tongue, pins and contacts stand out against it.',
-  '- Metal shells are thin, like real sheet metal: a narrow, bright edge round the opening, never a thick, rounded frame.',
-  '- No text, no labels, no logos or brand names, and no shadow outside the socket.',
+  '- Only the socket: its shell or surround, and its flange, nut or lights if it has them. No device panel around it, no cables, no hands.',
+  '- A simple technical line drawing, like the connector icons on an equipment maker\'s support site: clean dark grey outlines, all the same thickness, and white fills. Tongues, pins and holes deep in an opening are filled flat dark grey. No shading, gradients, shadows or textures.',
+  '- The only colour: USB 3 tongues are light blue, and a terminal block\'s body is a light tint of its plastic\'s colour.',
+  '- A plain white background, cropped tight to the socket\'s outer edge.',
+  '- No text, no labels, no logos or brand names.',
   '- Terminal blocks (Euroblock style): a header (the socket fixed on a device) is shown straight on, with its pins in a dark opening; a plug is shown from the side the wires go in, a short plain band on top, then a row of wire holes. No screws on either.',
   '- Get the shape exactly right, as I describe it: the outline of the opening, which corners are cut, and where the tongue, pins or contacts sit inside it. That matters more than shading.',
   '- Square-on and at least 1024 pixels across.',
@@ -1794,14 +1828,14 @@ function spritePrompt(it){ const s = sockSize(it.x), w = s[0], h = s[1], x = it.
         + (r === 2 ? 'in each row, ' : '') + 'a row of ' + per + ' square wire holes, each with its metal clamp inside, and a thin wall of plastic round them. NO screws or screw heads (the band on top is plain), no numbers or markings'; })()
     : SPRITE_INFO[it.key] || 'a ' + it.names[0] + ' socket';
   return 'Next: ' + what + '. It is about ' + w + ' mm wide and ' + h + ' mm tall, so keep that shape (about ' + (Math.round(10 * w / h) / 10) + ' : 1). Same style as the others in this chat: straight on, a transparent background, no text or logos.'; }
-const HEADER_HUE = {green:'the usual mid green', black:'black', orange:'bright orange', blue:'mid blue', grey:'light grey', red:'red'};
+const HEADER_HUE = {green:'light green', black:'mid grey (standing for black plastic)', orange:'light orange', blue:'light blue', grey:'very light grey', red:'light red'};
 function headerPrompt(col){ const c = lc(col);
-  return 'Next: a 3-pin pluggable terminal block HEADER (Euroblock style): the socket fixed on the back of a device that a terminal block plug pushes into, in ' + (HEADER_HUE[c] || c) + ' plastic. '
+  return 'Next: a 3-pin pluggable terminal block HEADER (Euroblock style): the socket fixed on the back of a device that a terminal block plug pushes into, its body tinted ' + (HEADER_HUE[c] || 'light ' + c) + '. '
     + 'Seen exactly straight on from the front, flat and square to the camera, with no perspective or tilt. A rectangular plastic surround about 11.5 mm wide and 7.5 mm tall (about 1.5 : 1), its front open: '
-    + 'a dark opening, nearly black, running across almost its whole width. Inside it, three small square silver pins (tin-plated), all the same, 3.5 mm apart, evenly spaced and centred in the opening, a little below its middle. '
+    + 'a dark grey opening running across almost its whole width. Inside it, three small white square pins, all the same, 3.5 mm apart, evenly spaced and centred in the opening, a little below its middle. '
     + 'The top wall is thicker, with a small latch slot near each end; the two end walls are the same thickness as each other. '
-    + 'Light it evenly from left to right, so every pin and the plastic between them look exactly alike: I\'ll cut the picture into a left end, the middle pin and a right end, and join them up again to make longer headers. '
-    + 'On a plain white background this time (not transparent, no checkerboard), with no shadow. Only the header: no circuit board or device panel round it, no screws or mounting flanges, no plug in it, no text, numbers or markings.'; }
+    + 'Draw every pin and the plastic between them exactly alike: I\'ll cut the picture into a left end, the middle pin and a right end, and join them up again to make longer headers. '
+    + 'Same line drawing style as the others, on a plain white background, with no shadow. Only the header: no circuit board or device panel round it, no screws or mounting flanges, no plug in it, no text, numbers or markings.'; }
 function spritesHtml(){ const up = CANWRITE && (!!ASSETS || LOCAL), all = spriteKinds(), made = it => !!(SPRITES[it.key] && blobUrl(SPRITES[it.key]));
   const row = it => '<div class="sprrow" data-row="' + esc(it.key) + '"><span class="sprpic">' + sprite(it.x, 76, 38, true) + '</span><span class="sprname">' + esc(it.names.join(', ')) + '<small>' + (made(it) ? 'Made by ChatGPT' : 'Built-in drawing') + (it.use && it.use.length ? ' · ' + esc(it.use.join('; ')) : '') + '</small></span>'
       + '<span class="sprbtns"><button class="btn small quiet" type="button" data-spr="copy" data-key="' + esc(it.key) + '">Copy</button>'
@@ -2020,7 +2054,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, portPicPrompt, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {panelMm, sockDrawn, turnOf, get PVPHOTO(){ return PVPHOTO; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, portPicPrompt, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
