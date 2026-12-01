@@ -358,12 +358,12 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const pg = await browser.newPage({ viewport: { width: 600, height: 180 } }); await pg.setContent('<body style="margin:0;background:#fff"><div style="position:absolute;left:60px;top:40px;width:480px;height:96px;background:#16181a"></div><div style="position:absolute;left:100px;top:70px;width:60px;height:20px;background:#2a62c4"></div></body>');
   const pic = await pg.screenshot(); await pg.close();
   await p.setInputFiles('#picfile', { name: 'back.png', mimeType: 'image/png', buffer: pic }); await p.waitForTimeout(500);
-  const cr = await p.evaluate(() => ({ open: document.getElementById('cropdlg').open, box: !document.getElementById('cropr').hidden, ok: !document.getElementById('cropok').disabled, c: window.__avel.autoCrop(document.getElementById('cropimg')) }));
-  ok(cr.open && cr.box && cr.ok && Math.abs(cr.c[0] - .1) < .01 && Math.abs(cr.c[1] - .222) < .015 && Math.abs(cr.c[2] - .9) < .01 && Math.abs(cr.c[3] - .756) < .015, 'Add a port picture finds the unit on its plain background and shows the crop (' + JSON.stringify(cr.c) + ')');
-  await p.click('#cropok'); await p.waitForTimeout(400);
+  const cr = await p.evaluate(() => { const A = window.__avel; return { open: document.getElementById('cropdlg').open, handles: [...document.querySelectorAll('#cropdlg .croph')].filter(e => !e.hidden).length, ok: !document.getElementById('cropok').disabled, c: A.autoCrop(document.getElementById('cropimg')), q: A.CROP.q }; });
+  ok(cr.open && cr.handles === 4 && cr.ok && Math.abs(cr.c[0] - .1) < .01 && Math.abs(cr.c[1] - .222) < .015 && Math.abs(cr.c[2] - .9) < .01 && Math.abs(cr.c[3] - .756) < .015 && JSON.stringify(cr.q) === JSON.stringify([[cr.c[0], cr.c[1]], [cr.c[2], cr.c[1]], [cr.c[2], cr.c[3]], [cr.c[0], cr.c[3]]]), 'Add a photo finds the unit on its plain background and puts a corner circle on each of its corners (' + JSON.stringify(cr) + ')');
+  await p.click('#cropok'); await p.waitForTimeout(600);
   const pv = await p.evaluate(() => { const A = window.__avel, v = A.EDIT.portViews.Back, s = document.querySelector('#schbox .pvsvg');
-    return { v: v && { ar: v.ar, pic: !!(v.pic && (v.pic.data || v.pic.asset)) }, view: A.VIEW, img: !!(s && s.querySelector('image.pvimg')), drawn: !!(s && s.querySelector('.pvdraw .pvpanel')), ask: (document.querySelector('#schbox .pvask') || {}).textContent || '', calls: document.querySelectorAll('#schbox .pvcall').length, tags: document.querySelectorAll('#schbox .nm-tag').length }; });
-  ok(pv.v && pv.v.pic && Math.abs(pv.v.ar - 5) < .2 && pv.view === 'Back' && pv.drawn && !pv.img && /not marked on the photo yet/.test(pv.ask) && pv.calls === 0 && pv.tags > 0, 'Use this keeps the photo for that side, cropped to the unit; the side is drawn as a plain panel, and it says which sockets aren\'t marked yet (' + JSON.stringify(pv) + ')');
+    return { v: v && { ar: v.ar, pic: !!(v.pic && (v.pic.data || v.pic.asset)), crop: v.crop, src: !!(v.src && v.src.pic && v.src.quad && v.src.quad.length === 4) }, view: A.VIEW, img: !!(s && s.querySelector('image.pvimg')), drawn: !!(s && s.querySelector('.pvdraw .pvpanel')), ask: (document.querySelector('#schbox .pvask') || {}).textContent || '', calls: document.querySelectorAll('#schbox .pvcall').length, tags: document.querySelectorAll('#schbox .nm-tag').length }; });
+  ok(pv.v && pv.v.pic && pv.v.src && JSON.stringify(pv.v.crop) === '[0,0,1,1]' && Math.abs(pv.v.ar - 5) < .2 && pv.view === 'Back' && pv.drawn && !pv.img && /not marked on the photo yet/.test(pv.ask) && pv.calls === 0 && pv.tags > 0, 'Use this keeps the photo for that side, straightened to the unit\'s corners (and the photo as taken, to crop again); the side is drawn as a plain panel, and it says which sockets aren\'t marked yet (' + JSON.stringify(pv) + ')');
   // Mark them: asks for each socket in turn; one tap each
   await p.click('[data-act="markrest"]'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => /Tap HDMI in 1 on the photo/.test(document.querySelector('#schbox .pvask').textContent) && JSON.stringify(window.__avel.MARKING) === '[0,0]' && !!document.querySelector('#schbox image.pvimg') && !document.querySelector('#schbox .pvdraw')), 'Mark them shows the photo and asks for the first socket by name');
@@ -434,16 +434,29 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(JSON.stringify(grp) === '{"g":[3,0,3,3,2],"lines":[3,0,1,0,1],"inside":true}', 'a block in groups of pins (a channel\'s + - ⏚, a speaker\'s + -, a repeated TX RX ⏚) gets a line between groups inside its opening only, but not between rows (' + JSON.stringify(grp) + ')');
   const pm = await p.evaluate(() => { const A = window.__avel, V = { ar: 5 }; return [A.panelMm({ size: { w: 100, h: 20 } }, 'Back', V), A.panelMm({ size: { w: 100 } }, 'Back', V), A.panelMm({ size: { d: 50, h: 10 } }, 'Left', V), A.panelMm({ size: { w: 80, d: 40 } }, 'Top', V), A.panelMm({ size: {} }, 'Back', V)]; });
   ok(JSON.stringify(pm) === '[[100,20],[100,20],[50,10],[200,40],null]', 'a side\'s size comes from its height and the photo\'s shape, or its width, or nothing (' + JSON.stringify(pm) + ')');
-  // crop again, by tapping two corners
-  await p.click('[data-act="piccrop"]'); await p.waitForTimeout(400);
-  const ci = await p.$eval('#cropimg', i => { const r = i.getBoundingClientRect(); return { w: r.width, h: r.height }; });
-  await p.click('#cropimg', { position: { x: ci.w * .2, y: ci.h * .25 } }); await p.waitForTimeout(60);
-  ok(await p.evaluate(() => /bottom-right/.test(document.getElementById('crophint').textContent) && document.getElementById('cropok').disabled), 'Crop: tap the unit\'s top-left corner, then its bottom-right');
-  await p.click('#cropimg', { position: { x: ci.w * .8, y: ci.h * .75 } }); await p.waitForTimeout(60);
-  const hd = await p.$eval('#cropdlg .croph[data-c="3"]', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, hidden: e.hidden }; }), cb = await p.$eval('#cropimg', i => { const r = i.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
-  await p.mouse.move(hd.x, hd.y); await p.mouse.down(); await p.mouse.move(cb.x + .85 * cb.w, cb.y + .8 * cb.h, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(60);
-  await p.click('#cropok'); await p.waitForTimeout(300);
-  ok(!hd.hidden && await p.evaluate(() => { const c = window.__avel.EDIT.portViews.Back.crop; return Math.abs(c[0] - .2) < .01 && Math.abs(c[1] - .25) < .01 && Math.abs(c[2] - .85) < .01 && Math.abs(c[3] - .8) < .01; }), 'a corner of the crop can be dragged to fine-tune it, and the new crop is kept');
+  // crop again: the photo as taken, with its corners where they were; drag inside to move them all, drag a circle (with the magnifier) to move one
+  const q0 = await p.evaluate(() => window.__avel.EDIT.portViews.Back.src.quad);
+  await p.click('[data-act="piccrop"]'); await p.waitForTimeout(500);
+  const reopen = await p.evaluate(() => JSON.stringify(window.__avel.CROP.q));
+  const cb = await p.$eval('#cropimg', i => { const r = i.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }), at = (x, y) => [cb.x + x * cb.w, cb.y + y * cb.h];
+  const mid = at((q0[0][0] + q0[2][0]) / 2, (q0[0][1] + q0[2][1]) / 2);
+  await p.mouse.move(mid[0], mid[1]); await p.mouse.down(); await p.mouse.move(mid[0] + .05 * cb.w, mid[1], { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(60);
+  const moved = await p.evaluate(() => window.__avel.CROP.q);
+  const drag = async (c, x, y) => { const h = await p.$eval('#cropdlg .croph[data-c="' + c + '"]', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }), to = at(x, y);
+    await p.mouse.move(h.x, h.y); await p.mouse.down(); await p.mouse.move(to[0], to[1], { steps: 6 }); const lp = await p.evaluate(() => !document.getElementById('croploupe').hidden); await p.mouse.up(); await p.waitForTimeout(60); return lp; };
+  const lp = await drag(2, .85, .8); await drag(0, .2, .25);
+  const loupeGone = await p.evaluate(() => document.getElementById('croploupe').hidden);
+  await p.click('#cropok'); await p.waitForTimeout(600);
+  const rq = await p.evaluate(() => { const v = window.__avel.EDIT.portViews.Back; return { q: v.src.quad, crop: v.crop, ar: v.ar }; });
+  ok(reopen === JSON.stringify(q0) && moved.every((v, i) => Math.abs(v[0] - q0[i][0] - .05) < .006 && Math.abs(v[1] - q0[i][1]) < .006) && lp && loupeGone && Math.abs(rq.q[0][0] - .2) < .01 && Math.abs(rq.q[0][1] - .25) < .01 && Math.abs(rq.q[2][0] - .85) < .01 && Math.abs(rq.q[2][1] - .8) < .01 && JSON.stringify(rq.crop) === '[0,0,1,1]',
+    'Crop reopens the photo as taken with its corners; dragging inside moves them all, dragging a circle moves one with a magnifier showing, and the new corners are kept (' + JSON.stringify([q0, moved, rq]) + ')');
+  // straightening: the photo between four corners comes out as a level rectangle
+  const wq = await p.evaluate(() => { const A = window.__avel, c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 300);
+    g.translate(200, 150); g.rotate(10 * Math.PI / 180); g.fillStyle = '#0000ff'; g.fillRect(-120, -40, 240, 80); g.fillStyle = '#ff0000'; g.fillRect(-120 + 48, -40 + 16, 36, 32);
+    const co = Math.cos(10 * Math.PI / 180), si = Math.sin(10 * Math.PI / 180), P = (x, y) => [(200 + x * co - y * si) / 400, (150 + x * si + y * co) / 300];
+    const out = A.warpQuad(c, [P(-120, -40), P(120, -40), P(120, 40), P(-120, 40)], 2400), og = out.getContext('2d'), px = (u, v) => [...og.getImageData(Math.floor(u * out.width), Math.floor(v * out.height), 1, 1).data.slice(0, 3)];
+    return { w: out.width, h: out.height, red: px(.27, .4), blue: px(.7, .7) }; });
+  ok(Math.abs(wq.w / wq.h - 3) < .05 && wq.red[0] > 200 && wq.red[2] < 60 && wq.blue[2] > 200 && wq.blue[0] < 60, 'a tilted unit between four corners comes out as a level rectangle, the right way round (' + JSON.stringify(wq) + ')');
   await p.click('[data-act="picdel"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => !window.__avel.EDIT.portViews.Back && !!document.querySelector('#schbox .pvnone') && window.__avel.EDIT.ports[0].pos[0].on === 'pic'), 'Remove picture takes the picture away; the marks are kept for a new picture of that side');
   await p.click('#schbox [data-view="schem"]'); await p.waitForTimeout(150);

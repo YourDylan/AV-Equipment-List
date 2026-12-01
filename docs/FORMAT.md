@@ -145,9 +145,11 @@ marked socket's connector picture (see Connector pictures) at its mark, at its r
 from their colour's header picture, one pin at a time, with a thin line between groups of pins, inside the dark
 opening only (the header picture's `open`, its top and bottom as fractions): each channel's
 `+ - ⏚` on an audio block (`+ -` for speakers), or a pattern its pin names repeat (`TX RX ⏚ TX RX ⏚`). The drawing comes from a **port photo** of that side: your own
-straight-on photo, used to mark where each socket is. **Add a photo** takes it: the page finds the unit on a plain
-background and shows the crop, or tap the unit's top-left and bottom-right corners, then drag any corner to fine-tune
-it; **Use this** keeps it. Over the figure, **Drawing**, **Photo** and **Overlay** (the drawing, faded, over the photo)
+straight-on photo, used to mark where each socket is. **Add a photo** takes it, cropped like a document scanner: a
+circle on each corner of the unit (found by itself on a plain background), dragged onto the unit's real corners with a
+magnifier showing exactly where, or all four moved together by dragging inside. **Use this** straightens the photo
+between the four corners into a level rectangle (so a photo that's a bit tilted or taken at a slight angle comes out
+square-on) and keeps it, with the photo as taken, so **Crop** can be done again. Over the figure, **Drawing**, **Photo** and **Overlay** (the drawing, faded, over the photo)
 switch what's shown, so you can check every socket sits on its real one.
 
 The panel's size is the side's height (from the product's size; its depth for the top and bottom) times the cropped
@@ -175,7 +177,7 @@ when it's exported.
 
 | Field | What it holds |
 |---|---|
-| `portViews` | One port photo per side: `{"Back": {"pic": {"name", "asset", "type"}, "crop": [x0, y0, x1, y1], "ar": 4.96, "at", "by"}}`. `pic` is the file (`data` instead of `asset` in a browser-only list); `crop` is the unit's edges as fractions of the picture; `ar` the cropped part's width over its height. |
+| `portViews` | One port photo per side: `{"Back": {"pic": {"name", "asset", "type"}, "crop": [x0, y0, x1, y1], "ar": 4.96, "src": {"pic", "quad": [[x, y] × 4]}, "at", "by"}}`. `pic` is the file (`data` instead of `asset` in a browser-only list): the unit, straightened; `crop` is the unit's edges as fractions of it (`[0, 0, 1, 1]` once straightened; older photos have a box round the unit); `ar` the cropped part's width over its height. `src` is the photo as taken and the unit's four corners on it (top-left, top-right, bottom-right, bottom-left, as fractions), to crop again. |
 | `panels` | Kept from the old port panels, unused: a side's panel size. |
 
 A mark on a picture is `{side, on: "pic", x, y}`: fractions across and down the cropped picture, from its top-left.
