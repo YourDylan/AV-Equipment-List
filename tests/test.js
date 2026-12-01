@@ -434,6 +434,10 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     'a picked socket can be made narrower, wider, shorter or taller to match the photo (its own size, s, in mm), keeps it when moved, and Usual size goes back (' + JSON.stringify([usual, sz, keptS, sback]) + ')');
   ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'USB-B (USB 3)', signals: [] }; return JSON.stringify(A.markSize(x, { s: [9, 8] })) === '[9,8]' && JSON.stringify(A.markSize(x, {})) === '[10.3,12.4]' && JSON.stringify(A.markSize(x, { s: [0, 3] })) === '[10.3,12.4]'; }),
     'a mark\'s own size is used when it has one; otherwise the connector\'s usual size (a USB-B 3.0 with its shell is 10.3 x 12.4 mm)');
+  ok(await p.evaluate(png => { const A = window.__avel; A.SPRITES.usba3 = { data: png }; A.SPRITES.xlr = { data: png };
+    const sq = A.sockDrawn({ connector: 'USB-A (USB 3)', signals: [] }), rd = A.sockDrawn({ connector: 'XLR (female)', signals: [] }); delete A.SPRITES.usba3; delete A.SPRITES.xlr;
+    return /preserveAspectRatio="none"/.test(sq) && /preserveAspectRatio="xMidYMid meet"/.test(rd) && A.ROUND_SOCK.has('xlr') && !A.ROUND_SOCK.has('usba3'); }, PNG),
+    'a rectangular socket\'s picture is stretched to its real size; a round one keeps its shape');
   // callouts: a stack of one port's sockets gets one line; two close side by side share a callout; far apart, one each
   const st = await p.evaluate(png => { const A = window.__avel, P = (c, pos) => ({ connector: c, count: pos.length, side: 'Back', signals: [], pos: pos.map(([x, y]) => ({ side: 'Back', on: 'pic', x, y })) });
     const fig = ports => { const d = document.createElement('div'); d.innerHTML = A.viewFig(A.norm({ maker: 'a', model: 'b', size: { w: 200, h: 40 }, ports }), 'Back', { ar: 5, crop: [0, 0, 1, 1], pic: { data: png } }, 1000); return { calls: d.querySelectorAll('.pvcall').length, lines: d.querySelectorAll('.pvline').length }; };

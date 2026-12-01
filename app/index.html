@@ -1164,6 +1164,9 @@ function blockGroup(x){ if (!isBlock(x)) return 0; const n = tbPins(x), c = bloc
   const pn = (x.pinNames || []).map(t => String(t).trim()); if (pn.length !== n) return 0;
   for (let g = 2; g <= 4; g++) if (n % g === 0 && n / g >= 2 && new Set(pn.slice(0, g)).size === g && pn.every((t, i) => t === pn[i % g])) return g;
   return 0; }
+/* round sockets keep their shape; the rest are stretched to their real size (a drawing a little taller or wider than the
+   real thing would otherwise come out too small) */
+const ROUND_SOCK = new Set(['jack', 'jack6', 'rca', 'bnc', 'ftype', 'dc', 'xlr', 'xlrm', 'lead', 'c8', 'c6']);
 function sockDrawn(x, size){ const s = size || sockSize(x), w = s[0], h = s[1];
   if (isBlock(x)) { const H = headerParts(x);
     if (H) { const rows = tbRows(x), rh = h / rows, sx = w / H.nat, ih = H.v.ih || Math.round(H.v.iw / 2), ov = Math.min(H.C * .1, 8);
@@ -1179,7 +1182,7 @@ function sockDrawn(x, size){ const s = size || sockSize(x), w = s[0], h = s[1];
           lines += '<line class="tbgap" x1="' + lx + '" y1="' + pr(y + rh * (op[0] + ins)) + '" x2="' + lx + '" y2="' + pr(y + rh * (op[1] - ins)) + '"/>'; } }
       return o + lines; } }
   else { const key = spriteKey(x), u = key && SPRITES[key] && blobUrl(SPRITES[key]);
-    if (u) return '<image href="' + esc(u) + '" x="' + pr(-w / 2) + '" y="' + pr(-h / 2) + '" width="' + w + '" height="' + h + '" preserveAspectRatio="xMidYMid meet"/>'; }
+    if (u) return '<image href="' + esc(u) + '" x="' + pr(-w / 2) + '" y="' + pr(-h / 2) + '" width="' + w + '" height="' + h + '" preserveAspectRatio="' + (ROUND_SOCK.has(sockKind(x)) ? 'xMidYMid meet' : 'none') + '"/>'; }
   return sockSvg(x); }
 function viewFig(p, sd, V, w){ const c = V.crop, ar = V.ar > 0 ? V.ar : 4, ih = Math.round(w / ar), T = 46, B = 46, H = T + ih + B, R = 11;
   const Dm = panelMm(p, sd, V), mode = MARKING || !Dm ? 'photo' : MOVE && PVMODE === 'photo' ? 'both' : PVMODE, D = mode !== 'photo' && Dm, k = Dm ? ih / Dm[1] : 0, stacks = [];
@@ -2166,7 +2169,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PSEL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PSEL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }

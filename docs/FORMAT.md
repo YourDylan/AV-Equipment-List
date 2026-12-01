@@ -141,7 +141,8 @@ Under the ports there's a tab for each side with ports (a port with no side coun
 The schematic shows first until a side has a picture.
 
 A side's tab shows that side **drawn**, the same way for every product: a plain panel the side's size, with each
-marked socket's connector picture (see Connector pictures) at its mark, at its real size. Terminal blocks are joined up
+marked socket's connector picture (see Connector pictures) at its mark, at its real size (rectangular ones stretched to
+it exactly; round ones, like jacks and XLRs, keep their shape). Terminal blocks are joined up
 from their colour's header picture, one pin at a time, with a thin line between groups of pins, inside the dark
 opening only (the header picture's `open`, its top and bottom as fractions): each channel's
 `+ - ⏚` on an audio block (`+ -` for speakers), or a pattern its pin names repeat (`TX RX ⏚ TX RX ⏚`). The drawing comes from a **port photo** of that side: your own
