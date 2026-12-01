@@ -587,8 +587,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     return { w: out.width, h: out.height, red: px(.27, .4), blue: px(.7, .7) }; });
   ok(Math.abs(wq.w / wq.h - 3) < .05 && wq.red[0] > 200 && wq.red[2] < 60 && wq.blue[2] > 200 && wq.blue[0] < 60, 'a tilted unit between four corners comes out as a level rectangle, the right way round (' + JSON.stringify(wq) + ')');
   // two boxes: the whole unit, then the port area inside it, whose size is worked out from the unit's width
-  const fwd = await p.evaluate(() => { const A = window.__avel, Q = [[.1, .2], [.9, .15], [.85, .8], [.12, .7]], M = A.sqMap(Q), at = (u, v) => { const [a, b, c, d, e, f, g, h] = M, z = g * u + h * v + 1; return [(a * u + b * v + c) / z, (d * u + e * v + f) / z]; };
-    const back = [[.2, .3], [.7, .9], [.5, .5]].map(([u, v]) => A.inSquare(Q, at(u, v)).map(t => Math.round(t * 1e6) / 1e6)); return back; });
+  const fwd = await p.evaluate(() => { const A = window.__avel, Q = [[.1, .2], [.9, .2], [.9, .6], [.1, .6]], [a, b, c, d, e, f, g, h] = A.sqMap(Q), z = g * .5 + h * .5 + 1; return [(a * .5 + b * .5 + c) / z, (d * .5 + e * .5 + f) / z]; });
   const oldSize = await p.evaluate(() => { const o = JSON.parse(JSON.stringify(window.__avel.EDIT.size)); window.__avel.EDIT.size = { w: 900, h: 80, d: 120 }; return o; });
   await p.click('[data-act="piccrop"]'); await p.waitForTimeout(500);
   await p.click('#croparea'); await p.waitForTimeout(100);
@@ -597,7 +596,9 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const a00 = await p.evaluate(() => window.__avel.CROP.a[0].slice());
   await p.mouse.move(ah.x, ah.y); await p.mouse.down(); await p.mouse.move(ah.x - 15, ah.y - 10, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(60);
   const tb1 = await p.evaluate(a0 => { const A = window.__avel; return { aMoved: A.CROP.a[0][0] < a0[0], q: JSON.stringify(A.CROP.q) }; }, a00);
-  await p.evaluate(() => { const A = window.__avel, M = A.sqMap(A.CROP.q), at = (u, v) => { const [a, b, c, d, e, f, g, h] = M, z = g * u + h * v + 1; return [(a * u + b * v + c) / z, (d * u + e * v + f) / z]; }; A.CROP.a = [at(.4, .2), at(.6, .2), at(.6, .8), at(.4, .8)]; });
+  /* a bar: its ends are rounded, so the green box's bottom corners sit in from its top ones; that's not the photo's angle */
+  const barWant = await p.evaluate(() => { const A = window.__avel, im = document.getElementById('cropimg'), iw = im.naturalWidth, ih = im.naturalHeight; A.CROP.q = [[.1, .4], [.9, .4], [.85, .6], [.15, .6]]; A.CROP.a = [[.4, .45], [.6, .45], [.6, .55], [.4, .55]];
+    const k = 900 / (.8 * iw); return { w: .2 * iw * k, h: .1 * ih * k, px: (.2 * iw) / (.1 * ih) }; });
   await p.click('#cropok'); await p.waitForTimeout(600);
   const tb2 = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews.Back; return { w: V.w, ar: V.ar, area: !!(V.src && V.src.area), D: A.panelMm(A.EDIT, 'Back', V), bar: (document.querySelector('#schbox .pvarea') || {}).textContent || '', boxes: !!document.querySelector('#schbox .pvarea [data-act="piccrop"]'), warn: !!document.querySelector('#schbox .pvwarn') }; });
   await p.click('#schbox .pvarea [data-act="piccrop"]'); await p.waitForTimeout(500);
@@ -605,10 +606,10 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('#cropnoarea'); await p.waitForTimeout(60);
   const tb4 = await p.evaluate(() => ({ a: window.__avel.CROP.a, btn: document.getElementById('croparea').textContent, orange: document.querySelectorAll('#cropdlg .croph.area').length }));
   await p.click('#cropdlg [data-close]'); await p.waitForTimeout(150); await p.evaluate(o => { window.__avel.EDIT.size = o; }, oldSize);
-  ok(fwd.every((v, i) => Math.abs(v[0] - [.2, .7, .5][i]) < 1e-4 && Math.abs(v[1] - [.3, .9, .5][i]) < 1e-4) && tb0.edit === 'area' && tb0.a === 4 && tb0.title === 'Crop to the port area' && /width \(900 mm\)/.test(tb0.hint) && tb0.orange === 4 && /unit's corners/.test(tb0.btn) && tb0.whole
-    && tb1.aMoved && tb1.q === tb0.q && Math.abs(tb2.w - 180) < .5 && Math.abs(tb2.ar - 3.75) < .02 && tb2.area && tb2.D[0] === tb2.w && /Port area only: 180 × 48 mm, from the unit's width/.test(tb2.bar) && tb2.boxes && !tb2.warn
+  ok(Math.abs(fwd[0] - .5) < 1e-6 && Math.abs(fwd[1] - .4) < 1e-6 && tb0.edit === 'area' && tb0.a === 4 && tb0.title === 'Crop to the port area' && /width \(900 mm\)/.test(tb0.hint) && tb0.orange === 4 && /unit's corners/.test(tb0.btn) && tb0.whole
+    && tb1.aMoved && tb1.q === tb0.q && Math.abs(tb2.w - barWant.w) < .1 && Math.abs(tb2.ar - barWant.px) < .02 && tb2.area && tb2.D[0] === tb2.w && new RegExp('Port area only: ' + Math.round(barWant.w) + ' × ' + Math.round(barWant.h) + ' mm, from the unit\'s width').test(tb2.bar) && tb2.boxes && !tb2.warn
     && tb3.edit === 'area' && tb3.a && tb4.a === null && tb4.btn === 'Ports in a smaller area' && tb4.orange === 0,
-    'Crop has a second box for the port area: its corners move on their own, and Use this keeps just the port area, its size worked out from the unit\'s width through the photo\'s angle; Crop again opens on it, and Whole side takes it away (' + JSON.stringify([fwd, tb0, tb1, tb2, tb3, tb4]) + ')');
+    'Crop has a second box for the port area: its corners move on their own, and Use this keeps just the port area, its width worked out from the unit\'s width over the green box\'s longer side (a bar\'s rounded ends don\'t skew it) and its shape kept as photographed; Crop again opens on it, and Whole side takes it away (' + JSON.stringify([fwd, barWant, tb0, tb1, tb2, tb3, tb4]) + ')');
   await p.click('[data-act="picdel"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => !window.__avel.EDIT.portViews.Back && !!document.querySelector('#schbox .pvnone') && window.__avel.EDIT.ports[0].pos[0].on === 'pic'), 'Remove picture takes the picture away; the marks are kept for a new picture of that side');
   await p.click('#schbox [data-view="schem"]'); await p.waitForTimeout(150);

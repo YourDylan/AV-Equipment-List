@@ -170,7 +170,9 @@ height and depth** (the old builder's parts often have them swapped).
    whole unit in it and put the green corners on the unit's ends as usual, then press **Ports in a smaller area**: an
    orange box appears, to drag onto the port area's corners (**Move the unit's corners** and **Move the port area**
    switch between them; **Whole side** takes the orange box away). **Use this** keeps just the port area, and works out
-   its size from the unit's width and height through the photo's angle, so there's nothing to measure. The port view
+   its size from the unit's width over the green box's longer side, the same mm a pixel down as across, so there's
+   nothing to measure. Only the green box's ends matter: a bar's ends are rounded, so its bottom corners often sit in
+   from its top ones, and that isn't taken as the photo's angle. Take the photo straight on. The port view
    then says "Port area only: W x H mm, from the unit's width", with **Change the boxes**. For a close-up with the
    unit's ends out of the photo, crop to the port area's edges and give it a size instead: **Port area size** (under
    the photo, or offered by the size warning) takes its width across in mm, measured on a real unit or read off the
@@ -213,7 +215,7 @@ when it's exported.
 
 | Field | What it holds |
 |---|---|
-| `portViews` | One port photo per side: `{"Back": {"pic": {"name", "asset", "type"}, "crop": [x0, y0, x1, y1], "ar": 4.96, "src": {"pic", "quad": [[x, y] × 4]}, "at", "by"}}`. `pic` is the file (`data` instead of `asset` in a browser-only list): the unit, straightened; `crop` is the unit's edges as fractions of it (`[0, 0, 1, 1]` once straightened; older photos have a box round the unit); `ar` the cropped part's width over its height; `w`, when the photo is cropped to just the port area, its width across in mm (it then sets the scale, not the product's size); `src.area`, when that crop was made with a second box inside the unit's, the port area's four corners on the photo as taken (`w` and `ar` are then worked out from them and the product's size). `src` is the photo as taken and the unit's four corners on it (top-left, top-right, bottom-right, bottom-left, as fractions), to crop again. |
+| `portViews` | One port photo per side: `{"Back": {"pic": {"name", "asset", "type"}, "crop": [x0, y0, x1, y1], "ar": 4.96, "src": {"pic", "quad": [[x, y] × 4]}, "at", "by"}}`. `pic` is the file (`data` instead of `asset` in a browser-only list): the unit, straightened; `crop` is the unit's edges as fractions of it (`[0, 0, 1, 1]` once straightened; older photos have a box round the unit); `ar` the cropped part's width over its height; `w`, when the photo is cropped to just the port area, its width across in mm (it then sets the scale, not the product's size); `src.area`, when that crop was made with a second box inside the unit's, the port area's four corners on the photo as taken (`w` is then worked out from them and the product's width, and `ar` is the port area's shape in the photo). `src` is the photo as taken and the unit's four corners on it (top-left, top-right, bottom-right, bottom-left, as fractions), to crop again. |
 | `panels` | Kept from the old port panels, unused: a side's panel size. |
 
 A mark on a picture is `{side, on: "pic", x, y}`: fractions across and down the cropped picture, from its top-left.
