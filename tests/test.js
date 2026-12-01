@@ -415,6 +415,25 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
   ok(/rotate\(90\)/.test(tn.tf) && tn.t === 3 && tn.n === 3 && /HDMI in 2/.test(bar) && after.r === 2 && Math.abs(after.x - before.x - .5 / D[0]) < .0002 && Math.abs(before.y - key.y - .5 / D[1]) < .0002 && kept.r === 2 && kept.x > key.x && Math.abs(kept.y - key.y) < .01 && !await p.evaluate(() => window.__avel.MOVE),
     'a mark\'s r turns its socket; in Move ports a tapped socket can be turned, nudged 0.5 mm (buttons or arrow keys) and dragged, keeping its turn (' + JSON.stringify([tn, before, after, key, kept]) + ')');
+  // a socket's own size, to match the photo: Narrower, Wider, Shorter, Taller; Usual size goes back
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(150);
+  const z1 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.click(z1.x, z1.y); await p.waitForTimeout(120);
+  const usual = await p.evaluate(() => { const A = window.__avel; return A.markSize(A.EDIT.ports[0], A.EDIT.ports[0].pos[1]); });
+  await p.click('[data-act="pvsize"][data-dim="w"][data-k="1"]'); await p.waitForTimeout(80); await p.click('[data-act="pvsize"][data-dim="w"][data-k="1"]'); await p.waitForTimeout(80); await p.click('[data-act="pvsize"][data-dim="h"][data-k="-1"]'); await p.waitForTimeout(80);
+  const sz = await p.evaluate(() => { const A = window.__avel, m = A.EDIT.ports[0].pos[1], g = document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab'); return { s: m.s, grab: +g.getAttribute('width'), reset: !!document.querySelector('[data-act="pvsize0"]') }; });
+  const z2 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(z2.x, z2.y); await p.mouse.down(); await p.mouse.move(z2.x + 20, z2.y, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(150);
+  const keptS = await p.evaluate(() => window.__avel.EDIT.ports[0].pos[1].s);
+  await p.click('[data-act="pvsize0"]'); await p.waitForTimeout(100);
+  const sback = await p.evaluate(() => ({ s: window.__avel.EDIT.ports[0].pos[1].s, r: window.__avel.EDIT.ports[0].pos[1].r }));
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  const step = v => Math.max(.25, v * .02), sw1 = Math.round((usual[0] + step(usual[0])) * 100) / 100, sw2 = Math.round((sw1 + step(sw1)) * 100) / 100, sh1 = Math.round((usual[1] - step(usual[1])) * 100) / 100;
+  ok(JSON.stringify(sz.s) === JSON.stringify([sw2, sh1]) && Math.abs(sz.grab - (sw2 + 1.6)) < .01 && sz.reset && JSON.stringify(keptS) === JSON.stringify(sz.s) && sback.s === undefined && sback.r === 2,
+    'a picked socket can be made narrower, wider, shorter or taller to match the photo (its own size, s, in mm), keeps it when moved, and Usual size goes back (' + JSON.stringify([usual, sz, keptS, sback]) + ')');
+  ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'USB-B (USB 3)', signals: [] }; return JSON.stringify(A.markSize(x, { s: [9, 8] })) === '[9,8]' && JSON.stringify(A.markSize(x, {})) === '[10.3,12.4]' && JSON.stringify(A.markSize(x, { s: [0, 3] })) === '[10.3,12.4]'; }),
+    'a mark\'s own size is used when it has one; otherwise the connector\'s usual size (a USB-B 3.0 with its shell is 10.3 x 12.4 mm)');
   // callouts: a stack of one port's sockets gets one line; two close side by side share a callout; far apart, one each
   const st = await p.evaluate(png => { const A = window.__avel, P = (c, pos) => ({ connector: c, count: pos.length, side: 'Back', signals: [], pos: pos.map(([x, y]) => ({ side: 'Back', on: 'pic', x, y })) });
     const fig = ports => { const d = document.createElement('div'); d.innerHTML = A.viewFig(A.norm({ maker: 'a', model: 'b', size: { w: 200, h: 40 }, ports }), 'Back', { ar: 5, crop: [0, 0, 1, 1], pic: { data: png } }, 1000); return { calls: d.querySelectorAll('.pvcall').length, lines: d.querySelectorAll('.pvline').length }; };
@@ -576,7 +595,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(us.names.join('|') === 'USB-A (USB 2)|USB-A (USB 3)|USB-B (USB 2)|USB-B (USB 3)' && /USB 2\.0, with a black plastic tongue/.test(us.a2) && /NOT in the middle/.test(us.a2) && /blue tongue/.test(us.a3), 'USB-A and USB-B come as USB 2 (black tongue) and USB 3 (blue tongue), each with its own picture');
   ok(await p.evaluate(() => { const A = window.__avel, m = A.spritePrompt(A.spriteKinds().find(x => x.key === 'micro')); return /simple technical line drawing/.test(A.SPRITE_STYLE) && /all the same thickness/.test(A.SPRITE_STYLE) && /6\.9 mm wide and only 1\.8 mm tall/.test(m) && /small, shallow angle/.test(m) && /along the TOP inside edge/.test(m); }), 'the style asks for line drawings with even lines, and micro USB is described as very flat with small cut corners');
   ok(await p.evaluate(() => { const A = window.__avel, t = A.spritePrompt(A.spriteKinds().find(x => x.key === 'rj45')), sv = A.sprite({ connector: 'RJ45', signals: [] }); return /notch .* cut UP out of the middle of its TOP edge/.test(t) && /along the BOTTOM inside edge/.test(t) && /M-5\.8 4\.4h11\.6v-6\.6h-3v-2/.test(sv); }), 'RJ45 is the right way up: the clip notch at the top and the contacts along the bottom, in the prompt and the drawing');
-  ok(/box on the roof/.test(us.b3) && /blue plastic tongue/.test(us.b3) && us.size[1] > us.size[0] && /"USB-A \(USB 3\)" or "USB-B \(USB 3\)" when the maker says/.test(us.pr), 'USB-B 3.0 is drawn and described with its extra section on top, and Claude is told when to use the USB 3 words');
+  ok(/tall narrow box/.test(us.b3) && /blue plastic tongue/.test(us.b3) && us.size[1] > us.size[0] && /"USB-A \(USB 3\)" or "USB-B \(USB 3\)" when the maker says/.test(us.pr), 'USB-B 3.0 is drawn and described with its extra section on top, and Claude is told when to use the USB 3 words');
   ok(/HDMI Type A socket/.test(sk.hdmi) && /15\.2 mm wide and 6 mm tall/.test(sk.hdmi) && /plain white background/.test(sk.style) && /No text, no labels, no logos/.test(sk.style) && /one picture per message/.test(sk.style), 'the ChatGPT prompts give the style once, then each connector with its real shape, and no logos');
   await p.click('#sprstyle'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => /Copied the style/.test(document.getElementById('sprmsg').textContent) || document.getElementById('infodlg').open), 'Copy the style copies it (or shows it to copy)');

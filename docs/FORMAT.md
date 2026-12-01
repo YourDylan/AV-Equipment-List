@@ -92,7 +92,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
 | `pins`, `pitch`, `blockColour`, `blockRows`, `pinNames` | Phoenix (Euroblock), terminal block and speaker terminal sockets only (below): how many pins on one block, the pin spacing (from `blockSizes`, e.g. `3.5 mm`), the plug's colour (from `blockColours`), `blockRows: 2` if its pins are in two rows, and what each pin is for, left to right as you face it (the top row first), short, as printed on the unit, e.g. `["+", "-", "G"]` (`""` for a pin with nothing printed). Left out for other connectors |
-| `pos` | Where each socket is on its side's port photo: `{side, on: "pic", x, y}`, with `r` (1 to 3, quarter turns clockwise) for one fitted turned (see Port view). A row with a `count` above 1 has a list, one mark per socket in order (3.1, 3.2…), `null` for one not marked yet. Marks from the old port panels (`on` `panel`, `view`, `drawing` or `photo`) are kept as they were, unused. Changing a port's side drops marks for other sides. |
+| `pos` | Where each socket is on its side's port photo: `{side, on: "pic", x, y}`, with `r` (1 to 3, quarter turns clockwise) for one fitted turned, and `s` (`[width, height]` in mm, as its connector picture is drawn, before any turn) for one sized to match its photo rather than the connector's usual size (see Port view). A row with a `count` above 1 has a list, one mark per socket in order (3.1, 3.2…), `null` for one not marked yet. Marks from the old port panels (`on` `panel`, `view`, `drawing` or `photo`) are kept as they were, unused. Changing a port's side drops marks for other sides. |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
 | `_known` | `true` if Claude added it from what it already knows (see `claudeKnown`) |
@@ -166,7 +166,9 @@ names. All the words come from the port list, so every product looks the same, l
 **Marking**: each socket's mark is its centre on the photo. **Mark them** shows the photo and asks for each socket not
 marked yet, by name ("Tap HDMI in 2"), one tap each (**Skip**, **Done**). **Move ports** lets sockets be dragged
 (nowhere else, so scrolling on a phone can't move one), drawn at least 3 px a mm so they're big enough to grab; a
-tapped socket can be nudged 0.5 mm with the arrow buttons or keys (2 mm with Shift) and turned a quarter turn. Sockets
+tapped socket can be nudged 0.5 mm with the arrow buttons or keys (2 mm with Shift), turned a quarter turn, and made
+**Narrower**, **Wider**, **Shorter** or **Taller** (2%, at least 0.25 mm, a press) to match the photo; **Usual size**
+goes back to the connector's own size. Sockets
 not marked are tagged in the table, and not drawn. A socket fitted turned (an upright power inlet, the lower of two
 stacked network sockets) has `r` in its mark, quarter turns clockwise from the way its connector picture is drawn.
 Claude marks a product's sockets from its photo, turns included, when asked. A few mm out is fine: the marks are for

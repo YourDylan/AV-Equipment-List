@@ -67,7 +67,10 @@ When asked to **mark the new pictures** (or a product's photo):
    dropped pin, a socket that isn't there) rather than guessing.
 4. Mark each socket's centre as `{side, on: "pic", x, y}`, fractions across and down the cropped photo (`crop`). A
    few mm out is fine. Add `r` (quarter turns clockwise, 1 to 3) to any socket fitted turned from how its connector
-   picture is drawn: an upright power inlet, the lower of two stacked network sockets (often upside down). Check the
+   picture is drawn: an upright power inlet, the lower of two stacked network sockets (often upside down). Then check
+   the drawing over the photo (Overlay): where a socket's drawn size is clearly off from the photo (more than about a
+   mm), measure it on the photo (the panel's mm: its height times the photo's shape) and add `s: [width, height]` in
+   mm, as its connector picture is drawn (before any turn). Check the
    product has its size (the drawing needs its height). Keep the rest of the product as it is, and write it back with
    `ifVersion`.
 5. **Check every port view together**: save all the products (`db_list`) to a file and run
