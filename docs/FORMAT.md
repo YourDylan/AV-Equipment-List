@@ -172,7 +172,10 @@ marked yet, by name ("Tap HDMI in 2"), one tap each (**Skip**, **Done**). **Move
 (nowhere else, so scrolling on a phone can't move one), drawn at least 3 px a mm so they're big enough to grab; a
 tapped socket can be nudged 0.5 mm with the arrow buttons or keys (2 mm with Shift), turned a quarter turn, and made
 **Narrower**, **Wider**, **Shorter** or **Taller** (2%, at least 0.25 mm, a press) to match the photo; **Usual size**
-goes back to the connector's own size. Sockets
+goes back to the connector's own size. **Pick several** lets taps pick (and unpick) a group: **Same height** levels
+their centres, **Same column** puts them one above another, and **Space evenly** (three or more) keeps the outer two
+where they are and makes the gaps between the sockets' edges equal, across or down, whichever way they're spread.
+Nudges, turns, sizes and drags then work on the whole group. Sockets
 not marked are tagged in the table, and not drawn. A socket fitted turned (an upright power inlet, the lower of two
 stacked network sockets) has `r` in its mark, quarter turns clockwise from the way its connector picture is drawn.
 Claude marks a product's sockets from its photo, turns included, when asked. A few mm out is fine: the marks are for
