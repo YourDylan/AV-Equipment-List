@@ -199,6 +199,11 @@ section.sec h3{margin-bottom:12px}
 #cropsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #cropdim{fill:rgb(0 0 0/.42)}
 #cropline{fill:none;stroke:var(--mint);stroke-width:2}
+#cropdim2{fill:rgb(0 0 0/.22)}
+#cropline2{fill:none;stroke:#E8A33D;stroke-width:2}
+#cropsvg.unit #cropline2,#cropsvg.area #cropline{stroke-dasharray:6 4}
+.croph.area{border-color:#E8A33D}.croph.area::after{background:#E8A33D}
+.croprow{flex-wrap:wrap}
 .croph{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;box-sizing:border-box;border-radius:50%;background:rgb(255 255 255/.35);border:3px solid var(--mint);box-shadow:0 1px 4px rgb(0 0 0/.5);cursor:grab}
 .croph::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--mint)}
 .croploupe{position:absolute;top:8px;width:132px;height:132px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgb(0 0 0/.55);pointer-events:none;background:#fff}
@@ -343,8 +348,8 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
 <dialog id="cropdlg" aria-labelledby="croptitle">
   <h2 id="croptitle">Crop to the unit</h2>
   <p id="crophint"></p>
-  <div class="cropwrap"><div class="cropstage" id="cropstage"><img id="cropimg" alt="The port photo" draggable="false"><svg id="cropsvg" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path id="cropdim" fill-rule="evenodd"/><path id="cropline" vector-effect="non-scaling-stroke"/></svg><i class="croph" data-c="0" hidden></i><i class="croph" data-c="1" hidden></i><i class="croph" data-c="2" hidden></i><i class="croph" data-c="3" hidden></i><canvas class="croploupe" id="croploupe" hidden></canvas></div></div>
-  <div class="row"><button class="btn quiet" type="button" data-close>Cancel</button><button class="btn main" type="button" id="cropok">Use this</button></div>
+  <div class="cropwrap"><div class="cropstage" id="cropstage"><img id="cropimg" alt="The port photo" draggable="false"><svg id="cropsvg" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path id="cropdim" fill-rule="evenodd"/><path id="cropdim2" fill-rule="evenodd"/><path id="cropline" vector-effect="non-scaling-stroke"/><path id="cropline2" vector-effect="non-scaling-stroke"/></svg><i class="croph" data-c="0" hidden></i><i class="croph" data-c="1" hidden></i><i class="croph" data-c="2" hidden></i><i class="croph" data-c="3" hidden></i><canvas class="croploupe" id="croploupe" hidden></canvas></div></div>
+  <div class="row croprow"><button class="btn quiet" type="button" data-close>Cancel</button><button class="btn quiet" type="button" id="croparea">Ports in a smaller area</button><button class="btn quiet" type="button" id="cropnoarea" hidden>Whole side</button><button class="btn main" type="button" id="cropok">Use this</button></div>
   <input type="file" id="picfile" accept="image/*" hidden>
 </dialog>
 <dialog id="infodlg" aria-labelledby="infotitle">
@@ -1238,7 +1243,9 @@ function areaBar(p, sd, V){ const D = panelMm(p, sd, V), b = (act, t, cls) => '<
   if (CANWRITE && AREA && AREA.e === p && AREA.v === sd) return '<div class="pvask pvarea"><label for="pvareaw">Width across the photo</label><input id="pvareaw" type="number" min="5" max="5000" step="0.5" inputmode="decimal" value="' + (+V.w > 0 ? +V.w : D ? Math.round(D[0]) : '') + '"> mm '
     + b('pvareaok', 'Use', 'main') + b('pvareano', 'Cancel') + '<span class="pvtip">Measure across what\'s in the photo. Or, in Move ports, fit a standard socket (an HDMI is best) over the photo\'s and press Scale from this.</span></div>';
   if (!(+V.w > 0) || !D) return '';
-  return '<p class="pvask pvarea">Port area only: <b>' + Math.round(D[0]) + ' × ' + Math.round(D[1]) + ' mm</b>' + (CANWRITE ? b('pvarea', 'Change') + b('pvareaoff', 'Whole side') : '') + '</p>'; }
+  const boxed = !!(V.src && Array.isArray(V.src.area));   /* cropped with a second box: its size comes from the unit's */
+  return '<p class="pvask pvarea">Port area only: <b>' + Math.round(D[0]) + ' × ' + Math.round(D[1]) + ' mm</b>' + (boxed ? ', from the unit\'s width' : '')
+    + (CANWRITE ? (boxed ? b('piccrop', 'Change the boxes') : b('pvarea', 'Change') + b('pvareaoff', 'Whole side')) : '') + '</p>'; }
 /* Scale from this: the picked sockets fitted to the photo (their own size, s) set the panel's scale, so each comes out
    its connector's real size; every other socket's own size on this side scales with it, so nothing moves on screen */
 function scaleSel(){ const V = portView(EDIT, VIEW), D = V && panelMm(EDIT, VIEW, V), L = pickedMarks().filter(q => Array.isArray(q[3].s)); if (!D || !L.length) return;
@@ -1325,7 +1332,7 @@ function putPicMark(i, k, at){ const x = EDIT.ports[i], a = marksOf(x), o = a[k]
 function nextUnmarked(after){ const l = unmarked(EDIT, VIEW); if (!after) return l[0] || null; const j = l.findIndex(q => q[0] > after[0] || (q[0] === after[0] && q[1] > after[1])); return j >= 0 ? l[j] : null; }
 /* Adding a port photo: it's cropped to the unit's edges (found by itself on a plain background, or by tapping two
    corners, then dragging any corner to fine-tune). */
-let CROP = null;   /* {url, q (the unit's corners as fractions of the photo: top-left, top-right, bottom-right, bottom-left), file (a new photo waiting to be kept), keep (the stored photo it comes from), iw, ih} */
+let CROP = null;   /* {url, q (the unit's corners as fractions of the photo: top-left, top-right, bottom-right, bottom-left), a (the port area's corners, when the ports are in a smaller area), edit ('unit' or 'area': the box being moved), file (a new photo waiting to be kept), keep (the stored photo it comes from), iw, ih} */
 /* where the unit is in a picture on a plain background: the box round everything that isn't the background colour */
 function autoCrop(img){ try { const W = 400, H = Math.max(1, Math.round(W * img.naturalHeight / img.naturalWidth)), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d'); g.drawImage(img, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data, at = (x, y) => (y * W + x) * 4, bg = [0, 1, 2].map(k => (d[k] + d[at(W - 1, 0) + k] + d[at(0, H - 1) + k] + d[at(W - 1, H - 1) + k]) / 4);
@@ -1337,48 +1344,66 @@ const rectQuad = c => [[c[0], c[1]], [c[2], c[1]], [c[2], c[3]], [c[0], c[3]]];
 /* Cropping is like a document scanner: drag a circle onto each corner of the unit (a magnifier shows where your finger
    is), and Use this straightens the photo between them into a rectangle. The photo as taken is kept too (src), so it can
    be cropped again. */
-function openCrop(url, q, file, keep){ CROP = {url, q:q || null, file, keep}; const im = $('#cropimg');
+function openCrop(url, q, file, keep, a){ CROP = {url, q:q || null, a:a || null, edit:a ? 'area' : 'unit', file, keep}; const im = $('#cropimg');
   im.onload = () => { if (!CROP) return; CROP.iw = im.naturalWidth; CROP.ih = im.naturalHeight; if (!CROP.q) { const c = autoCrop(im); CROP.q = rectQuad(c[2] - c[0] > .97 && c[3] - c[1] > .97 ? [.08, .2, .92, .8] : c); } cropDraw(); };
   im.src = url; cropDraw(); const d = $('#cropdlg'); if (!d.open) d.showModal(); }
-function cropDraw(){ const q = CROP && CROP.q, ok = !!(q && CROP.iw);
-  $('#crophint').textContent = 'Drag each circle onto a corner of the unit: a magnifier shows exactly where. Drag inside to move them all. A tilted or angled photo is straightened when you press Use this.';
-  $('#cropsvg').style.display = ok ? '' : 'none';
-  if (ok) { const pts = q.map(p => p[0] + ' ' + p[1]).join(' L'); $('#cropdim').setAttribute('d', 'M0 0H1V1H0Z M' + pts + 'Z'); $('#cropline').setAttribute('d', 'M' + pts + 'Z'); }
-  document.querySelectorAll('#cropdlg .croph').forEach(e => { const p = ok && q[+e.dataset.c]; e.hidden = !p; if (p) { e.style.left = p[0] * 100 + '%'; e.style.top = p[1] * 100 + '%'; } });
+/* the box being moved: the unit's corners, or the port area's */
+const cropQ = () => CROP && (CROP.edit === 'area' && CROP.a ? CROP.a : CROP.q);
+function cropDraw(){ const q = CROP && CROP.q, ok = !!(q && CROP.iw), a = ok && CROP.a, area = !!a && CROP.edit === 'area', Q = cropQ(), W = cropWide(EDIT, VIEW && VIEW !== 'schem' ? VIEW : 'Back');
+  $('#croptitle').textContent = area ? 'Crop to the port area' : 'Crop to the unit';
+  $('#crophint').textContent = area ? 'Drag each orange circle onto a corner of the port area. Its size is worked out from the unit\'s ' + (W ? 'width (' + W + ' mm)' : 'width, so add that under Size first (or set the port area\'s size after)') + ', so the green box needs to be on the unit\'s ends.'
+    : 'Drag each circle onto a corner of the unit: a magnifier shows exactly where. Drag inside to move them all. A tilted or angled photo is straightened when you press Use this.' + (a ? ' The orange box is the port area.' : ' If the ports are in a smaller area (a video bar), put this on the whole unit, then press Ports in a smaller area.');
+  const svg = $('#cropsvg'); svg.style.display = ok ? '' : 'none'; svg.setAttribute('class', a ? CROP.edit : '');
+  const path = l => l.map(p => p[0] + ' ' + p[1]).join(' L');
+  if (ok) { $('#cropdim').setAttribute('d', 'M0 0H1V1H0Z M' + path(q) + 'Z'); $('#cropline').setAttribute('d', 'M' + path(q) + 'Z');
+    $('#cropdim2').setAttribute('d', a ? 'M' + path(q) + 'Z M' + path(a) + 'Z' : ''); $('#cropline2').setAttribute('d', a ? 'M' + path(a) + 'Z' : ''); }
+  document.querySelectorAll('#cropdlg .croph').forEach(e => { const p = ok && Q[+e.dataset.c]; e.hidden = !p; e.classList.toggle('area', area); if (p) { e.style.left = p[0] * 100 + '%'; e.style.top = p[1] * 100 + '%'; } });
+  const ab = $('#croparea'); ab.hidden = !ok; ab.textContent = !a ? 'Ports in a smaller area' : area ? 'Move the unit\'s corners' : 'Move the port area'; $('#cropnoarea').hidden = !a;
   $('#cropok').disabled = !ok; }
 /* the magnifier: three times closer round the corner being dragged, with the crop's edges and a cross on the point */
-function cropLoupe(c){ const L = $('#croploupe'), im = $('#cropimg'), p = CROP.q[c], S = 132, Z = 3, dpr = window.devicePixelRatio || 1, r = im.getBoundingClientRect(); if (!r.width) return;
+function cropLoupe(c){ const L = $('#croploupe'), im = $('#cropimg'), Q = cropQ(), p = Q[c], S = 132, Z = 3, dpr = window.devicePixelRatio || 1, r = im.getBoundingClientRect(); if (!r.width) return;
   if (L.width !== Math.round(S * dpr)) L.width = L.height = Math.round(S * dpr);
   const g = L.getContext('2d'), span = S / Z * CROP.iw / r.width, cx = p[0] * CROP.iw, cy = p[1] * CROP.ih, sx = cx - span / 2, sy = cy - span / 2, k = S / span;
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#eee'; g.fillRect(0, 0, S, S);
   const x0 = Math.max(0, sx), y0 = Math.max(0, sy), x1 = Math.min(CROP.iw, sx + span), y1 = Math.min(CROP.ih, sy + span);   /* only the part that's on the photo */
   if (x1 > x0 && y1 > y0) g.drawImage(im, x0, y0, x1 - x0, y1 - y0, (x0 - sx) * k, (y0 - sy) * k, (x1 - x0) * k, (y1 - y0) * k);
-  const at = v => [(v[0] * CROP.iw - sx) * k, (v[1] * CROP.ih - sy) * k], a = at(CROP.q[(c + 3) % 4]), b = at(p), d = at(CROP.q[(c + 1) % 4]);
-  g.strokeStyle = '#1D9E75'; g.lineWidth = 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(d[0], d[1]); g.stroke();
+  const at = v => [(v[0] * CROP.iw - sx) * k, (v[1] * CROP.ih - sy) * k], a = at(Q[(c + 3) % 4]), b = at(p), d = at(Q[(c + 1) % 4]);
+  g.strokeStyle = Q === CROP.a ? '#E8A33D' : '#1D9E75'; g.lineWidth = 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(d[0], d[1]); g.stroke();
   g.strokeStyle = 'rgb(255 255 255/.9)'; g.lineWidth = 1; g.beginPath(); g.moveTo(S / 2, S / 2 - 14); g.lineTo(S / 2, S / 2 + 14); g.moveTo(S / 2 - 14, S / 2); g.lineTo(S / 2 + 14, S / 2); g.stroke();
   Object.assign(L.style, p[0] < .5 ? {left:'auto', right:'8px'} : {left:'8px', right:'auto'}); L.hidden = false; }
 let CROPDRAG = null;
 const cropAt = e => { const r = $('#cropimg').getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
 const inQuad = (p, q) => { let n = false; for (let i = 0, j = 3; i < 4; j = i++) { const a = q[i], b = q[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) n = !n; } return n; };
-$('#cropstage').addEventListener('pointerdown', e => { if (!CROP || !CROP.q || !CROP.iw) return; const hd = e.target.closest('.croph'), p = cropAt(e); if (!hd && !inQuad(p, CROP.q)) return;
-  e.preventDefault(); CROPDRAG = {c:hd ? +hd.dataset.c : -1, id:e.pointerId, from:p, q0:CROP.q.map(v => v.slice())}; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} if (hd) cropLoupe(CROPDRAG.c); });
+$('#cropstage').addEventListener('pointerdown', e => { if (!CROP || !CROP.q || !CROP.iw) return; const hd = e.target.closest('.croph'), p = cropAt(e), Q = cropQ(); if (!hd && !inQuad(p, Q)) return;
+  e.preventDefault(); CROPDRAG = {c:hd ? +hd.dataset.c : -1, id:e.pointerId, from:p, q0:Q.map(v => v.slice()), k:Q === CROP.a ? 'a' : 'q'}; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} if (hd) cropLoupe(CROPDRAG.c); });
 $('#cropstage').addEventListener('pointermove', e => { const g = CROPDRAG; if (!g || e.pointerId !== g.id || !CROP) return; e.preventDefault(); const p = cropAt(e), f = v => Math.round(Math.min(1, Math.max(0, v)) * 1e4) / 1e4;
-  if (g.c >= 0) CROP.q[g.c] = [f(p[0]), f(p[1])];
-  else { const xs = g.q0.map(v => v[0]), ys = g.q0.map(v => v[1]), dx = Math.min(Math.max(p[0] - g.from[0], -Math.min(...xs)), 1 - Math.max(...xs)), dy = Math.min(Math.max(p[1] - g.from[1], -Math.min(...ys)), 1 - Math.max(...ys)); CROP.q = g.q0.map(v => [f(v[0] + dx), f(v[1] + dy)]); }
+  if (g.c >= 0) CROP[g.k][g.c] = [f(p[0]), f(p[1])];
+  else { const xs = g.q0.map(v => v[0]), ys = g.q0.map(v => v[1]), dx = Math.min(Math.max(p[0] - g.from[0], -Math.min(...xs)), 1 - Math.max(...xs)), dy = Math.min(Math.max(p[1] - g.from[1], -Math.min(...ys)), 1 - Math.max(...ys)); CROP[g.k] = g.q0.map(v => [f(v[0] + dx), f(v[1] + dy)]); }
   cropDraw(); if (g.c >= 0) cropLoupe(g.c); });
 ['pointerup', 'pointercancel'].forEach(t => $('#cropstage').addEventListener(t, e => { if (CROPDRAG && e.pointerId === CROPDRAG.id) { CROPDRAG = null; $('#croploupe').hidden = true; } }));
 /* the photo between four corners, straightened into a rectangle: each pixel of the result is looked up in the photo
    through the projective map from a square to the four corners (what a document scanner does) */
+/* the projective map from a unit square to four corners (top-left, top-right, bottom-right, bottom-left):
+   x = (a u + b v + c) / z, y = (d u + e v + f) / z, z = g u + h v + 1 */
+function sqMap(Q){ const [x0, y0] = Q[0], [x1, y1] = Q[1], [x2, y2] = Q[2], [x3, y3] = Q[3], dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  if (Math.abs(dx3) < 1e-9 && Math.abs(dy3) < 1e-9) return [x1 - x0, x2 - x1, x0, y1 - y0, y2 - y1, y0, 0, 0];
+  const den = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / den, h = (dx1 * dy3 - dx3 * dy1) / den; return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h]; }
+/* where a point of the photo is inside four corners, as [u, v] across and down them (0 to 1 inside) */
+function inSquare(Q, p){ const [a, b, c, d, e, f, g, h] = sqMap(Q), x = p[0], y = p[1];   /* solve x (g u + h v + 1) = a u + b v + c, and the same for y */
+  const A1 = a - g * x, B1 = b - h * x, C1 = x - c, A2 = d - g * y, B2 = e - h * y, C2 = y - f, D = A1 * B2 - A2 * B1; return D ? [(C1 * B2 - C2 * B1) / D, (A1 * C2 - A2 * C1) / D] : [0, 0]; }
+/* how wide (and high) the unit's photographed side is in mm, from its size: the width for the front, back, top and bottom */
+const cropWide = (p, sd) => { const s = (p && p.size) || {}, v = /^(Left|Right)$/.test(sd) ? +s.d : +s.w; return v > 0 ? v : 0; };
+const cropHigh = (p, sd) => { const s = (p && p.size) || {}, v = /^(Top|Bottom)$/.test(sd) ? +s.d : +s.h; return v > 0 ? v : 0; };
+/* the port area's size in mm, from where its corners sit inside the unit's (so the photo's angle doesn't matter) */
+function areaMm(p, sd, q, a){ const W = cropWide(p, sd), H = cropHigh(p, sd); if (!W || !q || !a) return null; const u = a.map(pt => inSquare(q, pt));
+  const w = ((u[1][0] - u[0][0]) + (u[2][0] - u[3][0])) / 2 * W, h = H ? ((u[3][1] - u[0][1]) + (u[2][1] - u[1][1])) / 2 * H : 0; return w > 0 ? [pr(w), h > 0 ? pr(h) : 0] : null; }
 function warpQuad(img, q, maxW){ const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, P = q.map(p => [p[0] * iw, p[1] * ih]), len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const W0 = (len(P[0], P[1]) + len(P[3], P[2])) / 2, H0 = (len(P[0], P[3]) + len(P[1], P[2])) / 2, s = Math.min(1, (maxW || 2400) / W0), W = Math.max(2, Math.round(W0 * s)), H = Math.max(2, Math.round(H0 * s));
   /* only the part of the photo round the corners, at about the result's scale */
   const bx0 = Math.max(0, Math.floor(Math.min(...P.map(p => p[0])))), by0 = Math.max(0, Math.floor(Math.min(...P.map(p => p[1])))), bx1 = Math.min(iw, Math.ceil(Math.max(...P.map(p => p[0])))), by1 = Math.min(ih, Math.ceil(Math.max(...P.map(p => p[1]))));
   const sc = Math.min(1, s * 1.25), sw = Math.max(1, Math.round((bx1 - bx0) * sc)), sh = Math.max(1, Math.round((by1 - by0) * sc)), src = document.createElement('canvas'); src.width = sw; src.height = sh;
   const sg = src.getContext('2d'); sg.drawImage(img, bx0, by0, bx1 - bx0, by1 - by0, 0, 0, sw, sh); const sd = sg.getImageData(0, 0, sw, sh).data, Q = P.map(p => [(p[0] - bx0) * sc, (p[1] - by0) * sc]);
-  const [x0, y0] = Q[0], [x1, y1] = Q[1], [x2, y2] = Q[2], [x3, y3] = Q[3], dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
-  let a, b, c, d, e, f, g = 0, h = 0;
-  if (Math.abs(dx3) < 1e-9 && Math.abs(dy3) < 1e-9) { a = x1 - x0; b = x2 - x1; c = x0; d = y1 - y0; e = y2 - y1; f = y0; }
-  else { const den = dx1 * dy2 - dx2 * dy1; g = (dx3 * dy2 - dx2 * dy3) / den; h = (dx1 * dy3 - dx3 * dy1) / den; a = x1 - x0 + g * x1; b = x3 - x0 + h * x3; c = x0; d = y1 - y0 + g * y1; e = y3 - y0 + h * y3; f = y0; }
+  const [a, b, c, d, e, f, g, h] = sqMap(Q);
   const out = document.createElement('canvas'); out.width = W; out.height = H; const og = out.getContext('2d'), od = og.createImageData(W, H), o = od.data;
   for (let y = 0; y < H; y++) { const v = (y + .5) / H;
     for (let x = 0; x < W; x++) { const u = (x + .5) / W, z = g * u + h * v + 1, X = Math.min(sw - 1.001, Math.max(0, (a * u + b * v + c) / z - .5)), Y = Math.min(sh - 1.001, Math.max(0, (d * u + e * v + f) / z - .5));
@@ -1387,18 +1412,25 @@ function warpQuad(img, q, maxW){ const iw = img.naturalWidth || img.width, ih = 
       o[j + 3] = 255; } }
   og.putImageData(od, 0, 0); return out; }
 $('#cropok').addEventListener('click', async () => { if (!CROP || !CROP.q || !EDIT) return; const C = CROP, sd = VIEW && VIEW !== 'schem' ? VIEW : 'Back', b = $('#cropok'); b.disabled = true;
-  try { const cv = warpQuad($('#cropimg'), C.q, 2400), blob = await new Promise((res, rej) => cv.toBlob(x => x ? res(x) : rej({message:'the straightened photo couldn\'t be made'}), 'image/jpeg', .9));
+  try { const area = !!(C.a && C.a.length === 4), cv = warpQuad($('#cropimg'), area ? C.a : C.q, 2400), blob = await new Promise((res, rej) => cv.toBlob(x => x ? res(x) : rej({message:'the straightened photo couldn\'t be made'}), 'image/jpeg', .9));
     const src = C.file ? await storeFile(C.file, true, 3000) : C.keep, pic = await storeFile(new File([blob], sd.toLowerCase() + '.jpg', {type:'image/jpeg'}), true, 2400);
-    const v = {pic, crop:[0, 0, 1, 1], ar:pr(cv.width / cv.height), at:today(), by:ME}; if (src) v.src = {pic:src, quad:C.q.map(p => p.slice())};
-    const old = EDIT.portViews[sd], im = $('#cropimg');   /* the same photo cropped again keeps a port area's scale */
-    if (!C.file && old && +old.w > 0 && old.src && Array.isArray(old.src.quad) && old.src.quad.length === 4 && im.naturalWidth) { const W = im.naturalWidth, H = im.naturalHeight,
-      len = q => (Math.hypot((q[1][0] - q[0][0]) * W, (q[1][1] - q[0][1]) * H) + Math.hypot((q[2][0] - q[3][0]) * W, (q[2][1] - q[3][1]) * H)) / 2, a = len(old.src.quad), b = len(C.q); if (a > 0 && b > 0) v.w = pr(old.w * b / a); }
+    const v = {pic, crop:[0, 0, 1, 1], ar:pr(cv.width / cv.height), at:today(), by:ME}; if (src) v.src = Object.assign({pic:src, quad:C.q.map(p => p.slice())}, area ? {area:C.a.map(p => p.slice())} : {});
+    const old = EDIT.portViews[sd], im = $('#cropimg'), m = area && areaMm(EDIT, sd, C.q, C.a);
+    if (m) { v.w = m[0]; if (m[1]) v.ar = pr(m[0] / m[1]); }   /* the port area's size, from the unit's */
+    else if (!area && !C.file && old && !(old.src && old.src.area) && +old.w > 0 && old.src && Array.isArray(old.src.quad) && old.src.quad.length === 4 && im.naturalWidth) { const W = im.naturalWidth, H = im.naturalHeight,
+      len = q => (Math.hypot((q[1][0] - q[0][0]) * W, (q[1][1] - q[0][1]) * H) + Math.hypot((q[2][0] - q[3][0]) * W, (q[2][1] - q[3][1]) * H)) / 2, a = len(old.src.quad), b = len(C.q); if (a > 0 && b > 0) v.w = pr(old.w * b / a); }   /* the same photo cropped again keeps a typed-in port area's scale */
     EDIT.portViews[sd] = v; CROP = null; $('#cropdlg').close(); VIEW = sd; touch(); drawBlock(); }
   catch (err) { info('That photo could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); }
   finally { b.disabled = false; } });
 $('#picfile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f || !EDIT) return;
   if (/\.(heic|heif)$/i.test(f.name) || /heic|heif/i.test(f.type)) { info('That photo is HEIC, which the page can\'t show. On an iPhone, set Settings, Camera, Formats to Most Compatible and take it again, or send a screenshot of it.'); return; }
   openCrop(URL.createObjectURL(f), null, f); });
+$('#croparea').addEventListener('click', () => { if (!CROP || !CROP.q) return;
+  if (!CROP.a) { const M = sqMap(CROP.q), at = (u, v) => { const [a, b, c, d, e, f, g, h] = M, z = g * u + h * v + 1, r4 = t => Math.round(t * 1e4) / 1e4; return [r4((a * u + b * v + c) / z), r4((d * u + e * v + f) / z)]; };
+    CROP.a = [at(.25, .12), at(.75, .12), at(.75, .88), at(.25, .88)]; CROP.edit = 'area'; }
+  else CROP.edit = CROP.edit === 'area' ? 'unit' : 'area';
+  cropDraw(); });
+$('#cropnoarea').addEventListener('click', () => { if (!CROP) return; CROP.a = null; CROP.edit = 'unit'; cropDraw(); });
 $('#cropdlg').addEventListener('close', () => { if (CROP && CROP.file) { try { URL.revokeObjectURL(CROP.url); } catch (er) {} } CROP = null; });
 /* a pin's port row, brought into view and lit up for a moment */
 function showRow(i){ const r = document.querySelectorAll('#s_ports .prow')[i]; if (!r) return; r.scrollIntoView({block:'center', behavior:'smooth'}); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); }
@@ -1561,7 +1593,7 @@ ed.addEventListener('click', async e => {
   if (a === 'dupport') { EDIT.ports.splice(i + 1, 0, Object.assign(clone(EDIT.ports[i]), {pos:null})); touch(); rerenderSection('ports'); return; }
   if (a === 'picadd') { const fi = $('#picfile'); fi.value = ''; fi.click(); return; }
   if (a === 'piccrop') { const V = portView(EDIT, VIEW); if (!V) return; const S = V.src && V.src.pic && blobUrl(V.src.pic) && Array.isArray(V.src.quad) && V.src.quad.length === 4 ? V.src : null;
-    if (S) openCrop(blobUrl(S.pic), S.quad.map(p => p.slice()), null, S.pic); else openCrop(blobUrl(V.pic), rectQuad(V.crop || [0, 0, 1, 1]), null, V.pic); return; }
+    if (S) openCrop(blobUrl(S.pic), S.quad.map(p => p.slice()), null, S.pic, Array.isArray(S.area) && S.area.length === 4 ? S.area.map(p => p.slice()) : null); else openCrop(blobUrl(V.pic), rectQuad(V.crop || [0, 0, 1, 1]), null, V.pic); return; }
   if (a === 'picdel') { if (await ask('Remove the ' + VIEW.toLowerCase() + '\'s photo? Its marks are kept, for a new photo of the same side.')) { delete EDIT.portViews[VIEW]; MARKING = null; touch(); drawBlock(); } return; }
   if (a === 'markrest') { MARKING = nextUnmarked(null); MOVE = false; PICK = []; SEVERAL = false; drawBlock(); return; }
   if (a === 'pvmove') { MOVE = !MOVE; PICK = []; SEVERAL = false; MARKING = null; drawBlock(); return; }
@@ -2260,7 +2292,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {sizeHint, areaBar, scaleSel, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {sizeHint, areaBar, scaleSel, sqMap, inSquare, areaMm, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
