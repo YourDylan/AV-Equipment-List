@@ -451,6 +451,25 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('[data-act="pvmove"]'); await p.waitForTimeout(100); await p.evaluate(() => { window.__avel.EDIT.ports.pop(); window.__avel.drawBlock(); });
   ok(js && js[0] === js[1] && js[0] > 6.8 && sc.wide && sc.at > 100 && Math.abs(sc.kept - sc.at) < 3,
     'a round socket keeps its shape when its dot is dragged, and a figure scrolled sideways stays where it was when it\'s redrawn (' + JSON.stringify([js, sc]) + ')');
+  // a photo cropped to just the port area (a video bar's recess) has its own width: typed in, or worked out from a socket
+  const pa0 = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews.Back, nw = Object.assign({}, V); delete nw.w;
+    return { D0: A.panelMm(A.EDIT, 'Back', V), warn: A.sizeHint(Object.assign({}, A.EDIT, { size: { w: 999, h: A.EDIT.size.h, d: 1 } }), 'Back', nw), rj: A.sockSize({ connector: 'RJ45', signals: [] }) }; });
+  await p.click('#schbox .pvtools [data-act="pvarea"]'); await p.waitForTimeout(100);
+  await p.fill('#pvareaw', '120'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  const pa1 = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews.Back; return { w: V.w, D: A.panelMm(A.EDIT, 'Back', V), ar: V.ar, bar: (document.querySelector('#schbox .pvarea') || {}).textContent || '', vb: document.querySelector('#schbox .pvdraw').getAttribute('viewBox'),
+    hint: A.sizeHint(Object.assign({}, A.EDIT, { size: { w: 999, h: A.EDIT.size.h, d: 1 } }), 'Back', V), more: !!document.querySelector('#schbox .pvtools [data-act="pvarea"]') }; });
+  await p.evaluate(() => { const A = window.__avel, m = A.EDIT.ports[0].pos; m[0].s = [7.6, 3]; m[1].s = [10, 4]; A.drawBlock(); });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(100);
+  const pq0 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); await p.mouse.click(pq0.x, pq0.y); await p.waitForTimeout(120);
+  const scb = await p.evaluate(() => (document.querySelector('[data-act="pvscale"]') || {}).textContent || '');
+  await p.click('[data-act="pvscale"]'); await p.waitForTimeout(120);
+  const pa2 = await p.evaluate(() => { const A = window.__avel, m = A.EDIT.ports[0].pos; return { w: A.EDIT.portViews.Back.w, s0: m[0].s, s1: m[1].s }; });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(120); await p.click('#schbox [data-act="pvareaoff"]'); await p.waitForTimeout(120);
+  const pa3 = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews.Back; delete A.EDIT.ports[0].pos[1].s; A.drawBlock(); return { w: V.w, D: A.panelMm(A.EDIT, 'Back', V) }; });
+  ok(/data-act="pvarea"/.test(pa0.warn) && JSON.stringify(pa0.rj) === '[16,13.2]' && pa1.w === 120 && pa1.D[0] === 120 && Math.abs(pa1.D[1] - 120 / pa1.ar) < .01 && /Port area only: 120 × \d+ mm/.test(pa1.bar) && pa1.vb.split(' ')[2] === '120' && pa1.hint === '' && !pa1.more
+    && scb === 'Scale from this' && pa2.w === 240 && pa2.s0 === undefined && JSON.stringify(pa2.s1) === '[20,8]' && pa3.w === undefined && JSON.stringify(pa3.D) === JSON.stringify(pa0.D0),
+    'a photo cropped to just the ports gets its own width (typed in, the size warning offers it), Scale from this works it out from a socket fitted to the photo (that socket goes back to its usual size, the others scale with it), and Whole side goes back; an RJ45 is drawn 16 mm wide (' + JSON.stringify([pa0, pa1, scb, pa2, pa3]) + ')');
   ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'USB-B (USB 3)', signals: [] }; return JSON.stringify(A.markSize(x, { s: [9, 8] })) === '[9,8]' && JSON.stringify(A.markSize(x, {})) === '[10.3,12.4]' && JSON.stringify(A.markSize(x, { s: [0, 3] })) === '[10.3,12.4]'; }),
     'a mark\'s own size is used when it has one; otherwise the connector\'s usual size (a USB-B 3.0 with its shell is 10.3 x 12.4 mm)');
   ok(await p.evaluate(png => { const A = window.__avel; A.SPRITES.usba3 = { data: png }; A.SPRITES.xlr = { data: png };
@@ -772,10 +791,11 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     const port = (label, connector, x, y, more) => Object.assign({ label, connector, signals: [], direction: 'Both', purpose: '', count: 1, side: 'Back', pos: x == null ? null : { side: 'Back', on: 'pic', x, y } }, more || {});
     fs.writeFileSync(pf, JSON.stringify([
       { id: 'a', maker: 'Acme', model: 'One', size: { w: 220, h: 44 }, portViews: pv, ports: [port('LAN A', 'RJ45', .5, .5), port('LAN B', 'RJ45', .52, .5), port('GPIO', 'Phoenix (Euroblock)', .2, .5, { pins: 6, pitch: '3.5 mm', blockColour: 'Black' }), port('USB', 'USB-C', null)] },
-      { id: 'b', maker: 'Acme', model: 'Two', size: { w: 400, h: 44 }, portViews: pv, ports: [port('GPIO', 'Phoenix (Euroblock)', .2, .5, { pins: 6, pitch: '3.81 mm', blockColour: 'Black' })] }]));
+      { id: 'b', maker: 'Acme', model: 'Two', size: { w: 400, h: 44 }, portViews: pv, ports: [port('GPIO', 'Phoenix (Euroblock)', .2, .5, { pins: 6, pitch: '3.81 mm', blockColour: 'Black' })] },
+      { id: 'c', maker: 'Acme', model: 'Bar', size: { w: 900, h: 80 }, portViews: { Back: Object.assign({}, pv.Back, { w: 150 }) }, ports: [port('HDMI', 'HDMI', .5, .5)] }]));
     let rep = ''; try { rep = require('child_process').execFileSync('node', [path.resolve(__dirname, '../tools/check-views.js'), pf], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 90000 }).toString(); } catch (e) {}
-    ok(/LAN A and LAN B would be drawn on top of each other/.test(rep) && /1 socket not marked/.test(rep) && /the photo makes it 220 mm wide but its size says 400 mm/.test(rep) && /gpio: Acme One \(Phoenix \(Euroblock\), 6-pin, 3\.5 mm, black\) vs Acme Two \(Phoenix \(Euroblock\), 6-pin, 3\.81 mm, black\)/.test(rep),
-      'tools/check-views.js finds overlapping sockets, unmarked ones, a photo that doesn\'t match the size, and the same port differing across a maker\'s products (' + rep.replace(/\n/g, ' / ').slice(0, 300) + ')'); }
+    ok(/LAN A and LAN B would be drawn on top of each other/.test(rep) && /1 socket not marked/.test(rep) && /the photo makes it 220 mm wide but its size says 400 mm/.test(rep) && !/900 mm/.test(rep) && /gpio: Acme One \(Phoenix \(Euroblock\), 6-pin, 3\.5 mm, black\) vs Acme Two \(Phoenix \(Euroblock\), 6-pin, 3\.81 mm, black\)/.test(rep),
+      'tools/check-views.js finds overlapping sockets, unmarked ones, a photo that doesn\'t match the size (but not a crop of just the port area), and the same port differing across a maker\'s products (' + rep.replace(/\n/g, ' / ').slice(0, 300) + ')'); }
 
   // dark mode: text stays readable
   { const dctx = await browser.newContext({ viewport: { width: 1300, height: 900 }, colorScheme: 'dark' });

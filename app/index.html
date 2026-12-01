@@ -171,7 +171,8 @@ section.sec h3{margin-bottom:12px}
 .pvsock.sel .pvgrab{fill:rgb(29 158 117/.16);stroke:var(--mint);stroke-width:.5;stroke-dasharray:none;stroke-opacity:1}
 .pvwarn{font-size:13px;margin:4px 0 8px;padding:7px 10px;border-left:3px solid var(--warn);background:var(--soft);border-radius:4px}
 .pvmove .nudge{display:inline-flex;gap:4px;margin:0 4px}
-.pvmove .pvtip{color:var(--mute);font-size:12px}
+.pvmove .pvtip,.pvarea .pvtip{color:var(--mute);font-size:12px}
+.pvarea input{width:88px}
 .pvdraw{overflow:visible}
 .pvsz{cursor:nwse-resize;touch-action:none}
 .pvszhit{fill:transparent}
@@ -899,7 +900,7 @@ function tbPins(x){ const m = ((x.label || '') + ' ' + (x.note || '')).match(/(\
   if (sockKind(x) === 'spk' || /Speaker/.test(s)) return 2;
   if (/GPIO/.test(s)) return 6;
   return 3; }
-const SOCK = {rj45:[14.6,13.2], sfp:[14.4,10], usbc:[9.2,3.4], usba:[12.6,5.4], usba3:[12.6,5.4], usbb:[8.6,7.8], usbb3:[10.3,12.4], micro:[7.5,2.5], hdmi:[15.2,6], mhdmi:[6.8,2.8],
+const SOCK = {rj45:[16,13.2], sfp:[14.4,10], usbc:[9.2,3.4], usba:[12.6,5.4], usba3:[12.6,5.4], usbb:[8.6,7.8], usbb3:[10.3,12.4], micro:[7.5,2.5], hdmi:[15.2,6], mhdmi:[6.8,2.8],
   dp:[16.2,6.4], jack:[6.8,6.8], jack6:[11,11], dc:[8.4,8.4], rca:[8.8,8.8], bnc:[12,12], xlr:[26,31], lc:[13,9], db9:[31,9.4], toslink:[10,9],
   ftype:[10,10], iec:[27,19], c8:[18,12], c6:[20,18], c20:[32,22], gpo:[30,30], lead:[12,12], gen:[8,5]};
 /* a Phoenix block's pin spacing and colour: as recorded, otherwise the usual ones for what it carries
@@ -922,10 +923,10 @@ const pr = v => Math.round(v * 100) / 100;
 function sockSvg(x, plug){ const C = PC, k = sockKind(x), dir = x.direction;
   const hexP = (rr, cx) => { cx = cx || 0; return 'M' + pr(cx + rr) + ' 0L' + pr(cx + rr / 2) + ' ' + pr(rr * .866) + 'H' + pr(cx - rr / 2) + 'L' + pr(cx - rr) + ' 0L' + pr(cx - rr / 2) + ' ' + pr(-rr * .866) + 'H' + pr(cx + rr / 2) + 'z'; };
   switch (k) {
-  case 'rj45': return '<rect x="-7.3" y="-6.6" width="14.6" height="13.2" rx=".6" fill="' + C.metal + '" stroke="' + C.dk + '" stroke-width=".25"/>'
+  case 'rj45': return '<rect x="-8" y="-6.6" width="16" height="13.2" rx=".6" fill="' + C.metal + '" stroke="' + C.dk + '" stroke-width=".25"/>'
     + '<path d="M-5.8 4.4h11.6v-6.6h-3v-2h-5.6v2h-3z" fill="' + C.hole + '"/>'
     + [0,1,2,3,4,5,6,7].map(i => '<rect x="' + pr(-4.2 + i * 1.2) + '" y="2.8" width=".5" height="1.6" fill="' + C.gold + '"/>').join('')
-    + '<rect x="-6.4" y="-6.1" width="1.6" height="1.1" fill="' + C.led + '"/><rect x="4.8" y="-6.1" width="1.6" height="1.1" fill="' + C.amber + '"/>';
+    + '<rect x="-7.1" y="-6.1" width="1.6" height="1.1" fill="' + C.led + '"/><rect x="5.5" y="-6.1" width="1.6" height="1.1" fill="' + C.amber + '"/>';
   case 'sfp': return '<rect x="-7.2" y="-5" width="14.4" height="10" rx=".4" fill="' + C.metal + '" stroke="' + C.dk + '" stroke-width=".25"/>'
     + '<rect x="-6.3" y="-4.1" width="12.6" height="8.2" fill="' + C.hole + '"/><rect x="-4.5" y="1.6" width="9" height="1.4" fill="#2a333c"/>';
   case 'usbc': return '<rect x="-4.6" y="-1.7" width="9.2" height="3.4" rx="1.7" fill="' + C.metal + '"/><rect x="-3.9" y="-1.1" width="7.8" height="2.2" rx="1.1" fill="' + C.hole + '"/>'
@@ -1161,6 +1162,7 @@ const turnOf = m => { const r = Math.round(+(m && m.r) || 0) % 4; return r < 0 ?
 /* the side's size in mm as photographed: its height (from the product's size) times the picture's shape, so a rack
    unit photographed without its ears still comes out right; or from its width if there's no height; null with neither */
 function panelMm(p, sd, V){ const s = p.size || {}, ar = V && V.ar > 0 ? +V.ar : 0; if (!ar) return null;
+  if (+V.w > 0) return [+V.w, pr(V.w / ar)];   /* cropped to just the port area (a video bar's recess): its own width */
   const h = /^(Top|Bottom)$/.test(sd) ? +s.d : +s.h, w = /^(Left|Right)$/.test(sd) ? +s.d : +s.w;
   return h > 0 ? [pr(h * ar), h] : w > 0 ? [w, pr(w / ar)] : null; }
 /* one socket in mm around (0, 0): its connector picture, a terminal block joined up from its colour's header picture
@@ -1224,11 +1226,28 @@ function viewFig(p, sd, V, w){ const c = V.crop, ar = V.ar > 0 ? V.ar : 4, ih = 
   return h + '</svg>'; }
 /* When the photo's shape and the product's size don't agree, the panel comes out the wrong width and every socket looks
    the wrong size: say so, and if its height and depth look swapped (common in the old builder's parts), offer to swap them */
-function sizeHint(p, sd, V){ if (!/^(Front|Back)$/.test(sd)) return ''; const s = p.size || {}, D = panelMm(p, sd, V), w = +s.w; if (!D || !(w > 0)) return '';
+function sizeHint(p, sd, V){ if (!/^(Front|Back)$/.test(sd) || +V.w > 0) return ''; const s = p.size || {}, D = panelMm(p, sd, V), w = +s.w; if (!D || !(w > 0)) return '';
   if ((w > 470 && w < 495 && D[0] > 395 && D[0] < 455) || Math.abs(D[0] - w) / w <= .12) return '';   /* a rack unit photographed without its ears is fine */
   const swapped = +s.d > 0 && Math.abs(V.ar * s.d - w) / w <= .12;
   return '<p class="pvwarn">The photo and the size don\'t agree: from its height (' + s.h + ' mm) the ' + sd.toLowerCase() + ' comes out ' + Math.round(D[0]) + ' mm wide, but its width is ' + w + ' mm, so the sockets look the wrong size. '
-    + (swapped ? 'Its height and depth look swapped.' + (CANWRITE ? ' <button type="button" class="btn small" data-act="swaphd">Swap height and depth</button>' : '') : 'Check its height and width, or the crop.') + '</p>'; }
+    + (swapped ? 'Its height and depth look swapped.' + (CANWRITE ? ' <button type="button" class="btn small" data-act="swaphd">Swap height and depth</button>' : '') : 'Check its height and width, or the crop.')
+    + (CANWRITE && !swapped ? ' Cropped to just the ports? <button type="button" class="btn small" data-act="pvarea">Set the port area\'s size</button>' : '') + '</p>'; }
+/* a photo cropped to just the port area: its width across, typed in or worked out from a socket (Scale from this) */
+let AREA = null;
+function areaBar(p, sd, V){ const D = panelMm(p, sd, V), b = (act, t, cls) => '<button type="button" class="btn small ' + (cls || 'quiet') + '" data-act="' + act + '">' + t + '</button>';
+  if (CANWRITE && AREA && AREA.e === p && AREA.v === sd) return '<div class="pvask pvarea"><label for="pvareaw">Width across the photo</label><input id="pvareaw" type="number" min="5" max="5000" step="0.5" inputmode="decimal" value="' + (+V.w > 0 ? +V.w : D ? Math.round(D[0]) : '') + '"> mm '
+    + b('pvareaok', 'Use', 'main') + b('pvareano', 'Cancel') + '<span class="pvtip">Measure across what\'s in the photo. Or, in Move ports, fit a standard socket (an HDMI is best) over the photo\'s and press Scale from this.</span></div>';
+  if (!(+V.w > 0) || !D) return '';
+  return '<p class="pvask pvarea">Port area only: <b>' + Math.round(D[0]) + ' × ' + Math.round(D[1]) + ' mm</b>' + (CANWRITE ? b('pvarea', 'Change') + b('pvareaoff', 'Whole side') : '') + '</p>'; }
+/* Scale from this: the picked sockets fitted to the photo (their own size, s) set the panel's scale, so each comes out
+   its connector's real size; every other socket's own size on this side scales with it, so nothing moves on screen */
+function scaleSel(){ const V = portView(EDIT, VIEW), D = V && panelMm(EDIT, VIEW, V), L = pickedMarks().filter(q => Array.isArray(q[3].s)); if (!D || !L.length) return;
+  const f = L.reduce((t, q) => { const u = sockSize(q[0]), j = u[0] >= u[1] ? 0 : 1; return t + u[j] / q[3].s[j]; }, 0) / L.length; if (!(f > .05 && f < 20)) return;
+  V.w = pr(D[0] * f);
+  EDIT.ports.forEach((x, i) => { const a = marksOf(x); let ch = false;
+    a.forEach((m, k) => { if (!m || !picMark(m, VIEW) || !Array.isArray(m.s)) return; const n = Object.assign({}, m); if (L.some(q => q[4] === i && q[2] === k)) delete n.s; else n.s = m.s.map(v => pr(v * f)); a[k] = n; ch = true; });
+    if (ch) setMarks(x, a); });
+  touch(); drawBlock(); }
 /* Moving sockets: a bar under the figure. A tap picks a socket: Rotate turns it a quarter, the dot on its corner resizes it
    and Usual size puts its size back; picked several can be lined up, spaced evenly or made the size of the first one
    picked. The arrow keys nudge (0.5 mm; Shift, 2 mm). */
@@ -1239,7 +1258,7 @@ function moveBar(){ const n = PICK.length, L = pickedMarks(), one = n === 1 && E
   const line = n > 1 ? '<span class="nudge" role="group" aria-label="Line up">' + b('pvline', 'Same height', ' data-how="row"') + b('pvline', 'Same column', ' data-how="col"') + (n > 2 ? b('pvline', 'Space evenly', ' data-how="space"') : '')
     + (same ? b('pvsame', 'Same size', ' title="The size of the first one picked"') : '') + '</span>' : '';
   return '<p class="pvask pvmove" role="status"><b>' + (one ? esc(sockName(one, PICK[0][1])) : n + ' sockets') + '</b>' + line + b('pvturn', 'Rotate')
-    + (L.some(q => Array.isArray(q[3].s)) ? b('pvsize0', 'Usual size') : '') + (n > 1 ? b('pvclear', 'Clear') : '') + several
+    + (L.some(q => Array.isArray(q[3].s)) ? b('pvsize0', 'Usual size') + b('pvscale', L.filter(q => Array.isArray(q[3].s)).length > 1 ? 'Scale from these' : 'Scale from this', ' title="Set the panel\'s scale so this socket is its real size"') : '') + (n > 1 ? b('pvclear', 'Clear') : '') + several
     + (one && L.length ? '<span class="pvtip">Drag the dot on its corner to resize it.</span>' : '') + '</p>'; }
 /* each picked socket's mark, as [port, marks, k, mark, i], when it's on this side's photo */
 const pickedMarks = () => PICK.map(([i, k]) => { const x = EDIT.ports[i], a = x && marksOf(x); return a && picMark(a[k], VIEW) ? [x, a, k, a[k], i] : null; }).filter(Boolean);
@@ -1286,13 +1305,13 @@ function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; const
     if (V) { const fit = Math.max(280, Math.min(1100, box.clientWidth - 26)), w = MOVE && D0 ? Math.max(fit, Math.round(D0[0] * 3)) : fit;   /* at least 3 px a mm while moving: scroll sideways on a phone */
       h += '<div class="pvfig' + (mk ? ' marking' : '') + '">' + viewFig(EDIT, sd, V, w) + '</div>';
       if (MOVE && D0 && !mk) h += moveBar();
-      if (!mk) h += sizeHint(EDIT, sd, V);
+      if (!mk) h += sizeHint(EDIT, sd, V) + areaBar(EDIT, sd, V);
       if (!mk && !panelMm(EDIT, sd, V)) h += '<p class="hint pvhint">Add its size (height) to have the ' + sd.toLowerCase() + ' drawn from its marks instead of the photo.</p>';
       if (mk) h += '<p class="pvask" role="status">Tap <b>' + esc(sockName(EDIT.ports[mk[0]], mk[1])) + '</b> on the photo. <button type="button" class="btn small quiet" data-act="markskip">Skip</button> <button type="button" class="btn small quiet" data-act="markstop">Done</button></p>';
       else if (left.length && CANWRITE && !MOVE) h += '<p class="pvask">' + left.length + ' socket' + (left.length > 1 ? 's' : '') + ' not marked on the photo yet. <button type="button" class="btn small" data-act="markrest">Mark them</button></p>'; }
     else h += '<div class="pvnone"><b>No photo of the ' + sd.toLowerCase() + ' yet.</b> Take a straight-on photo of it and add it here. Once each socket is marked on it, the ' + sd.toLowerCase() + ' is drawn from the connector pictures.</div>';
     h += viewTable(EDIT, sd, box.clientWidth > 900);
-    if (CANWRITE) h += '<div class="pvtools"><span class="pvlab">Photo</span>' + (V ? '<button type="button" class="btn small quiet" data-act="picadd">Replace</button><button type="button" class="btn small quiet" data-act="piccrop">Crop</button><button type="button" class="btn small quiet" data-act="picdel">Remove</button>'
+    if (CANWRITE) h += '<div class="pvtools"><span class="pvlab">Photo</span>' + (V ? '<button type="button" class="btn small quiet" data-act="picadd">Replace</button><button type="button" class="btn small quiet" data-act="piccrop">Crop</button><button type="button" class="btn small quiet" data-act="picdel">Remove</button>' + (+V.w > 0 ? '' : '<button type="button" class="btn small quiet" data-act="pvarea">Port area size</button>')
       : '<button type="button" class="btn small" data-act="picadd">Add a photo</button>') + '</div>'; }
   box.innerHTML = h; DRAWN = {e:EDIT, v:VIEW};
   const f1 = mid !== null && box.querySelector('.pvfig'); if (f1) f1.scrollLeft = Math.max(0, mid * f1.scrollWidth - f1.clientWidth / 2); }
@@ -1371,6 +1390,9 @@ $('#cropok').addEventListener('click', async () => { if (!CROP || !CROP.q || !ED
   try { const cv = warpQuad($('#cropimg'), C.q, 2400), blob = await new Promise((res, rej) => cv.toBlob(x => x ? res(x) : rej({message:'the straightened photo couldn\'t be made'}), 'image/jpeg', .9));
     const src = C.file ? await storeFile(C.file, true, 3000) : C.keep, pic = await storeFile(new File([blob], sd.toLowerCase() + '.jpg', {type:'image/jpeg'}), true, 2400);
     const v = {pic, crop:[0, 0, 1, 1], ar:pr(cv.width / cv.height), at:today(), by:ME}; if (src) v.src = {pic:src, quad:C.q.map(p => p.slice())};
+    const old = EDIT.portViews[sd], im = $('#cropimg');   /* the same photo cropped again keeps a port area's scale */
+    if (!C.file && old && +old.w > 0 && old.src && Array.isArray(old.src.quad) && old.src.quad.length === 4 && im.naturalWidth) { const W = im.naturalWidth, H = im.naturalHeight,
+      len = q => (Math.hypot((q[1][0] - q[0][0]) * W, (q[1][1] - q[0][1]) * H) + Math.hypot((q[2][0] - q[3][0]) * W, (q[2][1] - q[3][1]) * H)) / 2, a = len(old.src.quad), b = len(C.q); if (a > 0 && b > 0) v.w = pr(old.w * b / a); }
     EDIT.portViews[sd] = v; CROP = null; $('#cropdlg').close(); VIEW = sd; touch(); drawBlock(); }
   catch (err) { info('That photo could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); }
   finally { b.disabled = false; } });
@@ -1513,6 +1535,7 @@ ed.addEventListener('pointerup', pvSizeDrop); ed.addEventListener('pointercancel
 ed.addEventListener('touchstart', e => { if (MOVE && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsock, #schbox .pvsvg.moving .pvsz')) e.preventDefault(); }, {passive:false});
 document.addEventListener('keydown', e => { if (!EDIT || !MOVE || !PICK.length || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable) return; const d = {ArrowLeft:'l', ArrowRight:'r', ArrowUp:'u', ArrowDown:'d'}[e.key];
   if (d) { e.preventDefault(); nudgeSel(d, e.shiftKey ? 2 : .5); } });
+ed.addEventListener('keydown', e => { if (e.target.id === 'pvareaw' && e.key === 'Enter') { e.preventDefault(); const b = $('[data-act="pvareaok"]'); if (b) b.click(); } });
 ed.addEventListener('keydown', e => { const q = e.target.closest && e.target.closest('#schbox .schpin'); if (q && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showRow(+q.dataset.pi); } });
 ed.addEventListener('click', async e => {
   const pin = e.target.closest('#schbox .schpin, #schbox .pvcall, #schbox .pvtbl tr[data-pi], #schbox .pvsvg:not(.moving) .pvsock');
@@ -1547,6 +1570,12 @@ ed.addEventListener('click', async e => {
   if (a === 'pvline') { lineUp(b.dataset.how); return; }
   if (a === 'pvturn') { turnSel(); return; }
   if (a === 'pvsame') { sameSel(); return; }
+  if (a === 'pvscale') { scaleSel(); return; }
+  if (a === 'pvarea') { AREA = {e:EDIT, v:VIEW}; drawBlock(); const i = $('#pvareaw'); if (i) { i.focus(); i.select(); } return; }
+  if (a === 'pvareano') { AREA = null; drawBlock(); return; }
+  if (a === 'pvareaoff') { const V = portView(EDIT, VIEW); if (V) delete V.w; AREA = null; touch(); drawBlock(); return; }
+  if (a === 'pvareaok') { const V = portView(EDIT, VIEW), i = $('#pvareaw'), v = i && parseFloat(String(i.value).replace(',', '.')); if (!V || !(v >= 5 && v <= 5000)) { if (i) i.focus(); return; }
+    V.w = pr(v); AREA = null; touch(); drawBlock(); return; }
   if (a === 'pvsize0') { sizeSel0(); return; }
   if (a === 'swaphd') { const z = EDIT.size; [z.h, z.d] = [z.d, z.h]; touch(); rerenderSection('size'); drawBlock(); return; }
   if (a === 'markskip') { MARKING = nextUnmarked(MARKING); drawBlock(); return; }
@@ -2231,7 +2260,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {sizeHint, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {sizeHint, areaBar, scaleSel, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }

@@ -71,7 +71,9 @@ When asked to **mark the new pictures** (or a product's photo):
    the drawing over the photo (Overlay): where a socket's drawn size is clearly off from the photo (more than about a
    mm), measure it on the photo (the panel's mm: its height times the photo's shape) and add `s: [width, height]` in
    mm, as its connector picture is drawn (before any turn). Check the
-   product has its size (the drawing needs its height). Keep the rest of the product as it is, and write it back with
+   product has its size (the drawing needs its height). A photo cropped to just the port area (a video bar's recess)
+   needs its own width instead (`portViews[side].w`, mm across the crop): from the maker's drawing, or worked out from
+   a standard socket on it (an HDMI is 15.2 mm across, an RJ45 with lights 16 mm). Keep the rest of the product as it is, and write it back with
    `ifVersion`.
 5. **Check every port view together**: save all the products (`db_list`) to a file and run
    `node tools/check-views.js products.json`. It uses the page's own code to find sizes that don't match the photo,
