@@ -38,7 +38,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
         A.SIDES.forEach(sd => { const V = A.portView(p, sd); if (!V) return;
           const D = A.panelMm(p, sd, V), s = p.size || {};
           if (!D) lines.push(sd + ': no size to draw it from (add its height)');
-          else if (/^(Front|Back)$/.test(sd) && +s.w > 0) { const rack = s.w > 470 && s.w < 495 && D[0] > 395 && D[0] < 455;
+          else if (/^(Front|Back)$/.test(sd) && +s.w > 0 && !(+V.w > 0)) {   /* a crop of just the port area has its own width */ const rack = s.w > 470 && s.w < 495 && D[0] > 395 && D[0] < 455;
             if (!rack && Math.abs(D[0] - s.w) / s.w > .12) lines.push(sd + ': the photo makes it ' + Math.round(D[0]) + ' mm wide but its size says ' + s.w + ' mm: check the crop or the size'); }
           const left = A.unmarked(p, sd); if (left.length) lines.push(sd + ': ' + left.length + ' socket' + (left.length > 1 ? 's' : '') + ' not marked');
           const boxes = [];
