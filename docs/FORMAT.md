@@ -171,7 +171,8 @@ one per colour (`sprites/hd-<colour>`): a 3-pin header that ChatGPT draws, which
 into a left end, the middle pin and a right end when it's uploaded (`cuts`, as fractions of its width, with its size in
 `iw` and `ih`), then joins up again for any number of pins (left, a middle for each pin between, right; a row each for
 two rows), stretched to the block's real width, with each pin name over its pin. Until a colour has a picture, the page
-draws the header itself.
+draws the header itself. The six colours on the list now were made from one green picture, recoloured, so they all
+share its cuts.
 Its **plug** (the part the wires go into) has a picture per pins, size and colour under Connector pictures, kept for
 showing a port in use later: seen from the wire side, a short plain forehead where the screws are (blanked out), then
 its row of wire holes (or the page's drawing until there is a picture). Both are as wide as the pins times their
