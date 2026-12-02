@@ -406,8 +406,9 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(/rotate\(90\)/.test(tn.tf) && tn.t === 3 && tn.n === 3 && kept.r === 1 && Math.abs(kept.y - .3) < .03, 'a mark\'s r turns its socket a quarter turn at a time, and moving the mark keeps its turn (' + JSON.stringify([tn, kept]) + ')');
   const hbk = await p.evaluate(png => { const A = window.__avel; A.SPRITES['hd-green'] = { data: png, cuts: [.38, .63], iw: 100, ih: 50 };
     const one = A.sockDrawn({ connector: 'Phoenix (Euroblock)', pins: 6, blockColour: 'Green', pitch: '3.5 mm', signals: [] }), two = A.sockDrawn({ connector: 'Phoenix (Euroblock)', pins: 6, blockRows: 2, blockColour: 'Green', pitch: '3.5 mm', signals: [] }), bare = A.sockDrawn({ connector: 'RJ45', signals: [] });
-    delete A.SPRITES['hd-green']; delete A.SPRITES.hdmi; return { one: (one.match(/<svg /g) || []).length, two: (two.match(/<svg /g) || []).length, bare: !/<image/.test(bare) && /<rect/.test(bare) }; }, PNG);
-  ok(hbk.one === 6 && hbk.two === 6 && hbk.bare, 'a terminal block is joined up from its colour\'s header picture, a row at a time, and a socket with no picture gets the page\'s own drawing (' + JSON.stringify(hbk) + ')');
+    const vb = [...one.matchAll(/viewBox="([\d.]+) 0 ([\d.]+) /g)].map(m => [+m[1], +m[2]]), ov = vb.slice(0, -1).every((v, i) => v[0] + v[1] > vb[i + 1][0] + .5) && Math.abs(vb[5][0] + vb[5][1] - 100) < .01;
+    delete A.SPRITES['hd-green']; delete A.SPRITES.hdmi; return { one: (one.match(/<svg /g) || []).length, two: (two.match(/<svg /g) || []).length, bare: !/<image/.test(bare) && /<rect/.test(bare), ov }; }, PNG);
+  ok(hbk.one === 6 && hbk.two === 6 && hbk.bare && hbk.ov, 'a terminal block is joined up from its colour\'s header picture, a row at a time, each piece running under the next so no seam shows, and a socket with no picture gets the page\'s own drawing (' + JSON.stringify(hbk) + ')');
   const pm = await p.evaluate(() => { const A = window.__avel, V = { ar: 5 }; return [A.panelMm({ size: { w: 100, h: 20 } }, 'Back', V), A.panelMm({ size: { w: 100 } }, 'Back', V), A.panelMm({ size: { d: 50, h: 10 } }, 'Left', V), A.panelMm({ size: { w: 80, d: 40 } }, 'Top', V), A.panelMm({ size: {} }, 'Back', V)]; });
   ok(JSON.stringify(pm) === '[[100,20],[100,20],[50,10],[200,40],null]', 'a side\'s size comes from its height and the photo\'s shape, or its width, or nothing (' + JSON.stringify(pm) + ')');
   // crop again, by tapping two corners
@@ -644,6 +645,16 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     ok(mp && mp.size.w === 890 && mp.claude.includes('size.w') && mp.ports.length === 2 && mp.ports[0]._was.label === 'LAN' && mp.ports[0].pos && mp.ports[1]._claude
       && mp.lookup.doneAt && mp.lookup.by === 'u1' && mp.lookup.note === 'Speed not stated' && mp.link === 'https://example.com/bar' && mp.updatedBy === 'claude',
       'tools/merge-answer.js fills a product from a chat look-up exactly like the page, and marks the look-up done'); }
+
+  // checking port views across products, with the page's own code
+  { const dir = fs.mkdtempSync('/tmp/avel-views-'), pf = path.join(dir, 'p.json'), pv = { Back: { pic: { name: 'b.jpg', data: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' }, crop: [0, 0, 1, 1], ar: 5 } };
+    const port = (label, connector, x, y, more) => Object.assign({ label, connector, signals: [], direction: 'Both', purpose: '', count: 1, side: 'Back', pos: x == null ? null : { side: 'Back', on: 'pic', x, y } }, more || {});
+    fs.writeFileSync(pf, JSON.stringify([
+      { id: 'a', maker: 'Acme', model: 'One', size: { w: 220, h: 44 }, portViews: pv, ports: [port('LAN A', 'RJ45', .5, .5), port('LAN B', 'RJ45', .52, .5), port('GPIO', 'Phoenix (Euroblock)', .2, .5, { pins: 6, pitch: '3.5 mm', blockColour: 'Black' }), port('USB', 'USB-C', null)] },
+      { id: 'b', maker: 'Acme', model: 'Two', size: { w: 400, h: 44 }, portViews: pv, ports: [port('GPIO', 'Phoenix (Euroblock)', .2, .5, { pins: 6, pitch: '3.81 mm', blockColour: 'Black' })] }]));
+    let rep = ''; try { rep = require('child_process').execFileSync('node', [path.resolve(__dirname, '../tools/check-views.js'), pf], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 90000 }).toString(); } catch (e) {}
+    ok(/LAN A and LAN B would be drawn on top of each other/.test(rep) && /1 socket not marked/.test(rep) && /the photo makes it 220 mm wide but its size says 400 mm/.test(rep) && /gpio: Acme One \(Phoenix \(Euroblock\), 6-pin, 3\.5 mm, black\) vs Acme Two \(Phoenix \(Euroblock\), 6-pin, 3\.81 mm, black\)/.test(rep),
+      'tools/check-views.js finds overlapping sockets, unmarked ones, a photo that doesn\'t match the size, and the same port differing across a maker\'s products (' + rep.replace(/\n/g, ' / ').slice(0, 300) + ')'); }
 
   // dark mode: text stays readable
   { const dctx = await browser.newContext({ viewport: { width: 1300, height: 900 }, colorScheme: 'dark' });

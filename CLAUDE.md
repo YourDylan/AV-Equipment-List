@@ -56,14 +56,26 @@ people, in the same style.
 When asked to **mark the new pictures** (or a product's photo):
 
 1. Find products with a port photo and sockets on that side with no `{on: "pic"}` mark (`db_list` products).
-2. Read the photo (`read_asset`) and check it against the ports: every socket there, each block's pin count, the
-   order. Say what doesn't match (a dropped pin, a socket that isn't there) rather than guessing.
-3. Mark each socket's centre as `{side, on: "pic", x, y}`, fractions across and down the cropped photo (`crop`). A
+2. **Clean the photo** first: read it (`read_asset` saves it to a file), then run
+   `python3 tools/clean-photo.py photo.jpg cleaned.jpg`. It levels it, crops it to the unit with a little white space,
+   makes the background plain white, and warns if it was taken at an angle, cut off or too small (say so to the
+   owner). Copy it into the working folder (`upload_asset` won't take `/tmp`), upload it, and set that side's
+   `portViews` to it with the `crop` and `ar` the tool prints, so the marks are on the cleaned photo. Never repaint
+   anything on the unit: odd details in a ChatGPT render (pins on black blocks, a dropped pin) don't show, because
+   the page draws the side from the connector pictures; only where each socket is matters.
+3. Check it against the ports: every socket there, each block's pin count, the order. Say what doesn't match (a
+   dropped pin, a socket that isn't there) rather than guessing.
+4. Mark each socket's centre as `{side, on: "pic", x, y}`, fractions across and down the cropped photo (`crop`). A
    few mm out is fine. Add `r` (quarter turns clockwise, 1 to 3) to any socket fitted turned from how its connector
    picture is drawn: an upright power inlet, the lower of two stacked network sockets (often upside down). Check the
    product has its size (the drawing needs its height). Keep the rest of the product as it is, and write it back with
    `ifVersion`.
-4. Tell the owner, per product, what was marked and anything that didn't match.
+5. **Check every port view together**: save all the products (`db_list`) to a file and run
+   `node tools/check-views.js products.json`. It uses the page's own code to find sizes that don't match the photo,
+   sockets not marked, sockets drawn on top of each other or past the edge (a wrong mark or a missing turn), and the
+   same port named the same on a maker's other products but with a different connector, pins, spacing or colour. Fix
+   what's yours to fix; ask about the rest.
+6. Tell the owner, per product, what was cleaned and marked, and anything that didn't match.
 
 Panel sizes (`panels`) and marks from the old port panels (`on` other than `pic`) are kept as they were, unused.
 
