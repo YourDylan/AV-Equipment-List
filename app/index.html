@@ -171,6 +171,11 @@ section.sec h3{margin-bottom:12px}
 .pvsock.sel .pvgrab{fill:rgb(29 158 117/.16);stroke:var(--mint);stroke-width:.5;stroke-dasharray:none;stroke-opacity:1}
 .pvwarn{font-size:13px;margin:4px 0 8px;padding:7px 10px;border-left:3px solid var(--warn);background:var(--soft);border-radius:4px}
 .pvmove .nudge{display:inline-flex;gap:4px;margin:0 4px}
+.pvmove .pvtip{color:var(--mute);font-size:12px}
+.pvdraw{overflow:visible}
+.pvsz{cursor:nwse-resize;touch-action:none}
+.pvszhit{fill:transparent}
+.pvszdot{fill:var(--mint);stroke:var(--bg);pointer-events:none}
 .pvlab{font-size:12px;color:var(--mute);align-self:center;margin-right:2px}
 .tbgap{stroke:#fff;stroke-width:.35;stroke-linecap:round;opacity:.6}
 .pvhint{margin:0 0 6px}
@@ -1188,11 +1193,14 @@ function sockDrawn(x, size){ const s = size || sockSize(x), w = s[0], h = s[1];
   return sockSvg(x); }
 function viewFig(p, sd, V, w){ const c = V.crop, ar = V.ar > 0 ? V.ar : 4, ih = Math.round(w / ar), T = 46, B = 46, H = T + ih + B, R = 11;
   const Dm = panelMm(p, sd, V), mode = MARKING || !Dm ? 'photo' : MOVE && PVMODE === 'photo' ? 'both' : PVMODE, D = mode !== 'photo' && Dm, k = Dm ? ih / Dm[1] : 0, stacks = [];
-  let socks = '';
+  let socks = '', dot = '';
   sidePorts(p, sd).forEach(o => { const mine = [];
     marksOf(o.x).forEach((m, j) => { if (!picMark(m, sd)) return; const r = turnOf(m), sz = markSize(o.x, m);
       if (D) socks += '<g class="pvsock' + (picked(o.i, j) ? ' sel' : '') + '" data-pi="' + o.i + '" data-pk="' + j + '" transform="translate(' + pr(+m.x * D[0]) + ' ' + pr(+m.y * D[1]) + ')' + (r ? ' rotate(' + r * 90 + ')' : '') + '">'
         + sockDrawn(o.x, sz) + '<rect class="pvgrab" x="' + pr(-sz[0] / 2 - .8) + '" y="' + pr(-sz[1] / 2 - .8) + '" width="' + pr(sz[0] + 1.6) + '" height="' + pr(sz[1] + 1.6) + '" rx="1"><title>' + esc(sockName(o.x, j)) + '</title></rect></g>';
+      if (D && MOVE && PICK.length === 1 && picked(o.i, j)) { const u = D[0] / w;   /* the picked socket's resize dot, on its corner (sized in px) */
+        dot = '<g class="pvsz" data-pi="' + o.i + '" data-pk="' + j + '" transform="translate(' + pr(+m.x * D[0] + (r % 2 ? sz[1] : sz[0]) / 2 + .8) + ' ' + pr(+m.y * D[1] + (r % 2 ? sz[0] : sz[1]) / 2 + .8) + ')"><title>Drag to resize</title>'
+          + '<circle class="pvszhit" r="' + pr(16 * u) + '"/><circle class="pvszdot" r="' + pr(6 * u) + '" stroke-width="' + pr(2 * u) + '"/></g>'; }
       mine.push({x:+m.x * w, y:T + +m.y * ih, hw:(r % 2 ? sz[1] : sz[0]) * k / 2, hh:(r % 2 ? sz[0] : sz[1]) * k / 2}); });
     /* a port's sockets one above another (a stack) get one line, to the stack's near edge */
     mine.sort((a, b) => a.x - b.x).forEach(q => { const st = stacks.find(t => t.i === o.i && Math.abs(t.x - q.x) < Math.max(t.hw, q.hw, 6)); if (st) st.pts.push(q); else stacks.push({i:o.i, n:o.n, x:q.x, hw:q.hw, pts:[q]}); }); });
@@ -1209,7 +1217,7 @@ function viewFig(p, sd, V, w){ const c = V.crop, ar = V.ar > 0 ? V.ar : 4, ih = 
   let h = '<svg class="pvsvg ' + mode + (MOVE && D ? ' moving' : '') + '" viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" role="img" aria-label="' + esc(sd + ' of the ' + [p.maker, p.model].filter(Boolean).join(' ') + ', with its ports numbered') + '">'
     + (mode !== 'draw' ? '<svg x="0" y="' + T + '" width="' + w + '" height="' + ih + '" viewBox="' + [c[0], c[1], c[2] - c[0], c[3] - c[1]].join(' ') + '" preserveAspectRatio="none"><image class="pvimg" href="' + esc(blobUrl(V.pic)) + '" x="0" y="0" width="1" height="1" preserveAspectRatio="none"/></svg>' : '')
     + '<rect class="pvhit" x="0" y="' + T + '" width="' + w + '" height="' + ih + '" fill="transparent"/>'
-    + (D ? '<svg class="pvdraw" x="0" y="' + T + '" width="' + w + '" height="' + ih + '" viewBox="0 0 ' + D[0] + ' ' + D[1] + '" preserveAspectRatio="none"><rect class="pvpanel" x=".3" y=".3" width="' + pr(D[0] - .6) + '" height="' + pr(D[1] - .6) + '" rx="1.2"/>' + socks + '</svg>' : '');
+    + (D ? '<svg class="pvdraw" x="0" y="' + T + '" width="' + w + '" height="' + ih + '" viewBox="0 0 ' + D[0] + ' ' + D[1] + '" preserveAspectRatio="none"><rect class="pvpanel" x=".3" y=".3" width="' + pr(D[0] - .6) + '" height="' + pr(D[1] - .6) + '" rx="1.2"/>' + socks + dot + '</svg>' : '');
   all.forEach(g => { const cy = g.up ? T / 2 - 4 : T + ih + B / 2 + 4, ky = g.up ? cy + R + 7 : cy - R - 7;
     g.pts.forEach(q => { h += '<path class="pvline" d="M' + pr(g.cx) + ' ' + pr(g.up ? cy + R : cy - R) + 'L' + pr(g.cx) + ' ' + pr(ky) + 'L' + pr(q.ex) + ' ' + pr(q.ey) + '" fill="none"/><circle class="pvdot" cx="' + pr(q.ex) + '" cy="' + pr(q.ey) + '" r="2.6"/>'; });
     h += '<g class="pvcall" data-pi="' + g.i + '"><circle cx="' + pr(g.cx) + '" cy="' + pr(cy) + '" r="' + R + '"/><text x="' + pr(g.cx) + '" y="' + pr(cy) + '" text-anchor="middle" dominant-baseline="central">' + g.n + '</text></g>'; });
@@ -1221,25 +1229,28 @@ function sizeHint(p, sd, V){ if (!/^(Front|Back)$/.test(sd)) return ''; const s 
   const swapped = +s.d > 0 && Math.abs(V.ar * s.d - w) / w <= .12;
   return '<p class="pvwarn">The photo and the size don\'t agree: from its height (' + s.h + ' mm) the ' + sd.toLowerCase() + ' comes out ' + Math.round(D[0]) + ' mm wide, but its width is ' + w + ' mm, so the sockets look the wrong size. '
     + (swapped ? 'Its height and depth look swapped.' + (CANWRITE ? ' <button type="button" class="btn small" data-act="swaphd">Swap height and depth</button>' : '') : 'Check its height and width, or the crop.') + '</p>'; }
-/* Moving sockets: a bar under the figure, with nudges (0.5 mm) and a turn for the socket picked */
-function moveBar(){ const n = PICK.length, one = n === 1 && EDIT.ports[PICK[0][0]], b = (act, t, more) => '<button type="button" class="btn small quiet" data-act="' + act + '"' + (more || '') + '>' + t + '</button>';
+/* Moving sockets: a bar under the figure. A tap picks a socket: Rotate turns it a quarter, the dot on its corner resizes it
+   and Usual size puts its size back; picked several can be lined up, spaced evenly or made the size of the first one
+   picked. The arrow keys nudge (0.5 mm; Shift, 2 mm). */
+function moveBar(){ const n = PICK.length, L = pickedMarks(), one = n === 1 && EDIT.ports[PICK[0][0]], b = (act, t, more) => '<button type="button" class="btn small quiet" data-act="' + act + '"' + (more || '') + '>' + t + '</button>';
   const several = b('pvseveral', SEVERAL ? 'Pick one at a time' : 'Pick several', ' aria-pressed="' + SEVERAL + '"');
-  if (!n) return '<p class="pvask pvmove" role="status">' + (SEVERAL ? 'Tap the sockets to line up.' : 'Drag a socket to move it (Overlay puts the photo under the drawing, to line them up). Tap one to nudge, turn or resize it, or pick several to line them up.') + ' ' + several + '</p>';
-  const nudge = '<span class="nudge">' + [['l', '←', 'left'], ['u', '↑', 'up'], ['d', '↓', 'down'], ['r', '→', 'right']].map(([d, g, t]) => b('pvnudge', g, ' data-dir="' + d + '" aria-label="Nudge ' + (n > 1 ? 'them' : 'it') + ' ' + t + '" title="0.5 mm ' + t + '"')).join('') + '</span>';
-  const size = '<span class="nudge" role="group" aria-label="Size">' + [['w', -1, 'Narrower'], ['w', 1, 'Wider'], ['h', -1, 'Shorter'], ['h', 1, 'Taller']].map(([d, k, t]) => b('pvsize', t, ' data-dim="' + d + '" data-k="' + k + '"')).join('')
-    + (PICK.some(([i, k]) => Array.isArray((marksOf(EDIT.ports[i])[k] || {}).s)) ? b('pvsize0', 'Usual size') : '') + '</span>';
-  const line = n > 1 ? '<span class="nudge" role="group" aria-label="Line up">' + b('pvline', 'Same height', ' data-how="row"') + b('pvline', 'Same column', ' data-how="col"') + (n > 2 ? b('pvline', 'Space evenly', ' data-how="space"') : '') + '</span>' : '';
-  return '<p class="pvask pvmove" role="status"><b>' + (one ? esc(sockName(one, PICK[0][1])) : n + ' sockets') + '</b>' + line + nudge + b('pvturn', n > 1 ? 'Turn them' : 'Turn it') + size + (n > 1 ? b('pvclear', 'Clear') : '') + several + '</p>'; }
-/* each picked socket's mark, as [port, marks, k, mark], when it's on this side's photo */
+  if (!n) return '<p class="pvask pvmove" role="status">' + (SEVERAL ? 'Tap the sockets to line up.' : 'Drag a socket to move it, or tap it to rotate or resize it.') + ' ' + several + '</p>';
+  const same = n > 1 && L.length === n && new Set(L.map(q => sockKind(q[0]))).size === 1;
+  const line = n > 1 ? '<span class="nudge" role="group" aria-label="Line up">' + b('pvline', 'Same height', ' data-how="row"') + b('pvline', 'Same column', ' data-how="col"') + (n > 2 ? b('pvline', 'Space evenly', ' data-how="space"') : '')
+    + (same ? b('pvsame', 'Same size', ' title="The size of the first one picked"') : '') + '</span>' : '';
+  return '<p class="pvask pvmove" role="status"><b>' + (one ? esc(sockName(one, PICK[0][1])) : n + ' sockets') + '</b>' + line + b('pvturn', 'Rotate')
+    + (L.some(q => Array.isArray(q[3].s)) ? b('pvsize0', 'Usual size') : '') + (n > 1 ? b('pvclear', 'Clear') : '') + several
+    + (one && L.length ? '<span class="pvtip">Drag the dot on its corner to resize it.</span>' : '') + '</p>'; }
+/* each picked socket's mark, as [port, marks, k, mark, i], when it's on this side's photo */
 const pickedMarks = () => PICK.map(([i, k]) => { const x = EDIT.ports[i], a = x && marksOf(x); return a && picMark(a[k], VIEW) ? [x, a, k, a[k], i] : null; }).filter(Boolean);
-/* picked sockets a little narrower, wider, shorter or taller as they show on screen (so a turned one's width is its height) */
-function sizeSel(dim, k){ pickedMarks().forEach(([x, a, j, m]) => { const s = markSize(x, m).slice(), i = (dim === 'w') === !(turnOf(m) % 2) ? 0 : 1; s[i] = Math.max(1, Math.round((s[i] + k * Math.max(.25, s[i] * .02)) * 100) / 100);
-  a[j] = Object.assign({}, m, {s}); setMarks(x, a); }); touch(); drawBlock(); }
-function sizeSel0(){ pickedMarks().forEach(([x, a, j, m]) => { a[j] = Object.assign({}, m); delete a[j].s; setMarks(x, a); }); touch(); drawBlock(); }
+/* change one mark, read fresh each time (two picked sockets can be the same port's) */
+const editMark = (i, k, fn) => { const x = EDIT.ports[i], a = x && marksOf(x); if (!a || !a[k]) return; a[k] = fn(Object.assign({}, a[k])); setMarks(x, a); };
+function sizeSel0(){ pickedMarks().forEach(q => editMark(q[4], q[2], m => { delete m.s; return m; })); touch(); drawBlock(); }
+function sameSel(){ const L = pickedMarks(), s = L[0] && L[0][3].s; L.slice(1).forEach(q => editMark(q[4], q[2], m => { if (Array.isArray(s)) m.s = s.slice(); else delete m.s; return m; })); touch(); drawBlock(); }
 function nudgeSel(dir, mm){ const V = portView(EDIT, VIEW), D = V && panelMm(EDIT, VIEW, V); if (!D) return;
   const f = v => Math.round(Math.min(1, Math.max(0, v)) * 1e4) / 1e4, dx = {l:-1, r:1}[dir] || 0, dy = {u:-1, d:1}[dir] || 0;
   pickedMarks().forEach(([x, a, j, m, i]) => putPicMark(i, j, [f(+m.x + dx * mm / D[0]), f(+m.y + dy * mm / D[1])])); touch(); drawBlock(); }
-function turnSel(){ pickedMarks().forEach(([x, a, j, m]) => { const r = (turnOf(m) + 1) % 4; a[j] = Object.assign({}, m); if (r) a[j].r = r; else delete a[j].r; setMarks(x, a); }); touch(); drawBlock(); }
+function turnSel(){ pickedMarks().forEach(q => editMark(q[4], q[2], m => { const r = (turnOf(m) + 1) % 4; if (r) m.r = r; else delete m.r; return m; })); touch(); drawBlock(); }
 /* Line up the picked sockets: the same height (centres level), the same column (centres one above another), or evenly
    spaced (the outermost two stay put and the gaps between the sockets' edges come out equal, across or down, whichever
    way they're spread) */
@@ -1258,9 +1269,12 @@ function viewTable(p, sd, wide){ const rows = sidePorts(p, sd).map(o => { const 
       + '<td class="wt">' + esc(portWhat(x)) + (pins ? '<span class="pp">Pins ' + esc(pins) + '</span>' : '') + '</td></tr>'; });
   const half = wide ? Math.ceil(rows.length / 2) : rows.length, t = l => '<table class="pvtbl">' + l.join('') + '</table>';
   return rows.length ? '<div class="pvcols' + (wide && rows.length > 1 ? ' two' : '') + '">' + t(rows.slice(0, half)) + (rows.length > half ? t(rows.slice(half)) : '') + '</div>' : '<p class="empty" style="padding:8px 0">No ports on the ' + sd.toLowerCase() + '.</p>'; }
-/* the tabs and what's under them; redrawn after every change (and when the window changes size) */
+/* the tabs and what's under them; redrawn after every change (and when the window changes size). A wide figure scrolled
+   sideways (Move ports on a phone) stays where it was. */
+let DRAWN = {};
 function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; const sides = viewSides(EDIT);
   if (!VIEW || (VIEW !== 'schem' && !sides.includes(VIEW))) VIEW = sides.find(sd => portView(EDIT, sd)) || 'schem';
+  const f0 = box.querySelector('.pvfig'), mid = f0 && DRAWN.e === EDIT && DRAWN.v === VIEW && f0.scrollWidth > f0.clientWidth + 1 ? (f0.scrollLeft + f0.clientWidth / 2) / f0.scrollWidth : null;
   const tabs = sides.concat(['schem']), mk = MARKING && EDIT.ports[MARKING[0]] ? MARKING : (MARKING = null);
   const V0 = VIEW !== 'schem' && portView(EDIT, VIEW), D0 = V0 && panelMm(EDIT, VIEW, V0), bar = D0 && !mk ? '<div class="pvbar"><div class="seg" role="group" aria-label="Show">' + [['draw', 'Drawing'], ['photo', 'Photo'], ['both', 'Overlay']].map(([v, t]) => '<button type="button" data-pvmode="' + v + '" aria-pressed="' + (PVMODE === v) + '" class="' + (PVMODE === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
     + (CANWRITE ? '<button type="button" class="btn small' + (MOVE ? ' main' : ' quiet') + '" data-act="pvmove" aria-pressed="' + MOVE + '">' + (MOVE ? 'Done moving' : 'Move ports') + '</button>' : '') + '</div>' : '';
@@ -1280,7 +1294,8 @@ function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; const
     h += viewTable(EDIT, sd, box.clientWidth > 900);
     if (CANWRITE) h += '<div class="pvtools"><span class="pvlab">Photo</span>' + (V ? '<button type="button" class="btn small quiet" data-act="picadd">Replace</button><button type="button" class="btn small quiet" data-act="piccrop">Crop</button><button type="button" class="btn small quiet" data-act="picdel">Remove</button>'
       : '<button type="button" class="btn small" data-act="picadd">Add a photo</button>') + '</div>'; }
-  box.innerHTML = h; }
+  box.innerHTML = h; DRAWN = {e:EDIT, v:VIEW};
+  const f1 = mid !== null && box.querySelector('.pvfig'); if (f1) f1.scrollLeft = Math.max(0, mid * f1.scrollWidth - f1.clientWidth / 2); }
 let BLOCKT = 0; const drawBlockSoon = () => { clearTimeout(BLOCKT); BLOCKT = setTimeout(drawBlock, 120); };
 window.addEventListener('resize', () => { if (EDIT && VIEW && VIEW !== 'schem') drawBlockSoon(); });
 /* a point on the picture as fractions across and down it, or null when it's off the picture */
@@ -1461,7 +1476,7 @@ ed.addEventListener('change', async e => {
     touch(); rerenderSection('files');
   } catch (err) { info('That file could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); }
 });
-/* Move ports: drag a socket to move it; a tap picks it, for nudging and turning */
+/* Move ports: drag a socket to move it; a tap picks it, to rotate or resize it */
 let PVDRAG = null;
 ed.addEventListener('pointerdown', e => { const g = MOVE && CANWRITE && EDIT && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsock'); if (!g) return;
   const i = +g.dataset.pi, k = +g.dataset.pk, at = picXY(e.clientX, e.clientY), m = marksOf(EDIT.ports[i])[k]; if (!at || !m) return;
@@ -1477,8 +1492,25 @@ const pvDrop = e => { const g = PVDRAG; if (!g || e.pointerId !== g.id) return; 
   else if (!g.moved) { if (!SEVERAL) PICK = [[g.i, g.k]]; else if (picked(g.i, g.k)) PICK = PICK.filter(q => !(q[0] === g.i && q[1] === g.k)); else PICK = PICK.concat([[g.i, g.k]]); }
   drawBlock(); };
 ed.addEventListener('pointerup', pvDrop); ed.addEventListener('pointercancel', pvDrop);
+/* the picked socket's corner dot: drag it to resize the socket about its centre (a round one keeps its shape); the
+   size is saved, in mm as its connector picture is drawn (before any turn), when it's let go */
+let PVSIZE = null;
+ed.addEventListener('pointerdown', e => { const z = MOVE && CANWRITE && EDIT && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsz'); if (!z) return;
+  const i = +z.dataset.pi, k = +z.dataset.pk, x = EDIT.ports[i], m = x && marksOf(x)[k], V = portView(EDIT, VIEW), D = V && panelMm(EDIT, VIEW, V), el = $('#schbox .pvsock[data-pi="' + i + '"][data-pk="' + k + '"]'); if (!m || !D || !el) return;
+  e.preventDefault(); PVSIZE = {i, k, z, el, D, id:e.pointerId, c:[+m.x * D[0], +m.y * D[1]], r:turnOf(m), s0:markSize(x, m), round:ROUND_SOCK.has(sockKind(x)), tf:el.getAttribute('transform'), s:null};
+  try { z.setPointerCapture(e.pointerId); } catch (er) {} });
+ed.addEventListener('pointermove', e => { const g = PVSIZE; if (!g || e.pointerId !== g.id) return; e.preventDefault(); const at = picXY(e.clientX, e.clientY); if (!at) return;
+  const sw = g.r % 2 ? [g.s0[1], g.s0[0]] : g.s0, q = v => Math.round(v * 10) / 10;   /* sw: its size as it shows */
+  let W = 2 * Math.max(.5, Math.abs(at[0] * g.D[0] - g.c[0]) - .8), H = 2 * Math.max(.5, Math.abs(at[1] * g.D[1] - g.c[1]) - .8);
+  if (g.round) { const f = Math.max(W / sw[0], H / sw[1]); W = sw[0] * f; H = sw[1] * f; }
+  g.s = g.r % 2 ? [q(H), q(W)] : [q(W), q(H)];
+  g.el.setAttribute('transform', g.tf + ' scale(' + (g.s[0] / g.s0[0]).toFixed(4) + ' ' + (g.s[1] / g.s0[1]).toFixed(4) + ')');
+  g.z.setAttribute('transform', 'translate(' + pr(g.c[0] + W / 2 + .8) + ' ' + pr(g.c[1] + H / 2 + .8) + ')'); });
+const pvSizeDrop = e => { const g = PVSIZE; if (!g || e.pointerId !== g.id) return; PVSIZE = null;
+  if (g.s && e.type === 'pointerup') { editMark(g.i, g.k, m => Object.assign(m, {s:g.s})); touch(); } drawBlock(); };
+ed.addEventListener('pointerup', pvSizeDrop); ed.addEventListener('pointercancel', pvSizeDrop);
 /* iPhones scroll on a drag unless the touch is stopped here */
-ed.addEventListener('touchstart', e => { if (MOVE && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsock')) e.preventDefault(); }, {passive:false});
+ed.addEventListener('touchstart', e => { if (MOVE && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsock, #schbox .pvsvg.moving .pvsz')) e.preventDefault(); }, {passive:false});
 document.addEventListener('keydown', e => { if (!EDIT || !MOVE || !PICK.length || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable) return; const d = {ArrowLeft:'l', ArrowRight:'r', ArrowUp:'u', ArrowDown:'d'}[e.key];
   if (d) { e.preventDefault(); nudgeSel(d, e.shiftKey ? 2 : .5); } });
 ed.addEventListener('keydown', e => { const q = e.target.closest && e.target.closest('#schbox .schpin'); if (q && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showRow(+q.dataset.pi); } });
@@ -1513,9 +1545,8 @@ ed.addEventListener('click', async e => {
   if (a === 'pvseveral') { SEVERAL = !SEVERAL; if (!SEVERAL) PICK = PICK.slice(0, 1); drawBlock(); return; }
   if (a === 'pvclear') { PICK = []; drawBlock(); return; }
   if (a === 'pvline') { lineUp(b.dataset.how); return; }
-  if (a === 'pvnudge') { nudgeSel(b.dataset.dir, .5); return; }
   if (a === 'pvturn') { turnSel(); return; }
-  if (a === 'pvsize') { sizeSel(b.dataset.dim, +b.dataset.k); return; }
+  if (a === 'pvsame') { sameSel(); return; }
   if (a === 'pvsize0') { sizeSel0(); return; }
   if (a === 'swaphd') { const z = EDIT.size; [z.h, z.d] = [z.d, z.h]; touch(); rerenderSection('size'); drawBlock(); return; }
   if (a === 'markskip') { MARKING = nextUnmarked(MARKING); drawBlock(); return; }
