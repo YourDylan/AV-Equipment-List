@@ -1354,7 +1354,7 @@ function openCrop(url, q, file, keep, a){ CROP = {url, q:q || null, a:a || null,
 const cropQ = () => CROP && (CROP.edit === 'area' && CROP.a ? CROP.a : CROP.q);
 function cropDraw(){ const q = CROP && CROP.q, ok = !!(q && CROP.iw), a = ok && CROP.a, area = !!a && CROP.edit === 'area', Q = cropQ(), W = cropWide(EDIT, VIEW && VIEW !== 'schem' ? VIEW : 'Back');
   $('#croptitle').textContent = area ? 'Crop to the port area' : 'Crop to the unit';
-  $('#crophint').textContent = area ? 'Drag each orange circle onto a corner of the port area. Its size is worked out from the unit\'s ' + (W ? 'width (' + W + ' mm)' : 'width, so add that under Size first (or set the port area\'s size after)') + ', so the green box needs to be on the unit\'s ends.'
+  $('#crophint').textContent = area ? 'Drag each orange circle onto a corner of the port area. Its size is worked out from the unit\'s ' + (W ? 'width (' + W + ' mm)' : 'width, so add that under Size first (or set the port area\'s size after)') + ', so the green box\'s ends need to be on the unit\'s ends; its top and bottom don\'t matter.'
     : 'Drag each circle onto a corner of the unit: a magnifier shows exactly where. Drag inside to move them all. A tilted or angled photo is straightened when you press Use this.' + (a ? ' The orange box is the port area.' : ' If the ports are in a smaller area (a video bar), put this on the whole unit, then press Ports in a smaller area.');
   const svg = $('#cropsvg'); svg.style.display = ok ? '' : 'none'; svg.setAttribute('class', a ? CROP.edit : '');
   const path = l => l.map(p => p[0] + ' ' + p[1]).join(' L');
@@ -1391,15 +1391,14 @@ $('#cropstage').addEventListener('pointermove', e => { const g = CROPDRAG; if (!
 function sqMap(Q){ const [x0, y0] = Q[0], [x1, y1] = Q[1], [x2, y2] = Q[2], [x3, y3] = Q[3], dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
   if (Math.abs(dx3) < 1e-9 && Math.abs(dy3) < 1e-9) return [x1 - x0, x2 - x1, x0, y1 - y0, y2 - y1, y0, 0, 0];
   const den = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / den, h = (dx1 * dy3 - dx3 * dy1) / den; return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h]; }
-/* where a point of the photo is inside four corners, as [u, v] across and down them (0 to 1 inside) */
-function inSquare(Q, p){ const [a, b, c, d, e, f, g, h] = sqMap(Q), x = p[0], y = p[1];   /* solve x (g u + h v + 1) = a u + b v + c, and the same for y */
-  const A1 = a - g * x, B1 = b - h * x, C1 = x - c, A2 = d - g * y, B2 = e - h * y, C2 = y - f, D = A1 * B2 - A2 * B1; return D ? [(C1 * B2 - C2 * B1) / D, (A1 * C2 - A2 * C1) / D] : [0, 0]; }
-/* how wide (and high) the unit's photographed side is in mm, from its size: the width for the front, back, top and bottom */
+/* how wide the unit's photographed side is in mm, from its size: the width for the front, back, top and bottom */
 const cropWide = (p, sd) => { const s = (p && p.size) || {}, v = /^(Left|Right)$/.test(sd) ? +s.d : +s.w; return v > 0 ? v : 0; };
-const cropHigh = (p, sd) => { const s = (p && p.size) || {}, v = /^(Top|Bottom)$/.test(sd) ? +s.d : +s.h; return v > 0 ? v : 0; };
-/* the port area's size in mm, from where its corners sit inside the unit's (so the photo's angle doesn't matter) */
-function areaMm(p, sd, q, a){ const W = cropWide(p, sd), H = cropHigh(p, sd); if (!W || !q || !a) return null; const u = a.map(pt => inSquare(q, pt));
-  const w = ((u[1][0] - u[0][0]) + (u[2][0] - u[3][0])) / 2 * W, h = H ? ((u[3][1] - u[0][1]) + (u[2][1] - u[1][1])) / 2 * H : 0; return w > 0 ? [pr(w), h > 0 ? pr(h) : 0] : null; }
+/* the port area's size in mm. The scale comes from the unit's width over the green box's longer side, in pixels, and is
+   the same down as across. Not from its height, nor from the box's shape as if it were the photo's angle: a bar's ends
+   are rounded, so its bottom corners sit in from its top ones, and the side photographed is rarely its whole height. */
+function areaMm(p, sd, q, a, iw, ih){ const W = cropWide(p, sd); if (!W || !q || !a || !(iw > 0) || !(ih > 0)) return null;
+  const L = (s, t) => Math.hypot((t[0] - s[0]) * iw, (t[1] - s[1]) * ih), k = W / Math.max(L(q[0], q[1]), L(q[3], q[2]));
+  const w = (L(a[0], a[1]) + L(a[3], a[2])) / 2 * k, h = (L(a[0], a[3]) + L(a[1], a[2])) / 2 * k; return w > 0 && h > 0 ? [pr(w), pr(h)] : null; }
 function warpQuad(img, q, maxW){ const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, P = q.map(p => [p[0] * iw, p[1] * ih]), len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const W0 = (len(P[0], P[1]) + len(P[3], P[2])) / 2, H0 = (len(P[0], P[3]) + len(P[1], P[2])) / 2, s = Math.min(1, (maxW || 2400) / W0), W = Math.max(2, Math.round(W0 * s)), H = Math.max(2, Math.round(H0 * s));
   /* only the part of the photo round the corners, at about the result's scale */
@@ -1418,8 +1417,8 @@ $('#cropok').addEventListener('click', async () => { if (!CROP || !CROP.q || !ED
   try { const area = !!(C.a && C.a.length === 4), cv = warpQuad($('#cropimg'), area ? C.a : C.q, 2400), blob = await new Promise((res, rej) => cv.toBlob(x => x ? res(x) : rej({message:'the straightened photo couldn\'t be made'}), 'image/jpeg', .9));
     const src = C.file ? await storeFile(C.file, true, 3000) : C.keep, pic = await storeFile(new File([blob], sd.toLowerCase() + '.jpg', {type:'image/jpeg'}), true, 2400);
     const v = {pic, crop:[0, 0, 1, 1], ar:pr(cv.width / cv.height), at:today(), by:ME}; if (src) v.src = Object.assign({pic:src, quad:C.q.map(p => p.slice())}, area ? {area:C.a.map(p => p.slice())} : {});
-    const old = EDIT.portViews[sd], im = $('#cropimg'), m = area && areaMm(EDIT, sd, C.q, C.a);
-    if (m) { v.w = m[0]; if (m[1]) v.ar = pr(m[0] / m[1]); }   /* the port area's size, from the unit's */
+    const old = EDIT.portViews[sd], im = $('#cropimg'), m = area && areaMm(EDIT, sd, C.q, C.a, im.naturalWidth, im.naturalHeight);
+    if (m) { v.w = m[0]; v.ar = pr(m[0] / m[1]); }   /* the port area's size, from the unit's width */
     else if (!area && !C.file && old && !(old.src && old.src.area) && +old.w > 0 && old.src && Array.isArray(old.src.quad) && old.src.quad.length === 4 && im.naturalWidth) { const W = im.naturalWidth, H = im.naturalHeight,
       len = q => (Math.hypot((q[1][0] - q[0][0]) * W, (q[1][1] - q[0][1]) * H) + Math.hypot((q[2][0] - q[3][0]) * W, (q[2][1] - q[3][1]) * H)) / 2, a = len(old.src.quad), b = len(C.q); if (a > 0 && b > 0) v.w = pr(old.w * b / a); }   /* the same photo cropped again keeps a typed-in port area's scale */
     EDIT.portViews[sd] = v; CROP = null; $('#cropdlg').close(); VIEW = sd; touch(); drawBlock(); }
@@ -2306,7 +2305,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get DRAG(){ return !!(PVDRAG || PVSIZE); }, stableJson, sizeHint, areaBar, scaleSel, sqMap, inSquare, areaMm, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get DRAG(){ return !!(PVDRAG || PVSIZE); }, stableJson, sizeHint, areaBar, scaleSel, sqMap, areaMm, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
