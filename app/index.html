@@ -203,14 +203,15 @@ section.sec h3{margin-bottom:12px}
 .cropr{position:absolute;box-sizing:border-box;border:2px solid var(--mint);box-shadow:0 0 0 9999px rgb(0 0 0/.28);pointer-events:none}
 .portpic{position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;border-radius:inherit}
 .pnl.pic{background:#e9ecef;box-shadow:0 1px 0 #08090a,0 8px 18px rgb(0 0 0/.25)}
-.pnl.pic .tile .plab{display:none;transform:translateX(-50%);padding:2px 4px;border-radius:3px;background:rgb(10 13 15/.86);color:#eef2f5;font-size:10px;letter-spacing:.02em;z-index:2}
+.pnl.pic .tile .plab{display:none;transform:translateX(-50%);padding:.15em .35em;border-radius:3px;background:rgb(10 13 15/.86);color:#eef2f5;letter-spacing:.02em;z-index:2}
 .pnl.pic.names .tile .plab{display:block}
 .pnl.pic .tile .plab.on{transform:translate(-50%,-50%);background:rgb(10 13 15/.72)}
 .pnl.pic .tile .pins{visibility:hidden}
 .pnl.pic.names .tile .pins{visibility:visible}
 .pnl.pic .tile .pins i{background:rgb(10 13 15/.82);border-radius:2px}
 .pnl.pic.nums .tile{outline:1px dashed rgb(184 245 208/.85);outline-offset:0}
-.pnl.pic.small .tile .plab{visibility:visible}
+.pnl.pic .tile.sel .plab,.pnl.pic.edit .tile:hover .plab{display:block;visibility:visible}
+.pnl.pic.small .tile .pins{visibility:hidden}
 .tmark{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid var(--mint);border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px rgb(0 0 0/.5)}
 #markhint{font-size:12px;color:var(--mute);margin:8px 0 0}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:20px;width:min(560px,94vw)}
@@ -913,10 +914,11 @@ const SOCK = {rj45:[14.6,13.2], sfp:[14.4,10], usbc:[9.2,3.4], usba:[12.6,5.4], 
 /* a Phoenix block's pin spacing and colour: as recorded, otherwise the usual ones for what it carries
    (speakers and power on 5.08 mm; orange for power, black for control, green for audio) */
 const BLOCK_HEX = {green:'#2f8a45', black:'#15191d', orange:'#e3761c', blue:'#2a62c4', grey:'#8b959e', gray:'#8b959e', red:'#c0392b', white:'#e6e9ec', yellow:'#e2b929'};
+const ctlBlock = s => /RS-232|IR control|GPIO|Contact closure/.test(s);   /* control blocks are small and black, even with a +12 V pin */
 function blockPitch(x){ const p = parseFloat(x.pitch), s = (x.signals || []).join(' ');
-  return p > 0 ? p : sockKind(x) === 'spk' || /Speaker|power/i.test(s) ? 5.08 : 3.5; }
+  return p > 0 ? p : sockKind(x) === 'spk' || /Speaker/i.test(s) || (/power/i.test(s) && !ctlBlock(s)) ? 5.08 : 3.5; }
 function blockColour(x){ const s = (x.signals || []).join(' ');
-  return x.blockColour || (/power/i.test(s) ? 'Orange' : /RS-232|IR control|GPIO|Network/.test(s) ? 'Black' : 'Green'); }
+  return x.blockColour || (ctlBlock(s) ? 'Black' : /power/i.test(s) ? 'Orange' : /Network/.test(s) ? 'Black' : 'Green'); }
 const tbRows = x => x.blockRows === 2 || x.blockRows === '2' ? 2 : 1;
 /* its size in mm, [wide, tall]: a block is its pins (in a row) times their spacing; seen from the wire side, each row of
    holes is a little taller than the spacing, under a short plain forehead where the screws are (blanked out) */
@@ -1221,8 +1223,8 @@ function tileHtml(it, K){ const x = it.x, F = it.F, rot = it.rot, a = isBlock(x)
   if (F.pic) return '<span class="pno">' + markName(it.i, it.k, x) + '</span>'
     + '<span class="rot" style="left:' + pr(F.l * K - iw / 2) + 'px;top:' + pr(F.t * K - oy) + 'px;width:' + pr(iw) + 'px;height:' + pr(ih) + 'px;transform-origin:' + pr(iw / 2) + 'px ' + pr(oy) + 'px' + (rot ? ';transform:rotate(' + rot * 90 + 'deg)' : '') + '">'
     + (a ? pinNamesHtml(x, 0, rot, K) : '') + '<span class="spr" style="width:' + pr(iw) + 'px;height:' + pr(F.bh * K) + 'px"></span>' + (c ? pinNamesHtml(x, 1, rot, K) : '') + '</span>'
-    + (isBlock(x) ? '<span class="plab tag" style="left:' + pr(F.l * K) + 'px;top:' + pr((F.t + F.body.b) * K + 3 + (c && !rot ? c.h * K : 0)) + 'px">'
-      : '<span class="plab tag on" style="left:' + pr(F.l * K) + 'px;top:' + pr(F.t * K) + 'px">') + esc(shortName(x)) + '</span>';
+    + (isBlock(x) ? '<span class="plab tag" style="left:' + pr(F.l * K) + 'px;top:' + pr((F.t + F.body.b + .6) * K + (c && !rot ? c.h * K : 0)) + 'px;font-size:' + pr(Math.max(8, 2.4 * K)) + 'px">'
+      : '<span class="plab tag on" style="left:' + pr(F.l * K) + 'px;top:' + pr(F.t * K) + 'px;font-size:' + pr(Math.max(8, 2.4 * K)) + 'px">') + esc(shortName(x)) + '</span>';
   return '<span class="pno">' + markName(it.i, it.k, x) + '</span>'
     + '<span class="rot" style="left:' + pr(F.l * K - iw / 2) + 'px;top:' + pr(F.t * K - oy) + 'px;width:' + pr(iw) + 'px;height:' + pr(ih) + 'px;transform-origin:' + pr(iw / 2) + 'px ' + pr(oy) + 'px' + (rot ? ';transform:rotate(' + rot * 90 + 'deg)' : '') + '">'
     + (a ? pinNamesHtml(x, 0, rot, K) : '') + '<span class="spr" style="width:' + pr(iw) + 'px;height:' + pr(F.bh * K) + 'px">' + spriteK(x, K) + '</span>' + (c ? pinNamesHtml(x, 1, rot, K) : '') + '</span>'
@@ -1486,7 +1488,7 @@ ed.addEventListener('click', async e => {
   if (a === 'back' || a === 'close') { closeEditor(); return; }
   if (a === 'claude') { startFill(EDIT.id); return; }
   if (a === 'stopclaude') { const j = JOBS[EDIT.id]; if (j && !j.done) j.ctl.abort(); return; }
-  if (a === 'picprompt') { info('Make the picture in ChatGPT from your own photo of the ' + (MARKSIDE || 'Back').toLowerCase() + ': attach the photo with this prompt, one product per message, all in one chat so they match. Then press Add a port picture and pick what it made.', 'ChatGPT prompt for the port picture', portPicPrompt(MARKSIDE)); return; }
+  if (a === 'picprompt') { info('Make the picture in ChatGPT from your own photo of the ' + (MARKSIDE || 'Back').toLowerCase() + ': attach the photo with this prompt, one product per message, all in one chat so they match. Then press Add a port picture and pick what it made.', 'ChatGPT prompt for the port picture', portPicPrompt(MARKSIDE, EDIT)); return; }
   if (a === 'zoom') { zoomTo(b.dataset.z === 'fit' ? 1 : b.dataset.z === 'in' ? PNLZ * 1.5 : PNLZ / 1.5); return; }
   if (a === 'jobclear') { if (JOBS[EDIT.id] && JOBS[EDIT.id].done) delete JOBS[EDIT.id]; const b = $('#claudebox'); if (b) { b.hidden = true; b.innerHTML = ''; } return; }
   if (!CANWRITE) return;
@@ -2048,7 +2050,17 @@ const dlgs = document.querySelectorAll('dialog');
 /* A port picture: one per side, made by ChatGPT from your own photo with the page's prompt (no logos or brand names).
    It's cropped to the unit's edges (found by itself, or by tapping two corners) and shown at the product's real size,
    with the sockets marked on it. */
-const portPicPrompt = sd => 'Redraw this photo of the ' + String(sd || 'Back').toLowerCase() + ' of a piece of AV equipment as a clean catalogue picture: dead straight-on, flat even lighting, no shadows, plain white background, with a little white space round the unit. Keep every socket, button, light, vent and screw exactly where it is, with the same number of each and the same sizes and spacing, and keep the unit\'s real colours. Leave out all printed text, logos, brand names and model names.';
+/* what's on that side, for the prompt, so ChatGPT keeps the right number of sockets and pins: "2 × 12-pin orange
+   terminal blocks, 4 × RJ45 network sockets…" (ports set to that side, or marked on it) */
+function sideList(p, sd){ const out = [], add = (n, t) => { const o = out.find(e => e[1] === t); if (o) o[0] += n; else out.push([n, t]); };
+  (p && p.ports || []).forEach(x => { const m = marksOf(x), n = x.side === sd ? m.length : m.filter(v => v && v.side === sd).length; if (!n || !x.connector) return;
+    if (isBlock(x)) add(n, tbPins(x) + '-pin ' + lc(blockColour(x)) + ' terminal block' + (tbRows(x) === 2 ? ' (two rows of ' + Math.ceil(tbPins(x) / 2) + ')' : ''));
+    else { const k = sockKind(x), w = {rj45:'RJ45 network socket', usba:'USB-A socket', usba3:'blue USB-A socket', usbb:'USB-B socket', usbb3:'blue USB 3 USB-B socket', usbc:'USB-C socket', hdmi:'HDMI socket', iec:'IEC power inlet', dc:'DC power socket'}[k];
+      add(n, w || String(x.connector).replace(/\s*\(.*\)$/, '') + ' socket'); } });
+  return out.map(([n, t]) => n + ' × ' + t + (n > 1 ? 's' : '')).join(', '); }
+const portPicPrompt = (sd, p) => { const l = sideList(p, sd);
+  return 'Redraw this photo of the ' + String(sd || 'Back').toLowerCase() + ' of a piece of AV equipment as a clean catalogue picture: dead straight-on, flat even lighting, no shadows, plain white background, with a little white space round the unit. Keep every socket, button, light, vent and screw exactly where it is, with the same number of each and the same sizes and spacing, and keep the unit\'s real colours.'
+    + (l ? ' It has exactly these: ' + l + '. Count the pins on every terminal block and keep exactly that many.' : '') + ' Leave out all printed text, logos, brand names and model names.'; };
 let CROP = null;   /* {url, c (the crop shown), pts (corners tapped), file (a new picture waiting to be kept), iw, ih} */
 /* where the unit is in a picture on a plain background: the box round everything that isn't the background colour */
 function autoCrop(img){ try { const W = 400, H = Math.max(1, Math.round(W * img.naturalHeight / img.naturalWidth)), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
