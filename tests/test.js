@@ -438,6 +438,32 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     const sq = A.sockDrawn({ connector: 'USB-A (USB 3)', signals: [] }), rd = A.sockDrawn({ connector: 'XLR (female)', signals: [] }); delete A.SPRITES.usba3; delete A.SPRITES.xlr;
     return /preserveAspectRatio="none"/.test(sq) && /preserveAspectRatio="xMidYMid meet"/.test(rd) && A.ROUND_SOCK.has('xlr') && !A.ROUND_SOCK.has('usba3'); }, PNG),
     'a rectangular socket\'s picture is stretched to its real size; a round one keeps its shape');
+  // Pick several: tap to pick, then Same height, Space evenly, Same column; a picked group moves together
+  const lu0 = await p.evaluate(() => { const A = window.__avel; A.EDIT.ports.push({ label: 'Spare USB', connector: 'USB-A (USB 3)', signals: [], direction: 'Both', purpose: '', count: 3, side: 'Back', note: '', pos: [{ side: 'Back', on: 'pic', x: .3, y: .45 }, { side: 'Back', on: 'pic', x: .47, y: .58 }, { side: 'Back', on: 'pic', x: .8, y: .5 }] }); A.drawBlock(); return A.EDIT.ports.length - 1; });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150); await p.click('[data-act="pvseveral"]'); await p.waitForTimeout(100);
+  const tapSock = async k => { await p.$eval('#schbox .pvsock[data-pi="' + lu0 + '"][data-pk="' + k + '"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(80);
+    const c = await p.$eval('#schbox .pvsock[data-pi="' + lu0 + '"][data-pk="' + k + '"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); await p.mouse.click(c.x, c.y); await p.waitForTimeout(100); };
+  await tapSock(0); await tapSock(1); await tapSock(2); await tapSock(1); await tapSock(1);
+  const pk3 = await p.evaluate(() => ({ pick: window.__avel.PICK, sel: document.querySelectorAll('#schbox .pvsock.sel').length, bar: document.querySelector('#schbox .pvmove').textContent, btns: [...document.querySelectorAll('[data-act="pvline"]')].map(b => b.dataset.how) }));
+  await p.click('[data-act="pvline"][data-how="row"]'); await p.waitForTimeout(100);
+  const rowY = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => m.y), lu0);
+  await p.click('[data-act="pvline"][data-how="space"]'); await p.waitForTimeout(100);
+  const gaps = await p.evaluate(i => { const A = window.__avel, D = A.panelMm(A.EDIT, 'Back', A.EDIT.portViews.Back), w = A.sockSize(A.EDIT.ports[i])[0], xs = A.EDIT.ports[i].pos.map(m => m.x * D[0]).sort((a, b) => a - b); return [xs[1] - xs[0] - w, xs[2] - xs[1] - w, xs[0], xs[2]]; }, lu0);
+  await p.click('[data-act="pvnudge"][data-dir="u"]'); await p.waitForTimeout(100);
+  const nudged = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => m.y), lu0);
+  const g0 = await p.$eval('#schbox .pvsock[data-pi="' + lu0 + '"][data-pk="0"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const before2 = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => [m.x, m.y]), lu0);
+  await p.mouse.move(g0.x, g0.y); await p.mouse.down(); await p.mouse.move(g0.x + 40, g0.y + 10, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(150);
+  const after2 = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => [m.x, m.y]), lu0);
+  await p.click('[data-act="pvline"][data-how="col"]'); await p.waitForTimeout(100);
+  const colX = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => m.x), lu0);
+  await p.click('[data-act="pvclear"]'); await p.waitForTimeout(80);
+  const cleared = await p.evaluate(() => window.__avel.PICK.length);
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(100); await p.evaluate(() => { window.__avel.EDIT.ports.pop(); window.__avel.drawBlock(); });
+  const dxs = after2.map((v, j) => v[0] - before2[j][0]), dys = after2.map((v, j) => v[1] - before2[j][1]);
+  ok(pk3.pick.length === 3 && pk3.sel === 3 && /3 sockets/.test(pk3.bar) && pk3.btns.join() === 'row,col,space' && rowY.every(y => Math.abs(y - rowY[0]) < 1e-4) && Math.abs(gaps[0] - gaps[1]) < .05 && Math.abs(gaps[2] - .3 * gaps[3] / .8) < .5
+    && nudged.every((y, j) => Math.abs(rowY[j] - y - .5 / 140 * 0) < 1 && y < rowY[j]) && dxs.every(d => Math.abs(d - dxs[0]) < 2e-4 && d > 0) && dys.every(d => Math.abs(d - dys[0]) < 2e-4) && colX.every(x => Math.abs(x - colX[0]) < 1e-4) && cleared === 0,
+    'Pick several: taps pick and unpick sockets; Same height levels them, Space evenly makes the gaps between them equal (the outer two stay), nudges and drags move them all together, Same column stacks them, Clear unpicks (' + JSON.stringify([pk3, rowY, gaps, dxs, dys, colX]) + ')');
   // callouts: a stack of one port's sockets gets one line; two close side by side share a callout; far apart, one each
   const st = await p.evaluate(png => { const A = window.__avel, P = (c, pos) => ({ connector: c, count: pos.length, side: 'Back', signals: [], pos: pos.map(([x, y]) => ({ side: 'Back', on: 'pic', x, y })) });
     const fig = ports => { const d = document.createElement('div'); d.innerHTML = A.viewFig(A.norm({ maker: 'a', model: 'b', size: { w: 200, h: 40 }, ports }), 'Back', { ar: 5, crop: [0, 0, 1, 1], pic: { data: png } }, 1000); return { calls: d.querySelectorAll('.pvcall').length, lines: d.querySelectorAll('.pvline').length }; };
