@@ -68,7 +68,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `lockins` | Maker lock-ins, in words |
 | `worksNote` | Anything else about what it works with |
 | `commercial` | `priceAud` (ex GST), `priceDate`, `supplier`, `warrantyYears`, `availableAu` (`Yes`, `No`, `Not sure`). Claude only fills a price from a seller's page it was given or found (an online look-up), never from memory |
-| `files` | `datasheet` and `manual`: `{name, asset}` for an upload or `{name, url}` for a link. No pictures of the product: its ports are drawn on the port panel (below), and older `views`, `photos` and `drawings` lists are dropped when a product is read. `cad`: a list like `datasheet`. An `asset` id only opens inside the page, at `/_blob/<id>`. |
+| `files` | `datasheet` and `manual`: `{name, asset}` for an upload or `{name, url}` for a link. No pictures of the product here: its only pictures are its port pictures (`portViews`, below), and older `views`, `photos` and `drawings` lists are dropped when a product is read. `cad`: a list like `datasheet`. An `asset` id only opens inside the page, at `/_blob/<id>`. |
 | `notes` | Free text |
 | `claude` | Paths of fields filled by Claude (or brought across from the old builder) that nobody has checked yet, e.g. `size.w` |
 | `claudeKnown` | The ones of those that Claude filled from what it already knows about the product, not from a file in the page. Shown with a dashed outline: check them against the maker's website |
@@ -139,9 +139,27 @@ picked one 0.5 mm (2.5 mm with shift) and R turns it. **Place the rest** puts th
 to right and top to bottom, each row lined up along its top.
 
 **−**, **Fit** and **+** zoom (so do two fingers, or ctrl and the scroll wheel); the panel scrolls when it's bigger than
-the space. **Trace a photo** puts your own photo of that side behind the panel: tap its top-left and bottom-right
-corners in the photo and it's stretched to fit, with a slider to fade it. It's only for lining the ports up: it stays
-in that browser tab, and isn't saved or shared.
+the space.
+
+### Port pictures
+
+A side can have a **port picture** instead of the drawing: your own photo of it, redrawn by ChatGPT so they all match
+(**ChatGPT prompt** gives the prompt: straight-on, flat light, plain white background, every socket, vent and screw
+kept where it is, no printed text, logos, brand names or model names; it never names the maker). **Add a port
+picture** takes what ChatGPT made: the page finds the unit on its plain background and shows the crop, or tap the
+unit's top-left and bottom-right corners; **Use this** keeps it. It's shown at the side's real size from Size (however
+big; with no size, as wide as its ports need and as tall as the picture's shape), and a note says if the picture's
+shape doesn't match the size. The marks are the same mm marks, so a side can go from drawing to picture and back.
+
+On a picture each socket is just its spot (its drawing's size, and they can sit tight together): **Names** (on unless
+you untick it) shows each one's name on it (under a Phoenix block) and the pin names over a block's pins, and
+**Numbers** outlines each spot with its row number. **Crop the picture** crops it again, **New picture** replaces it
+and **Remove picture** goes back to the drawing. The picture is a file like a data sheet: it's exported and imported
+with the list.
+
+| Field | What it holds |
+|---|---|
+| `portViews` | One port picture per side: `{"Back": {"pic": {"name", "asset", "type"}, "crop": [x0, y0, x1, y1], "ar": 4.96, "at", "by"}}`. `pic` is the file (`data` instead of `asset` in a browser-only list); `crop` is the unit's edges as fractions of the picture; `ar` the cropped part's width over its height. |
 
 | Field | What it holds |
 |---|---|

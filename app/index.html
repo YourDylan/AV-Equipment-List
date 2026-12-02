@@ -146,7 +146,6 @@ section.sec h3{margin-bottom:12px}
     linear-gradient(180deg,#24282c,#1a1d20 50%,#15181a);
   box-shadow:inset 0 1px 0 rgb(255 255 255/.10),inset 0 -2px 0 rgb(0 0 0/.45),inset 0 0 0 1px #33393f,0 1px 0 #08090a,0 8px 18px rgb(0 0 0/.3)}
 .pnl.placing{cursor:crosshair}
-.trace{position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;border-radius:inherit}
 .vent{position:absolute;pointer-events:none;border-radius:2px;
   background:radial-gradient(circle,#020303 var(--vh),rgb(255 255 255/.08) calc(var(--vh) + .5px),transparent calc(var(--vh) + 1px)) 0 0/var(--vp) var(--vq),
     radial-gradient(circle,#020303 var(--vh),rgb(255 255 255/.08) calc(var(--vh) + .5px),transparent calc(var(--vh) + 1px)) calc(var(--vp)/2) calc(var(--vq)/2)/var(--vp) var(--vq)}
@@ -198,9 +197,20 @@ section.sec h3{margin-bottom:12px}
 .tchip.sel,.tchip:focus-visible{outline:2px solid var(--mint)}
 .ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%);padding:8px;border-radius:10px;background:#1f272e;box-shadow:0 6px 16px rgb(0 0 0/.35);opacity:.92}
 .ghost.tileghost{transform:none;padding:0;border-radius:4px;color:#e4e9ed;background:rgb(38 44 50/.85);outline:2px solid var(--mint)}
-#tracedlg{width:min(900px,96vw)}
-.tracebox{position:relative;line-height:0;margin-top:8px;max-height:70vh;overflow:auto}
-.tracebox img{max-width:100%;cursor:crosshair;user-select:none;-webkit-user-select:none}
+#cropdlg{width:min(980px,96vw)}
+.cropbox{position:relative;line-height:0;margin-top:8px;max-height:70vh;overflow:auto;background:#fff;border-radius:6px}
+.cropbox img{max-width:100%;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.cropr{position:absolute;box-sizing:border-box;border:2px solid var(--mint);box-shadow:0 0 0 9999px rgb(0 0 0/.28);pointer-events:none}
+.portpic{position:absolute;inset:0;pointer-events:none;background-repeat:no-repeat;border-radius:inherit}
+.pnl.pic{background:#e9ecef;box-shadow:0 1px 0 #08090a,0 8px 18px rgb(0 0 0/.25)}
+.pnl.pic .tile .plab{display:none;transform:translateX(-50%);padding:2px 4px;border-radius:3px;background:rgb(10 13 15/.86);color:#eef2f5;font-size:10px;letter-spacing:.02em;z-index:2}
+.pnl.pic.names .tile .plab{display:block}
+.pnl.pic .tile .plab.on{transform:translate(-50%,-50%);background:rgb(10 13 15/.72)}
+.pnl.pic .tile .pins{visibility:hidden}
+.pnl.pic.names .tile .pins{visibility:visible}
+.pnl.pic .tile .pins i{background:rgb(10 13 15/.82);border-radius:2px}
+.pnl.pic.nums .tile{outline:1px dashed rgb(184 245 208/.85);outline-offset:0}
+.pnl.pic.small .tile .plab{visibility:visible}
 .tmark{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border:2px solid var(--mint);border-radius:50%;pointer-events:none;box-shadow:0 0 0 2px rgb(0 0 0/.5)}
 #markhint{font-size:12px;color:var(--mute);margin:8px 0 0}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:20px;width:min(560px,94vw)}
@@ -329,13 +339,12 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
   <div class="row"><button class="btn quiet" type="button" data-close>Cancel</button><button class="btn main" type="button" id="askyes">Yes</button></div>
 </dialog>
 
-<dialog id="tracedlg" aria-labelledby="tracetitle">
-  <h2 id="tracetitle">Line up your photo</h2>
-  <p id="tracehint"></p>
-  <p style="font-size:13px;color:var(--mute);margin:4px 0 0">It's only shown behind the panel while you place the ports. It isn't saved or shared, and it's gone when you leave.</p>
-  <div class="tracebox"><img id="traceimg" alt="Your photo" draggable="false"><i class="tmark" id="tm0" hidden></i><i class="tmark" id="tm1" hidden></i></div>
-  <div class="row"><button class="btn quiet" type="button" id="tracereset">Start again</button><button class="btn quiet" type="button" data-close>Cancel</button></div>
-  <input type="file" id="tracefile" accept="image/*" hidden>
+<dialog id="cropdlg" aria-labelledby="croptitle">
+  <h2 id="croptitle">Crop to the unit</h2>
+  <p id="crophint"></p>
+  <div class="cropbox"><img id="cropimg" alt="The port picture" draggable="false"><i class="cropr" id="cropr" hidden></i><i class="tmark" id="tm0" hidden></i></div>
+  <div class="row"><button class="btn quiet" type="button" data-close>Cancel</button><button class="btn main" type="button" id="cropok">Use this</button></div>
+  <input type="file" id="picfile" accept="image/*" hidden>
 </dialog>
 <dialog id="infodlg" aria-labelledby="infotitle">
   <h2 id="infotitle"></h2>
@@ -460,7 +469,7 @@ function blank(maker, model, part){
     power:{source:'',poeClass:'',wattsTyp:null,wattsMax:null,plug:'',brick:'',leadM:null},
     ports:[], limits:[], coverage:{}, system:'', platforms:[], lockins:'', worksNote:'',
     commercial:{priceAud:null,priceDate:'',supplier:'',warrantyYears:null,availableAu:''},
-    files:{datasheet:null,manual:null,cad:[]}, panels:{}, notes:'', specs:{}, claude:[], claudeKnown:[], est:{}, na:[], checked:null, lookup:null,
+    files:{datasheet:null,manual:null,cad:[]}, panels:{}, portViews:{}, notes:'', specs:{}, claude:[], claudeKnown:[], est:{}, na:[], checked:null, lookup:null,
     createdBy:null, createdAt:today(), updatedBy:null, updatedAt:today()};
 }
 /* fill in any keys an older or imported product is missing */
@@ -472,8 +481,11 @@ function norm(p){ const b = blank(); const o = Object.assign(b, clone(p));
   if (!o.specs || typeof o.specs !== 'object' || Array.isArray(o.specs)) o.specs = {};
   o.colours = (Array.isArray(o.colours) ? o.colours : []).filter(c => c && typeof c === 'object').map(c => ({name:String(c.name || ''), part:String(c.part || '')}));
   if (!Array.isArray(o.files.cad)) o.files.cad = [];
-  /* products have no pictures any more (ports are drawn on the port panel): older port views, photos and drawings go */
+  /* the only pictures of a product are its port pictures (portViews, one per side, made from the page's prompt); older port
+     views, photos and drawings in its files go */
   delete o.files.views; delete o.files.photos; delete o.files.drawings;
+  if (!o.portViews || typeof o.portViews !== 'object' || Array.isArray(o.portViews)) o.portViews = {};
+  Object.keys(o.portViews).forEach(sd => { const v = o.portViews[sd]; if (!SIDES.includes(sd) || !v || !v.pic || !(v.pic.asset || v.pic.data)) delete o.portViews[sd]; });
   o.ports.forEach(x => { if (!Array.isArray(x.signals)) x.signals = x.signals ? [x.signals] : []; if (RENAMED.connectors[x.connector]) x.connector = RENAMED.connectors[x.connector]; });
   /* each side's port panel: every mark in a free spot on its grid (older marks are moved over) */
   if (!o.panels || typeof o.panels !== 'object' || Array.isArray(o.panels)) o.panels = {};
@@ -1092,21 +1104,28 @@ const pinTextW = t => textEm(t) * 1.12;
 const labW = t => (textEm(t, true) + String(t || '').length * .04) * MM.lab * 1.06;
 /* a socket's room round the middle of its drawing, in mm: how far it reaches left, right, up and down. Its drawing and pin
    names turn with it (body); its name is printed level under it, centred */
-function footOf(x, rot){ rot = (rot | 0) & 3; const s = sockSize(x), bw = s[0], bh = s[1];
+function footOf(x, rot, pic){ rot = (rot | 0) & 3; const s = sockSize(x), bw = s[0], bh = s[1];
+  /* on a port picture a socket's room is just its drawing's size (the picture shows the rest), and they may sit tight */
+  if (pic) { const sw = rot & 1 ? bh : bw, sh = rot & 1 ? bw : bh, E = {t:sh / 2, r:sw / 2, b:sh / 2, l:sw / 2};
+    return {l:E.l, r:E.r, t:E.t, b:E.b, body:E, bw, bh, sw, sh, lw:0, top:0, bot:0, g:-.6, e:.3, pic:true}; }
   let t = bh / 2, b = bh / 2; const l = bw / 2, r = bw / 2;
   if (isBlock(x)) { const a = pinLayout(x, 0, rot), c = tbRows(x) === 2 ? pinLayout(x, 1, rot) : null; if (a) t += a.h; if (c) b += c.h; }
   const E = [{t, r, b, l}, {t:l, r:t, b:r, l:b}, {t:b, r:l, b:t, l:r}, {t:r, r:b, b:l, l:t}][rot], lw = labW(shortName(x)), sw = rot & 1 ? bh : bw, sh = rot & 1 ? bw : bh;
-  return {l:pr(Math.max(E.l, lw / 2)), r:pr(Math.max(E.r, lw / 2)), t:pr(E.t), b:pr(E.b + MM.lab * 1.15 + MM.labGap), body:E, bw, bh, sw, sh, lw, top:t - bh / 2, bot:b - bh / 2}; }
+  return {l:pr(Math.max(E.l, lw / 2)), r:pr(Math.max(E.r, lw / 2)), t:pr(E.t), b:pr(E.b + MM.lab * 1.15 + MM.labGap), body:E, bw, bh, sw, sh, lw, top:t - bh / 2, bot:b - bh / 2, g:MM.gap, e:MM.edge}; }
+/* a side's port picture, {pic:{name, asset or data, type}, crop:[x0, y0, x1, y1] as fractions of the picture (the unit's
+   edges), ar (the cropped part's width over its height)}, or null */
+const portView = (p, sd) => { const v = p.portViews && p.portViews[sd]; return v && v.pic && blobUrl(v.pic) ? v : null; };
 const rectAt = (F, mx, my) => ({x0:mx - F.l, x1:mx + F.r, y0:my - F.t, y1:my + F.b});
 const bodyAt = (F, mx, my) => ({x0:mx - F.sw / 2, x1:mx + F.sw / 2, y0:my - F.sh / 2, y1:my + F.sh / 2});
-const clash = (a, b) => a.x0 < b.x1 + MM.gap - .01 && b.x0 < a.x1 + MM.gap - .01 && a.y0 < b.y1 + MM.gap - .01 && b.y0 < a.y1 + MM.gap - .01;
+const clash = (a, b, g) => { g = g == null ? MM.gap : g; return a.x0 < b.x1 + g - .01 && b.x0 < a.x1 + g - .01 && a.y0 < b.y1 + g - .01 && b.y0 < a.y1 + g - .01; };
 /* the side's size from the product's size, [w, h] in mm, or null */
 function faceDims(p, sd){ const f = FACE[sd] || FACE.Back, a = +(p.size || {})[f[0]], b = +(p.size || {})[f[1]]; return a > 0 && b > 0 ? [a, b] : null; }
 /* the panel's size in mm: as set; otherwise the side's real size (unless it's over 500 mm, like a screen's back); otherwise
    null, and it's made just big enough for its ports */
 function faceMM(p, sd){ const g = p.panels && p.panels[sd];
   if (g && g.mm && g.w > 0 && g.h > 0) return {w:+g.w, h:+g.h, set:true};
-  const d = faceDims(p, sd); if (d && Math.max(d[0], d[1]) <= MM.big) return {w:d[0], h:d[1], unit:true};
+  /* a side with a picture shows the whole side, however big */
+  const d = faceDims(p, sd); if (d && (Math.max(d[0], d[1]) <= MM.big || portView(p, sd))) return {w:d[0], h:d[1], unit:true};
   return null; }
 /* a size for a side that has none: its sockets in one row (two when there are many), with room to spare */
 function autoFace(p, sd){ const fs = []; p.ports.forEach(x => marksOf(x).forEach(m => { if (m ? m.side === sd : x.side === sd) fs.push(footOf(x, m ? m.rot : 0)); }));
@@ -1114,11 +1133,11 @@ function autoFace(p, sd){ const fs = []; p.ports.forEach(x => marksOf(x).forEach
   const tw = fs.reduce((t, F) => t + F.l + F.r + MM.gap, 0), th = Math.max(...fs.map(F => F.t + F.b)), rows = fs.length > 10 || tw > 280 ? 2 : 1;
   return {w:Math.ceil(Math.min(400, Math.max(60, tw / rows + 2 * MM.edge + 12))), h:Math.ceil(rows * (th + MM.gap) + 2 * MM.edge + 4)}; }
 /* the range a socket's middle can be in, so its room stays inside the panel's edge */
-const midRange = (S, F) => ({x0:q5up(MM.edge + F.l), x1:q5dn(S.w - MM.edge - F.r), y0:q5up(MM.edge + F.t), y1:q5dn(S.h - MM.edge - F.b)});
+const midRange = (S, F) => ({x0:q5up(F.e + F.l), x1:q5dn(S.w - F.e - F.r), y0:q5up(F.e + F.t), y1:q5dn(S.h - F.e - F.b)});
 /* the nearest free spot to (mx, my), or null */
 function freeSpot(S, others, F, mx, my){ const R = midRange(S, F); if (R.x1 < R.x0 || R.y1 < R.y0) return null;
   const c0 = Math.min(R.x1, Math.max(R.x0, q5(mx))), r0 = Math.min(R.y1, Math.max(R.y0, q5(my)));
-  const fits = (x, y) => x >= R.x0 - 1e-6 && x <= R.x1 + 1e-6 && y >= R.y0 - 1e-6 && y <= R.y1 + 1e-6 && !others.some(o => clash(rectAt(F, x, y), o.r));
+  const fits = (x, y) => x >= R.x0 - 1e-6 && x <= R.x1 + 1e-6 && y >= R.y0 - 1e-6 && y <= R.y1 + 1e-6 && !others.some(o => clash(rectAt(F, x, y), o.r, F.g));
   if (fits(c0, r0)) return [c0, r0];
   const st = MM.step, M = Math.max(R.x1 - R.x0, R.y1 - R.y0) + st;
   for (let r = st; r <= M + 1e-6; r += st) { let best = null, bd = 1e9;
@@ -1128,7 +1147,7 @@ function freeSpot(S, others, F, mx, my){ const R = midRange(S, F); if (R.x1 < R.
   return null; }
 /* finds a spot, making the panel big enough for the socket, and wider when it's full */
 function spotIn(S, others, F, mx, my){
-  S.h = Math.max(S.h, Math.ceil(2 * MM.edge + F.t + F.b)); S.w = Math.max(S.w, Math.ceil(2 * MM.edge + F.l + F.r));
+  S.h = Math.max(S.h, Math.ceil(2 * F.e + F.t + F.b)); S.w = Math.max(S.w, Math.ceil(2 * F.e + F.l + F.r));
   let f = freeSpot(S, others, F, mx, my); while (!f) { S.w = Math.ceil(S.w + F.l + F.r + MM.gap); f = freeSpot(S, others, F, S.w, my); }
   return f; }
 const OLDKEYS = ['cx', 'cy', 'gx', 'gy', 'x', 'y'];
@@ -1140,11 +1159,13 @@ function oldFrac(m, g){ const cl = v => Math.min(1, Math.max(0, +v || 0)), w = g
   return [cl(m.x), cl(m.y)]; }
 /* every socket on a side, each in a free spot (the nearest one to where it was). Older marks move over, keeping their order
    and rows. Marks that change are saved, and so is the size when the panel had to grow (or had none) */
-function layoutSide(p, sd){ const g = p.panels && p.panels[sd], list = [], F0 = faceMM(p, sd), S = F0 ? {w:F0.w, h:F0.h} : g && g.mm ? {w:+g.w || 100, h:+g.h || 40} : autoFace(p, sd);
+function layoutSide(p, sd){ const g = p.panels && p.panels[sd], list = [], F0 = faceMM(p, sd), V = portView(p, sd);
+  /* with no size, a side with a picture is as tall as the picture's shape makes it */
+  const S = F0 ? {w:F0.w, h:F0.h} : g && g.mm ? {w:+g.w || 100, h:+g.h || 40} : V && V.ar > 0 ? (a => ({w:a.w, h:pr(a.w / V.ar)}))(autoFace(p, sd)) : autoFace(p, sd);
   p.ports.forEach((x, i) => marksOf(x).forEach((m, k) => { if (m && m.side === sd) list.push({i, k, m, x}); }));
-  list.forEach(o => { const m = o.m, rot = o.rot = (m.rot | 0) & 3, F = o.F = footOf(o.x, rot); let mx = +m.mx, my = +m.my;
+  list.forEach(o => { const m = o.m, rot = o.rot = (m.rot | 0) & 3, F = o.F = footOf(o.x, rot, !!V); let mx = +m.mx, my = +m.my;
     if (m.mx == null || m.my == null || !Number.isFinite(mx) || !Number.isFinite(my)) { o.old = true; const fr = oldFrac(m, g); o.fy = fr[1];
-      mx = MM.edge + F.l + fr[0] * Math.max(0, S.w - 2 * MM.edge - F.l - F.r); my = MM.edge + F.t + fr[1] * Math.max(0, S.h - 2 * MM.edge - F.t - F.b); }
+      mx = F.e + F.l + fr[0] * Math.max(0, S.w - 2 * F.e - F.l - F.r); my = F.e + F.t + fr[1] * Math.max(0, S.h - 2 * F.e - F.t - F.b); }
     o.mx = q5(mx); o.my = q5(my); });
   /* older marks that were in one row stay in one row */
   const rows = {}; list.filter(o => o.old).forEach(o => { const key = Math.round(o.fy * 200); (rows[key] = rows[key] || []).push(o); });
@@ -1159,11 +1180,11 @@ function layoutSide(p, sd){ const g = p.panels && p.panels[sd], list = [], F0 = 
 /* where socket k of port i goes if it's put with its middle at (mx, my), lined up with the ones round it when it's within
    reach (tol, in mm): their middles or edges, the gap beside them, or the panel's edge. Then the nearest free spot. */
 function snapSpot(p, sd, i, k, mx, my, rot, tol){ const L = layoutSide(p, sd), x = p.ports[i], it = L.items.find(o => o.i === i && o.k === k), r = rot == null ? (it ? it.rot : 0) : rot & 3,
-    F = footOf(x, r), others = L.items.filter(o => o !== it), S = Object.assign({}, L.S), g = MM.gap, gd = {};
-  if (tol > 0) { const cx = [[MM.edge + F.l, null], [S.w - MM.edge - F.r, null]], cy = [[MM.edge + F.t, null], [S.h - MM.edge - F.b, null]];
+    F = footOf(x, r, !!portView(p, sd)), others = L.items.filter(o => o !== it), S = Object.assign({}, L.S), g = F.g, gd = {};
+  if (tol > 0) { const cx = [[F.e + F.l, null], [S.w - F.e - F.r, null]], cy = [[F.e + F.t, null], [S.h - F.e - F.b, null]];
     others.forEach(o => { const b = bodyAt(o.F, o.mx, o.my);
-      cx.push([o.mx, o.mx], [b.x0 + F.sw / 2, b.x0], [b.x1 - F.sw / 2, b.x1], [o.r.x1 + g + F.l, null], [o.r.x0 - g - F.r, null]);
-      cy.push([o.my, o.my], [b.y0 + F.sh / 2, b.y0], [b.y1 - F.sh / 2, b.y1], [o.r.y1 + g + F.t, null], [o.r.y0 - g - F.b, null]); });
+      cx.push([o.mx, o.mx], [b.x0 + F.sw / 2, b.x0], [b.x1 - F.sw / 2, b.x1]); cy.push([o.my, o.my], [b.y0 + F.sh / 2, b.y0], [b.y1 - F.sh / 2, b.y1]);
+      if (!F.pic) { cx.push([o.r.x1 + g + F.l, null], [o.r.x0 - g - F.r, null]); cy.push([o.r.y1 + g + F.t, null], [o.r.y0 - g - F.b, null]); } });
     const near = (l, v) => l.reduce((best, c) => Math.abs(c[0] - v) <= tol && (!best || Math.abs(c[0] - v) < Math.abs(best[0] - v)) ? c : best, null);
     const ax = near(cx, mx), ay = near(cy, my); if (ax) { mx = ax[0]; gd.v = ax[1]; } else mx = Math.round(mx * 2) / 2; if (ay) { my = ay[0]; gd.h = ay[1]; } else my = Math.round(my * 2) / 2; }
   const f = spotIn(S, others, F, mx, my), guides = [];
@@ -1179,7 +1200,7 @@ function turnTile(p, sd, i, k){ const it = layoutSide(p, sd).items.find(o => o.i
   return putTile(p, sd, i, k, it.mx, it.my, (it.rot + 1) & 3); }
 /* sets the panel's size (mm), never smaller than what's on it; the side's real size again when it's the same */
 function setFace(p, sd, w, h){ const {S, items} = layoutSide(p, sd), d = faceDims(p, sd);
-  w = Math.max(+w > 0 ? +w : S.w, 10, ...items.map(o => o.r.x1 + MM.edge)); h = Math.max(+h > 0 ? +h : S.h, 10, ...items.map(o => o.r.y1 + MM.edge));
+  w = Math.max(+w > 0 ? +w : S.w, 10, ...items.map(o => o.r.x1 + o.F.e)); h = Math.max(+h > 0 ? +h : S.h, 10, ...items.map(o => o.r.y1 + o.F.e));
   w = Math.min(2000, Math.ceil(w * 10) / 10); h = Math.min(2000, Math.ceil(h * 10) / 10);
   if (d && Math.max(d[0], d[1]) <= MM.big && Math.abs(d[0] - w) < .05 && Math.abs(d[1] - h) < .05) delete p.panels[sd]; else p.panels[sd] = {w, h, mm:true};
   return {w, h}; }
@@ -1187,14 +1208,21 @@ function setFace(p, sd, w, h){ const {S, items} = layoutSide(p, sd), d = faceDim
 function trayOf(p, sd){ const t = []; p.ports.forEach((x, i) => { if (x.side && x.side !== sd) return; marksOf(x).forEach((m, k) => { if (!m) t.push([i, k]); }); }); return t; }
 /* puts the rest in the first free spots, left to right and top to bottom (each row lined up along its top), widening the
    panel when it's full */
-function placeRest(p, sd){ trayOf(p, sd).forEach(([i, k]) => { const {S, items} = layoutSide(p, sd), F = footOf(p.ports[i], 0), R = midRange(S, F);
-    let f = null; for (let y = R.y0; y <= R.y1 + 1e-6 && !f; y += 1) for (let x = R.x0; x <= R.x1 + 1e-6 && !f; x += .5) if (!items.some(o => clash(rectAt(F, x, y), o.r))) f = [x, y];
-    if (!f) f = [S.w + F.l + MM.gap, R.y0];
+function placeRest(p, sd){ const pic = !!portView(p, sd); trayOf(p, sd).forEach(([i, k]) => { const {S, items} = layoutSide(p, sd), F = footOf(p.ports[i], 0, pic), R = midRange(S, F);
+    let f = null; for (let y = R.y0; y <= R.y1 + 1e-6 && !f; y += 1) for (let x = R.x0; x <= R.x1 + 1e-6 && !f; x += .5) if (!items.some(o => clash(rectAt(F, x, y), o.r, F.g))) f = [x, y];
+    if (!f) f = [S.w + F.l + Math.max(0, F.g), R.y0];
     putTile(p, sd, i, k, f[0], f[1], 0); }); }
 /* a socket on the panel at K px per mm: its drawing (with its pin names) turned about its middle, its number (shown when
    asked, or picked) and its name printed under it */
 function tileHtml(it, K){ const x = it.x, F = it.F, rot = it.rot, a = isBlock(x) ? pinLayout(x, 0, rot) : null, c = isBlock(x) && tbRows(x) === 2 ? pinLayout(x, 1, rot) : null,
     top = a ? a.h : 0, bot = c ? c.h : 0, iw = F.bw * K, ih = (top + F.bh + bot) * K, oy = (top + F.bh / 2) * K;
+  /* on a port picture: the picture shows the socket, so this is just its spot, with its pin names over it and its name
+     under it when Names is ticked */
+  if (F.pic) return '<span class="pno">' + markName(it.i, it.k, x) + '</span>'
+    + '<span class="rot" style="left:' + pr(F.l * K - iw / 2) + 'px;top:' + pr(F.t * K - oy) + 'px;width:' + pr(iw) + 'px;height:' + pr(ih) + 'px;transform-origin:' + pr(iw / 2) + 'px ' + pr(oy) + 'px' + (rot ? ';transform:rotate(' + rot * 90 + 'deg)' : '') + '">'
+    + (a ? pinNamesHtml(x, 0, rot, K) : '') + '<span class="spr" style="width:' + pr(iw) + 'px;height:' + pr(F.bh * K) + 'px"></span>' + (c ? pinNamesHtml(x, 1, rot, K) : '') + '</span>'
+    + (isBlock(x) ? '<span class="plab tag" style="left:' + pr(F.l * K) + 'px;top:' + pr((F.t + F.body.b) * K + 3 + (c && !rot ? c.h * K : 0)) + 'px">'
+      : '<span class="plab tag on" style="left:' + pr(F.l * K) + 'px;top:' + pr(F.t * K) + 'px">') + esc(shortName(x)) + '</span>';
   return '<span class="pno">' + markName(it.i, it.k, x) + '</span>'
     + '<span class="rot" style="left:' + pr(F.l * K - iw / 2) + 'px;top:' + pr(F.t * K - oy) + 'px;width:' + pr(iw) + 'px;height:' + pr(ih) + 'px;transform-origin:' + pr(iw / 2) + 'px ' + pr(oy) + 'px' + (rot ? ';transform:rotate(' + rot * 90 + 'deg)' : '') + '">'
     + (a ? pinNamesHtml(x, 0, rot, K) : '') + '<span class="spr" style="width:' + pr(iw) + 'px;height:' + pr(F.bh * K) + 'px">' + spriteK(x, K) + '</span>' + (c ? pinNamesHtml(x, 1, rot, K) : '') + '</span>'
@@ -1217,7 +1245,7 @@ function pinLayout(x, row, rot){ const per = Math.ceil(tbPins(x) / tbRows(x)), n
   return {per, names, w, fs, across, h:across ? pr(MM.pinMax * 1.1 + .2) : pr(Math.min(7, em * fs + .4))}; }
 let PNLX = 0, PNLY = 0;   /* how far the panel is scrolled, kept when it's drawn again */
 let PNLZ = 1, PNLK = 3, PNLNUM = false;   /* zoom (1 = fits), px per mm as drawn, and whether every socket shows its number */
-let TRACE = null;   /* a photo shown behind the panel while placing: {key, url, c:[x0, y0, x1, y1] as fractions, op}; never saved */
+let PNLNAMES = true;   /* on a port picture, whether each socket's name and pin names are shown */
 /* px per mm that fits the panel in the space it has (no more than 7, and not too tall) */
 function fitK(S, bw){ const aw = Math.max(200, (bw || 640) - 34);   /* less the box's and the scroller's padding */ return Math.min(7, aw / S.w, Math.max(160, Math.min(460, (window.innerHeight || 800) * .55)) / S.h); }
 /* the widest strip across the panel with nothing in it, for the vents: [x0, x1] in mm, or null */
@@ -1229,18 +1257,17 @@ function drawPanel(){ const box = $('#pnlbox'); if (!box || !EDIT) return;
   const used = SIDES.filter(sd => sideCount(EDIT, sd) > 0);
   if (!MARKSIDE || !SIDES.includes(MARKSIDE)) MARKSIDE = used.slice().sort((a, b) => sideCount(EDIT, b) - sideCount(EDIT, a))[0] || 'Back';
   const sd = MARKSIDE, tabs = used.includes(sd) ? used : used.concat([sd]).sort((a, b) => SIDES.indexOf(a) - SIDES.indexOf(b));
-  const {S, items, F} = layoutSide(EDIT, sd), tray = trayOf(EDIT, sd), K = PNLK = pr(fitK(S, bw) * PNLZ), d = faceDims(EDIT, sd);
+  const {S, items, F} = layoutSide(EDIT, sd), tray = trayOf(EDIT, sd), K = PNLK = pr(fitK(S, bw) * PNLZ), d = faceDims(EDIT, sd), V = portView(EDIT, sd);
   const sel = MARKPORT != null && EDIT.ports[MARKPORT] ? [MARKPORT, MARKSUB] : null, sx = sel && EDIT.ports[sel[0]], sm = sel && marksOf(sx)[sel[1]], placed = !!(sm && sm.side === sd);
   const dis = CANWRITE ? '' : ' disabled', px = v => pr(v * K) + 'px', free = (x0, y0) => !items.some(o => clash({x0, x1:x0 + 6, y0, y1:y0 + 6}, o.r));
   let h = '<div class="pnlhead"><span class="flab">Port panel</span><div class="checks">' + tabs.map(s => '<label><input type="radio" name="markside" value="' + s + '"' + (s === sd ? ' checked' : '') + '>' + s + ' <span class="cnt">' + sideCount(EDIT, s) + '</span></label>').join('') + '</div></div>';
-  h += '<div class="pnlwrap"><div class="pnl' + (CANWRITE ? ' edit' : '') + (sel ? ' placing' : '') + (PNLNUM ? ' nums' : '') + (MM.lab * K < 5 ? ' small' : '') + '" id="pnl" style="width:' + px(S.w) + ';height:' + px(S.h) + ';border-radius:' + px(1.2) + '" aria-label="' + sd + ' panel, ' + S.w + ' by ' + S.h + ' mm" data-k="' + K + '">';
-  const tr = TRACE && TRACE.key === EDIT.id + '|' + sd ? TRACE : null;
-  if (tr) { const c = tr.c, bw = S.w * K / (c[2] - c[0]), bh = S.h * K / (c[3] - c[1]);
-    h += '<i class="trace" aria-hidden="true" style="background-image:url(&quot;' + esc(tr.url) + '&quot;);background-size:' + pr(bw) + 'px ' + pr(bh) + 'px;background-position:' + pr(-c[0] * bw) + 'px ' + pr(-c[1] * bh) + 'px;opacity:' + tr.op + '"></i>'; }
-  const vs = ventStrip(S, items); if (vs) { const vp = 2.6 * K;
-    h += '<i class="vent" aria-hidden="true" style="left:' + px(vs[0] + 1.5) + ';width:' + px(vs[1] - vs[0] - 3) + ';top:' + px(MM.edge + 2) + ';height:' + px(S.h - 2 * MM.edge - 4) + ';--vp:' + pr(vp) + 'px;--vq:' + pr(vp * 1.732) + 'px;--vh:' + pr(.85 * K) + 'px"></i>'; }
-  [[0, 0, 'left', 'top'], [S.w - 6, 0, 'right', 'top'], [0, S.h - 6, 'left', 'bottom'], [S.w - 6, S.h - 6, 'right', 'bottom']].forEach(([x0, y0, a, b]) => {
-    if (free(x0, y0)) h += '<i class="scr" style="' + a + ':' + px(1.9) + ';' + b + ':' + px(1.9) + ';width:' + px(3.2) + ';height:' + px(3.2) + '" aria-hidden="true"></i>'; });
+  h += '<div class="pnlwrap"><div class="pnl' + (V ? ' pic' : '') + (V && PNLNAMES ? ' names' : '') + (CANWRITE ? ' edit' : '') + (sel ? ' placing' : '') + (PNLNUM ? ' nums' : '') + (MM.lab * K < 5 ? ' small' : '') + '" id="pnl" style="width:' + px(S.w) + ';height:' + px(S.h) + ';border-radius:' + px(1.2) + '" aria-label="' + sd + ' panel, ' + S.w + ' by ' + S.h + ' mm" data-k="' + K + '">';
+  if (V) { const c = V.crop, pw = S.w * K / (c[2] - c[0]), ph = S.h * K / (c[3] - c[1]);
+    h += '<i class="portpic" aria-hidden="true" style="background-image:url(&quot;' + esc(blobUrl(V.pic)) + '&quot;);background-size:' + pr(pw) + 'px ' + pr(ph) + 'px;background-position:' + pr(-c[0] * pw) + 'px ' + pr(-c[1] * ph) + 'px"></i>'; }
+  else { const vs = ventStrip(S, items); if (vs) { const vp = 2.6 * K;
+      h += '<i class="vent" aria-hidden="true" style="left:' + px(vs[0] + 1.5) + ';width:' + px(vs[1] - vs[0] - 3) + ';top:' + px(MM.edge + 2) + ';height:' + px(S.h - 2 * MM.edge - 4) + ';--vp:' + pr(vp) + 'px;--vq:' + pr(vp * 1.732) + 'px;--vh:' + pr(.85 * K) + 'px"></i>'; }
+    [[0, 0, 'left', 'top'], [S.w - 6, 0, 'right', 'top'], [0, S.h - 6, 'left', 'bottom'], [S.w - 6, S.h - 6, 'right', 'bottom']].forEach(([x0, y0, a, b]) => {
+      if (free(x0, y0)) h += '<i class="scr" style="' + a + ':' + px(1.9) + ';' + b + ':' + px(1.9) + ';width:' + px(3.2) + ';height:' + px(3.2) + '" aria-hidden="true"></i>'; }); }
   items.forEach(it => { const x = it.x, on = sel && sel[0] === it.i && sel[1] === it.k, nm = markName(it.i, it.k, x), pins = isBlock(x) && x.pinNames ? pinList(x.pinNames) : null;
     h += '<button type="button" class="tile' + (on ? ' sel' : '') + '" style="left:' + px(it.r.x0) + ';top:' + px(it.r.y0) + ';width:' + px(it.F.l + it.F.r) + ';height:' + px(it.F.t + it.F.b) + '" data-pi="' + it.i + '" data-pk="' + it.k + '"'
       + ' title="' + esc(nm + ': ' + shortName(x) + (x.connector ? ' (' + x.connector + (isBlock(x) ? ', ' + blockName(x) : '') + ')' : '') + (pins ? '. Pins: ' + pins.map(n => n || '–').join(' ') : '') + (it.rot ? '. Turned ' + it.rot * 90 + '°' : '')) + '"'
@@ -1250,18 +1277,22 @@ function drawPanel(){ const box = $('#pnlbox'); if (!box || !EDIT) return;
   h += '<div class="pnltools"><span class="gsz">' + (CANWRITE ? '<input data-face="w" inputmode="decimal" value="' + fmt(S.w) + '" aria-label="Panel width (mm)"> × <input data-face="h" inputmode="decimal" value="' + fmt(S.h) + '" aria-label="Panel height (mm)"> mm' : fmt(S.w) + ' × ' + fmt(S.h) + ' mm') + '</span>'
     + '<span class="gsz zoom"><button type="button" class="btn small quiet" data-act="zoom" data-z="out" aria-label="Zoom out">−</button><button type="button" class="btn small quiet" data-act="zoom" data-z="fit">Fit</button><button type="button" class="btn small quiet" data-act="zoom" data-z="in" aria-label="Zoom in">+</button></span>'
     + '<label class="numchk"><input type="checkbox" data-pnlnum' + (PNLNUM ? ' checked' : '') + '> Numbers</label>'
+    + (V ? '<label class="numchk"><input type="checkbox" data-pnlnames' + (PNLNAMES ? ' checked' : '') + '> Names</label>' : '')
     + (CANWRITE && tray.length ? '<button type="button" class="btn small" data-act="placerest">Place the rest (' + tray.length + ')</button>' : '')
-    + (CANWRITE ? '<button type="button" class="btn small quiet" data-act="trace">' + (tr ? 'Line up the photo again' : 'Trace a photo') + '</button>' : '')
-    + (tr ? '<label class="numchk">Photo <input type="range" min="0" max="100" value="' + Math.round(tr.op * 100) + '" data-traceop aria-label="How strongly the photo shows"></label><button type="button" class="btn small quiet" data-act="untrace">Remove photo</button>' : '')
+    + (CANWRITE ? (V ? '<button type="button" class="btn small quiet" data-act="piccrop">Crop the picture</button><button type="button" class="btn small quiet" data-act="picadd">New picture</button><button type="button" class="btn small quiet" data-act="picdel">Remove picture</button>'
+      : '<button type="button" class="btn small" data-act="picadd">Add a port picture</button>') + '<button type="button" class="btn small quiet" data-act="picprompt">ChatGPT prompt</button>' : '')
     + (placed && CANWRITE ? '<button type="button" class="btn small" data-act="turn">Turn ' + markName(sel[0], sel[1], sx) + ' ↻</button><button type="button" class="btn small quiet" data-act="unplace">Take ' + markName(sel[0], sel[1], sx) + ' off</button>' : '') + '</div>';
-  h += '<p class="pnlnote">' + (F && F.unit ? 'Drawn to scale: the ' + sd.toLowerCase() + ' is ' + fmt(S.w) + ' × ' + fmt(S.h) + ' mm (from Size).'
+  const shape = V && V.ar > 0 ? (S.w / S.h) / V.ar : 1;
+  h += '<p class="pnlnote">' + (V ? 'The ' + sd.toLowerCase() + '\'s picture, at ' + fmt(S.w) + ' × ' + fmt(S.h) + ' mm' + (F && F.unit ? ' (from Size).' : '. Add its size (under Size) to show it at its real size.')
+      + (Math.abs(shape - 1) > .12 ? ' The picture is a different shape from that, so it\'s stretched: crop it again, or check the size.' : '')
+    : F && F.unit ? 'Drawn to scale: the ' + sd.toLowerCase() + ' is ' + fmt(S.w) + ' × ' + fmt(S.h) + ' mm (from Size).'
     : d && Math.max(d[0], d[1]) <= MM.big ? 'Drawn to scale at ' + fmt(S.w) + ' × ' + fmt(S.h) + ' mm. Its ' + sd.toLowerCase() + ' is ' + fmt(d[0]) + ' × ' + fmt(d[1]) + ' mm. ' + (CANWRITE ? '<button type="button" class="btn small quiet" data-act="unitface">Use its size</button>' : '')
     : d ? 'Drawn to scale: just the part with the ports (its ' + sd.toLowerCase() + ' is ' + fmt(d[0]) + ' × ' + fmt(d[1]) + ' mm).'
     : 'Drawn to scale. Add its size (under Size) to draw the whole ' + sd.toLowerCase() + '.') + '</p>';
   if (tray.length) h += '<div class="tray"><span class="flab">Not placed yet</span><div class="tchips">' + tray.map(ik => { const x = EDIT.ports[ik[0]], on = sel && sel[0] === ik[0] && sel[1] === ik[1];
     return '<button type="button" class="tchip' + (on ? ' sel' : '') + '" data-pi="' + ik[0] + '" data-pk="' + ik[1] + '"' + dis + '><span class="spr">' + sprite(x, 30, 14) + '</span>' + markName(ik[0], ik[1], x) + ' ' + esc(shortName(x)) + '</button>'; }).join('') + '</div></div>';
   const n = sx ? marksOf(sx).length : 0, what = sx ? (n > 1 ? 'socket ' : 'port ') + markName(sel[0], sel[1], sx) + ' (' + shortName(sx) + ')' : '';
-  h += '<p class="hint" id="markhint">' + esc(!sel ? (CANWRITE ? 'Drag a port from "Not placed yet" onto the panel (or tap it, then tap a spot). Drag one to move it: it lines up with the ones round it. Tap one to turn it or take it off. Pinch, or use − and +, to zoom. Numbers shows which row each one is.' : 'Numbers shows which row each socket is.')
+  h += '<p class="hint" id="markhint">' + esc(!sel ? (CANWRITE ? (V ? 'Tap a port under "Not placed yet", then tap it on the picture (or drag it there). Drag one to move it. Tap one to turn it or take it off. Names shows what each one is; pinch, or use − and +, to zoom.' : 'Drag a port from "Not placed yet" onto the panel (or tap it, then tap a spot). Drag one to move it: it lines up with the ones round it. Tap one to turn it or take it off. Pinch, or use − and +, to zoom. Numbers shows which row each one is.') : 'Numbers shows which row each socket is.')
     : placed ? 'Tap a spot to move ' + what + ' there, drag it, or use the arrow keys (0.5 mm a step). Turn spins it a quarter turn (R on a keyboard).'
     : 'Now tap where ' + what + ' goes on the ' + sd.toLowerCase() + ' panel, or drag it there.' + (n > 1 ? ' That\'s ' + (sel[1] + 1) + ' of ' + n + ': it moves on to the next one by itself.' : '')) + '</p>';
   box.innerHTML = h; const w = box.querySelector('.pnlwrap'); if (w) { w.scrollLeft = PNLX; w.scrollTop = PNLY; } }
@@ -1347,7 +1378,6 @@ function readInput(el){
 const ed = $('#editor');
 ed.addEventListener('input', e => {
   const el = e.target; if (!EDIT) return;
-  if (el.dataset.traceop != null) { if (TRACE) { TRACE.op = num(el.value) / 100; const t = $('#pnl .trace'); if (t) t.style.opacity = TRACE.op; } return; }
   if (!CANWRITE) return;
   if (el.dataset.p && el.dataset.t !== 'multi' && el.tagName !== 'SELECT') { set(EDIT, el.dataset.p, readInput(el)); unflag(el.dataset.p); touch(); if (el.dataset.p === 'maker' || el.dataset.p === 'model') renderHead(); return; }
   if (el.dataset.col != null) { EDIT.colours[+el.dataset.col][el.dataset.k] = el.value; unflag('colours'); touch(); return; }
@@ -1362,6 +1392,7 @@ ed.addEventListener('change', async e => {
   const el = e.target; if (!EDIT) return;
   if (el.name === 'markside') { MARKSIDE = el.value; PNLX = PNLY = 0; if (MARKPORT != null && EDIT.ports[MARKPORT] && EDIT.ports[MARKPORT].side && EDIT.ports[MARKPORT].side !== MARKSIDE) MARKPORT = null; refreshMarks(); return; }
   if (el.dataset.pnlnum != null) { PNLNUM = el.checked; refreshMarks(); return; }
+  if (el.dataset.pnlnames != null) { PNLNAMES = el.checked; refreshMarks(); return; }
   if (!CANWRITE) return;
   if (el.dataset.face) { const g = layoutSide(EDIT, MARKSIDE).S, w = el.dataset.face === 'w' ? num(el.value) : g.w, h = el.dataset.face === 'h' ? num(el.value) : g.h, r = setFace(EDIT, MARKSIDE, w, h);
     if ((w && r.w > w + .05) || (h && r.h > h + .05)) info('The panel can\'t be smaller than what\'s on it: ' + r.w + ' × ' + r.h + ' mm. Move the ones at the edge in first.');
@@ -1455,6 +1486,7 @@ ed.addEventListener('click', async e => {
   if (a === 'back' || a === 'close') { closeEditor(); return; }
   if (a === 'claude') { startFill(EDIT.id); return; }
   if (a === 'stopclaude') { const j = JOBS[EDIT.id]; if (j && !j.done) j.ctl.abort(); return; }
+  if (a === 'picprompt') { info('Make the picture in ChatGPT from your own photo of the ' + (MARKSIDE || 'Back').toLowerCase() + ': attach the photo with this prompt, one product per message, all in one chat so they match. Then press Add a port picture and pick what it made.', 'ChatGPT prompt for the port picture', portPicPrompt(MARKSIDE)); return; }
   if (a === 'zoom') { zoomTo(b.dataset.z === 'fit' ? 1 : b.dataset.z === 'in' ? PNLZ * 1.5 : PNLZ / 1.5); return; }
   if (a === 'jobclear') { if (JOBS[EDIT.id] && JOBS[EDIT.id].done) delete JOBS[EDIT.id]; const b = $('#claudebox'); if (b) { b.hidden = true; b.innerHTML = ''; } return; }
   if (!CANWRITE) return;
@@ -1469,8 +1501,9 @@ ed.addEventListener('click', async e => {
     MARKPORT = i; MARKSUB = free < 0 ? 0 : free; if (x.side && x.side !== MARKSIDE) { MARKSIDE = x.side; PNLX = PNLY = 0; }
     refreshMarks(); const st = $('#pnlbox'); if (st) st.scrollIntoView({block:'nearest'}); return; }
   if (a === 'unitface') { delete EDIT.panels[MARKSIDE]; touch(); refreshMarks(); const F = faceMM(EDIT, MARKSIDE); if (!F || !F.unit) info('Some ports don\'t fit on its real size, so the panel has stayed bigger. Move them closer together, or check the size.'); return; }
-  if (a === 'trace') { if (TRACE && TRACE.key === EDIT.id + '|' + MARKSIDE) { TRACEPICK = {url:TRACE.url, pts:[]}; openTrace(); return; } const fi = $('#tracefile'); fi.value = ''; fi.click(); return; }
-  if (a === 'untrace') { if (TRACE) { try { URL.revokeObjectURL(TRACE.url); } catch (er) {} TRACE = null; } refreshMarks(); return; }
+  if (a === 'picadd') { const fi = $('#picfile'); fi.value = ''; fi.click(); return; }
+  if (a === 'piccrop') { const V = portView(EDIT, MARKSIDE); if (V) openCrop(blobUrl(V.pic), V.crop, null); return; }
+  if (a === 'picdel') { if (await ask('Remove the ' + MARKSIDE.toLowerCase() + '\'s picture? The ports stay where they are, drawn instead.')) { delete EDIT.portViews[MARKSIDE]; touch(); refreshMarks(); } return; }
   if (a === 'turn') { if (MARKPORT != null && EDIT.ports[MARKPORT] && turnTile(EDIT, MARKSIDE, MARKPORT, MARKSUB)) touch(); refreshMarks(); return; }
   if (a === 'placerest') { placeRest(EDIT, MARKSIDE); MARKPORT = null; touch(); refreshMarks(); return; }
   if (a === 'unplace') { if (MARKPORT != null && EDIT.ports[MARKPORT]) { const x = EDIT.ports[MARKPORT], m = marksOf(x); m[MARKSUB] = null; setMarks(x, m); MARKPORT = null; touch(); } refreshMarks(); return; }
@@ -1640,7 +1673,7 @@ async function fillWithClaude(id, onlineNext){
   }
 }
 function prompt(p, text, parts){
-  const now = clone(p); ['files','claude','claudeKnown','checked','lookup','createdBy','updatedBy','createdAt','updatedAt'].forEach(k => delete now[k]);
+  const now = clone(p); ['files','portViews','panels','claude','claudeKnown','checked','lookup','createdBy','updatedBy','createdAt','updatedAt'].forEach(k => delete now[k]);
   now.ports = now.ports.map(x => { const y = {}; PORT_FACTS.concat(['note']).forEach(k => { if (!empty(x[k])) y[k] = x[k]; }); return y; }).filter(y => y.connector || y.label);
   now.limits = now.limits.map(x => { const y = clone(x); delete y._claude; delete y._known; return y; });
   const cov = Object.values(COVER).flat().map(f => '"' + f.p.split('.')[1] + '": ' + (f.t === 'text' ? 'string' : 'number (' + f.u + ')') + ' — ' + f.l).join(', ');
@@ -2012,24 +2045,38 @@ $('#sprlist').addEventListener('change', async e => { const el = e.target;
 
 /* ---------------- add, words, export, import ---------------- */
 const dlgs = document.querySelectorAll('dialog');
-/* Trace a photo: your own photo of the side, lined up by tapping its top-left and bottom-right corners, shown faintly behind
-   the panel while you place the ports. It stays in this tab only: it's never saved or shared. */
-let TRACEPICK = null;
-$('#tracefile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f || !EDIT) return;
-  if (/\.(heic|heif)$/i.test(f.name) || /heic|heif/i.test(f.type)) { info('That photo is HEIC, which the page can\'t show. On an iPhone, pick it from Photos (it comes across as a JPEG), or take a screenshot of it first.'); return; }
-  TRACEPICK = {url:URL.createObjectURL(f), pts:[]}; openTrace(); });
-function openTrace(){ const d = $('#tracedlg'); $('#traceimg').src = TRACEPICK.url; TRACEPICK.pts = []; traceMarks(); if (!d.open) d.showModal(); }
-function traceMarks(){ const n = TRACEPICK ? TRACEPICK.pts.length : 0;
-  $('#tracehint').textContent = n ? 'Now tap its bottom-right corner.' : 'Tap the top-left corner of the ' + String(MARKSIDE || 'Back').toLowerCase() + ' in your photo.';
-  [0, 1].forEach(j => { const m = $('#tm' + j), p = TRACEPICK && TRACEPICK.pts[j]; m.hidden = !p; if (p) { m.style.left = (p[0] * 100) + '%'; m.style.top = (p[1] * 100) + '%'; } }); }
-$('#traceimg').addEventListener('click', e => { if (!TRACEPICK || !EDIT) return; const r = e.target.getBoundingClientRect(), p = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
-  TRACEPICK.pts.push(p); traceMarks(); if (TRACEPICK.pts.length < 2) return;
-  const [a, b] = TRACEPICK.pts, c = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])];
-  if (c[2] - c[0] < .03 || c[3] - c[1] < .02) { TRACEPICK.pts = []; traceMarks(); $('#tracehint').textContent = 'Those corners are too close together. Tap the top-left corner again.'; return; }
-  if (TRACE && TRACE.url !== TRACEPICK.url) { try { URL.revokeObjectURL(TRACE.url); } catch (er) {} }
-  TRACE = {key:EDIT.id + '|' + MARKSIDE, url:TRACEPICK.url, c, op:TRACE ? TRACE.op : .55}; TRACEPICK = null; $('#tracedlg').close(); refreshMarks(); });
-$('#tracereset').addEventListener('click', () => { if (TRACEPICK) { TRACEPICK.pts = []; traceMarks(); } });
-$('#tracedlg').addEventListener('close', () => { if (TRACEPICK && (!TRACE || TRACE.url !== TRACEPICK.url)) { try { URL.revokeObjectURL(TRACEPICK.url); } catch (er) {} } TRACEPICK = null; });
+/* A port picture: one per side, made by ChatGPT from your own photo with the page's prompt (no logos or brand names).
+   It's cropped to the unit's edges (found by itself, or by tapping two corners) and shown at the product's real size,
+   with the sockets marked on it. */
+const portPicPrompt = sd => 'Redraw this photo of the ' + String(sd || 'Back').toLowerCase() + ' of a piece of AV equipment as a clean catalogue picture: dead straight-on, flat even lighting, no shadows, plain white background, with a little white space round the unit. Keep every socket, button, light, vent and screw exactly where it is, with the same number of each and the same sizes and spacing, and keep the unit\'s real colours. Leave out all printed text, logos, brand names and model names.';
+let CROP = null;   /* {url, c (the crop shown), pts (corners tapped), file (a new picture waiting to be kept), iw, ih} */
+/* where the unit is in a picture on a plain background: the box round everything that isn't the background colour */
+function autoCrop(img){ try { const W = 400, H = Math.max(1, Math.round(W * img.naturalHeight / img.naturalWidth)), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); g.drawImage(img, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data, at = (x, y) => (y * W + x) * 4, bg = [0, 1, 2].map(k => (d[k] + d[at(W - 1, 0) + k] + d[at(0, H - 1) + k] + d[at(W - 1, H - 1) + k]) / 4);
+    const off = (x, y) => { const i = at(x, y); return Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) + Math.abs(d[i + 2] - bg[2]) > 60; };
+    const rowOn = y => { let n = 0; for (let x = 0; x < W; x++) if (off(x, y)) n++; return n > W * .08; }, colOn = x => { let n = 0; for (let y = 0; y < H; y++) if (off(x, y)) n++; return n > H * .08; };
+    let y0 = 0, y1 = H - 1, x0 = 0, x1 = W - 1; while (y0 < H - 1 && !rowOn(y0)) y0++; while (y1 > y0 && !rowOn(y1)) y1--; while (x0 < W - 1 && !colOn(x0)) x0++; while (x1 > x0 && !colOn(x1)) x1--;
+    return x1 - x0 > W * .1 && y1 - y0 > H * .05 ? [x0 / W, y0 / H, (x1 + 1) / W, (y1 + 1) / H].map(v => Math.round(v * 1e4) / 1e4) : [0, 0, 1, 1]; } catch (e) { return [0, 0, 1, 1]; } }
+function openCrop(url, c, file){ CROP = {url, c:c || null, pts:[], file}; const im = $('#cropimg'); im.onload = () => { if (!CROP) return; CROP.iw = im.naturalWidth; CROP.ih = im.naturalHeight; if (!CROP.c) CROP.c = autoCrop(im); cropMarks(); }; im.src = url; cropMarks(); const d = $('#cropdlg'); if (!d.open) d.showModal(); }
+function cropMarks(){ const c = CROP && CROP.c, n = CROP ? CROP.pts.length : 0, r = $('#cropr'), m = $('#tm0');
+  $('#crophint').textContent = n ? 'Now tap its bottom-right corner.' : (c ? 'The box should sit on the unit\'s edges. If it doesn\'t, tap the unit\'s top-left corner, then its bottom-right.' : 'Tap the top-left corner of the unit.');
+  r.hidden = !c || n > 0; if (c) Object.assign(r.style, {left:c[0] * 100 + '%', top:c[1] * 100 + '%', width:(c[2] - c[0]) * 100 + '%', height:(c[3] - c[1]) * 100 + '%'});
+  const p = CROP && CROP.pts[0]; m.hidden = !p; if (p) { m.style.left = p[0] * 100 + '%'; m.style.top = p[1] * 100 + '%'; } $('#cropok').disabled = !c || n > 0; }
+$('#cropimg').addEventListener('click', e => { if (!CROP) return; const r = e.target.getBoundingClientRect(), p = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height];
+  CROP.pts.push(p); if (CROP.pts.length === 2) { const [a, b] = CROP.pts, c = [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])].map(v => Math.round(v * 1e4) / 1e4); CROP.pts = [];
+    if (c[2] - c[0] < .03 || c[3] - c[1] < .02) { cropMarks(); $('#crophint').textContent = 'Those corners are too close together. Tap the top-left corner again.'; return; } CROP.c = c; }
+  cropMarks(); });
+$('#cropok').addEventListener('click', async () => { if (!CROP || !CROP.c || !EDIT) return; const C = CROP, sd = MARKSIDE, b = $('#cropok'); b.disabled = true;
+  try { const old = EDIT.portViews[sd], pic = C.file ? await storeFile(C.file, true, 2400) : old && old.pic; if (!pic) return;
+    const c = C.c, iw = C.iw || 1, ih = C.ih || 1; EDIT.portViews[sd] = {pic, crop:c, ar:pr((c[2] - c[0]) * iw / ((c[3] - c[1]) * ih)), at:today(), by:ME};
+    if (faceDims(EDIT, sd)) delete EDIT.panels[sd];   /* the picture is the whole side, at its real size */
+    CROP = null; $('#cropdlg').close(); touch(); refreshMarks(); }
+  catch (err) { info('That picture could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); }
+  finally { b.disabled = false; } });
+$('#picfile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f || !EDIT) return;
+  if (/\.(heic|heif)$/i.test(f.name) || /heic|heif/i.test(f.type)) { info('That picture is HEIC, which the page can\'t show. Save it from ChatGPT as a PNG or JPEG, or take a screenshot of it.'); return; }
+  openCrop(URL.createObjectURL(f), null, f); });
+$('#cropdlg').addEventListener('close', () => { if (CROP && CROP.file) { try { URL.revokeObjectURL(CROP.url); } catch (er) {} } CROP = null; });
 dlgs.forEach(d => d.addEventListener('click', e => { if (e.target.closest('[data-close]')) d.close(); }));
 function info(t, title, copy){ $('#infotitle').textContent = title || 'Note'; $('#infotext').textContent = t; const c = $('#infocopy'); c.hidden = !copy; $('#infocopybtn').hidden = !copy; c.value = copy || ''; $('#infodlg').showModal(); }
 $('#infocopybtn').addEventListener('click', () => { const c = $('#infocopy'); c.select(); navigator.clipboard && navigator.clipboard.writeText(c.value).catch(() => {}); });
@@ -2088,7 +2135,8 @@ async function zipRead(buf){ const v = new DataView(buf), u = new Uint8Array(buf
   return out; }
 const fileExt = f => ((/\.([a-z0-9]{2,5})$/i.exec(f.name || '') || [])[1] || ((f.type || '').split('/')[1] || 'bin').replace(/[^a-z0-9]/gi, '').slice(0, 5) || 'bin').toLowerCase();
 /* every file a product keeps, as [holder, key] so it can be swapped for another */
-const productFiles = p => { const F = p.files || {}, l = []; ['datasheet', 'manual'].forEach(k => { if (F[k]) l.push([F, k]); }); (F.cad || []).forEach((f, i) => { if (f) l.push([F.cad, i]); }); return l; };
+const productFiles = p => { const F = p.files || {}, l = []; ['datasheet', 'manual'].forEach(k => { if (F[k]) l.push([F, k]); }); (F.cad || []).forEach((f, i) => { if (f) l.push([F.cad, i]); });
+  Object.keys(p.portViews || {}).sort().forEach(sd => { const v = p.portViews[sd]; if (v && v.pic) l.push([v, 'pic']); }); return l; };
 async function exportZip(step){ flush();
   const list = JSON.parse(JSON.stringify(Object.values(P).map(norm).sort((a,b) => a.id.localeCompare(b.id)))), files = {}, entries = [], missing = [], sprites = {};
   const want = []; list.forEach(p => productFiles(p).forEach(([o, k]) => want.push([o[k], p.maker + ' ' + p.model]))); Object.keys(SPRITES).sort().forEach(k => want.push([SPRITES[k], 'connector picture ' + k]));
@@ -2167,7 +2215,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, faceMM, faceDims, setFace, footOf, snapSpot, MM, layoutSide, putTile, turnTile, placeRest, get PNLK(){ return PNLK; }, get PNLZ(){ return PNLZ; }, get TRACE(){ return TRACE; }, zoomTo, redraw:refreshMarks, textEm, pinLayout, trayOf, sprite, sockSize, blockFacts, pinList, pinNamesHtml, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, faceMM, faceDims, setFace, footOf, snapSpot, MM, layoutSide, putTile, turnTile, placeRest, get PNLK(){ return PNLK; }, get PNLZ(){ return PNLZ; }, portView, portPicPrompt, autoCrop, productFiles, get PNLNAMES(){ return PNLNAMES; }, zoomTo, redraw:refreshMarks, textEm, pinLayout, trayOf, sprite, sockSize, blockFacts, pinList, pinNamesHtml, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }

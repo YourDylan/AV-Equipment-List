@@ -439,21 +439,33 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     const f = document.getElementById('pnl'), v = f.querySelector('.vent'), vr = v && v.getBoundingClientRect(), clear = !!v && [...f.querySelectorAll('.tile')].every(t => { const r = t.getBoundingClientRect(); return r.right <= vr.left || r.left >= vr.right; });
     E.panels = JSON.parse(keep); A.redraw(); return { v: !!v, clear }; });
   ok(vt.v && vt.clear, 'vents go in the widest empty strip across the panel, clear of every socket');
-  // trace a photo: line it up by its corners; it's shown behind the panel and never saved
-  const photo = await (await browser.newPage()).screenshot({ clip: { x: 0, y: 0, width: 600, height: 200 } });
-  await p.setInputFiles('#tracefile', { name: 'back.png', mimeType: 'image/png', buffer: photo }); await p.waitForTimeout(300);
-  ok(await p.evaluate(() => document.getElementById('tracedlg').open && /top-left corner/.test(document.getElementById('tracehint').textContent)), 'Trace a photo asks for the top-left corner of the side in the photo');
-  const ib = await p.$eval('#traceimg', i => { const r = i.getBoundingClientRect(); return { w: r.width, h: r.height }; });
-  await p.click('#traceimg', { position: { x: ib.w * .1, y: ib.h * .2 } }); await p.waitForTimeout(80);
-  ok(await p.evaluate(() => /bottom-right/.test(document.getElementById('tracehint').textContent) && !document.getElementById('tm0').hidden), 'then the bottom-right corner');
-  await p.click('#traceimg', { position: { x: ib.w * .9, y: ib.h * .8 } }); await p.waitForTimeout(150);
-  const tc = await p.evaluate(() => { const A = window.__avel, t = document.querySelector('#pnl .trace'), f = document.getElementById('pnl'), bs = t && t.style.backgroundSize.split(' ').map(parseFloat);
-    return { open: document.getElementById('tracedlg').open, t: !!t, fit: bs && Math.abs(bs[0] * .8 - f.offsetWidth) < 2 && Math.abs(bs[1] * .6 - f.offsetHeight) < 2, saved: /blob:/.test(JSON.stringify(A.EDIT)) || /blob:/.test(JSON.stringify(localStorage)), c: A.TRACE && A.TRACE.c }; });
-  ok(!tc.open && tc.t && tc.fit && !tc.saved, 'the photo is stretched so those corners meet the panel\'s, shown behind it, and isn\'t saved anywhere (' + JSON.stringify(tc) + ')');
-  await p.$eval('[data-traceop]', e => { e.value = '20'; e.dispatchEvent(new Event('input', { bubbles: true })); });
-  ok(await p.evaluate(() => Math.abs(parseFloat(document.querySelector('#pnl .trace').style.opacity) - .2) < .01), 'the Photo slider fades it');
-  await p.click('[data-act="untrace"]'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => !document.querySelector('#pnl .trace') && !window.__avel.TRACE && /Trace a photo/.test(document.querySelector('[data-act="trace"]').textContent)), 'Remove photo takes it away');
+  // a port picture per side: made by ChatGPT from the page's prompt, cropped to the unit, the sockets marked on it
+  await p.click('[data-act="picprompt"]'); await p.waitForTimeout(100);
+  const pp = await p.evaluate(() => ({ open: document.getElementById('infodlg').open, t: document.getElementById('infocopy').value, maker: window.__avel.EDIT.maker }));
+  ok(pp.open && /straight-on/.test(pp.t) && /back of a piece of AV equipment/.test(pp.t) && /Leave out all printed text, logos, brand names/.test(pp.t) && /same number of each/.test(pp.t) && !pp.t.includes(pp.maker), 'ChatGPT prompt gives a prompt to copy for that side\'s picture: straight-on, every socket kept, no text, logos or maker');
+  await p.click('#infodlg [data-close]');
+  const pg = await browser.newPage({ viewport: { width: 600, height: 180 } }); await pg.setContent('<body style="margin:0;background:#fff"><div style="position:absolute;left:60px;top:40px;width:480px;height:96px;background:#16181a"></div><div style="position:absolute;left:100px;top:70px;width:60px;height:20px;background:#2a62c4"></div></body>');
+  const pic = await pg.screenshot(); await pg.close();
+  await p.setInputFiles('#picfile', { name: 'back.png', mimeType: 'image/png', buffer: pic }); await p.waitForTimeout(500);
+  const cr = await p.evaluate(() => ({ open: document.getElementById('cropdlg').open, box: !document.getElementById('cropr').hidden, hint: document.getElementById('crophint').textContent, ok: !document.getElementById('cropok').disabled, c: window.__avel.autoCrop(document.getElementById('cropimg')) }));
+  ok(cr.open && cr.box && cr.ok && /sit on the unit/.test(cr.hint) && Math.abs(cr.c[0] - .1) < .01 && Math.abs(cr.c[1] - .222) < .015 && Math.abs(cr.c[2] - .9) < .01 && Math.abs(cr.c[3] - .756) < .015, 'Add a port picture finds the unit on its plain background by itself and shows the crop (' + JSON.stringify(cr.c) + ')');
+  await p.click('#cropok'); await p.waitForTimeout(400);
+  const pv = await p.evaluate(() => { const A = window.__avel, E = A.EDIT, v = E.portViews.Back, f = document.getElementById('pnl'), t = f.querySelector('.tile[data-pi="0"][data-pk="0"]'), F = A.footOf(E.ports[0], (E.ports[0].pos[0].rot | 0), true);
+    return { v: v && { crop: v.crop, ar: v.ar, pic: !!(v.pic && (v.pic.data || v.pic.asset)) }, pic: f.classList.contains('pic'), bg: !!f.querySelector('.portpic') && /url/.test(f.querySelector('.portpic').style.backgroundImage), vent: !!f.querySelector('.vent, .scr'),
+      drawn: !!f.querySelector('.tile .spr svg, .tile .spr img, .tile .spr .hdrpic'), fit: Math.abs(t.offsetWidth - F.sw * A.PNLK) < 1.5, names: f.classList.contains('names') && getComputedStyle(t.querySelector('.plab')).display !== 'none', files: A.productFiles(E).some(([o, k]) => o === v && k === 'pic'), dlg: document.getElementById('cropdlg').open }; });
+  ok(pv.v && pv.v.pic && Math.abs(pv.v.ar - 5) < .2 && pv.pic && pv.bg && !pv.vent && !pv.drawn && !pv.dlg, 'Use this keeps the picture for that side, cropped to the unit, and the panel shows it instead of the drawing (' + JSON.stringify(pv.v) + ')');
+  ok(pv.fit && pv.names && pv.files, 'on the picture each socket is just its spot, its name shows on it (Names), and the picture goes with the list when it\'s exported');
+  await p.click('[data-pnlnames]'); await p.waitForTimeout(100);
+  ok(await p.evaluate(() => getComputedStyle(document.querySelector('#pnl .tile .plab')).display === 'none' && !document.getElementById('pnl').classList.contains('names')), 'untick Names for just the picture');
+  await p.click('[data-pnlnames]'); await p.waitForTimeout(100);
+  await p.click('[data-act="piccrop"]'); await p.waitForTimeout(400);
+  const ci = await p.$eval('#cropimg', i => { const r = i.getBoundingClientRect(); return { w: r.width, h: r.height }; });
+  await p.click('#cropimg', { position: { x: ci.w * .2, y: ci.h * .25 } }); await p.waitForTimeout(60);
+  ok(await p.evaluate(() => /bottom-right/.test(document.getElementById('crophint').textContent) && document.getElementById('cropok').disabled), 'Crop the picture: tap the unit\'s top-left corner, then its bottom-right');
+  await p.click('#cropimg', { position: { x: ci.w * .8, y: ci.h * .75 } }); await p.waitForTimeout(60); await p.click('#cropok'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => { const c = window.__avel.EDIT.portViews.Back.crop; return Math.abs(c[0] - .2) < .01 && Math.abs(c[1] - .25) < .01 && Math.abs(c[2] - .8) < .01 && Math.abs(c[3] - .75) < .01; }), 'and the new crop is kept');
+  await p.click('[data-act="picdel"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => !window.__avel.EDIT.portViews.Back && !document.getElementById('pnl').classList.contains('pic') && window.__avel.EDIT.ports[0].pos[0].on === 'panel'), 'Remove picture goes back to the drawing, with the ports where they were');
   // moving a port to another side takes it off this side's panel
   await p.selectOption('[data-port="1"][data-k="side"]', 'Front'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => { const x = window.__avel.EDIT.ports[1]; return !x.pos && window.__avel.MARKSIDE === 'Front' && document.querySelector('.tchip[data-pi="1"]') && document.querySelectorAll('[name="markside"]').length >= 2; }), 'a port moved to another side waits on that side\'s panel to be placed again');
