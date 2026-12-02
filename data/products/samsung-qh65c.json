@@ -1,0 +1,75 @@
+{
+  "id": "samsung-qh65c",
+  "maker": "Samsung",
+  "model": "QH65C",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Screen",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "https://www.samsung.com/au/business/smart-signage/uhd-4k-signage/crystal-uhd-signage-qhc-lh65qhcebgcxxy/",
+  "size": {
+    "w": null,
+    "h": null,
+    "d": null,
+    "kg": null
+  },
+  "mounting": [
+    "VESA (screen)",
+    "Wall"
+  ],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [],
+  "coverage": {
+    "screenIn": 65,
+    "screenNits": 700
+  },
+  "system": "Any (standard connections)",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "mounting",
+    "link",
+    "power.source",
+    "coverage.screenIn",
+    "coverage.screenNits"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

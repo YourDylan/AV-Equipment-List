@@ -1,0 +1,70 @@
+{
+  "id": "biamp-tesira-ex-ubt",
+  "maker": "Biamp",
+  "model": "Tesira EX-UBT",
+  "partNumbers": [],
+  "variants": "",
+  "role": "USB extender",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 64,
+    "h": 106,
+    "d": 24,
+    "kg": 0.1
+  },
+  "mounting": [],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "PoE",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": 7,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [],
+  "coverage": {},
+  "system": "Biamp",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "USB and Bluetooth audio expander for Tesira. Only works on the Tesira's AVB network: run it to the DSP's AVB port through a 1 Gbps PoE+ injector, or a TesiraCONNECT. Powered by PoE+ (Class 2, 7 W). Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsMax"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

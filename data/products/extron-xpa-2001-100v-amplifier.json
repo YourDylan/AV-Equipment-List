@@ -1,0 +1,80 @@
+{
+  "id": "extron-xpa-2001-100v-amplifier",
+  "maker": "Extron",
+  "model": "XPA 2001-100V amplifier",
+  "partNumbers": [
+    "60-850-11"
+  ],
+  "variants": "",
+  "role": "Amplifier",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 221,
+    "h": 241,
+    "d": 43,
+    "kg": 1.1
+  },
+  "mounting": [],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "Mains",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [
+    {
+      "what": "Amplifier channels",
+      "max": 1,
+      "unit": "channels",
+      "via": "",
+      "note": "",
+      "_claude": true
+    }
+  ],
+  "coverage": {},
+  "system": "",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Mono 200 W amplifier for 100 V line speakers. Its left and right inputs are summed, so one DSP output is enough. Half rack, 1U, no fan. The 70 V version is 60-850-01. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+  "claude": [
+    "maker",
+    "model",
+    "partNumbers",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

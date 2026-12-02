@@ -1,0 +1,67 @@
+{
+  "id": "clockaudio-c-303-rf-hanging-mic",
+  "maker": "Clockaudio",
+  "model": "C 303-RF hanging mic",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Microphone",
+  "alsoRoles": [],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "",
+  "size": {
+    "w": 110,
+    "h": 110,
+    "d": 60,
+    "kg": 0.4
+  },
+  "mounting": [],
+  "vesa": "",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "source": "",
+    "poeClass": "",
+    "wattsTyp": null,
+    "wattsMax": null,
+    "plug": "",
+    "brick": "",
+    "leadM": null,
+    "heatBtu": null
+  },
+  "ports": [],
+  "limits": [],
+  "coverage": {},
+  "system": "",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null,
+    "availableAu": ""
+  },
+  "files": {
+    "datasheet": null,
+    "manual": null,
+    "photos": [],
+    "cad": []
+  },
+  "notes": "Hanging three-capsule array covering 360°. RJ45 out; the supplied link cable breaks it out to three Phoenix plugs, one DSP input each. Needs phantom power from the DSP. Size and weight not confirmed. Some of these figures were estimates in the old builder. Brought across from the old Board Kit Builder: check every yellow field against the data sheet. The old builder measured parts lying on the board, so height and depth may be swapped.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": null,
+  "updatedAt": "2026-11-29T05:33:26.000Z"
+}

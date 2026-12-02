@@ -1,0 +1,84 @@
+{
+  "id": "sharp-pn-m752",
+  "maker": "Sharp",
+  "model": "PN-M752",
+  "partNumbers": [],
+  "variants": "",
+  "role": "Screen",
+  "alsoRoles": [
+    "Screen"
+  ],
+  "lifecycle": "Current",
+  "replacedBy": "",
+  "link": "https://sharp.net.au/products/pn-m752-m-75in-uhd-550nits-24-7-m752-display-4b29",
+  "size": {
+    "d": 83.2,
+    "h": 961.1,
+    "kg": 38,
+    "w": 1682.3
+  },
+  "mounting": [
+    "VESA (screen)",
+    "Wall",
+    "Pole",
+    "Floor stand"
+  ],
+  "vesa": "600 × 400",
+  "rackU": null,
+  "clearance": "",
+  "power": {
+    "brick": "",
+    "heatBtu": null,
+    "leadM": null,
+    "plug": "",
+    "poeClass": "",
+    "source": "Mains",
+    "wattsMax": null,
+    "wattsTyp": 140
+  },
+  "ports": [],
+  "limits": [],
+  "coverage": {
+    "screenIn": 75,
+    "screenNits": 550
+  },
+  "system": "Any (standard connections)",
+  "platforms": [],
+  "lockins": "",
+  "worksNote": "",
+  "commercial": {
+    "availableAu": "",
+    "priceAud": null,
+    "priceDate": "",
+    "supplier": "",
+    "warrantyYears": null
+  },
+  "files": {
+    "cad": [],
+    "datasheet": null,
+    "manual": null,
+    "photos": []
+  },
+  "notes": "Brought across from the old Board Kit Builder: check every yellow field against the data sheet.",
+  "claude": [
+    "maker",
+    "model",
+    "role",
+    "system",
+    "vesa",
+    "link",
+    "size.w",
+    "size.h",
+    "size.d",
+    "size.kg",
+    "power.source",
+    "power.wattsTyp",
+    "coverage.screenIn",
+    "coverage.screenNits"
+  ],
+  "checked": null,
+  "createdBy": null,
+  "createdAt": "2026-11-29T05:33:26.000Z",
+  "updatedBy": "u_uVxa6jfPutPHIZxf2dRlnQ",
+  "updatedAt": "2026-11-29T05:39:16.185Z"
+}
