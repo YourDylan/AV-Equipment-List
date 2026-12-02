@@ -166,11 +166,16 @@ height and depth** (the old builder's parts often have them swapped).
    scaled from it.
 2. **The crop** right on the unit's edges (not its feet's shadow, not a box round it). If the size warning shows,
    one of these two is wrong: fix it before touching any socket.
-3. **Just the ports?** On a long unit (a video bar) crop right in to the port area instead, on the edges of its
-   recess. That crop has its own size: **Port area size** (under the photo, or offered by the size warning) takes its
-   width across in mm, measured on a real unit or read off the maker's drawing; the height follows from the photo's
-   shape. With no ruler handy, use **Scale from this** (below). The drawing is then just the port area, marked
-   "Port area only", and **Whole side** goes back to the product's size. Cropping the same photo again keeps its scale.
+3. **Just the ports?** On a long unit (a video bar) the drawing can be just the port area. Take the photo with the
+   whole unit in it and put the green corners on the unit's ends as usual, then press **Ports in a smaller area**: an
+   orange box appears, to drag onto the port area's corners (**Move the unit's corners** and **Move the port area**
+   switch between them; **Whole side** takes the orange box away). **Use this** keeps just the port area, and works out
+   its size from the unit's width and height through the photo's angle, so there's nothing to measure. The port view
+   then says "Port area only: W x H mm, from the unit's width", with **Change the boxes**. For a close-up with the
+   unit's ends out of the photo, crop to the port area's edges and give it a size instead: **Port area size** (under
+   the photo, or offered by the size warning) takes its width across in mm, measured on a real unit or read off the
+   maker's drawing, or use **Scale from this** (below). **Whole side** there goes back to the product's size, and
+   cropping the same photo again keeps the scale.
 4. **Each socket** is drawn at its connector's real size (an RJ45 with its lights is 16 x 13.2 mm). If the photo shows one bigger (a cut-out or a bezel round it,
    or a maker's drawing that draws small sockets larger than life), drag the dot on its corner in **Move ports** until
    it covers the photo's, then pick the rest of that kind and press **Same size**. **Usual size** goes back.
@@ -205,7 +210,7 @@ when it's exported.
 
 | Field | What it holds |
 |---|---|
-| `portViews` | One port photo per side: `{"Back": {"pic": {"name", "asset", "type"}, "crop": [x0, y0, x1, y1], "ar": 4.96, "src": {"pic", "quad": [[x, y] × 4]}, "at", "by"}}`. `pic` is the file (`data` instead of `asset` in a browser-only list): the unit, straightened; `crop` is the unit's edges as fractions of it (`[0, 0, 1, 1]` once straightened; older photos have a box round the unit); `ar` the cropped part's width over its height; `w`, when the photo is cropped to just the port area, its width across in mm (it then sets the scale, not the product's size). `src` is the photo as taken and the unit's four corners on it (top-left, top-right, bottom-right, bottom-left, as fractions), to crop again. |
+| `portViews` | One port photo per side: `{"Back": {"pic": {"name", "asset", "type"}, "crop": [x0, y0, x1, y1], "ar": 4.96, "src": {"pic", "quad": [[x, y] × 4]}, "at", "by"}}`. `pic` is the file (`data` instead of `asset` in a browser-only list): the unit, straightened; `crop` is the unit's edges as fractions of it (`[0, 0, 1, 1]` once straightened; older photos have a box round the unit); `ar` the cropped part's width over its height; `w`, when the photo is cropped to just the port area, its width across in mm (it then sets the scale, not the product's size); `src.area`, when that crop was made with a second box inside the unit's, the port area's four corners on the photo as taken (`w` and `ar` are then worked out from them and the product's size). `src` is the photo as taken and the unit's four corners on it (top-left, top-right, bottom-right, bottom-left, as fractions), to crop again. |
 | `panels` | Kept from the old port panels, unused: a side's panel size. |
 
 A mark on a picture is `{side, on: "pic", x, y}`: fractions across and down the cropped picture, from its top-left.
