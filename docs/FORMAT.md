@@ -92,7 +92,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
 | `pins`, `pitch`, `blockColour`, `blockRows`, `pinNames` | Phoenix (Euroblock), terminal block and speaker terminal sockets only (below): how many pins on one block, the pin spacing (from `blockSizes`, e.g. `3.5 mm`), the plug's colour (from `blockColours`), `blockRows: 2` if its pins are in two rows, and what each pin is for, left to right as you face it (the top row first), short, as printed on the unit, e.g. `["+", "-", "G"]` (`""` for a pin with nothing printed). Left out for other connectors |
-| `pos` | Kept from the old port panels, unused: where each socket was marked (`{side, on, mx, my, rot}` in mm, or older shapes). A row with a `count` above 1 has a list, one mark per socket. Changing a port's side drops marks for other sides. |
+| `pos` | Where each socket is on its side's port picture: `{side, on: "pic", x, y}` (see Port view). A row with a `count` above 1 has a list, one mark per socket in order (3.1, 3.2…), `null` for one not marked yet. Marks from the old port panels (`on` `panel`, `view`, `drawing` or `photo`) are kept as they were, unused. Changing a port's side drops marks for other sides. |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
 | `_known` | `true` if Claude added it from what it already knows (see `claudeKnown`) |
@@ -135,15 +135,39 @@ looks the same. Under the ports on the product page:
 - Tap a pin (or press Enter on it) to bring its row into view, lit up. Hovering shows its connector, signals, pin
   names and side.
 
-Where a socket sits on the unit isn't shown. Each port still says which **side** it's on. Marks on the old port panels
-(`pos`), their sizes (`panels`) and port pictures (`portViews`) from before are kept as they were, unused (port
-pictures still go with the list when it's exported), in case a later system wants where sockets sit, for example to
-route cables on a board.
+## Port view
+
+Under the ports there's a tab for each side with ports (a port with no side counts as the back), then **Schematic**.
+The schematic shows first until a side has a picture.
+
+A side's tab shows its **port picture**: one clean picture of that side, made by ChatGPT from your own straight-on photo.
+**ChatGPT prompt** gives the prompt: straight-on, flat light, plain white background, every socket, vent and screw kept
+where it is, no printed text, logos, brand names or model names, and it never names the maker. It also lists what's on
+that side from its ports ("2 × 12-pin orange terminal blocks, 4 × RJ45 network sockets…") and asks ChatGPT to keep
+exactly that many pins on every block, since it tends to drop one or two. **Add a port picture** takes what ChatGPT
+made: the page finds the unit on its plain background and shows the crop, or tap the unit's top-left and bottom-right
+corners; **Use this** keeps it.
+
+Over the picture, each port on that side gets a **numbered callout** outside the unit, above it for sockets in the top
+half and below for the bottom half, with a thin line to each of its sockets (a port's sockets share one number). Under
+it, a **table** of that side's ports, numbered the same: name (with how many), connector, what it's for and the pin
+names. All the words come from the port list, so every product looks the same, like a maker's connector-panel page.
+Tap a callout or a table row to bring its row into view.
+
+**Marking**: each socket's mark is where it is on the picture. **Mark them** asks for each socket not marked yet, by
+name ("Tap HDMI in 2"), one tap each (**Skip**, **Done**); a mark can be dragged to move it. Sockets not marked are
+tagged in the table. Claude can mark a product's sockets from its picture when asked. A few mm out is fine: the marks
+are for knowing where each socket is (for routing cables), not for measuring. **Crop the picture**, **New picture**
+and **Remove picture** (which keeps the marks, for a new picture of the same side) are under the table. Port pictures
+go with the list when it's exported.
 
 | Field | What it holds |
 |---|---|
+| `portViews` | One port picture per side: `{"Back": {"pic": {"name", "asset", "type"}, "crop": [x0, y0, x1, y1], "ar": 4.96, "at", "by"}}`. `pic` is the file (`data` instead of `asset` in a browser-only list); `crop` is the unit's edges as fractions of the picture; `ar` the cropped part's width over its height. |
 | `panels` | Kept from the old port panels, unused: a side's panel size. |
-| `portViews` | Kept from the old port pictures, unused: one per side, `{"Back": {"pic": {"name", "asset", "type"}, "crop", "ar", "at", "by"}}`. |
+
+A mark on a picture is `{side, on: "pic", x, y}`: fractions across and down the cropped picture, from its top-left.
+Times the side's size (width × height for the back), that's the socket's centre in mm.
 
 ### Connector pictures
 
