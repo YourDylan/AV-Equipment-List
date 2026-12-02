@@ -449,11 +449,14 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(await p.evaluate(i => { const A = window.__avel, c = document.querySelector('#pnl .tile[data-pi="' + i + '"]'), im = c.querySelector('.spr svg, .spr img'), w = im.getBoundingClientRect().width, cr = c.getBoundingClientRect();
     return A.sprScale({ connector: 'HDMI', signals: [] }) === 3 && w / 6 >= 12 && w <= cr.width; }, bi), 'sockets are drawn at 3 px per mm, and a block gets at least 12 px per pin, its tile as wide as that takes');
   ok(await p.evaluate(() => { const A = window.__avel, n = A.EDIT.ports.length; A.EDIT.ports.push({ label: 'GPIO', connector: 'Phoenix (Euroblock)', pins: 20, pitch: '3.5 mm', blockColour: 'Black', blockRows: 2, signals: [], side: 'Back', count: 1, pinNames: Array.from({ length: 20 }, (_, i) => (i < 10 ? 'In' : 'Out') + (i % 10 + 1)) });
-    A.placeRest(A.EDIT, 'Back'); document.querySelector('[data-act="face"][data-dw="4"]').click(); const c = document.querySelector('#pnl .tile[data-pi="' + n + '"]'), cr = c.getBoundingClientRect(), all = [...c.querySelectorAll('*')].every(e => { const r = e.getBoundingClientRect(); return r.top >= cr.top - 1 && r.bottom <= cr.bottom + 1 && r.left >= cr.left - 1 && r.right <= cr.right + 1; });
+    A.placeRest(A.EDIT, 'Back'); document.querySelector('[data-act="face"][data-dw="4"]').click(); const c = document.querySelector('#pnl .tile[data-pi="' + n + '"]'), cr = c.getBoundingClientRect(), all = [...c.querySelectorAll('*')].every(e => { const r = e.getBoundingClientRect(); return !(r.width || r.height) || r.top >= cr.top - 1 && r.bottom <= cr.bottom + 1 && r.left >= cr.left - 1 && r.right <= cr.right + 1; });
     const per = c.querySelector('.spr svg, .spr img').getBoundingClientRect().width / 10; A.EDIT.ports.pop(); document.querySelector('[data-act="face"][data-dw="-4"]').click(); return all && per >= 12; }), 'a big two-row block with names over and under it still has 12 px per pin, and its spot grows to hold it all');
-  ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'Phoenix (Euroblock)', pins: 3, pitch: '3.5 mm', blockColour: 'Green', signals: [] }, d = document.createElement('div'); d.innerHTML = A.sprite(x, 320, 42);
+  ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'Phoenix (Euroblock)', pins: 3, pitch: '3.5 mm', blockColour: 'Green', signals: [] }, d = document.createElement('div'); d.innerHTML = A.sprite(x, 320, 42, true);
     const vb = d.querySelector('svg').getAttribute('viewBox').split(' ').map(Number), holes = [...d.querySelectorAll('rect')].filter(r => r.getAttribute('fill') === '#06090c'), top = Math.min(...holes.map(r => +r.getAttribute('y')));
-    return holes.length === 3 && top > vb[1] + 2.45 && !d.querySelector('circle'); }), 'a drawn block has a short plain forehead over its row of holes, and no screws');
+    return holes.length === 3 && top > vb[1] + 2.45 && !d.querySelector('circle'); }), 'a drawn plug has a short plain forehead over its row of holes, and no screws');
+  ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'Phoenix (Euroblock)', pins: 4, pitch: '3.5 mm', blockColour: 'Orange', signals: [] }, d = document.createElement('div'); d.innerHTML = A.sprite(x, 320, 42);
+    const r = [...d.querySelectorAll('rect')], pins = r.filter(e => /url\(#hd\d+m\)/.test(e.getAttribute('fill'))), body = r[0];
+    return pins.length === 4 && body.getAttribute('fill') === '#e3761c' && !/<img/.test(d.innerHTML) && d.querySelectorAll('linearGradient[id^="hd"]').length === 3; }), 'on the port panel a block is drawn as the header on the device: a surround in its colour with a pin showing for each');
   ok(await p.evaluate(() => { const A = window.__avel, l = A.pinList; return JSON.stringify(l('Tx Rx G')) === '["Tx","Rx","G"]' && JSON.stringify(l('12V,,G')) === '["12V","","G"]' && l('').length === 0 && JSON.stringify(l(['+', null, ' G '])) === '["+","","G"]'; }), 'pin names can be typed with spaces or commas, and a pin can be left blank between commas');
   ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'Phoenix (Euroblock)', pins: 10, pitch: '3.5 mm', signals: [], pinNames: ['Tx1', 'Rx1', 'GND', 'Tx2', 'Rx2', 'GND', 'IR1', 'IR2', 'GND', '12V'] }; const d = document.createElement('div'); d.innerHTML = A.pinNamesHtml(x, 0); return d.firstChild.classList.contains('up'); }), 'names too long to fit across a narrow pin are written up the page');
   await p.selectOption('#pt' + bi + 'blockRows', '2'); await p.waitForTimeout(150);
@@ -493,7 +496,8 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(await p.evaluate(() => { const x = window.__avel.blockFromKey('tb-3_5-20-black-2r'); return x.pins === 20 && x.pitch === '3.5 mm' && x.blockColour === 'Black' && x.blockRows === 2; }), 'a block picture\'s name tells its pins, size, colour and rows');
   await p.setInputFiles('input[data-sprup="tb-3_5-3-orange"]', { name: 'tb.png', mimeType: 'image/png', buffer: png });
   await p.waitForFunction(() => window.__avel.SPRITES['tb-3_5-3-orange'], null, { timeout: 15000 }).catch(() => {});
-  ok(await p.evaluate(() => { const A = window.__avel; return /^<img/.test(A.sprite({ connector: 'Phoenix (Euroblock)', pins: 3, pitch: '3.5', blockColour: 'orange', signals: [] })) && /^<svg/.test(A.sprite({ connector: 'Phoenix (Euroblock)', pins: 3, pitch: '3.5 mm', blockColour: 'Blue', signals: [] })); }), 'a block\'s picture is used for every port with the same pins, size and colour, and only those');
+  ok(await p.evaluate(() => { const A = window.__avel; const o = { connector: 'Phoenix (Euroblock)', pins: 3, pitch: '3.5', blockColour: 'orange', signals: [] };
+    return /^<img/.test(A.sprite(o, 76, 38, true)) && /^<svg/.test(A.sprite({ connector: 'Phoenix (Euroblock)', pins: 3, pitch: '3.5 mm', blockColour: 'Blue', signals: [] }, 76, 38, true)) && /^<svg/.test(A.sprite(o)); }), 'a plug picture is used for every block with the same pins, size and colour (and only those), and the port panel still draws the header');
   await p.click('#sprlist [data-spr="del"][data-key="tb-3_5-3-orange"]'); await p.waitForTimeout(150);
   const us = await p.evaluate(() => { const A = window.__avel, k = A.spriteKinds(), f = key => k.find(x => x.key === key); return { names: ['usba', 'usba3', 'usbb', 'usbb3'].map(x => f(x) && f(x).names.join()), a2: A.spritePrompt(f('usba')), a3: A.spritePrompt(f('usba3')), b3: A.spritePrompt(f('usbb3')), size: A.sockSize({ connector: 'USB-B (USB 3)' }), pr: A.prompt(A.EDIT, '', []) }; });
   ok(us.names.join('|') === 'USB-A (USB 2)|USB-A (USB 3)|USB-B (USB 2)|USB-B (USB 3)' && /USB 2\.0, with a black plastic tongue/.test(us.a2) && /NOT in the middle/.test(us.a2) && /blue tongue/.test(us.a3), 'USB-A and USB-B come as USB 2 (black tongue) and USB 3 (blue tongue), each with its own picture');
@@ -540,11 +544,24 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(await p.evaluate(() => { const x = window.__avel.P['cisco-room-bar-pro']; return x && x.size.w === 961 && x.ports.length === 4 && x.checked; }), 'everything is still there after a reload');
   ok(await p.evaluate(() => !!document.getElementById('ehead')), 'the product from the address opens again after a reload');
 
-  // export (no downloads here: the page offers the text to copy)
-  await p.click('#exportbtn'); await p.waitForTimeout(150);
-  const exp = await p.evaluate(() => { const o = JSON.parse(document.getElementById('infocopy').value); return { f: o.format, n: o.products.length, w: o.words.signals.includes('SDVoE') }; });
-  ok(exp.f === 'av-equipment-list' && exp.n === 1 && exp.w, 'Export gives the whole list and the word lists');
-  await p.click('#infodlg [data-close]');
+  // export: one zip with the list, the word lists, the connector pictures and every file, that a fresh page can import
+  const dlw = p.waitForEvent('download', { timeout: 15000 }).catch(() => null); await p.click('#exportbtn'); const zdl = await dlw;
+  ok(zdl && /^av-equipment-list-\d{4}-\d\d-\d\d\.zip$/.test(zdl.suggestedFilename()), 'Export saves one .zip file (' + (zdl && zdl.suggestedFilename()) + ')');
+  const exp = await p.evaluate(async () => { const A = window.__avel; A.SPRITES.hdmi = { name: 'hdmi.png', type: 'image/png', data: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' };
+    const r = await A.exportZip(), buf = await r.blob.arrayBuffer(), z = await A.zipRead(buf), o = JSON.parse(new TextDecoder().decode(z['list.json'])), x = o.products[0];
+    const u = new Uint8Array(buf); let bin = ''; for (let i = 0; i < u.length; i += 8192) bin += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+    return { f: o.format, v: o.version, n: o.products.length, w: o.words.signals.includes('SDVoE'), files: Object.keys(o.files).length, inZip: Object.values(o.files).every(f => z[f.path] && z[f.path].length > 0),
+      pics: Object.keys(o.sprites).length, sp: Object.keys(A.SPRITES).length, ds: x.files && x.files.datasheet, noData: !/"data":"data:/.test(JSON.stringify(o.products)), b64: btoa(bin), id: x.id, cad: (x.files.cad || []).length, pic: o.sprites.hdmi && z[o.files[o.sprites.hdmi.file].path].length }; });
+  await p.evaluate(() => { delete window.__avel.SPRITES.hdmi; });
+  ok(exp.f === 'av-equipment-list' && exp.v === 2 && exp.n === 1 && exp.w, 'the export has the whole list and the word lists');
+  ok(exp.files >= 1 && exp.inZip && exp.pics === exp.sp && exp.pic > 60 && exp.ds && exp.ds.file && exp.noData, 'and every data sheet, manual and connector picture, each once, as files beside the list (' + exp.files + ' files, ' + exp.pics + ' pictures)');
+  const c2 = await browser.newContext({ viewport: { width: 1400, height: 1000 } }), p2 = await c2.newPage(); p2.on('pageerror', e => errs.push(e.message));
+  await p2.goto(url); await p2.waitForFunction(() => !!window.__avel);
+  await p2.evaluate(b64 => { const s = atob(b64), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); window.__avel.importZip(u.buffer); }, exp.b64);
+  await p2.waitForSelector('#askdlg[open]'); const q2 = await p2.$eval('#asktext', e => e.textContent); await p2.click('#askyes'); await p2.waitForSelector('#infodlg[open]', { timeout: 15000 });
+  const back = await p2.evaluate(id => { const A = window.__avel, x = A.P[id]; return { ok: !!x, ds: x && x.files.datasheet && /^data:/.test(x.files.datasheet.data || ''), name: x && x.files.datasheet && x.files.datasheet.name, cad: x && (x.files.cad || []).length, sp: Object.keys(A.SPRITES).length, msg: document.getElementById('infotext').textContent }; }, exp.id);
+  ok(/connector picture/.test(q2) && back.ok && back.ds && back.name === exp.ds.name && back.cad === exp.cad && back.sp === exp.pics && /Imported 1 product/.test(back.msg), 'a fresh page imports it all: the product, its files (opened again) and the connector pictures (' + JSON.stringify(back) + ')');
+  await c2.close();
 
   // import two more
   const imp = '/tmp/avel-import.json';

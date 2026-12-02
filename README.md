@@ -53,7 +53,9 @@ The page's database is the working copy, and this repo is the backup and hand-ov
 list to GitHub". It reads every product from the page and writes one file per product into `data/products/`, with the
 word lists in `data/words.json`, then commits. `CLAUDE.md` has the steps.
 
-The **Export** button in the page also gives one file with everything.
+The **Export** button in the page gives one `.zip` with everything: every product, the word lists, the connector
+pictures and every data sheet, manual and CAD file. **Import** on another copy of the page (another Claude account,
+say) puts it all back. `docs/MOVING.md` has the steps for moving the list to another account.
 
 ## Testing
 
