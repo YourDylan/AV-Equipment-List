@@ -451,6 +451,34 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('[data-act="pvmove"]'); await p.waitForTimeout(100); await p.evaluate(() => { window.__avel.EDIT.ports.pop(); window.__avel.drawBlock(); });
   ok(js && js[0] === js[1] && js[0] > 6.8 && sc.wide && sc.at > 100 && Math.abs(sc.kept - sc.at) < 3,
     'a round socket keeps its shape when its dot is dragged, and a figure scrolled sideways stays where it was when it\'s redrawn (' + JSON.stringify([js, sc]) + ')');
+  // dragging holds up: a redraw asked for mid-drag waits, a release the page didn't hear ends it, past the edge it stops at the edge, and of two overlapping sockets the nearer one is taken
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(100);
+  const d0 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const hit0 = await p.$eval('#schbox .pvhit', r => { const q = r.getBoundingClientRect(); return { x: q.left, y: q.top, w: q.width, h: q.height }; });
+  const start0 = await p.evaluate(() => Object.assign({}, window.__avel.EDIT.ports[0].pos[0]));
+  await p.mouse.move(d0.x, d0.y); await p.mouse.down(); await p.mouse.move(d0.x + 20, d0.y, { steps: 3 });
+  const mid1 = await p.evaluate(() => { const A = window.__avel, el = document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="0"]'); A.drawBlock(); return { kept: el.isConnected && el === document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="0"]'), drag: A.DRAG }; });
+  await p.mouse.move(d0.x + 40, d0.y, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(200);
+  const end1 = await p.evaluate(() => ({ at: window.__avel.EDIT.ports[0].pos[0].x, drag: window.__avel.DRAG }));
+  const g1 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(g1.x, g1.y); await p.mouse.down(); await p.mouse.move(g1.x + 10, g1.y, { steps: 2 });
+  const lost = await p.evaluate(() => { window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, pointerType: 'mouse', buttons: 0, clientX: 5, clientY: 5 })); return window.__avel.DRAG; });
+  await p.mouse.up(); await p.waitForTimeout(150);
+  const g2 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(g2.x, g2.y); await p.mouse.down(); await p.mouse.move(g2.x, hit0.y - 80, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(150);
+  const top = await p.evaluate(() => window.__avel.EDIT.ports[0].pos[0].y);
+  const ov = await p.evaluate(() => { const A = window.__avel, D = A.panelMm(A.EDIT, 'Back', A.EDIT.portViews.Back); A.EDIT.ports[0].pos[0] = { side: 'Back', on: 'pic', x: .4, y: .5 }; A.EDIT.ports[0].pos[1] = { side: 'Back', on: 'pic', x: .4 + 14 / D[0], y: .5 }; A.PICK.length = 0; A.drawBlock(); return D; });
+  await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(100);
+  const pt = await p.evaluate(D => { const r = document.querySelector('#schbox .pvhit').getBoundingClientRect(); return { x: r.left + (.4 + 6 / D[0]) * r.width, y: r.top + .5 * r.height }; }, ov);
+  await p.mouse.click(pt.x, pt.y); await p.waitForTimeout(120);
+  const near = await p.evaluate(() => JSON.stringify(window.__avel.PSEL));
+  const noRedraw = await p.evaluate(() => { const el = document.querySelector('#schbox .pvsvg'); window.dispatchEvent(new Event('resize')); return new Promise(r => setTimeout(() => r(el.isConnected), 300)); });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(120);
+  await p.evaluate(s0 => { const A = window.__avel; A.EDIT.ports[0].pos[0] = s0; delete A.EDIT.ports[0].pos[1].s; A.drawBlock(); }, start0);
+  const sj = await p.evaluate(() => { const A = window.__avel; return A.stableJson({ b: 1, a: { d: [1, { y: 2, x: 1 }], c: 2 } }) === A.stableJson({ a: { c: 2, d: [1, { x: 1, y: 2 }] }, b: 1 }); });
+  ok(mid1.kept && mid1.drag && !end1.drag && Math.abs(end1.at - start0.x - 40 / hit0.w) < .004 && lost === false && top === 0 && near === '[0,0]' && noRedraw && sj,
+    'dragging holds up: a redraw asked for mid-drag waits until it\'s let go, a release the page didn\'t hear ends the drag, dragged past the edge it stops at the edge, of two overlapping sockets the one whose centre is nearer is taken, a height-only resize doesn\'t redraw, and the list\'s own echo of a save compares equal (' + JSON.stringify([mid1, end1, start0.x, lost, top, near, noRedraw, sj]) + ')');
   // a photo cropped to just the port area (a video bar's recess) has its own width: typed in, or worked out from a socket
   const pa0 = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews.Back, nw = Object.assign({}, V); delete nw.w;
     return { D0: A.panelMm(A.EDIT, 'Back', V), warn: A.sizeHint(Object.assign({}, A.EDIT, { size: { w: 999, h: A.EDIT.size.h, d: 1 } }), 'Back', nw), rj: A.sockSize({ connector: 'RJ45', signals: [] }) }; });

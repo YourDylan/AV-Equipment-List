@@ -607,7 +607,7 @@ async function start(){
       LOADED = true; clearTimeout(timer);
       const next = {}; snap.docs.forEach(d => { next[d.id] = d.data(); }); P = next;
       fillFilters();
-      if (OPEN && P[OPEN] && !dirty && !editorFocused()) { EDIT = norm(P[OPEN]); renderEditor(); }
+      if (OPEN && P[OPEN] && !dirty && !editorFocused() && !PVDRAG && !PVSIZE) { const n = norm(P[OPEN]); if (stableJson(n) !== stableJson(EDIT)) { EDIT = n; renderEditor(); } }   /* our own save coming back changes nothing */
       if (OPEN && !P[OPEN] && !dirty) closeEditor();
       renderAll(); resolveNames();
     }, e => { clearTimeout(timer); banner('The shared list stopped answering (' + (e && e.code) + '). Reload the page to reconnect.'); });
@@ -625,6 +625,7 @@ async function start(){
 }
 function conn(t){ $('#conn').textContent = t; }
 function banner(t){ const b = $('#banner'); b.textContent = t; b.hidden = !t; }
+const stableJson = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((t, j) => { t[j] = v[j]; return t; }, {}) : v);
 function editorFocused(){ const a = document.activeElement; return !!(a && $('#editor').contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName)); }
 async function resolveNames(){
   if (!USER || !USER.profiles) return;
@@ -1159,6 +1160,7 @@ const conWhat = x => shortCon(x) + (isBlock(x) ? ' ' + tbPins(x) + '-pin' + (tbR
    at its mark, at its real size, turned by the mark's r (quarter turns clockwise). The photo is for marking, and can be
    shown instead of the drawing, or under it (Overlay) to line the sockets up with Move ports. */
 let PVMODE = 'draw', MOVE = false, PICK = [], SEVERAL = false;   /* what's shown (draw, photo, or both: the drawing over the photo); moving sockets; the sockets picked, [[i, k]...]; picking several */
+let PVDRAG = null, PVSIZE = null;   /* a socket being dragged, or resized by its dot: nothing redraws the port view until it's let go */
 const picked = (i, k) => PICK.some(q => q[0] === i && q[1] === k);
 /* a socket's size as drawn, in mm the way its picture is drawn (before any turn): the mark's own s when it has one
    (set to match the photo), otherwise the connector's usual size */
@@ -1298,9 +1300,9 @@ function viewTable(p, sd, wide){ const rows = sidePorts(p, sd).map(o => { const 
 /* the tabs and what's under them; redrawn after every change (and when the window changes size). A wide figure scrolled
    sideways (Move ports on a phone) stays where it was. */
 let DRAWN = {};
-function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; const sides = viewSides(EDIT);
+function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; if (PVDRAG || PVSIZE) { drawBlockSoon(); return; } const sides = viewSides(EDIT);
   if (!VIEW || (VIEW !== 'schem' && !sides.includes(VIEW))) VIEW = sides.find(sd => portView(EDIT, sd)) || 'schem';
-  const f0 = box.querySelector('.pvfig'), mid = f0 && DRAWN.e === EDIT && DRAWN.v === VIEW && f0.scrollWidth > f0.clientWidth + 1 ? (f0.scrollLeft + f0.clientWidth / 2) / f0.scrollWidth : null;
+  const f0 = box.querySelector('.pvfig'), mid = f0 && DRAWN.e === (EDIT.id || EDIT) && DRAWN.v === VIEW && f0.scrollWidth > f0.clientWidth + 1 ? (f0.scrollLeft + f0.clientWidth / 2) / f0.scrollWidth : null;
   const tabs = sides.concat(['schem']), mk = MARKING && EDIT.ports[MARKING[0]] ? MARKING : (MARKING = null);
   const V0 = VIEW !== 'schem' && portView(EDIT, VIEW), D0 = V0 && panelMm(EDIT, VIEW, V0), bar = D0 && !mk ? '<div class="pvbar"><div class="seg" role="group" aria-label="Show">' + [['draw', 'Drawing'], ['photo', 'Photo'], ['both', 'Overlay']].map(([v, t]) => '<button type="button" data-pvmode="' + v + '" aria-pressed="' + (PVMODE === v) + '" class="' + (PVMODE === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
     + (CANWRITE ? '<button type="button" class="btn small' + (MOVE ? ' main' : ' quiet') + '" data-act="pvmove" aria-pressed="' + MOVE + '">' + (MOVE ? 'Done moving' : 'Move ports') + '</button>' : '') + '</div>' : '';
@@ -1320,10 +1322,11 @@ function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; const
     h += viewTable(EDIT, sd, box.clientWidth > 900);
     if (CANWRITE) h += '<div class="pvtools"><span class="pvlab">Photo</span>' + (V ? '<button type="button" class="btn small quiet" data-act="picadd">Replace</button><button type="button" class="btn small quiet" data-act="piccrop">Crop</button><button type="button" class="btn small quiet" data-act="picdel">Remove</button>' + (+V.w > 0 ? '' : '<button type="button" class="btn small quiet" data-act="pvarea">Port area size</button>')
       : '<button type="button" class="btn small" data-act="picadd">Add a photo</button>') + '</div>'; }
-  box.innerHTML = h; DRAWN = {e:EDIT, v:VIEW};
+  box.innerHTML = h; DRAWN = {e:EDIT.id || EDIT, v:VIEW};
   const f1 = mid !== null && box.querySelector('.pvfig'); if (f1) f1.scrollLeft = Math.max(0, mid * f1.scrollWidth - f1.clientWidth / 2); }
 let BLOCKT = 0; const drawBlockSoon = () => { clearTimeout(BLOCKT); BLOCKT = setTimeout(drawBlock, 120); };
-window.addEventListener('resize', () => { if (EDIT && VIEW && VIEW !== 'schem') drawBlockSoon(); });
+let LASTW = window.innerWidth;   /* a phone's toolbar showing or hiding changes only the height: no redraw for that */
+window.addEventListener('resize', () => { if (window.innerWidth === LASTW) return; LASTW = window.innerWidth; if (EDIT && VIEW && VIEW !== 'schem') drawBlockSoon(); });
 /* a point on the picture as fractions across and down it, or null when it's off the picture */
 function picXY(cx, cy){ const r = $('#schbox .pvhit'); if (!r) return null; const b = r.getBoundingClientRect(), x = (cx - b.left) / b.width, y = (cy - b.top) / b.height;
   return x < -.01 || y < -.01 || x > 1.01 || y > 1.01 ? null : [Math.round(Math.min(1, Math.max(0, x)) * 1e4) / 1e4, Math.round(Math.min(1, Math.max(0, y)) * 1e4) / 1e4]; }
@@ -1530,39 +1533,50 @@ ed.addEventListener('change', async e => {
     touch(); rerenderSection('files');
   } catch (err) { info('That file could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); }
 });
-/* Move ports: drag a socket to move it; a tap picks it, to rotate or resize it */
-let PVDRAG = null;
-ed.addEventListener('pointerdown', e => { const g = MOVE && CANWRITE && EDIT && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsock'); if (!g) return;
-  const i = +g.dataset.pi, k = +g.dataset.pk, at = picXY(e.clientX, e.clientY), m = marksOf(EDIT.ports[i])[k]; if (!at || !m) return;
+/* Move ports: drag a socket to move it; a tap picks it, to rotate or resize it. The drag follows the pointer
+   anywhere on the page (past the panel's edge it stops at the edge), ends wherever it's let go, scrolls a wide figure
+   when held near its side, and where two sockets' edges overlap it takes the one whose centre is nearer. */
+function picXYfree(cx, cy){ const r = $('#schbox .pvhit'); if (!r) return null; const b = r.getBoundingClientRect(); return b.width ? [(cx - b.left) / b.width, (cy - b.top) / b.height] : null; }
+function nearSock(e){ const l = [...new Set(document.elementsFromPoint(e.clientX, e.clientY).map(el => el.closest && el.closest('#schbox .pvsvg.moving .pvsock')).filter(Boolean))];
+  if (l.length < 2) return l[0] || null; const d = el => { const r = el.querySelector('.pvgrab').getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY); };
+  return l.sort((a, b) => d(a) - d(b))[0]; }
+ed.addEventListener('pointerdown', e => { const g0 = MOVE && CANWRITE && EDIT && !PVDRAG && !PVSIZE && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsock'); if (!g0) return; const g = nearSock(e) || g0;
+  const i = +g.dataset.pi, k = +g.dataset.pk, at = picXYfree(e.clientX, e.clientY), m = marksOf(EDIT.ports[i])[k]; if (!at || !m) return;
   const group = (picked(i, k) && PICK.length > 1 ? PICK : [[i, k]]).map(([a, b]) => { const q = marksOf(EDIT.ports[a])[b]; return q && {i:a, k:b, x:+q.x, y:+q.y, el:$('#schbox .pvsock[data-pi="' + a + '"][data-pk="' + b + '"]')}; }).filter(q => q && q.el);
-  e.preventDefault(); PVDRAG = {el:g, i, k, id:e.pointerId, moved:false, start:at, group, from:[e.clientX, e.clientY]}; try { g.setPointerCapture(e.pointerId); } catch (er) {} });
-ed.addEventListener('pointermove', e => { const g = PVDRAG; if (!g || e.pointerId !== g.id) return; e.preventDefault();
-  if (!g.moved && Math.hypot(e.clientX - g.from[0], e.clientY - g.from[1]) < 4) return;
-  const at = picXY(e.clientX, e.clientY), vb = $('#schbox .pvdraw') && $('#schbox .pvdraw').viewBox.baseVal; if (!at || !vb) return; g.moved = true;
+  e.preventDefault(); PVDRAG = {el:g, i, k, id:e.pointerId, moved:false, start:at, group, from:[e.clientX, e.clientY], last:[e.clientX, e.clientY], raf:0}; try { g.setPointerCapture(e.pointerId); } catch (er) {} });
+function pvMove(){ const g = PVDRAG, at = g && picXYfree(g.last[0], g.last[1]), vb = $('#schbox .pvdraw') && $('#schbox .pvdraw').viewBox.baseVal; if (!at || !vb) return; g.moved = true;
   const f = v => Math.round(Math.min(1, Math.max(0, v)) * 1e4) / 1e4, dx = at[0] - g.start[0], dy = at[1] - g.start[1];
-  g.group.forEach(q => { q.at = [f(q.x + dx), f(q.y + dy)]; q.el.setAttribute('transform', q.el.getAttribute('transform').replace(/translate\([^)]*\)/, 'translate(' + pr(q.at[0] * vb.width) + ' ' + pr(q.at[1] * vb.height) + ')')); }); });
-const pvDrop = e => { const g = PVDRAG; if (!g || e.pointerId !== g.id) return; PVDRAG = null;
-  if (g.moved && e.type === 'pointerup') { g.group.forEach(q => { if (q.at) putPicMark(q.i, q.k, q.at); }); if (!picked(g.i, g.k)) PICK = [[g.i, g.k]]; touch(); }
-  else if (!g.moved) { if (!SEVERAL) PICK = [[g.i, g.k]]; else if (picked(g.i, g.k)) PICK = PICK.filter(q => !(q[0] === g.i && q[1] === g.k)); else PICK = PICK.concat([[g.i, g.k]]); }
-  drawBlock(); };
-ed.addEventListener('pointerup', pvDrop); ed.addEventListener('pointercancel', pvDrop);
+  g.group.forEach(q => { q.at = [f(q.x + dx), f(q.y + dy)]; q.el.setAttribute('transform', q.el.getAttribute('transform').replace(/translate\([^)]*\)/, 'translate(' + pr(q.at[0] * vb.width) + ' ' + pr(q.at[1] * vb.height) + ')')); }); }
+/* held within 28 px of a scrolled figure's side, it scrolls that way, a little each frame */
+function pvEdge(){ const g = PVDRAG, fg = $('#schbox .pvfig'); if (!g || !g.moved || !fg || fg.scrollWidth <= fg.clientWidth + 1) { if (g) g.raf = 0; return; }
+  const r = fg.getBoundingClientRect(), x = g.last[0], dir = x < r.left + 28 ? -1 : x > r.right - 28 ? 1 : 0, was = fg.scrollLeft;
+  if (dir) fg.scrollLeft = was + dir * 6; if (fg.scrollLeft !== was) pvMove(); g.raf = dir && fg.scrollLeft !== was ? requestAnimationFrame(pvEdge) : 0; }
+window.addEventListener('pointermove', e => { const g = PVDRAG; if (!g || e.pointerId !== g.id) return; e.preventDefault();
+  if (e.pointerType === 'mouse' && !(e.buttons & 1)) { pvDrop({type:'pointerup', pointerId:g.id}); return; }   /* let go somewhere the page didn't hear */
+  g.last = [e.clientX, e.clientY]; if (!g.moved && Math.hypot(e.clientX - g.from[0], e.clientY - g.from[1]) < 4) return;
+  pvMove(); if (!g.raf) g.raf = requestAnimationFrame(pvEdge); }, {passive:false});
+function pvDrop(e){ const g = PVDRAG; if (!g || e.pointerId !== g.id) return; PVDRAG = null; if (g.raf) cancelAnimationFrame(g.raf);
+  if (g.moved) { g.group.forEach(q => { if (q.at) putPicMark(q.i, q.k, q.at); }); if (!picked(g.i, g.k)) PICK = [[g.i, g.k]]; touch(); }   /* kept where it was let go, even if the phone took over the touch */
+  else if (e.type === 'pointerup') { if (!SEVERAL) PICK = [[g.i, g.k]]; else if (picked(g.i, g.k)) PICK = PICK.filter(q => !(q[0] === g.i && q[1] === g.k)); else PICK = PICK.concat([[g.i, g.k]]); }
+  drawBlock(); }
+window.addEventListener('pointerup', pvDrop); window.addEventListener('pointercancel', pvDrop);
 /* the picked socket's corner dot: drag it to resize the socket about its centre (a round one keeps its shape); the
    size is saved, in mm as its connector picture is drawn (before any turn), when it's let go */
-let PVSIZE = null;
-ed.addEventListener('pointerdown', e => { const z = MOVE && CANWRITE && EDIT && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsz'); if (!z) return;
+ed.addEventListener('pointerdown', e => { const z = MOVE && CANWRITE && EDIT && !PVDRAG && !PVSIZE && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsz'); if (!z) return;
   const i = +z.dataset.pi, k = +z.dataset.pk, x = EDIT.ports[i], m = x && marksOf(x)[k], V = portView(EDIT, VIEW), D = V && panelMm(EDIT, VIEW, V), el = $('#schbox .pvsock[data-pi="' + i + '"][data-pk="' + k + '"]'); if (!m || !D || !el) return;
   e.preventDefault(); PVSIZE = {i, k, z, el, D, id:e.pointerId, c:[+m.x * D[0], +m.y * D[1]], r:turnOf(m), s0:markSize(x, m), round:ROUND_SOCK.has(sockKind(x)), tf:el.getAttribute('transform'), s:null};
   try { z.setPointerCapture(e.pointerId); } catch (er) {} });
-ed.addEventListener('pointermove', e => { const g = PVSIZE; if (!g || e.pointerId !== g.id) return; e.preventDefault(); const at = picXY(e.clientX, e.clientY); if (!at) return;
+window.addEventListener('pointermove', e => { const g = PVSIZE; if (!g || e.pointerId !== g.id) return; e.preventDefault();
+  if (e.pointerType === 'mouse' && !(e.buttons & 1)) { pvSizeDrop({type:'pointerup', pointerId:g.id}); return; } const at = picXYfree(e.clientX, e.clientY); if (!at) return;
   const sw = g.r % 2 ? [g.s0[1], g.s0[0]] : g.s0, q = v => Math.round(v * 10) / 10;   /* sw: its size as it shows */
   let W = 2 * Math.max(.5, Math.abs(at[0] * g.D[0] - g.c[0]) - .8), H = 2 * Math.max(.5, Math.abs(at[1] * g.D[1] - g.c[1]) - .8);
   if (g.round) { const f = Math.max(W / sw[0], H / sw[1]); W = sw[0] * f; H = sw[1] * f; }
   g.s = g.r % 2 ? [q(H), q(W)] : [q(W), q(H)];
   g.el.setAttribute('transform', g.tf + ' scale(' + (g.s[0] / g.s0[0]).toFixed(4) + ' ' + (g.s[1] / g.s0[1]).toFixed(4) + ')');
-  g.z.setAttribute('transform', 'translate(' + pr(g.c[0] + W / 2 + .8) + ' ' + pr(g.c[1] + H / 2 + .8) + ')'); });
-const pvSizeDrop = e => { const g = PVSIZE; if (!g || e.pointerId !== g.id) return; PVSIZE = null;
-  if (g.s && e.type === 'pointerup') { editMark(g.i, g.k, m => Object.assign(m, {s:g.s})); touch(); } drawBlock(); };
-ed.addEventListener('pointerup', pvSizeDrop); ed.addEventListener('pointercancel', pvSizeDrop);
+  g.z.setAttribute('transform', 'translate(' + pr(g.c[0] + W / 2 + .8) + ' ' + pr(g.c[1] + H / 2 + .8) + ')'); }, {passive:false});
+function pvSizeDrop(e){ const g = PVSIZE; if (!g || e.pointerId !== g.id) return; PVSIZE = null;
+  if (g.s && e.type === 'pointerup') { editMark(g.i, g.k, m => Object.assign(m, {s:g.s})); touch(); } drawBlock(); }
+window.addEventListener('pointerup', pvSizeDrop); window.addEventListener('pointercancel', pvSizeDrop);
 /* iPhones scroll on a drag unless the touch is stopped here */
 ed.addEventListener('touchstart', e => { if (MOVE && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsock, #schbox .pvsvg.moving .pvsz')) e.preventDefault(); }, {passive:false});
 document.addEventListener('keydown', e => { if (!EDIT || !MOVE || !PICK.length || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable) return; const d = {ArrowLeft:'l', ArrowRight:'r', ArrowUp:'u', ArrowDown:'d'}[e.key];
@@ -2292,7 +2306,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {sizeHint, areaBar, scaleSel, sqMap, inSquare, areaMm, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get DRAG(){ return !!(PVDRAG || PVSIZE); }, stableJson, sizeHint, areaBar, scaleSel, sqMap, inSquare, areaMm, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
