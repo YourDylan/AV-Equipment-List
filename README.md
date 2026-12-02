@@ -39,7 +39,8 @@ it's shared with sees the same list:
 - **Port view**: a tab for each side with ports draws it: a plain panel with each socket's line drawing where it is,
   at its real size, a numbered callout for each port and a table of them, all from the port list. Where each socket
   goes comes from a straight-on photo of that side: mark each socket with one tap when the page asks (or ask Claude
-  to). The photo is only shown on request. Nothing on the website is a maker's photo or logo.
+  to). **Overlay** puts the drawing over the photo to check them, and **Move ports** drags, nudges or turns any that
+  are off. Nothing on the website is a maker's photo or logo.
 - **Schematic block**: each product is also drawn as a block from its ports, the same way every time: inputs on the
   left, outputs on the right, two-way ports (network, USB, control) and power under lines, each pin coloured by what it
   carries with its connector beside it. Connections between products are for the room design, not this list.
