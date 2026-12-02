@@ -409,6 +409,13 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     const vb = [...one.matchAll(/viewBox="([\d.]+) 0 ([\d.]+) /g)].map(m => [+m[1], +m[2]]), ov = vb.slice(0, -1).every((v, i) => v[0] + v[1] > vb[i + 1][0] + .5) && Math.abs(vb[5][0] + vb[5][1] - 100) < .01;
     delete A.SPRITES['hd-green']; delete A.SPRITES.hdmi; return { one: (one.match(/<svg /g) || []).length, two: (two.match(/<svg /g) || []).length, bare: !/<image/.test(bare) && /<rect/.test(bare), ov }; }, PNG);
   ok(hbk.one === 6 && hbk.two === 6 && hbk.bare && hbk.ov, 'a terminal block is joined up from its colour\'s header picture, a row at a time, each piece running under the next so no seam shows, and a socket with no picture gets the page\'s own drawing (' + JSON.stringify(hbk) + ')');
+  const grp = await p.evaluate(png => { const A = window.__avel; A.SPRITES['hd-blue'] = { data: png, cuts: [.38, .63], iw: 100, ih: 50, open: [.3, .7] };
+    const blk = (pins, more) => Object.assign({ connector: 'Phoenix (Euroblock)', pins, blockColour: 'Blue', pitch: '3.5 mm', signals: [] }, more), n = h => (h.match(/class="tbgap"/g) || []).length;
+    const flex = blk(12, { signals: ['Analogue mic'], pinNames: ['+', '-', '⏚', '+', '-', '⏚', '+', '-', '⏚', '+', '-', '⏚'] }), gpio = blk(10, { signals: ['Contact closure / GPIO'], pinNames: ['+', '1', '2', '3', '4', '5', '6', '7', '8', '⏚'] });
+    const rs1 = blk(6, { signals: ['RS-232 control'], pinNames: ['TX', 'RX', '⏚', 'TX', 'RX', '⏚'] }), rs2 = Object.assign({}, rs1, { blockRows: 2 }), spk = blk(4, { signals: ['Speaker level audio'], pinNames: ['+', '-', '+', '-'] });
+    const h = A.sockSize(flex)[1], ys = [...A.sockDrawn(flex).matchAll(/class="tbgap" x1="[-\d.]+" y1="([-\d.]+)" x2="[-\d.]+" y2="([-\d.]+)"/g)].map(m => [(+m[1] + h / 2) / h, (+m[2] + h / 2) / h]);
+    const out = { g: [flex, gpio, rs1, rs2, spk].map(A.blockGroup), lines: [flex, gpio, rs1, rs2, spk].map(x => n(A.sockDrawn(x))), inside: ys.length === 3 && ys.every(y => y[0] > .3 && y[1] < .7 && y[1] - y[0] > .25) }; delete A.SPRITES['hd-blue']; return out; }, PNG);
+  ok(JSON.stringify(grp) === '{"g":[3,0,3,3,2],"lines":[3,0,1,0,1],"inside":true}', 'a block in groups of pins (a channel\'s + - ⏚, a speaker\'s + -, a repeated TX RX ⏚) gets a line between groups inside its opening only, but not between rows (' + JSON.stringify(grp) + ')');
   const pm = await p.evaluate(() => { const A = window.__avel, V = { ar: 5 }; return [A.panelMm({ size: { w: 100, h: 20 } }, 'Back', V), A.panelMm({ size: { w: 100 } }, 'Back', V), A.panelMm({ size: { d: 50, h: 10 } }, 'Left', V), A.panelMm({ size: { w: 80, d: 40 } }, 'Top', V), A.panelMm({ size: {} }, 'Back', V)]; });
   ok(JSON.stringify(pm) === '[[100,20],[100,20],[50,10],[200,40],null]', 'a side\'s size comes from its height and the photo\'s shape, or its width, or nothing (' + JSON.stringify(pm) + ')');
   // crop again, by tapping two corners
@@ -477,9 +484,9 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
       return c.toDataURL('image/png'); };
     const three = await mk(3), four = await mk(4), blob = await (await fetch(three)).blob(), cut = await A.headerCuts(blob);
     let bad = ''; try { await A.headerCuts(await (await fetch(four)).blob()); } catch (e) { bad = e.message; }
-    const ok3 = cut.cuts[0] > .3 && cut.cuts[0] < .42 && cut.cuts[1] > .58 && cut.cuts[1] < .7 && cut.iw === 1400;
+    const ok3 = cut.cuts[0] > .3 && cut.cuts[0] < .42 && cut.cuts[1] > .58 && cut.cuts[1] < .7 && cut.iw === 1400 && cut.open && cut.open[0] > .05 && cut.open[1] < .95 && cut.open[1] - cut.open[0] > .2 && cut.open[0] < .5 && cut.open[1] > .5;
     return { ok3, cut, bad, b64: three.split(',')[1], prompt: A.headerPrompt('Orange') }; });
-  ok(hdr.ok3 && /3 pins/.test(hdr.bad), 'a 3-pin header picture is cut halfway between its pins, and one without 3 pins is turned away (' + JSON.stringify(hdr.cut) + ')');
+  ok(hdr.ok3 && /3 pins/.test(hdr.bad), 'a 3-pin header picture is cut halfway between its pins, its opening\'s top and bottom found, and one without 3 pins is turned away (' + JSON.stringify(hdr.cut) + ')');
   ok(/HEADER/.test(hdr.prompt) && /light orange/.test(hdr.prompt) && /three small white square pins/.test(hdr.prompt) && /left end, the middle pin and a right end/.test(hdr.prompt) && /plain white background/.test(hdr.prompt) && !/Phoenix/.test(hdr.prompt), 'each colour has a prompt for a 3-pin header, its pins drawn alike so it can be cut and joined, on plain white');
   await p.click('#sprbtn'); await p.waitForTimeout(150);
   await p.setInputFiles('input[data-sprup="hd-green"]', { name: 'header.png', mimeType: 'image/png', buffer: Buffer.from(hdr.b64, 'base64') });
