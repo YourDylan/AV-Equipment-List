@@ -36,10 +36,10 @@ it's shared with sees the same list:
 - **Colour options** (e.g. Carbon or First Light) stay on one product, each with its part number.
 - **Add product** asks what it is (the role), so the page opens with the right sections. Splitters, switchers and
   extenders have their own specs (outputs, max resolution, HDCP, HDR, EDID, distance and so on).
-- **Port view**: a tab for each side with ports shows a clean picture of it (your own photo, redrawn by ChatGPT with
-  the page's prompt: no text, logos or brand names), with a numbered callout for each port and a table of them, all
-  from the port list. Mark each socket with one tap when the page asks for it (or ask Claude to). Nothing on the
-  website is a maker's photo or logo.
+- **Port view**: a tab for each side with ports draws it: a plain panel with each socket's line drawing where it is,
+  at its real size, a numbered callout for each port and a table of them, all from the port list. Where each socket
+  goes comes from a straight-on photo of that side: mark each socket with one tap when the page asks (or ask Claude
+  to). The photo is only shown on request. Nothing on the website is a maker's photo or logo.
 - **Schematic block**: each product is also drawn as a block from its ports, the same way every time: inputs on the
   left, outputs on the right, two-way ports (network, USB, control) and power under lines, each pin coloured by what it
   carries with its connector beside it. Connections between products are for the room design, not this list.

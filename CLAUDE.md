@@ -43,18 +43,26 @@ Data sheets and guides stay in the page: their `asset` ids only open there.
 
 ## Pictures
 
-A product's only pictures are its **port pictures** (`portViews`, one per side): the owner's own photo of that side,
-redrawn by ChatGPT with the page's prompt (no printed text, logos or brand names). Each product is also drawn as a
-**schematic block** from its ports. Never add a maker's photo, logo or marketing image to a product, and don't make port
-pictures yourself; people do. Connector pictures (`sprites`) are made by ChatGPT from the page's prompts, by people.
+A product's only pictures are its **port photos** (`portViews`, one per side): the owner's own straight-on photo of
+that side (or ChatGPT's clean redraw of it, with no printed text, logos or brand names). They're for marking: the port
+view **draws** each side from its marks, with each socket's connector picture at its real size, and shows the photo
+only on request. Each product is also drawn as a **schematic block** from its ports. Never add a maker's photo, logo or
+marketing image to a product, and don't make port photos yourself; people do.
 
-When asked to **mark the new pictures** (or a product's picture):
+Connector pictures (`sprites`, one per kind of socket, and a header per block colour with its `cuts`) are line drawings
+cut from one ChatGPT sheet: same line weight at real size, no text or logos. New ones come from the page's prompts, by
+people, in the same style.
 
-1. Find products with a port picture and sockets on that side with no `{on: "pic"}` mark (`db_list` products).
-2. Read the picture (`read_asset`) and check it against the ports: every socket there, each block's pin count, the
+When asked to **mark the new pictures** (or a product's photo):
+
+1. Find products with a port photo and sockets on that side with no `{on: "pic"}` mark (`db_list` products).
+2. Read the photo (`read_asset`) and check it against the ports: every socket there, each block's pin count, the
    order. Say what doesn't match (a dropped pin, a socket that isn't there) rather than guessing.
-3. Mark each socket's centre as `{side, on: "pic", x, y}`, fractions across and down the cropped picture (`crop`). A
-   few mm out is fine. Keep the rest of the product as it is, and write it back with `ifVersion`.
+3. Mark each socket's centre as `{side, on: "pic", x, y}`, fractions across and down the cropped photo (`crop`). A
+   few mm out is fine. Add `r` (quarter turns clockwise, 1 to 3) to any socket fitted turned from how its connector
+   picture is drawn: an upright power inlet, the lower of two stacked network sockets (often upside down). Check the
+   product has its size (the drawing needs its height). Keep the rest of the product as it is, and write it back with
+   `ifVersion`.
 4. Tell the owner, per product, what was marked and anything that didn't match.
 
 Panel sizes (`panels`) and marks from the old port panels (`on` other than `pic`) are kept as they were, unused.
