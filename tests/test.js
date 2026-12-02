@@ -103,7 +103,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const r2 = await p.evaluate(() => ({ e: window.__avel.EDIT, msg: document.getElementById('claudebox').textContent, orange: document.querySelectorAll('#s_ports .prow.cg').length, red: document.querySelectorAll('#s_ports .prow.cm').length, flag: [...document.querySelectorAll('#s_ports .pflag')].map(x => x.textContent).join(' | '), note: document.querySelector('.flagnote').textContent }));
   ok(r2.e.ports.length === 3 && r2.e.ports[0].label === 'HDMI in' && r2.e.ports[0].count === 2 && r2.e.ports[1].purpose === 'Network uplink', 'filling again puts Claude\'s ports over the ones you typed (an empty row is dropped)');
   ok(r2.e.ports[0]._changed && r2.e.ports[0]._was.label === 'HDMI 1 (renamed)' && r2.e.ports[0]._was.count === 3 && r2.e.ports[1]._was.purpose === 'Network to a device', 'each port it changed remembers what it was');
-  ok(r2.e.ports[1].pos && r2.e.ports[1].pos.side === 'Back' && Number.isInteger(r2.e.ports[1].pos.cx) && r2.e.ports[1].note === 'my note', 'a port you marked keeps its mark and your note (' + JSON.stringify(r2.e.ports[1].pos) + ')');
+  ok(r2.e.ports[1].pos && r2.e.ports[1].pos.side === 'Back' && r2.e.ports[1].pos.x === 0.4 && r2.e.ports[1].note === 'my note', 'a port you marked keeps its mark and your note (' + JSON.stringify(r2.e.ports[1].pos) + ')');
   ok(r2.e.ports[2].label === 'RS-232' && r2.e.ports[2]._missing, 'a port of yours that Claude didn\'t list stays, flagged');
   ok(r2.orange === 2 && r2.red === 1 && /name was "HDMI 1 \(renamed\)", count was "3"/.test(r2.flag) && /didn.t find this port/.test(r2.flag), 'changed ports show orange with what they were, and the missing one has a red outline');
   ok(/changed 2 ports you had/.test(r2.msg) && /One port you had isn.t in its list/.test(r2.msg) && /keep their marks/.test(r2.msg) && /orange/.test(r2.note) && /red outline/.test(r2.note), 'the message and the note say what changed');
@@ -252,12 +252,11 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('[data-act="delete"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(300);
   await p.click('#rows tr[data-id="cisco-room-bar-pro"]'); await p.waitForTimeout(200);
 
-  // ports are placed on a drawn panel, so Mark works with no pictures at all
-  const pn0 = await p.evaluate(() => { const f = document.getElementById('pnl'); return { w: f && f.getBoundingClientRect().width, screws: f && f.querySelectorAll('.scr').length, grid: f && f.classList.contains('edit'), side: window.__avel.MARKSIDE, tray: document.querySelectorAll('.tchip').length, sprite: !!document.querySelector('.tchip svg') }; });
-  ok(pn0.w >= 300 && pn0.screws === 4 && pn0.grid && pn0.side === 'Back' && pn0.tray > 0 && pn0.sprite, 'each product has a drawn faceplate (with corner screws and a grid to place on) for the side its ports are on, with its ports waiting to be placed, each with a little drawing of its connector (' + JSON.stringify(pn0) + ')');
-  await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => !document.getElementById('infodlg').open && document.getElementById('pnl').classList.contains('placing') && /Now tap where/.test(document.getElementById('markhint').textContent)), 'Mark needs no picture: the panel shows its free spots and says to tap one');
-  await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
+  // each product is drawn as a schematic block from its ports: inputs left, outputs right, two-way and power under lines
+  const sc0 = await p.evaluate(() => { const A = window.__avel, svg = document.querySelector('#schbox svg.schem'), L = A.blockLayout(A.EDIT), E = A.EDIT;
+    return { svg: !!svg, pins: svg ? svg.querySelectorAll('.schpin').length : 0, all: A.blockPins(E).length, n: E.ports.reduce((t, x) => t + Math.max(1, x.count || 1), 0),
+      hdmi: L.S.io.l.some(q => /HDMI/i.test(q.con)), panel: !!document.getElementById('pnl') || !!document.querySelector('[data-act="markport"]') || !!document.querySelector('.tchip') }; });
+  ok(sc0.svg && sc0.pins === sc0.all && sc0.all >= sc0.n && sc0.hdmi && !sc0.panel, 'each product is drawn as a schematic block from its ports, one pin per socket, inputs on the left; there\'s no port panel to place on (' + JSON.stringify(sc0) + ')');
   // a photo the page can't use (iPhone HEIC) is refused with a clear reason
   await p.setInputFiles('input[data-up="manual"]', { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: Buffer.from('not really a picture') }); await p.waitForTimeout(500);
   ok(await p.evaluate(() => document.getElementById('infodlg').open && /HEIC/.test(document.getElementById('infotext').textContent)), 'an iPhone HEIC photo is refused, saying how to fix it');
@@ -314,89 +313,306 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.waitForFunction(() => window.__avel.EDIT.files.manual && window.__avel.EDIT.files.manual.name === 'guide.png', null, { timeout: 15000 }).catch(() => {});
   ok(await p.evaluate(() => { const d = window.__avel.EDIT.files.manual; return d && d.name === 'guide.png' && /^data:image\/png/.test(d.data || ''); }), 'a picture of a guide or data sheet is kept');
   await p.click('[data-act="unfile"][data-k="manual"]'); await p.waitForTimeout(100);
-  const tiles = () => p.evaluate(() => [...document.querySelectorAll('#pnl .tile')].map(t => ({ n: t.querySelector('.pno').textContent, i: +t.dataset.pi, k: +t.dataset.pk, x: t.offsetLeft, y: t.offsetTop, w: t.offsetWidth, h: t.offsetHeight })));
-  const apart = ts => ts.every((a, j) => ts.every((b, m) => m <= j || a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y));
-  const tileXY = async (pi, pk) => p.$eval('#pnl .tile[data-pi="' + pi + '"][data-pk="' + pk + '"]', t => { const r = t.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
-  await p.click('#s_ports [data-act="markport"][data-i="0"]'); await p.waitForTimeout(100);
-  await p.click('#pnl', { position: { x: 60, y: 60 } }); await p.waitForTimeout(150);
-  const mid = await p.evaluate(() => ({ c: window.__avel.EDIT.ports[0].count, hint: document.getElementById('markhint').textContent, btn: document.querySelector('#s_ports [data-act="markport"][data-i="0"]').textContent }));
-  ok(mid.c === 2 && /socket 1\.2/.test(mid.hint) && /2 of 2/.test(mid.hint) && mid.btn === 'Stop marking', 'a port with a count of 2 moves straight on to its second socket (1.2)');
-  await p.click('#pnl', { position: { x: 300, y: 60 } }); await p.waitForTimeout(150);
-  const pk = await p.evaluate(() => { const A = window.__avel; return { pos: A.EDIT.ports[0].pos, face: A.EDIT.panels.Back, sym: !!document.querySelector('#pnl .tile .ico'), num: (document.querySelector('#pnl .tile .sym b') || {}).textContent }; });
-  const t0 = await tiles();
-  ok(Array.isArray(pk.pos) && pk.pos.length === 2 && pk.pos[0].side === 'Back' && pk.pos[0].on === 'panel' && Number.isInteger(pk.pos[0].cx) && pk.pos[0].cx % 2 === 0 && pk.pos[0].cy % 2 === 0 && !('x' in pk.pos[0]) && !('gx' in pk.pos[0]) && pk.pos[1].cx > pk.pos[0].cx + 20
-    && t0.some(t => t.n === '1.1' && Math.abs(t.x + t.w / 2 - 60) <= 8) && t0.some(t => t.n === '1.2' && Math.abs(t.x + t.w / 2 - 300) <= 8) && pk.face && pk.face.w > 0 && pk.face.h > 0, 'each socket goes where it was tapped, its middle snapped to the nearest dot (16 px apart), numbered 1.1 and 1.2, and the side keeps its size (' + JSON.stringify(pk) + ')');
-  ok(pk.sym && pk.num === '1', 'a placed socket shows the symbol for what it\'s for, and its number among those');
-  ok(await p.evaluate(() => document.querySelector('#s_ports [data-act="markport"][data-i="0"]').textContent === 'Marked all 2 ✓'), 'the button says they\'re all marked');
-  // tap one, then another spot: it moves there
-  await p.click('#pnl .tile[data-pi="0"][data-pk="1"]'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => /Tap a spot to move socket 1\.2/.test(document.getElementById('markhint').textContent) && !!document.querySelector('[data-act="unplace"]') && !!document.querySelector('[data-act="turn"]') && document.querySelector('#pnl .tile.sel') ), 'tapping a placed socket picks it up, with buttons to turn it and take it off');
-  await p.click('#pnl', { position: { x: 200, y: 60 } }); await p.waitForTimeout(100);
-  ok((await tiles()).some(t => t.n === '1.2' && Math.abs(t.x + t.w / 2 - 200) <= 8), 'it moves to where the panel is tapped');
-  // drag one to an empty spot: it goes there, kept where it was held; onto another: the nearest free spot, never on top
-  for (let n = 0; n < 4; n++) await p.evaluate(() => document.querySelector('[data-act="face"][data-dw="4"]').click());
-  await p.waitForTimeout(100); await p.$eval('#pnl', f => f.scrollIntoView({ block: 'center' }));
-  let a1 = await tileXY(0, 1); const f0 = await p.$eval('#pnl', f => { const r = f.getBoundingClientRect(); return { x: r.left, y: r.top }; });
-  await p.mouse.move(a1.x, a1.y); await p.mouse.down(); await p.mouse.move(a1.x + 20, a1.y, { steps: 3 }); await p.mouse.move(f0.x + 420, a1.y, { steps: 6 });
-  ok(await p.evaluate(() => !!document.querySelector('#pnl .drop') && !!document.querySelector('.ghost.tileghost')), 'while dragging, a dashed outline shows where it will snap to');
-  await p.mouse.up(); await p.waitForTimeout(150);
-  ok(await p.evaluate(() => !document.querySelector('.ghost') && !document.querySelector('#pnl .drop') && window.__avel.EDIT.ports[0].pos[1].on === 'panel') && (await tiles()).some(t => t.n === '1.2' && Math.abs(t.x + t.w / 2 - 420) <= 8), 'a socket can be dragged anywhere on the panel, kept where it was held');
-  a1 = await tileXY(0, 1); const a0 = await tileXY(0, 0);
-  await p.mouse.move(a1.x, a1.y); await p.mouse.down(); await p.mouse.move(a1.x - 20, a1.y, { steps: 3 }); await p.mouse.move(a0.x + 4, a0.y, { steps: 8 }); await p.mouse.up(); await p.waitForTimeout(450);
-  const t1 = await tiles(), d0 = t1.find(t => t.n === '1.1'), d1 = t1.find(t => t.n === '1.2');
-  ok(apart(t1) && Math.abs(d1.x - d0.x) < 420 - 32 - d0.x && await p.evaluate(() => !document.querySelector('.ghost')), 'dropped on another socket, it goes in the nearest free spot instead, never on top (' + JSON.stringify([d0, d1]) + ')');
-  // turn it a quarter turn at a time, about its middle
-  await p.click('#pnl .tile[data-pi="0"][data-pk="1"]'); await p.waitForTimeout(100);
-  const tw0 = (await tiles()).find(t => t.n === '1.2');
-  await p.click('[data-act="turn"]'); await p.waitForTimeout(100);
-  const tr = await p.evaluate(() => { const A = window.__avel, t = document.querySelector('#pnl .tile[data-pi="0"][data-pk="1"]'); return { m: A.EDIT.ports[0].pos[1], rot: t.querySelector('.rot').style.transform, sel: t.classList.contains('sel'), title: t.title }; }), tw1 = (await tiles()).find(t => t.n === '1.2');
-  ok(tr.m.rot === 1 && /rotate\(90deg\)/.test(tr.rot) && tr.sel && /Turned 90°/.test(tr.title) && Math.abs((tw1.x + tw1.w / 2) - (tw0.x + tw0.w / 2)) <= 8 && tw1.w <= tw0.w, 'Turn spins it a quarter turn about its middle, and it stays picked (' + JSON.stringify([tw0, tw1]) + ')');
-  for (let n = 0; n < 3; n++) { await p.click('[data-act="turn"]'); await p.waitForTimeout(60); }
-  ok(await p.evaluate(() => !('rot' in window.__avel.EDIT.ports[0].pos[1])), 'four turns bring it back, with no turn saved');
-  await p.focus('#pnl .tile[data-pi="0"][data-pk="1"]'); const gx0 = await p.evaluate(() => window.__avel.EDIT.ports[0].pos[1].cx);
-  await p.keyboard.press('ArrowRight'); await p.waitForTimeout(60); await p.keyboard.press('r'); await p.waitForTimeout(60);
-  ok(await p.evaluate(g => { const m = window.__avel.EDIT.ports[0].pos[1]; return m.cx === g + 2 && m.rot === 1 && document.activeElement.matches('#pnl .tile[data-pi="0"][data-pk="1"]'); }, gx0), 'on a keyboard the arrow keys move it to the next dot and R turns it');
-  await p.keyboard.press('r'); await p.keyboard.press('r'); await p.keyboard.press('r'); await p.waitForTimeout(60);
-  // the rest go in with one press, never on top of each other; the panel can be made bigger and smaller
-  const pr0 = await p.evaluate(() => window.__avel.trayOf(window.__avel.EDIT, 'Back').length), on0 = (await tiles()).length;
-  await p.click('[data-act="placerest"]'); await p.waitForTimeout(150);
-  const pr1 = await p.evaluate(() => ({ tray: window.__avel.trayOf(window.__avel.EDIT, 'Back').length, chips: document.querySelectorAll('.tchip').length })), t2 = await tiles();
-  ok(pr0 > 0 && pr1.tray === 0 && t2.length === pr0 + on0 && !pr1.chips && apart(t2), 'Place the rest puts every other port in a free spot, none on top of another (' + pr0 + ' → ' + t2.length + ')');
-  const w0 = await p.evaluate(() => window.__avel.EDIT.panels.Back.w), where = JSON.stringify(t2.map(t => [t.x, t.y]));
-  await p.click('[data-act="face"][data-dw="4"]'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => window.__avel.EDIT.panels.Back.w) === w0 + 4 && JSON.stringify((await tiles()).map(t => [t.x, t.y])) === where && await p.evaluate(w => document.getElementById('pnl').offsetWidth === w * 8, w0 + 4), 'Width + makes the panel wider and nothing moves');
-  await p.click('[data-act="face"][data-dh="2"]'); await p.waitForTimeout(100); await p.click('[data-act="face"][data-dh="-2"]'); await p.waitForTimeout(100);
-  for (let n = 0; n < 60; n++) await p.evaluate(() => document.querySelector('[data-act="face"][data-dw="-4"]').click());
-  await p.waitForTimeout(100);
-  ok(await p.evaluate(() => { const f = document.getElementById('pnl'); return [...f.querySelectorAll('.tile')].every(t => t.offsetLeft + t.offsetWidth <= f.offsetWidth - 8 && t.offsetTop + t.offsetHeight <= f.offsetHeight - 8); }) && JSON.stringify((await tiles()).map(t => [t.x, t.y])) === where, 'the panel can be made smaller, but never smaller than what\'s on it');
-  await p.click('#infodlg [data-close]').catch(() => {});
-  // take one off: it goes back to "Not placed yet"; then tap it and a spot to put it back
-  await p.click('#pnl .tile[data-pi="0"][data-pk="1"]'); await p.waitForTimeout(100); await p.click('[data-act="unplace"]'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => !window.__avel.EDIT.ports[0].pos[1] && /1\.2/.test(document.querySelector('.tchip').textContent)), 'Take off puts a socket back under Not placed yet');
-  await p.click('.tchip'); await p.waitForTimeout(100);
-  const emptyAt = await p.evaluate(() => { const f = document.getElementById('pnl'), ts = [...f.querySelectorAll('.tile')], r = f.getBoundingClientRect();
-    for (let y = 50; y < f.offsetHeight - 50; y += 8) for (let x = 50; x < f.offsetWidth - 50; x += 8) if (!ts.some(t => x > t.offsetLeft - 40 && x < t.offsetLeft + t.offsetWidth + 40 && y > t.offsetTop - 50 && y < t.offsetTop + t.offsetHeight + 50)) return { x, y };
-    return { x: f.offsetWidth - 40, y: 60 }; });
-  await p.click('#pnl', { position: emptyAt }); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => !!window.__avel.EDIT.ports[0].pos[1] && !document.querySelector('.tchip')) && apart(await tiles()), 'a socket from Not placed yet goes where the panel is tapped');
-  await p.fill('[data-port="0"][data-k="count"]', '1'); await p.waitForTimeout(100);
-  ok(await p.evaluate(g => { const x = window.__avel.EDIT.ports[0]; return x.pos && !Array.isArray(x.pos) && Number.isInteger(x.pos.cx); }), 'dropping the count to 1 keeps the first mark');
-  await p.fill('[data-port="0"][data-k="count"]', '2'); await p.waitForTimeout(100);
-  ok(await p.evaluate(() => { const t = document.querySelector('#pnl .tile[data-pi="0"][data-pk="0"]'), sp = t.querySelector('.spr').getBoundingClientRect(), r = t.getBoundingClientRect(), f = document.getElementById('pnl').getBoundingClientRect(), lab = t.querySelector('.plab').getBoundingClientRect();
-    const mid = [sp.left + sp.width / 2 - f.left, sp.top + sp.height / 2 - f.top];
-    return r.width <= Math.max(sp.width, lab.width, 30) + 10 && r.height <= sp.height + 36 && Math.abs(mid[0] % 16) < 1.5 && Math.abs(mid[1] % 16) < 1.5 && !!document.querySelector('#pnl .vent'); }), 'a tile\'s box is just round its drawing, name and symbol, the middle of its drawing sits on a dot, and the faceplate has vents');
-  ok(await p.evaluate(() => { const A = window.__avel, x = A.norm({ maker: 'a', model: 'b', panels: { Back: { w: 60, h: 16 } }, ports: [
-      { label: 'A', connector: 'HDMI', signals: [], count: 1, side: 'Back', pos: { side: 'Back', on: 'panel', gx: 2, gy: 2 } }, { label: 'B', connector: 'RJ45', signals: [], count: 1, side: 'Back', pos: { side: 'Back', on: 'panel', gx: 12, gy: 2, rot: 1 } }] }), m = x.ports.map(o => o.pos);
-    return m.every(o => o.cx % 2 === 0 && o.cy % 2 === 0 && !('gx' in o)) && m[0].cx < m[1].cx && m[1].rot === 1 && m[0].cy === m[1].cy; }), 'marks from the last version (top-left corners) move over to dots, in the same order and turn');
-  // marks made on the old grid of columns and rows move over to the new one, in the same order
-  ok(await p.evaluate(() => { const A = window.__avel, x = A.norm({ maker: 'a', model: 'b', panels: { Back: { cols: 4, rows: 1 } }, ports: [
-      { label: 'B', connector: 'HDMI', signals: [], count: 1, side: 'Back', pos: { side: 'Back', on: 'panel', x: 0.625, y: 0.5 } }, { label: 'A', connector: 'RJ45', signals: [], count: 1, side: 'Back', pos: { side: 'Back', on: 'panel', x: 0.125, y: 0.5 } },
-      { label: 'C', connector: 'USB-A', signals: [], count: 1, side: 'Back', pos: { side: 'Back', on: 'panel', x: 0.875, y: 0.5 } }] }), m = x.ports.map(o => o.pos);
-    return m.every(o => Number.isInteger(o.cx) && !('x' in o)) && m[1].cx < m[0].cx && m[0].cx < m[2].cx && m[0].cy === m[1].cy && x.panels.Back.w > 0 && !('cols' in x.panels.Back); }), 'marks on the old grid of columns and rows move over to the new grid, in the same order');
-  // moving a port to another side takes it off this side's panel
+  // the schematic block: where each pin goes, its colour and connector, channels, and tapping a pin
+  const bl = await p.evaluate(() => { const A = window.__avel, x = A.norm({ maker: 'Q', model: 'DSP 8', role: 'DSP', ports: [
+      { label: 'Mic in CH1-CH4', connector: 'Phoenix (Euroblock)', pins: 12, signals: ['Analogue mic'], direction: 'In', count: 1 },
+      { label: 'Mic in CH5-CH8', connector: 'Phoenix (Euroblock)', pins: 12, signals: ['Analogue mic'], direction: 'In', count: 1 },
+      { label: 'Line out', connector: 'Phoenix (Euroblock)', pins: 6, signals: ['Analogue audio (line)'], direction: 'Out', count: 2 },
+      { label: 'Speaker out', connector: 'Phoenix (Euroblock)', pins: 4, pitch: '5.08 mm', signals: ['Speaker'], direction: 'Out', count: 1 },
+      { label: 'HDMI in', connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'In', count: 2 },
+      { label: 'LAN', connector: 'RJ45', signals: ['Network', 'Dante'], direction: 'Both', count: 1 },
+      { label: 'USB C', connector: 'USB-C', signals: ['USB audio', 'Video (DisplayPort)'], direction: 'Both', count: 1 },
+      { label: 'RS232', connector: 'Phoenix (Euroblock)', pins: 3, signals: ['RS-232 control'], direction: 'Both', count: 1 },
+      { label: 'GPIO', connector: 'Phoenix (Euroblock)', pins: 10, signals: ['Contact closure / GPIO', 'DC power'], direction: 'In', count: 1 },
+      { label: 'Power', connector: 'IEC C14 inlet (standard IEC)', signals: ['Mains power'], direction: 'In', count: 1 },
+      { label: 'PoE out', connector: 'RJ45', signals: ['Network', 'PoE power'], direction: 'Out', count: 1 },
+      { label: '12 V out', connector: 'DC barrel (5.5 x 2.1 mm)', signals: ['DC power'], direction: 'Out', count: 1 }] }), L = A.blockLayout(x), nm = a => a.map(q => q.name);
+    return { L: nm(L.S.io.l), R: nm(L.S.io.r), two: [nm(L.S.two.l), nm(L.S.two.r)], pow: [nm(L.S.pow.l), nm(L.S.pow.r)], fam: L.pins.map(q => q.name + ':' + q.fam + ':' + q.con) }; });
+  ok(JSON.stringify(bl.L) === JSON.stringify(['Mic in 1', 'Mic in 2', 'Mic in 3', 'Mic in 4', 'Mic in 5', 'Mic in 6', 'Mic in 7', 'Mic in 8', 'HDMI in 1', 'HDMI in 2', 'GPIO']), 'inputs go on the left, an audio Phoenix block giving a pin per channel named from its range (' + bl.L.join(', ') + ')');
+  ok(JSON.stringify(bl.R) === JSON.stringify(['Line out 1', 'Line out 2', 'Line out 3', 'Line out 4', 'Speaker out 1', 'Speaker out 2', 'PoE out']), 'outputs go on the right, counted on across sockets; a speaker block\'s pins go in twos (' + bl.R.join(', ') + ')');
+  ok(bl.two[0].length + bl.two[1].length === 3 && bl.two[1].includes('LAN') && JSON.stringify(bl.pow) === JSON.stringify([['Power'], ['12 V out']]), 'two-way ports go under a line, on the shorter side; power last, in on the left and out on the right (' + JSON.stringify([bl.two, bl.pow]) + ')');
+  const fams = Object.fromEntries(bl.fam.map(f => [f.split(':')[0], f.split(':').slice(1).join(':')]));
+  ok(fams['HDMI in 1'] === 'video:HDMI' && fams['Mic in 1'] === 'audio:Phoenix' && fams.LAN === 'network:RJ45' && fams['USB C'] === 'usb:USB-C' && fams.RS232 === 'control:Phoenix' && fams.GPIO === 'control:Phoenix' && fams.Power === 'power:IEC C14' && fams['PoE out'] === 'network:RJ45' && fams['12 V out'] === 'power:DC',
+    'each pin is coloured by what it carries (video, audio, network, USB, control, power), with its connector written beside it (' + JSON.stringify(fams) + ')');
+  const tp = await p.evaluate(() => { const A = window.__avel, svg = document.querySelector('#schbox svg.schem'), g = svg.querySelector('.schpin[data-pi="1"]'), t = g.querySelector('title').textContent, keys = [...svg.querySelectorAll('rect[width="10"]')].length;
+    return { t, keys, lab: g.getAttribute('aria-label'), vb: svg.getAttribute('viewBox') }; });
+  ok(/Network|RJ45/.test(tp.t) && tp.keys >= 2 && /Show its row/.test(tp.lab), 'each pin says what it is (its connector, signals and side), with a key to the colours (' + tp.t + ')');
+  await p.click('#schbox .schpin[data-pi="1"]'); await p.waitForTimeout(250);
+  ok(await p.evaluate(() => document.querySelectorAll('#s_ports .prow')[1].classList.contains('flash')), 'tapping a pin lights up its row in the ports above');
+  await p.fill('[data-port="0"][data-k="label"]', 'HDMI input'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => [...document.querySelectorAll('#schbox .sn')].some(t => /^HDMI input( 1)?$/.test(t.textContent))), 'the block keeps up as the ports are changed');
+  await p.fill('[data-port="0"][data-k="label"]', 'HDMI in'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => { const x = window.__avel.norm({ maker: 'a', model: 'b', panels: { Back: { w: 60, h: 16 } }, portViews: { Back: { pic: { asset: 'p1', name: 'b.jpg', type: 'image/jpeg' }, crop: [0, 0, 1, 1], ar: 5 } }, ports: [{ connector: 'HDMI', count: 1, side: 'Back', signals: [], pos: { side: 'Back', on: 'panel', cx: 10, cy: 8 } }] });
+    return x.ports[0].pos.cx === 10 && x.panels.Back.w === 60 && x.portViews.Back.pic.asset === 'p1' && window.__avel.productFiles(x).some(([o, k]) => o === x.portViews.Back && k === 'pic'); }), 'marks, panel sizes and port pictures from before are kept as they were (and exported), just not shown');
+  // moving a port to another side drops its marks for the old side
+  await p.evaluate(() => { window.__avel.EDIT.ports[1].pos = { side: 'Back', on: 'panel', mx: 20, my: 10 }; });
   await p.selectOption('[data-port="1"][data-k="side"]', 'Front'); await p.waitForTimeout(150);
-  ok(await p.evaluate(() => { const x = window.__avel.EDIT.ports[1]; return !x.pos && window.__avel.MARKSIDE === 'Front' && document.querySelector('.tchip[data-pi="1"]') && document.querySelectorAll('[name="markside"]').length >= 2; }), 'a port moved to another side waits on that side\'s panel to be placed again');
+  ok(await p.evaluate(() => !window.__avel.EDIT.ports[1].pos), 'a port moved to another side drops its old mark');
   await p.selectOption('[data-port="1"][data-k="side"]', 'Back'); await p.waitForTimeout(150);
+  // the port view: a tab per side with its picture, numbered callouts and a table; the schematic in its own tab
+  const tv = await p.evaluate(() => ({ tabs: [...document.querySelectorAll('#schbox [data-view]')].map(b => b.dataset.view), on: document.querySelector('#schbox [data-view].on').dataset.view }));
+  ok(tv.tabs.includes('Back') && tv.tabs[tv.tabs.length - 1] === 'schem' && tv.on === 'schem', 'each side with ports has a tab, then the schematic, which shows first when there are no pictures (' + JSON.stringify(tv) + ')');
+  await p.click('#schbox [data-view="Back"]'); await p.waitForTimeout(150);
+  const nv = await p.evaluate(() => { const A = window.__avel; return { none: !!document.querySelector('#schbox .pvnone'), rows: document.querySelectorAll('#schbox .pvtbl tr').length, side: A.sidePorts(A.EDIT, 'Back').length, add: !!document.querySelector('[data-act="picadd"]'), pr: !!document.querySelector('[data-act="picprompt"]') }; });
+  ok(nv.none && nv.rows === nv.side && nv.add && !nv.pr, 'a side with no photo says so, lists its ports, and offers Add a photo (no ChatGPT prompt: people add their own photos) (' + JSON.stringify(nv) + ')');
+  const pg = await browser.newPage({ viewport: { width: 600, height: 180 } }); await pg.setContent('<body style="margin:0;background:#fff"><div style="position:absolute;left:60px;top:40px;width:480px;height:96px;background:#16181a"></div><div style="position:absolute;left:100px;top:70px;width:60px;height:20px;background:#2a62c4"></div></body>');
+  const pic = await pg.screenshot(); await pg.close();
+  await p.setInputFiles('#picfile', { name: 'back.png', mimeType: 'image/png', buffer: pic }); await p.waitForTimeout(500);
+  const cr = await p.evaluate(() => { const A = window.__avel; return { open: document.getElementById('cropdlg').open, handles: [...document.querySelectorAll('#cropdlg .croph')].filter(e => !e.hidden).length, ok: !document.getElementById('cropok').disabled, c: A.autoCrop(document.getElementById('cropimg')), q: A.CROP.q }; });
+  ok(cr.open && cr.handles === 4 && cr.ok && Math.abs(cr.c[0] - .1) < .01 && Math.abs(cr.c[1] - .222) < .015 && Math.abs(cr.c[2] - .9) < .01 && Math.abs(cr.c[3] - .756) < .015 && JSON.stringify(cr.q) === JSON.stringify([[cr.c[0], cr.c[1]], [cr.c[2], cr.c[1]], [cr.c[2], cr.c[3]], [cr.c[0], cr.c[3]]]), 'Add a photo finds the unit on its plain background and puts a corner circle on each of its corners (' + JSON.stringify(cr) + ')');
+  await p.click('#cropok'); await p.waitForTimeout(600);
+  const pv = await p.evaluate(() => { const A = window.__avel, v = A.EDIT.portViews.Back, s = document.querySelector('#schbox .pvsvg');
+    return { v: v && { ar: v.ar, pic: !!(v.pic && (v.pic.data || v.pic.asset)), crop: v.crop, src: !!(v.src && v.src.pic && v.src.quad && v.src.quad.length === 4) }, view: A.VIEW, img: !!(s && s.querySelector('image.pvimg')), drawn: !!(s && s.querySelector('.pvdraw .pvpanel')), ask: (document.querySelector('#schbox .pvask') || {}).textContent || '', calls: document.querySelectorAll('#schbox .pvcall').length, tags: document.querySelectorAll('#schbox .nm-tag').length }; });
+  ok(pv.v && pv.v.pic && pv.v.src && JSON.stringify(pv.v.crop) === '[0,0,1,1]' && Math.abs(pv.v.ar - 5) < .2 && pv.view === 'Back' && pv.drawn && !pv.img && /not marked on the photo yet/.test(pv.ask) && pv.calls === 0 && pv.tags > 0, 'Use this keeps the photo for that side, straightened to the unit\'s corners (and the photo as taken, to crop again); the side is drawn as a plain panel, and it says which sockets aren\'t marked yet (' + JSON.stringify(pv) + ')');
+  // Mark them: asks for each socket in turn; one tap each
+  await p.click('[data-act="markrest"]'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => /Tap HDMI in 1 on the photo/.test(document.querySelector('#schbox .pvask').textContent) && JSON.stringify(window.__avel.MARKING) === '[0,0]' && !!document.querySelector('#schbox image.pvimg') && !document.querySelector('#schbox .pvdraw')), 'Mark them shows the photo and asks for the first socket by name');
+  const hit = async (fx, fy) => { const b = await p.$eval('#schbox .pvhit', r => { const q = r.getBoundingClientRect(); return { x: q.left, y: q.top, w: q.width, h: q.height }; }); await p.mouse.click(b.x + fx * b.w, b.y + fy * b.h); await p.waitForTimeout(150); };
+  await hit(.2, .7);
+  const m1 = await p.evaluate(() => ({ m: window.__avel.EDIT.ports[0].pos[0], next: window.__avel.MARKING, ask: document.querySelector('#schbox .pvask').textContent }));
+  ok(m1.m && m1.m.on === 'pic' && m1.m.side === 'Back' && Math.abs(m1.m.x - .2) < .01 && Math.abs(m1.m.y - .7) < .01 && JSON.stringify(m1.next) === '[0,1]' && /Tap HDMI in 2/.test(m1.ask), 'one tap marks it (as fractions across and down the picture) and asks for the next (' + JSON.stringify(m1) + ')');
+  await hit(.35, .7); await p.click('[data-act="markskip"]'); await p.waitForTimeout(100); await p.click('[data-act="markstop"]'); await p.waitForTimeout(100);
+  const cl = await p.evaluate(() => { const c = [...document.querySelectorAll('#schbox .pvcall')]; return { n: c.map(g => g.textContent), lines: document.querySelectorAll('#schbox .pvline').length, dots: document.querySelectorAll('#schbox .pvdot').length, below: c.every(g => +g.querySelector('circle').getAttribute('cy') > +document.querySelector('#schbox .pvhit').getAttribute('y') + +document.querySelector('#schbox .pvhit').getAttribute('height')), marking: window.__avel.MARKING }; });
+  ok(JSON.stringify(cl.n) === '["1","1"]' && cl.lines === 2 && cl.dots === 2 && cl.below && !cl.marking, 'a port\'s sockets far apart each get its numbered callout, outside the unit (below, for sockets in its bottom half), with a line to each; Skip and Done work (' + JSON.stringify(cl) + ')');
+  await p.click('#schbox .pvcall'); await p.waitForTimeout(250);
+  ok(await p.evaluate(() => document.querySelectorAll('#s_ports .prow')[0].classList.contains('flash')), 'tapping a callout lights up its row');
+  // Move ports: drag a socket to move it (not without Move ports)
+  await p.waitForTimeout(600);
+  const still = await p.evaluate(() => { const g = document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="1"]'), r = g.getBoundingClientRect(); return { moving: !!document.querySelector('#schbox .pvsvg.moving'), x: r.left + r.width / 2, y: r.top + r.height / 2, at: window.__avel.EDIT.ports[0].pos[1] }; });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  const mv0 = await p.evaluate(() => ({ moving: !!document.querySelector('#schbox .pvsvg.moving'), on: window.__avel.MOVE, btn: document.querySelector('[data-act="pvmove"]').textContent, ask: (document.querySelector('#schbox .pvmove') || {}).textContent || '' }));
+  ok(!still.moving && mv0.moving && mv0.on && mv0.btn === 'Done moving' && /Drag a socket/.test(mv0.ask), 'sockets only move in Move ports, which says how (' + JSON.stringify(mv0) + ')');
+  await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(150);
+  const s0 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const hb = await p.$eval('#schbox .pvhit', r => { const q = r.getBoundingClientRect(); return { x: q.left, y: q.top, w: q.width, h: q.height }; });
+  const to = { x: s0.x - 60, y: hb.y + .3 * hb.h }, want = { x: still.at.x + (to.x - s0.x) / hb.w, y: still.at.y + (to.y - s0.y) / hb.h };
+  await p.mouse.move(s0.x, s0.y); await p.mouse.down(); await p.mouse.move(to.x, to.y, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(200);
+  const dr = await p.evaluate(() => ({ at: window.__avel.EDIT.ports[0].pos[1], sel: window.__avel.PSEL }));
+  ok(Math.abs(dr.at.x - want.x) < .01 && Math.abs(dr.at.y - want.y) < .015 && JSON.stringify(dr.sel) === '[0,1]' && await p.evaluate(() => [...document.querySelectorAll('#schbox .pvcall circle')].some(c => +c.getAttribute('cy') < +document.querySelector('#schbox .pvhit').getAttribute('y'))), 'a socket is dragged where it\'s wanted and stays picked; one moved to the top half gets its callout above (' + JSON.stringify([dr, want]) + ')');
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  // the drawing: each marked socket's connector picture at its mark, at its real size
+  const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const dw = await p.evaluate(png => { const A = window.__avel; A.SPRITES.hdmi = { data: png }; A.drawBlock(); const s = document.querySelector('#schbox .pvsvg'), D = A.panelMm(A.EDIT, 'Back', A.EDIT.portViews.Back), vb = s.querySelector('.pvdraw').getAttribute('viewBox').split(' ').map(Number);
+    const im = [...s.querySelectorAll('.pvsock image')], m = A.EDIT.ports[0].pos[0], hit = s.querySelector('.pvhit'), hw = +hit.getAttribute('width'), dot = [...s.querySelectorAll('.pvdot')].sort((a, b) => Math.abs(+a.getAttribute('cx') - m.x * hw) - Math.abs(+b.getAttribute('cx') - m.x * hw))[0], cy = +hit.getAttribute('y') + m.y * +hit.getAttribute('height');
+    return { socks: s.querySelectorAll('.pvsock').length, imgs: im.length, w: im[0] && +im[0].getAttribute('width'), h: im[0] && +im[0].getAttribute('height'), vb, D, h0: A.EDIT.size.h, edge: +dot.getAttribute('cy') - cy, tf: s.querySelector('.pvsock').getAttribute('transform') }; }, PNG);
+  ok(dw.socks === 2 && dw.imgs === 2 && dw.w === 15.2 && dw.h === 6 && dw.vb[2] === dw.D[0] && dw.vb[3] === dw.h0 && Math.abs(dw.D[0] / dw.D[1] - 4.92) < .05 && dw.edge > 3 && /^translate\(/.test(dw.tf), 'the side is drawn in mm (its height times the photo\'s shape), each marked socket\'s connector picture at its mark at its real size, with the leader ending at its edge (' + JSON.stringify(dw) + ')');
+  const shown = async v => { await p.click('#schbox [data-pvmode="' + v + '"]'); await p.waitForTimeout(100); return p.evaluate(() => { const s = document.querySelector('#schbox .pvsvg'); return { img: !!s.querySelector('image.pvimg'), drawn: !!s.querySelector('.pvdraw'), cls: s.getAttribute('class'), on: document.querySelector('#schbox [data-pvmode].on').dataset.pvmode }; }); };
+  const ph = [await shown('photo'), await shown('both'), await shown('draw')];
+  ok(ph[0].img && !ph[0].drawn && ph[0].on === 'photo' && ph[1].img && ph[1].drawn && /\bboth\b/.test(ph[1].cls) && ph[2].drawn && !ph[2].img && ph[2].on === 'draw', 'Drawing, Photo and Overlay (the drawing over the photo) switch what the side shows (' + JSON.stringify(ph) + ')');
+  const tn = await p.evaluate(() => { const A = window.__avel; A.EDIT.ports[0].pos[1].r = 1; A.drawBlock(); const g = document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="1"]'); return { tf: g.getAttribute('transform'), t: A.turnOf({ r: 7 }), n: A.turnOf({ r: -1 }) }; });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(150);
+  const t1 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.click(t1.x, t1.y); await p.waitForTimeout(150);
+  const before = await p.evaluate(() => Object.assign({}, window.__avel.EDIT.ports[0].pos[1])), bar = await p.evaluate(() => (document.querySelector('#schbox .pvmove') || {}).textContent || '');
+  const btns = await p.evaluate(() => [...document.querySelectorAll('#schbox .pvmove button')].map(b => b.textContent));
+  await p.click('[data-act="pvturn"]'); await p.waitForTimeout(100); await p.keyboard.press('ArrowRight'); await p.waitForTimeout(100);
+  const after = await p.evaluate(() => Object.assign({}, window.__avel.EDIT.ports[0].pos[1])), D = await p.evaluate(() => window.__avel.panelMm(window.__avel.EDIT, 'Back', window.__avel.EDIT.portViews.Back));
+  await p.keyboard.press('ArrowUp'); await p.waitForTimeout(100);
+  const key = await p.evaluate(() => Object.assign({}, window.__avel.EDIT.ports[0].pos[1]));
+  const t2 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(t2.x, t2.y); await p.mouse.down(); await p.mouse.move(t2.x + 30, t2.y, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(200);
+  const kept = await p.evaluate(() => window.__avel.EDIT.ports[0].pos[1]);
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  ok(/rotate\(90\)/.test(tn.tf) && tn.t === 3 && tn.n === 3 && /HDMI in 2/.test(bar) && btns.includes('Rotate') && !btns.some(t => /Turn|←|→|↑|↓|Narrower|Wider/.test(t)) && after.r === 2 && Math.abs(after.x - before.x - .5 / D[0]) < .0002 && Math.abs(before.y - key.y - .5 / D[1]) < .0002 && kept.r === 2 && kept.x > key.x && Math.abs(kept.y - key.y) < .01 && !await p.evaluate(() => window.__avel.MOVE),
+    'a mark\'s r turns its socket; in Move ports a tapped socket has a Rotate button (no nudge arrows), the arrow keys nudge it 0.5 mm, and it can be dragged, keeping its turn (' + JSON.stringify([tn, btns, before, after, key, kept]) + ')');
+  // a socket's own size, to match the photo: drag the dot on its corner; Usual size goes back
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(150);
+  const z1 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const noDot = await p.evaluate(() => !document.querySelector('#schbox .pvsz'));
+  await p.mouse.click(z1.x, z1.y); await p.waitForTimeout(120);
+  const usual = await p.evaluate(() => { const A = window.__avel; return A.markSize(A.EDIT.ports[0], A.EDIT.ports[0].pos[1]); });
+  const dot = await p.evaluate(() => { const A = window.__avel, z = document.querySelector('#schbox .pvsz'), r = z && z.querySelector('.pvszdot').getBoundingClientRect(), hit = document.querySelector('#schbox .pvhit').getBoundingClientRect(), D = A.panelMm(A.EDIT, 'Back', A.EDIT.portViews.Back);
+    return z && { x: r.left + r.width / 2, y: r.top + r.height / 2, k: hit.width / D[0], n: document.querySelectorAll('#schbox .pvsz').length, tip: /corner/.test(document.querySelector('#schbox .pvmove').textContent) }; });
+  await p.mouse.move(dot.x, dot.y); await p.mouse.down(); await p.mouse.move(dot.x + 30, dot.y + 6, { steps: 5 });
+  const live = await p.evaluate(() => /scale\(/.test(document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="1"]').getAttribute('transform')));
+  await p.mouse.up(); await p.waitForTimeout(150);
+  const sz = await p.evaluate(() => { const A = window.__avel, m = A.EDIT.ports[0].pos[1], g = document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab'); return { s: m.s, r: m.r, grab: +g.getAttribute('width'), reset: !!document.querySelector('[data-act="pvsize0"]') }; });
+  const z2 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(z2.x, z2.y); await p.mouse.down(); await p.mouse.move(z2.x + 20, z2.y, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(150);
+  const keptS = await p.evaluate(() => window.__avel.EDIT.ports[0].pos[1].s);
+  await p.click('[data-act="pvsize0"]'); await p.waitForTimeout(100);
+  const sback = await p.evaluate(() => ({ s: window.__avel.EDIT.ports[0].pos[1].s, r: window.__avel.EDIT.ports[0].pos[1].r }));
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  const wantW = Math.round((usual[0] + 60 / dot.k) * 10) / 10, wantH = Math.round((usual[1] + 12 / dot.k) * 10) / 10;   /* turned twice, so it shows as drawn */
+  ok(noDot && dot && dot.n === 1 && dot.tip && live && sz.r === 2 && Math.abs(sz.s[0] - wantW) < .25 && Math.abs(sz.s[1] - wantH) < .25 && Math.abs(sz.grab - (sz.s[0] + 1.6)) < .01 && sz.reset && JSON.stringify(keptS) === JSON.stringify(sz.s) && sback.s === undefined && sback.r === 2,
+    'a picked socket has a dot on its corner: dragging it resizes the socket about its centre to match the photo (its own size, s, in mm), it keeps it when moved, and Usual size goes back (' + JSON.stringify([usual, dot, wantW, wantH, sz, keptS, sback]) + ')');
+  // a round socket keeps its shape when resized; a wide figure keeps its sideways scroll when it's redrawn
+  const rd = await p.evaluate(() => { const A = window.__avel; A.EDIT.ports.push({ label: 'Mic', connector: '3.5 mm jack', signals: [], direction: 'In', purpose: '', count: 1, side: 'Back', note: '', pos: { side: 'Back', on: 'pic', x: .6, y: .5 } }); A.drawBlock(); return A.EDIT.ports.length - 1; });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  await p.$eval('#schbox .pvsock[data-pi="' + rd + '"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(100);
+  const j1 = await p.$eval('#schbox .pvsock[data-pi="' + rd + '"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); await p.mouse.click(j1.x, j1.y); await p.waitForTimeout(120);
+  const jd = await p.$eval('#schbox .pvsz .pvszdot', c => { const r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(jd.x, jd.y); await p.mouse.down(); await p.mouse.move(jd.x + 25, jd.y + 3, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(150);
+  const js = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.s, rd);
+  const sc = await p.evaluate(() => { const A = window.__avel, box = document.querySelector('#schbox'); box.style.width = '360px'; A.drawBlock(); const f = box.querySelector('.pvfig'), wide = f.scrollWidth > f.clientWidth + 50; f.scrollLeft = 150; const at = f.scrollLeft;
+    A.drawBlock(); const f2 = box.querySelector('.pvfig'), kept = f2.scrollLeft; box.style.width = ''; A.drawBlock(); return { wide, at, kept }; });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(100); await p.evaluate(() => { window.__avel.EDIT.ports.pop(); window.__avel.drawBlock(); });
+  ok(js && js[0] === js[1] && js[0] > 6.8 && sc.wide && sc.at > 100 && Math.abs(sc.kept - sc.at) < 3,
+    'a round socket keeps its shape when its dot is dragged, and a figure scrolled sideways stays where it was when it\'s redrawn (' + JSON.stringify([js, sc]) + ')');
+  // dragging holds up: a redraw asked for mid-drag waits, a release the page didn't hear ends it, past the edge it stops at the edge, and of two overlapping sockets the nearer one is taken
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(100);
+  const d0 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const hit0 = await p.$eval('#schbox .pvhit', r => { const q = r.getBoundingClientRect(); return { x: q.left, y: q.top, w: q.width, h: q.height }; });
+  const start0 = await p.evaluate(() => Object.assign({}, window.__avel.EDIT.ports[0].pos[0]));
+  await p.mouse.move(d0.x, d0.y); await p.mouse.down(); await p.mouse.move(d0.x + 20, d0.y, { steps: 3 });
+  const mid1 = await p.evaluate(() => { const A = window.__avel, el = document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="0"]'); A.drawBlock(); return { kept: el.isConnected && el === document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="0"]'), drag: A.DRAG }; });
+  await p.mouse.move(d0.x + 40, d0.y, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(200);
+  const end1 = await p.evaluate(() => ({ at: window.__avel.EDIT.ports[0].pos[0].x, drag: window.__avel.DRAG }));
+  const g1 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(g1.x, g1.y); await p.mouse.down(); await p.mouse.move(g1.x + 10, g1.y, { steps: 2 });
+  const lost = await p.evaluate(() => { window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, pointerType: 'mouse', buttons: 0, clientX: 5, clientY: 5 })); return window.__avel.DRAG; });
+  await p.mouse.up(); await p.waitForTimeout(150);
+  const g2 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(g2.x, g2.y); await p.mouse.down(); await p.mouse.move(g2.x, hit0.y - 80, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(150);
+  const top = await p.evaluate(() => window.__avel.EDIT.ports[0].pos[0].y);
+  const ov = await p.evaluate(() => { const A = window.__avel, D = A.panelMm(A.EDIT, 'Back', A.EDIT.portViews.Back); A.EDIT.ports[0].pos[0] = { side: 'Back', on: 'pic', x: .4, y: .5 }; A.EDIT.ports[0].pos[1] = { side: 'Back', on: 'pic', x: .4 + 14 / D[0], y: .5 }; A.PICK.length = 0; A.drawBlock(); return D; });
+  await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(100);
+  const pt = await p.evaluate(D => { const r = document.querySelector('#schbox .pvhit').getBoundingClientRect(); return { x: r.left + (.4 + 6 / D[0]) * r.width, y: r.top + .5 * r.height }; }, ov);
+  await p.mouse.click(pt.x, pt.y); await p.waitForTimeout(120);
+  const near = await p.evaluate(() => JSON.stringify(window.__avel.PSEL));
+  const noRedraw = await p.evaluate(() => { const el = document.querySelector('#schbox .pvsvg'); window.dispatchEvent(new Event('resize')); return new Promise(r => setTimeout(() => r(el.isConnected), 300)); });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(120);
+  await p.evaluate(s0 => { const A = window.__avel; A.EDIT.ports[0].pos[0] = s0; delete A.EDIT.ports[0].pos[1].s; A.drawBlock(); }, start0);
+  const sj = await p.evaluate(() => { const A = window.__avel; return A.stableJson({ b: 1, a: { d: [1, { y: 2, x: 1 }], c: 2 } }) === A.stableJson({ a: { c: 2, d: [1, { x: 1, y: 2 }] }, b: 1 }); });
+  ok(mid1.kept && mid1.drag && !end1.drag && Math.abs(end1.at - start0.x - 40 / hit0.w) < .004 && lost === false && top === 0 && near === '[0,0]' && noRedraw && sj,
+    'dragging holds up: a redraw asked for mid-drag waits until it\'s let go, a release the page didn\'t hear ends the drag, dragged past the edge it stops at the edge, of two overlapping sockets the one whose centre is nearer is taken, a height-only resize doesn\'t redraw, and the list\'s own echo of a save compares equal (' + JSON.stringify([mid1, end1, start0.x, lost, top, near, noRedraw, sj]) + ')');
+  // a photo cropped to just the port area (a video bar's recess) has its own width: typed in, or worked out from a socket
+  const pa0 = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews.Back, nw = Object.assign({}, V); delete nw.w;
+    return { D0: A.panelMm(A.EDIT, 'Back', V), warn: A.sizeHint(Object.assign({}, A.EDIT, { size: { w: 999, h: A.EDIT.size.h, d: 1 } }), 'Back', nw), rj: A.sockSize({ connector: 'RJ45', signals: [] }) }; });
+  await p.click('#schbox .pvtools [data-act="pvarea"]'); await p.waitForTimeout(100);
+  await p.fill('#pvareaw', '120'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  const pa1 = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews.Back; return { w: V.w, D: A.panelMm(A.EDIT, 'Back', V), ar: V.ar, bar: (document.querySelector('#schbox .pvarea') || {}).textContent || '', vb: document.querySelector('#schbox .pvdraw').getAttribute('viewBox'),
+    hint: A.sizeHint(Object.assign({}, A.EDIT, { size: { w: 999, h: A.EDIT.size.h, d: 1 } }), 'Back', V), more: !!document.querySelector('#schbox .pvtools [data-act="pvarea"]') }; });
+  await p.evaluate(() => { const A = window.__avel, m = A.EDIT.ports[0].pos; m[0].s = [7.6, 3]; m[1].s = [10, 4]; A.drawBlock(); });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(100);
+  const pq0 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); await p.mouse.click(pq0.x, pq0.y); await p.waitForTimeout(120);
+  const scb = await p.evaluate(() => (document.querySelector('[data-act="pvscale"]') || {}).textContent || '');
+  await p.click('[data-act="pvscale"]'); await p.waitForTimeout(120);
+  const pa2 = await p.evaluate(() => { const A = window.__avel, m = A.EDIT.ports[0].pos; return { w: A.EDIT.portViews.Back.w, s0: m[0].s, s1: m[1].s }; });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(120); await p.click('#schbox [data-act="pvareaoff"]'); await p.waitForTimeout(120);
+  const pa3 = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews.Back; delete A.EDIT.ports[0].pos[1].s; A.drawBlock(); return { w: V.w, D: A.panelMm(A.EDIT, 'Back', V) }; });
+  ok(/data-act="pvarea"/.test(pa0.warn) && JSON.stringify(pa0.rj) === '[16,13.2]' && pa1.w === 120 && pa1.D[0] === 120 && Math.abs(pa1.D[1] - 120 / pa1.ar) < .01 && /Port area only: 120 × \d+ mm/.test(pa1.bar) && pa1.vb.split(' ')[2] === '120' && pa1.hint === '' && !pa1.more
+    && scb === 'Scale from this' && pa2.w === 240 && pa2.s0 === undefined && JSON.stringify(pa2.s1) === '[20,8]' && pa3.w === undefined && JSON.stringify(pa3.D) === JSON.stringify(pa0.D0),
+    'a photo cropped to just the ports gets its own width (typed in, the size warning offers it), Scale from this works it out from a socket fitted to the photo (that socket goes back to its usual size, the others scale with it), and Whole side goes back; an RJ45 is drawn 16 mm wide (' + JSON.stringify([pa0, pa1, scb, pa2, pa3]) + ')');
+  ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'USB-B (USB 3)', signals: [] }; return JSON.stringify(A.markSize(x, { s: [9, 8] })) === '[9,8]' && JSON.stringify(A.markSize(x, {})) === '[10.3,12.4]' && JSON.stringify(A.markSize(x, { s: [0, 3] })) === '[10.3,12.4]'; }),
+    'a mark\'s own size is used when it has one; otherwise the connector\'s usual size (a USB-B 3.0 with its shell is 10.3 x 12.4 mm)');
+  ok(await p.evaluate(png => { const A = window.__avel; A.SPRITES.usba3 = { data: png }; A.SPRITES.xlr = { data: png };
+    const sq = A.sockDrawn({ connector: 'USB-A (USB 3)', signals: [] }), rd = A.sockDrawn({ connector: 'XLR (female)', signals: [] }); delete A.SPRITES.usba3; delete A.SPRITES.xlr;
+    return /preserveAspectRatio="none"/.test(sq) && /preserveAspectRatio="xMidYMid meet"/.test(rd) && A.ROUND_SOCK.has('xlr') && !A.ROUND_SOCK.has('usba3'); }, PNG),
+    'a rectangular socket\'s picture is stretched to its real size; a round one keeps its shape');
+  // Pick several: tap to pick, then Same height, Space evenly, Same column; a picked group moves together
+  const lu0 = await p.evaluate(() => { const A = window.__avel; A.EDIT.ports.push({ label: 'Spare USB', connector: 'USB-A (USB 3)', signals: [], direction: 'Both', purpose: '', count: 3, side: 'Back', note: '', pos: [{ side: 'Back', on: 'pic', x: .3, y: .45 }, { side: 'Back', on: 'pic', x: .47, y: .58 }, { side: 'Back', on: 'pic', x: .8, y: .5 }] }); A.drawBlock(); return A.EDIT.ports.length - 1; });
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150); await p.click('[data-act="pvseveral"]'); await p.waitForTimeout(100);
+  const tapSock = async k => { await p.$eval('#schbox .pvsock[data-pi="' + lu0 + '"][data-pk="' + k + '"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(80);
+    const c = await p.$eval('#schbox .pvsock[data-pi="' + lu0 + '"][data-pk="' + k + '"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); await p.mouse.click(c.x, c.y); await p.waitForTimeout(100); };
+  await tapSock(0); await tapSock(1); await tapSock(2); await tapSock(1); await tapSock(1);
+  const pk3 = await p.evaluate(() => ({ pick: window.__avel.PICK, sel: document.querySelectorAll('#schbox .pvsock.sel').length, bar: document.querySelector('#schbox .pvmove').textContent, btns: [...document.querySelectorAll('[data-act="pvline"]')].map(b => b.dataset.how) }));
+  await p.click('[data-act="pvline"][data-how="row"]'); await p.waitForTimeout(100);
+  const rowY = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => m.y), lu0);
+  await p.click('[data-act="pvline"][data-how="space"]'); await p.waitForTimeout(100);
+  const gaps = await p.evaluate(i => { const A = window.__avel, D = A.panelMm(A.EDIT, 'Back', A.EDIT.portViews.Back), w = A.sockSize(A.EDIT.ports[i])[0], xs = A.EDIT.ports[i].pos.map(m => m.x * D[0]).sort((a, b) => a - b); return [xs[1] - xs[0] - w, xs[2] - xs[1] - w, xs[0], xs[2]]; }, lu0);
+  await p.keyboard.press('ArrowUp'); await p.waitForTimeout(100);
+  const nudged = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => m.y), lu0);
+  const g0 = await p.$eval('#schbox .pvsock[data-pi="' + lu0 + '"][data-pk="0"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const before2 = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => [m.x, m.y]), lu0);
+  await p.mouse.move(g0.x, g0.y); await p.mouse.down(); await p.mouse.move(g0.x + 40, g0.y + 10, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(150);
+  const after2 = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => [m.x, m.y]), lu0);
+  await p.click('[data-act="pvline"][data-how="col"]'); await p.waitForTimeout(100);
+  const colX = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => m.x), lu0);
+  await p.evaluate(i => { window.__avel.EDIT.ports[i].pos[0].s = [14, 7]; window.__avel.drawBlock(); }, lu0);
+  const sameBtn = await p.evaluate(() => !!document.querySelector('[data-act="pvsame"]'));
+  await p.click('[data-act="pvsame"]'); await p.waitForTimeout(80); await p.click('[data-act="pvturn"]'); await p.waitForTimeout(80);
+  const same = await p.evaluate(i => window.__avel.EDIT.ports[i].pos.map(m => [m.s, m.r || 0]), lu0);
+  await p.click('[data-act="pvclear"]'); await p.waitForTimeout(80);
+  const cleared = await p.evaluate(() => window.__avel.PICK.length);
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(100); await p.evaluate(() => { window.__avel.EDIT.ports.pop(); window.__avel.drawBlock(); });
+  const dxs = after2.map((v, j) => v[0] - before2[j][0]), dys = after2.map((v, j) => v[1] - before2[j][1]);
+  ok(pk3.pick.length === 3 && pk3.sel === 3 && /3 sockets/.test(pk3.bar) && pk3.btns.join() === 'row,col,space' && rowY.every(y => Math.abs(y - rowY[0]) < 1e-4) && Math.abs(gaps[0] - gaps[1]) < .05 && Math.abs(gaps[2] - .3 * gaps[3] / .8) < .5
+    && nudged.every((y, j) => Math.abs(rowY[j] - y - .5 / 140 * 0) < 1 && y < rowY[j]) && dxs.every(d => Math.abs(d - dxs[0]) < 2e-4 && d > 0) && dys.every(d => Math.abs(d - dys[0]) < 2e-4) && colX.every(x => Math.abs(x - colX[0]) < 1e-4) && cleared === 0
+    && sameBtn && same.every(q => JSON.stringify(q[0]) === '[14,7]' && q[1] === 1),
+    'Pick several: taps pick and unpick sockets; Same height levels them, Space evenly makes the gaps between them equal (the outer two stay), the arrow keys and drags move them all together, Same column stacks them, Same size gives them the first one\'s size, Rotate turns every one (even of the same port), Clear unpicks (' + JSON.stringify([pk3, rowY, gaps, dxs, dys, colX, same]) + ')');
+  // callouts: a stack of one port's sockets gets one line; two close side by side share a callout; far apart, one each
+  const st = await p.evaluate(png => { const A = window.__avel, P = (c, pos) => ({ connector: c, count: pos.length, side: 'Back', signals: [], pos: pos.map(([x, y]) => ({ side: 'Back', on: 'pic', x, y })) });
+    const fig = ports => { const d = document.createElement('div'); d.innerHTML = A.viewFig(A.norm({ maker: 'a', model: 'b', size: { w: 200, h: 40 }, ports }), 'Back', { ar: 5, crop: [0, 0, 1, 1], pic: { data: png } }, 1000); return { calls: d.querySelectorAll('.pvcall').length, lines: d.querySelectorAll('.pvline').length }; };
+    return [fig([P('USB-A (USB 3)', [[.5, .4], [.5, .62]])]), fig([P('RJ45', [[.5, .5], [.58, .5]])]), fig([P('RJ45', [[.2, .5], [.8, .5]])])]; }, PNG);
+  ok(JSON.stringify(st) === '[{"calls":1,"lines":1},{"calls":1,"lines":2},{"calls":2,"lines":2}]', 'a stack of one port\'s sockets gets one callout and one line; two close side by side (a few mm apart) share a callout; far apart, a callout each (' + JSON.stringify(st) + ')');
+  const hbk = await p.evaluate(png => { const A = window.__avel; A.SPRITES['hd-green'] = { data: png, cuts: [.38, .63], iw: 100, ih: 50 };
+    const one = A.sockDrawn({ connector: 'Phoenix (Euroblock)', pins: 6, blockColour: 'Green', pitch: '3.5 mm', signals: [] }), two = A.sockDrawn({ connector: 'Phoenix (Euroblock)', pins: 6, blockRows: 2, blockColour: 'Green', pitch: '3.5 mm', signals: [] }), bare = A.sockDrawn({ connector: 'RJ45', signals: [] });
+    const vb = [...one.matchAll(/viewBox="([\d.]+) 0 ([\d.]+) /g)].map(m => [+m[1], +m[2]]), ov = vb.slice(0, -1).every((v, i) => v[0] + v[1] > vb[i + 1][0] + .5) && Math.abs(vb[5][0] + vb[5][1] - 100) < .01;
+    delete A.SPRITES['hd-green']; delete A.SPRITES.hdmi; return { one: (one.match(/<svg /g) || []).length, two: (two.match(/<svg /g) || []).length, bare: !/<image/.test(bare) && /<rect/.test(bare), ov }; }, PNG);
+  ok(hbk.one === 6 && hbk.two === 6 && hbk.bare && hbk.ov, 'a terminal block is joined up from its colour\'s header picture, a row at a time, each piece running under the next so no seam shows, and a socket with no picture gets the page\'s own drawing (' + JSON.stringify(hbk) + ')');
+  const grp = await p.evaluate(png => { const A = window.__avel; A.SPRITES['hd-blue'] = { data: png, cuts: [.38, .63], iw: 100, ih: 50, open: [.3, .7] };
+    const blk = (pins, more) => Object.assign({ connector: 'Phoenix (Euroblock)', pins, blockColour: 'Blue', pitch: '3.5 mm', signals: [] }, more), n = h => (h.match(/class="tbgap"/g) || []).length;
+    const flex = blk(12, { signals: ['Analogue mic'], pinNames: ['+', '-', '⏚', '+', '-', '⏚', '+', '-', '⏚', '+', '-', '⏚'] }), gpio = blk(10, { signals: ['Contact closure / GPIO'], pinNames: ['+', '1', '2', '3', '4', '5', '6', '7', '8', '⏚'] });
+    const rs1 = blk(6, { signals: ['RS-232 control'], pinNames: ['TX', 'RX', '⏚', 'TX', 'RX', '⏚'] }), rs2 = Object.assign({}, rs1, { blockRows: 2 }), spk = blk(4, { signals: ['Speaker level audio'], pinNames: ['+', '-', '+', '-'] });
+    const h = A.sockSize(flex)[1], ys = [...A.sockDrawn(flex).matchAll(/class="tbgap" x1="[-\d.]+" y1="([-\d.]+)" x2="[-\d.]+" y2="([-\d.]+)"/g)].map(m => [(+m[1] + h / 2) / h, (+m[2] + h / 2) / h]);
+    const out = { g: [flex, gpio, rs1, rs2, spk].map(A.blockGroup), lines: [flex, gpio, rs1, rs2, spk].map(x => n(A.sockDrawn(x))), inside: ys.length === 3 && ys.every(y => y[0] > .3 && y[1] < .7 && y[1] - y[0] > .25) }; delete A.SPRITES['hd-blue']; return out; }, PNG);
+  ok(JSON.stringify(grp) === '{"g":[3,0,3,3,2],"lines":[3,0,1,0,1],"inside":true}', 'a block in groups of pins (a channel\'s + - ⏚, a speaker\'s + -, a repeated TX RX ⏚) gets a line between groups inside its opening only, but not between rows (' + JSON.stringify(grp) + ')');
+  const pm = await p.evaluate(() => { const A = window.__avel, V = { ar: 5 }; return [A.panelMm({ size: { w: 100, h: 20 } }, 'Back', V), A.panelMm({ size: { w: 100 } }, 'Back', V), A.panelMm({ size: { d: 50, h: 10 } }, 'Left', V), A.panelMm({ size: { w: 80, d: 40 } }, 'Top', V), A.panelMm({ size: {} }, 'Back', V)]; });
+  ok(JSON.stringify(pm) === '[[100,20],[100,20],[50,10],[200,40],null]', 'a side\'s size comes from its height and the photo\'s shape, or its width, or nothing (' + JSON.stringify(pm) + ')');
+  // a photo and a size that don't agree (height and depth swapped): the page says so, and swaps them
+  const keepSize = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews.Back, k = JSON.stringify(A.EDIT.size); A.EDIT.size = { w: Math.round(V.ar * 30), h: 142, d: 30, kg: null }; A.drawBlock(); return k; });
+  const hw = await p.evaluate(() => ({ t: (document.querySelector('#schbox .pvwarn') || {}).textContent || '', btn: !!document.querySelector('#schbox [data-act="swaphd"]') }));
+  await p.click('#schbox [data-act="swaphd"]'); await p.waitForTimeout(150);
+  const hs = await p.evaluate(() => ({ size: window.__avel.EDIT.size, warn: !!document.querySelector('#schbox .pvwarn'), field: (document.querySelector('[data-k="size.h"], [data-p="size.h"], #f_size_h') || {}).value }));
+  const odd = await p.evaluate(() => window.__avel.sizeHint({ size: { w: 158, h: 64, d: 64 } }, 'Back', { ar: 6.84 }));
+  await p.evaluate(k => { window.__avel.EDIT.size = JSON.parse(k); window.__avel.drawBlock(); }, keepSize);
+  ok(/don't agree/.test(hw.t) && /height and depth look swapped/.test(hw.t) && hw.btn && hs.size.h === 30 && hs.size.d === 142 && !hs.warn && /Check its height and width/.test(odd) && !/swaphd/.test(odd),
+    'when the photo and the size don\'t agree the port view says so, offers to swap a swapped height and depth, and the swap fixes it (' + JSON.stringify([hw, hs]) + ')');
+  // crop again: the photo as taken, with its corners where they were; drag inside to move them all, drag a circle (with the magnifier) to move one
+  const q0 = await p.evaluate(() => window.__avel.EDIT.portViews.Back.src.quad);
+  await p.click('[data-act="piccrop"]'); await p.waitForTimeout(500);
+  const reopen = await p.evaluate(() => JSON.stringify(window.__avel.CROP.q));
+  const cb = await p.$eval('#cropimg', i => { const r = i.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }), at = (x, y) => [cb.x + x * cb.w, cb.y + y * cb.h];
+  const mid = at((q0[0][0] + q0[2][0]) / 2, (q0[0][1] + q0[2][1]) / 2);
+  await p.mouse.move(mid[0], mid[1]); await p.mouse.down(); await p.mouse.move(mid[0] + .05 * cb.w, mid[1], { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(60);
+  const moved = await p.evaluate(() => window.__avel.CROP.q);
+  const drag = async (c, x, y) => { const h = await p.$eval('#cropdlg .croph[data-c="' + c + '"]', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }), to = at(x, y);
+    await p.mouse.move(h.x, h.y); await p.mouse.down(); await p.mouse.move(to[0], to[1], { steps: 6 }); const lp = await p.evaluate(() => !document.getElementById('croploupe').hidden); await p.mouse.up(); await p.waitForTimeout(60); return lp; };
+  const lp = await drag(2, .85, .8); await drag(0, .2, .25);
+  const loupeGone = await p.evaluate(() => document.getElementById('croploupe').hidden);
+  await p.click('#cropok'); await p.waitForTimeout(600);
+  const rq = await p.evaluate(() => { const v = window.__avel.EDIT.portViews.Back; return { q: v.src.quad, crop: v.crop, ar: v.ar }; });
+  ok(reopen === JSON.stringify(q0) && moved.every((v, i) => Math.abs(v[0] - q0[i][0] - .05) < .006 && Math.abs(v[1] - q0[i][1]) < .006) && lp && loupeGone && Math.abs(rq.q[0][0] - .2) < .01 && Math.abs(rq.q[0][1] - .25) < .01 && Math.abs(rq.q[2][0] - .85) < .01 && Math.abs(rq.q[2][1] - .8) < .01 && JSON.stringify(rq.crop) === '[0,0,1,1]',
+    'Crop reopens the photo as taken with its corners; dragging inside moves them all, dragging a circle moves one with a magnifier showing, and the new corners are kept (' + JSON.stringify([q0, moved, rq]) + ')');
+  // straightening: the photo between four corners comes out as a level rectangle
+  const wq = await p.evaluate(() => { const A = window.__avel, c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 300);
+    g.translate(200, 150); g.rotate(10 * Math.PI / 180); g.fillStyle = '#0000ff'; g.fillRect(-120, -40, 240, 80); g.fillStyle = '#ff0000'; g.fillRect(-120 + 48, -40 + 16, 36, 32);
+    const co = Math.cos(10 * Math.PI / 180), si = Math.sin(10 * Math.PI / 180), P = (x, y) => [(200 + x * co - y * si) / 400, (150 + x * si + y * co) / 300];
+    const out = A.warpQuad(c, [P(-120, -40), P(120, -40), P(120, 40), P(-120, 40)], 2400), og = out.getContext('2d'), px = (u, v) => [...og.getImageData(Math.floor(u * out.width), Math.floor(v * out.height), 1, 1).data.slice(0, 3)];
+    return { w: out.width, h: out.height, red: px(.27, .4), blue: px(.7, .7) }; });
+  ok(Math.abs(wq.w / wq.h - 3) < .05 && wq.red[0] > 200 && wq.red[2] < 60 && wq.blue[2] > 200 && wq.blue[0] < 60, 'a tilted unit between four corners comes out as a level rectangle, the right way round (' + JSON.stringify(wq) + ')');
+  // two boxes: the whole unit, then the port area inside it, whose size is worked out from the unit's width
+  const fwd = await p.evaluate(() => { const A = window.__avel, Q = [[.1, .2], [.9, .2], [.9, .6], [.1, .6]], [a, b, c, d, e, f, g, h] = A.sqMap(Q), z = g * .5 + h * .5 + 1; return [(a * .5 + b * .5 + c) / z, (d * .5 + e * .5 + f) / z]; });
+  const oldSize = await p.evaluate(() => { const o = JSON.parse(JSON.stringify(window.__avel.EDIT.size)); window.__avel.EDIT.size = { w: 900, h: 80, d: 120 }; return o; });
+  await p.click('[data-act="piccrop"]'); await p.waitForTimeout(500);
+  await p.click('#croparea'); await p.waitForTimeout(100);
+  const tb0 = await p.evaluate(() => { const A = window.__avel; return { edit: A.CROP.edit, a: A.CROP.a && A.CROP.a.length, q: JSON.stringify(A.CROP.q), title: document.getElementById('croptitle').textContent, hint: document.getElementById('crophint').textContent, orange: document.querySelectorAll('#cropdlg .croph.area:not([hidden])').length, btn: document.getElementById('croparea').textContent, whole: !document.getElementById('cropnoarea').hidden }; });
+  const ah = await p.$eval('#cropdlg .croph[data-c="0"]', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  const a00 = await p.evaluate(() => window.__avel.CROP.a[0].slice());
+  await p.mouse.move(ah.x, ah.y); await p.mouse.down(); await p.mouse.move(ah.x - 15, ah.y - 10, { steps: 4 }); await p.mouse.up(); await p.waitForTimeout(60);
+  const tb1 = await p.evaluate(a0 => { const A = window.__avel; return { aMoved: A.CROP.a[0][0] < a0[0], q: JSON.stringify(A.CROP.q) }; }, a00);
+  /* a bar: its ends are rounded, so the green box's bottom corners sit in from its top ones; that's not the photo's angle */
+  const barWant = await p.evaluate(() => { const A = window.__avel, im = document.getElementById('cropimg'), iw = im.naturalWidth, ih = im.naturalHeight; A.CROP.q = [[.1, .4], [.9, .4], [.85, .6], [.15, .6]]; A.CROP.a = [[.4, .45], [.6, .45], [.6, .55], [.4, .55]];
+    const k = 900 / (.8 * iw); return { w: .2 * iw * k, h: .1 * ih * k, px: (.2 * iw) / (.1 * ih) }; });
+  await p.click('#cropok'); await p.waitForTimeout(600);
+  const tb2 = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews.Back; return { w: V.w, ar: V.ar, area: !!(V.src && V.src.area), D: A.panelMm(A.EDIT, 'Back', V), bar: (document.querySelector('#schbox .pvarea') || {}).textContent || '', boxes: !!document.querySelector('#schbox .pvarea [data-act="piccrop"]'), warn: !!document.querySelector('#schbox .pvwarn') }; });
+  await p.click('#schbox .pvarea [data-act="piccrop"]'); await p.waitForTimeout(500);
+  const tb3 = await p.evaluate(() => ({ edit: window.__avel.CROP.edit, a: !!window.__avel.CROP.a }));
+  await p.click('#cropnoarea'); await p.waitForTimeout(60);
+  const tb4 = await p.evaluate(() => ({ a: window.__avel.CROP.a, btn: document.getElementById('croparea').textContent, orange: document.querySelectorAll('#cropdlg .croph.area').length }));
+  await p.click('#cropdlg [data-close]'); await p.waitForTimeout(150); await p.evaluate(o => { window.__avel.EDIT.size = o; }, oldSize);
+  ok(Math.abs(fwd[0] - .5) < 1e-6 && Math.abs(fwd[1] - .4) < 1e-6 && tb0.edit === 'area' && tb0.a === 4 && tb0.title === 'Crop to the port area' && /width \(900 mm\)/.test(tb0.hint) && tb0.orange === 4 && /unit's corners/.test(tb0.btn) && tb0.whole
+    && tb1.aMoved && tb1.q === tb0.q && Math.abs(tb2.w - barWant.w) < .1 && Math.abs(tb2.ar - barWant.px) < .02 && tb2.area && tb2.D[0] === tb2.w && new RegExp('Port area only: ' + Math.round(barWant.w) + ' × ' + Math.round(barWant.h) + ' mm, from the unit\'s width').test(tb2.bar) && tb2.boxes && !tb2.warn
+    && tb3.edit === 'area' && tb3.a && tb4.a === null && tb4.btn === 'Ports in a smaller area' && tb4.orange === 0,
+    'Crop has a second box for the port area: its corners move on their own, and Use this keeps just the port area, its width worked out from the unit\'s width over the green box\'s longer side (a bar\'s rounded ends don\'t skew it) and its shape kept as photographed; Crop again opens on it, and Whole side takes it away (' + JSON.stringify([fwd, barWant, tb0, tb1, tb2, tb3, tb4]) + ')');
+  await p.click('[data-act="picdel"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(200);
+  ok(await p.evaluate(() => !window.__avel.EDIT.portViews.Back && !!document.querySelector('#schbox .pvnone') && window.__avel.EDIT.ports[0].pos[0].on === 'pic'), 'Remove picture takes the picture away; the marks are kept for a new picture of that side');
+  await p.click('#schbox [data-view="schem"]'); await p.waitForTimeout(150);
 
   // colour options, each with its own part number
   await p.click('[data-act="addcolour"]'); await p.waitForTimeout(100); await p.fill('[data-col="0"][data-k="name"]', 'Carbon'); await p.fill('[data-col="0"][data-k="part"]', 'CS-BARPRO-K9');
@@ -415,14 +631,9 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const kinds = await p.evaluate(() => { const A = window.__avel, k = c => A.sockKind({ connector: c }); return [k('HDMI'), k('HDMI (micro)'), k('IEC C14 inlet (standard IEC)'), k('IEC C8 inlet (figure 8)'), k('IEC C6 inlet (cloverleaf)'), k('IEC C20 inlet (16 A)'), k('Speaker terminal'), k('Phoenix (Euroblock)'), k('RS-232 (DB9)'), k('Fibre (LC)'), k('AU 3-pin outlet (GPO)'), k('HDMI 2.1 (new word)'), k('Something new'), k('USB-A'), k('USB-A (USB 3)'), k('USB-B'), k('USB-B (USB 3)'), k('USB-C'), k('Micro USB')].join(); });
   ok(kinds === 'hdmi,mhdmi,iec,c8,c6,c20,spk,tb,db9,lc,gpo,hdmi,gen,usba,usba3,usbb,usbb3,usbc,micro', 'each connector word gets its own drawing, and a new word finds the nearest one (' + kinds + ')');
   ok(await p.evaluate(() => window.__avel.words().connectors.every(c => /<svg/.test(window.__avel.sprite({ connector: c, signals: [] })))), 'every connector in the word list can be drawn');
-  const ic = await p.evaluate(() => { const A = window.__avel, i = (purpose, signals, direction) => A.portIcon({ purpose, signals, direction, connector: '' });
-    return [i('Content in', [], 'In'), i('Screen out', [], 'Out'), i('', ['Video (HDMI)'], 'In'), i('', ['Video (HDMI)'], 'Out'), i('Network uplink'), i('Power in'), i('Mic in'), i('Speaker out'), i('Control')].join(); });
-  ok(ic === 'laptop,screen,laptop,screen,network,power,mic,speaker,control', 'an input shows a laptop and an output a screen, with their own symbols for network, power, mics, speakers and control (' + ic + ')');
-  const nm = await p.evaluate(() => window.__avel.panelNums(window.__avel.norm({ maker: 'a', model: 'b', ports: [{ connector: 'HDMI', purpose: 'Content in', count: 2, signals: [] }, { connector: 'USB-C', purpose: 'Content in', count: 1, signals: [] }, { connector: 'HDMI', purpose: 'Screen out', count: 1, signals: [] }, { connector: 'RJ45', purpose: 'Network uplink', count: 1, signals: [] }, { connector: 'RJ45', purpose: 'Network to a device', label: 'RS-232', count: 1, signals: [] }] })));
-  ok(JSON.stringify(nm) === '[["1","2"],["3"],[""],["1"],["2"]]', 'inputs are numbered 1, 2, 3 in row order; one on its own has no number (' + JSON.stringify(nm) + ')');
   const old = await p.evaluate(() => window.__avel.norm({ maker: 'a', model: 'b', size: { w: 900, h: 140 }, ports: [
     { connector: 'HDMI', count: 1, side: 'Back', signals: [], pos: { side: 'Back', on: 'view', x: 0.52, y: 0.3 } }, { connector: 'HDMI', count: 1, side: 'Back', signals: [], pos: { side: 'Back', on: 'photo', x: 0.53, y: 0.7 } }] }));
-  ok(old.panels.Back && old.panels.Back.w > 0 && old.ports.every(x => x.pos.on === 'panel' && Number.isInteger(x.pos.cx) && x.pos.cx % 2 === 0 && !('x' in x.pos)) && old.ports[0].pos.cx !== old.ports[1].pos.cx && Math.abs(old.ports[0].pos.cx / old.panels.Back.w - 0.52) < 0.15, 'old marks on pictures go to the nearest free spot on the panel\'s grid (' + JSON.stringify(old.ports.map(x => x.pos)) + ')');
+  ok(old.ports[0].pos.on === 'view' && old.ports[0].pos.x === 0.52 && old.ports[1].pos.on === 'photo', 'old marks on pictures are kept as they were (they\'re not shown)');
   // Phoenix (Euroblock) blocks: pins, size and colour
   const bw = await p.evaluate(() => window.__avel.words());
   ok(bw.blockSizes.join() === '3.5 mm,3.81 mm,5.0 mm,5.08 mm,7.62 mm' && ['Green', 'Black', 'Orange', 'Blue'].every(c => bw.blockColours.includes(c)), 'Phoenix sizes (3.5, 3.81, 5.0, 5.08 and 7.62 mm) and colours (green, black, orange, blue…) are word lists');
@@ -431,32 +642,25 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(await p.evaluate(i => !document.getElementById('pt' + i + 'pins'), bi), 'a port that isn\'t a terminal block has no pins, size or colour');
   await p.selectOption('#pt' + bi + 'connector', 'Phoenix (Euroblock)'); await p.waitForTimeout(150);
   await p.fill('#pt' + bi + 'pins', '6'); await p.selectOption('#pt' + bi + 'pitch', '5.08 mm'); await p.waitForTimeout(100); await p.selectOption('#pt' + bi + 'blockColour', 'Orange'); await p.waitForTimeout(150);
-  await p.selectOption('#pt' + bi + 'side', 'Back'); await p.waitForTimeout(100); await p.click('[data-act="placerest"]'); await p.waitForTimeout(150);
-  const bk = await p.evaluate(i => { const A = window.__avel, x = A.EDIT.ports[i], c = document.querySelector('#pnl .tile[data-pi="' + i + '"]'); return { pins: x.pins, pitch: x.pitch, col: x.blockColour, size: A.sockSize(x), fill: c && c.querySelector('svg rect').getAttribute('fill'), title: c && c.title }; }, bi);
+  await p.selectOption('#pt' + bi + 'side', 'Back'); await p.waitForTimeout(300);
+  const bk = await p.evaluate(i => { const A = window.__avel, x = A.EDIT.ports[i]; return { pins: x.pins, pitch: x.pitch, col: x.blockColour, size: A.sockSize(x), pin: !!document.querySelector('#schbox .schpin[data-pi="' + i + '"]') }; }, bi);
   ok(bk.pins === 6 && bk.pitch === '5.08 mm' && bk.col === 'Orange' && Math.abs(bk.size[0] - 31.48) < 0.01 && bk.size[1] === 10.26, 'a Phoenix port records its pins, size and colour, and is drawn that wide (6 × 5.08 mm) (' + JSON.stringify(bk) + ')');
-  ok(bk.fill === '#e3761c' && /6-pin 5\.08 mm orange/.test(bk.title), 'it is drawn in its colour on the panel, and says so');
+  ok(bk.pin, 'it shows on the schematic straight away');
   await p.selectOption('#pt' + bi + 'blockRows', '2'); await p.waitForTimeout(150);
-  ok(await p.evaluate(i => { const A = window.__avel, x = A.EDIT.ports[i], z = A.sockSize(x); return x.blockRows === 2 && Math.abs(z[0] - 16.24) < 0.01 && z[1] === 16.96 && /6-pin two-row 5\.08 mm orange/.test(document.querySelector('#pnl .tile[data-pi="' + i + '"]').title); }, bi), 'a block can have its pins in two rows, drawn half as wide, with two rows of holes under one forehead');
+  ok(await p.evaluate(i => { const A = window.__avel, x = A.EDIT.ports[i], z = A.sockSize(x); return x.blockRows === 2 && Math.abs(z[0] - 16.24) < 0.01 && z[1] === 16.96; }, bi), 'a block can have its pins in two rows (its drawing is half as wide and twice as tall)');
   // what each pin is for, written over its pins
   await p.selectOption('#pt' + bi + 'blockRows', '1'); await p.waitForTimeout(150);
   await p.fill('#pt' + bi + 'pinNames', '24V, 0V, +, -, G, '); await p.waitForTimeout(150);
-  const pn = await p.evaluate(i => { const A = window.__avel, x = A.EDIT.ports[i], c = document.querySelector('#pnl .tile[data-pi="' + i + '"]'), r = c.querySelector('.pins'), im = c.querySelector('.spr svg, .spr img');
-    return { names: x.pinNames, row: r && [...r.querySelectorAll('i')].map(e => e.textContent), rw: r && r.getBoundingClientRect().width, sw: im && im.getBoundingClientRect().width, above: r && im && r.getBoundingClientRect().bottom <= im.getBoundingClientRect().top + 1,
-      title: c.title, label: c.getAttribute('aria-label'), screws: !!c.querySelector('.spr svg circle'), cellH: c.getBoundingClientRect().height, inside: [...c.children].every(e => e.getBoundingClientRect().bottom <= c.getBoundingClientRect().bottom + 1) }; }, bi);
-  ok(JSON.stringify(pn.names) === '["24V","0V","+","-","G"]' && JSON.stringify(pn.row) === '["24V","0V","+","-","G",""]', 'pin names are typed with commas, kept in order, with no empty one on the end, and one is written over each pin (' + JSON.stringify(pn) + ')');
-  ok(pn.above && Math.abs(pn.rw - pn.sw) < 1 && pn.inside, 'they sit just above the block, exactly as wide as it, so each lines up with its pin, and still fit in the spot');
-  ok(/Pins: 24V 0V \+ - G/.test(pn.title) && /pins 24V, 0V, \+, -, G/.test(pn.label) && !pn.screws, 'the spot says the pin names too, and the drawn block has no screws');
-  ok(await p.evaluate(i => { const A = window.__avel, c = document.querySelector('#pnl .tile[data-pi="' + i + '"]'), im = c.querySelector('.spr svg, .spr img'), w = im.getBoundingClientRect().width, cr = c.getBoundingClientRect();
-    return A.sprScale({ connector: 'HDMI', signals: [] }) === 3 && w / 6 >= 12 && w <= cr.width; }, bi), 'sockets are drawn at 3 px per mm, and a block gets at least 12 px per pin, its tile as wide as that takes');
-  ok(await p.evaluate(() => { const A = window.__avel, n = A.EDIT.ports.length; A.EDIT.ports.push({ label: 'GPIO', connector: 'Phoenix (Euroblock)', pins: 20, pitch: '3.5 mm', blockColour: 'Black', blockRows: 2, signals: [], side: 'Back', count: 1, pinNames: Array.from({ length: 20 }, (_, i) => (i < 10 ? 'In' : 'Out') + (i % 10 + 1)) });
-    A.placeRest(A.EDIT, 'Back'); document.querySelector('[data-act="face"][data-dw="4"]').click(); const c = document.querySelector('#pnl .tile[data-pi="' + n + '"]'), cr = c.getBoundingClientRect(), all = [...c.querySelectorAll('*')].every(e => { const r = e.getBoundingClientRect(); return !(r.width || r.height) || r.top >= cr.top - 1 && r.bottom <= cr.bottom + 1 && r.left >= cr.left - 1 && r.right <= cr.right + 1; });
-    const per = c.querySelector('.spr svg, .spr img').getBoundingClientRect().width / 10; A.EDIT.ports.pop(); document.querySelector('[data-act="face"][data-dw="-4"]').click(); return all && per >= 12; }), 'a big two-row block with names over and under it still has 12 px per pin, and its spot grows to hold it all');
+  const pn = await p.evaluate(i => { const A = window.__avel, x = A.EDIT.ports[i], t = document.querySelector('#schbox .schpin[data-pi="' + i + '"] title'); return { names: x.pinNames, title: t && t.textContent }; }, bi);
+  ok(JSON.stringify(pn.names) === '["24V","0V","+","-","G"]', 'pin names are typed with commas, kept in order, with no empty one on the end (' + JSON.stringify(pn) + ')');
+  ok(/pins 24V 0V \+ - G/.test(pn.title || ''), 'its pin on the schematic says what each pin is for');
+  ok(await p.evaluate(() => window.__avel.sprScale({ connector: 'HDMI', signals: [] }) === 3), 'small pictures of sockets are 3 px per mm');
   ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'Phoenix (Euroblock)', pins: 3, pitch: '3.5 mm', blockColour: 'Green', signals: [] }, d = document.createElement('div'); d.innerHTML = A.sprite(x, 320, 42, true);
     const vb = d.querySelector('svg').getAttribute('viewBox').split(' ').map(Number), holes = [...d.querySelectorAll('rect')].filter(r => r.getAttribute('fill') === '#06090c'), top = Math.min(...holes.map(r => +r.getAttribute('y')));
     return holes.length === 3 && top > vb[1] + 2.45 && !d.querySelector('circle'); }), 'a drawn plug has a short plain forehead over its row of holes, and no screws');
   ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'Phoenix (Euroblock)', pins: 4, pitch: '3.5 mm', blockColour: 'Orange', signals: [] }, d = document.createElement('div'); d.innerHTML = A.sprite(x, 320, 42);
     const r = [...d.querySelectorAll('rect')], pins = r.filter(e => /url\(#hd\d+m\)/.test(e.getAttribute('fill'))), body = r[0];
-    return pins.length === 4 && body.getAttribute('fill') === '#e3761c' && !/<img/.test(d.innerHTML) && d.querySelectorAll('linearGradient[id^="hd"]').length === 3; }), 'on the port panel a block is drawn as the header on the device: a surround in its colour with a pin showing for each');
+    return pins.length === 4 && body.getAttribute('fill') === '#e3761c' && !/<img/.test(d.innerHTML) && d.querySelectorAll('linearGradient[id^="hd"]').length === 3; }), 'a block is drawn as the header on the device: a surround in its colour with a pin showing for each');
   // a header picture per colour: a 3-pin picture cut into a left end, a middle pin and a right end, joined up for any number of pins
   const hdr = await p.evaluate(async () => { const A = window.__avel, mk = async n => { const d = document.createElement('div'); d.innerHTML = A.sprite({ connector: 'Phoenix (Euroblock)', pins: n, pitch: '3.5 mm', blockColour: 'Green', signals: [] }, 900, 600);
       const svg = d.querySelector('svg'), W = 1200, H = Math.round(W * svg.getAttribute('height') / svg.getAttribute('width')); svg.setAttribute('width', W); svg.setAttribute('height', H); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
@@ -465,10 +669,10 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
       return c.toDataURL('image/png'); };
     const three = await mk(3), four = await mk(4), blob = await (await fetch(three)).blob(), cut = await A.headerCuts(blob);
     let bad = ''; try { await A.headerCuts(await (await fetch(four)).blob()); } catch (e) { bad = e.message; }
-    const ok3 = cut.cuts[0] > .3 && cut.cuts[0] < .42 && cut.cuts[1] > .58 && cut.cuts[1] < .7 && cut.iw === 1400;
+    const ok3 = cut.cuts[0] > .3 && cut.cuts[0] < .42 && cut.cuts[1] > .58 && cut.cuts[1] < .7 && cut.iw === 1400 && cut.open && cut.open[0] > .05 && cut.open[1] < .95 && cut.open[1] - cut.open[0] > .2 && cut.open[0] < .5 && cut.open[1] > .5;
     return { ok3, cut, bad, b64: three.split(',')[1], prompt: A.headerPrompt('Orange') }; });
-  ok(hdr.ok3 && /3 pins/.test(hdr.bad), 'a 3-pin header picture is cut halfway between its pins, and one without 3 pins is turned away (' + JSON.stringify(hdr.cut) + ')');
-  ok(/HEADER/.test(hdr.prompt) && /bright orange/.test(hdr.prompt) && /three small square silver pins/.test(hdr.prompt) && /left end, the middle pin and a right end/.test(hdr.prompt) && /plain white background/.test(hdr.prompt) && !/Phoenix/.test(hdr.prompt), 'each colour has a prompt for a 3-pin header, lit evenly so it can be cut and joined, on plain white');
+  ok(hdr.ok3 && /3 pins/.test(hdr.bad), 'a 3-pin header picture is cut halfway between its pins, its opening\'s top and bottom found, and one without 3 pins is turned away (' + JSON.stringify(hdr.cut) + ')');
+  ok(/HEADER/.test(hdr.prompt) && /light orange/.test(hdr.prompt) && /three small white square pins/.test(hdr.prompt) && /left end, the middle pin and a right end/.test(hdr.prompt) && /plain white background/.test(hdr.prompt) && !/Phoenix/.test(hdr.prompt), 'each colour has a prompt for a 3-pin header, its pins drawn alike so it can be cut and joined, on plain white');
   await p.click('#sprbtn'); await p.waitForTimeout(150);
   await p.setInputFiles('input[data-sprup="hd-green"]', { name: 'header.png', mimeType: 'image/png', buffer: Buffer.from(hdr.b64, 'base64') });
   await p.waitForFunction(() => window.__avel.SPRITES['hd-green'], null, { timeout: 15000 }).catch(() => {});
@@ -479,15 +683,9 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     const two = A.sprite(Object.assign({}, x, { pins: 16, blockRows: 2 }), 320, 42); d.remove();
     return { cuts: !!(v && v.cuts && v.iw), n: pcs.length, fit: Math.abs(sum - w) < 1.5, line: mids.every((m, j) => Math.abs(m - xs[j + 1]) < 1), rows: (two.match(/hdrrow/g) || []).length, black: /hdrpic/.test(A.sprite({ connector: 'Phoenix (Euroblock)', pins: 3, pitch: '3.5 mm', blockColour: 'Black', signals: [] })) }; });
   ok(join.cuts && join.n === 8 && join.fit && join.line && join.rows === 2 && !join.black, 'its picture is joined up for an 8-pin block of any size (a piece per pin, as wide as the block, pin names over each pin), two rows for a two-row block, and only for that colour (' + JSON.stringify(join) + ')');
-  ok(await p.evaluate(() => { const A = window.__avel, n = A.EDIT.ports.length; A.EDIT.ports.push({ label: 'Logic', connector: 'Phoenix (Euroblock)', pins: 6, pitch: '3.5 mm', blockColour: 'Green', signals: [], side: 'Back', count: 1, pinNames: ['+5V', '4', '3', '2', '1', 'G'] });
-    A.placeRest(A.EDIT, 'Back'); A.turnTile(A.EDIT, 'Back', n, 0); document.querySelector('[data-act="face"][data-dw="4"]').click();
-    const t = document.querySelector('#pnl .tile[data-pi="' + n + '"]'), blk = t.querySelector('.spr svg, .spr .hdrpic').getBoundingClientRect(), lab = [...t.querySelectorAll('.pins i')].map(e => e.getBoundingClientRect()), tr = t.getBoundingClientRect();
-    const level = lab[0].width > lab[0].height, beside = lab.every(r => r.left >= blk.right - 1 && r.right <= tr.right + 1), down = lab.every((r, j) => !j || r.top > lab[j - 1].top);
-    A.EDIT.ports.pop(); document.querySelector('[data-act="face"][data-dw="-4"]').click(); return level && beside && down; }), 'a block turned on its side keeps its pin names level, each beside its pin, inside its spot');
   ok(await p.evaluate(() => { const A = window.__avel, l = A.pinList; return JSON.stringify(l('Tx Rx G')) === '["Tx","Rx","G"]' && JSON.stringify(l('12V,,G')) === '["12V","","G"]' && l('').length === 0 && JSON.stringify(l(['+', null, ' G '])) === '["+","","G"]'; }), 'pin names can be typed with spaces or commas, and a pin can be left blank between commas');
-  ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'Phoenix (Euroblock)', pins: 10, pitch: '3.5 mm', signals: [], pinNames: ['Tx1', 'Rx1', 'GND', 'Tx2', 'Rx2', 'GND', 'IR1', 'IR2', 'GND', '12V'] }; const d = document.createElement('div'); d.innerHTML = A.pinNamesHtml(x, 0); return d.firstChild.classList.contains('up'); }), 'names too long to fit across a narrow pin are written up the page');
   await p.selectOption('#pt' + bi + 'blockRows', '2'); await p.waitForTimeout(150);
-  ok(await p.evaluate(i => { const c = document.querySelector('#pnl .tile[data-pi="' + i + '"]'), r = c.querySelectorAll('.pins'); return r.length === 2 && [...r[0].querySelectorAll('i')].map(e => e.textContent).join() === '24V,0V,+' && r[1].classList.contains('low') && [...r[1].querySelectorAll('i')].map(e => e.textContent).join() === '-,G,'; }, bi), 'on a two-row block the top row\'s names go above it and the bottom row\'s below');
+  ok(await p.evaluate(i => { const x = window.__avel.EDIT.ports[i]; return x.blockRows === 2 && x.pinNames.length === 5; }, bi), 'two rows keep the same pin names (top row first)');
   await p.selectOption('#pt' + bi + 'connector', 'RJ45'); await p.waitForTimeout(150);
   ok(await p.evaluate(i => { const x = window.__avel.EDIT.ports[i]; return !x.pins && !x.pitch && !x.blockColour && !x.blockRows && !x.pinNames && !document.getElementById('pt' + i + 'pins'); }, bi), 'changing it to another connector drops the pins, size, colour, rows and pin names');
   await p.click('[data-act="delport"][data-i="' + bi + '"]'); await p.waitForTimeout(150);
@@ -496,6 +694,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
       { label: '24V', connector: 'Phoenix (Euroblock)', signals: ['DC power'], direction: 'In', purpose: 'Power in', count: 1, pins: '2', pitch: 5.08, pinNames: '+, -' }] } });
     return { audio: b(['Analogue audio (line)']), power: b(['DC power']), ports: x.ports, pr: A.prompt(x, '', []), facts: A.blockFacts({ pins: '4', pitch: '3.5', blockColour: 'orange' }) }; });
   ok(bd.audio[0] === 11.5 && bd.audio[1] === 7.25 && bd.power[0] === 16.24 && bd.power[1] === 10.26, 'with no size recorded, audio blocks are drawn at 3.5 mm and power at 5.08 mm (' + JSON.stringify([bd.audio, bd.power]) + ')');
+  ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'Phoenix (Euroblock)', pins: 10, signals: ['Contact closure / GPIO', 'DC power'] }; return A.sockSize(x)[0] === 36 && A.blockFacts && true; }), 'a GPIO block with a +12 V pin is still drawn at 3.5 mm, like other control blocks');
   ok(JSON.stringify(bd.facts) === '{"pins":4,"pitch":"3.5 mm","blockColour":"Orange"}', 'Claude\'s pins, size and colour are put in the word lists\' own words');
   ok(bd.ports[0].pins === 5 && bd.ports[0].pitch === '3.81 mm' && bd.ports[0].blockColour === 'Green' && bd.ports[0]._changed && bd.ports[0]._was.pins === 3 && bd.ports[1].pins === 2 && bd.ports[1].pitch === '5.08 mm', 'Fill with Claude fills in pins, size and colour, and flags pins it changed');
   ok(JSON.stringify(bd.ports[1].pinNames) === '["+","-"]' && /"pinNames": \[what each pin is for/.test(bd.pr), 'Claude is asked what each pin is for, and its pin names are put on the port');
@@ -528,18 +727,18 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('#sprlist [data-spr="del"][data-key="tb-3_5-3-orange"]'); await p.waitForTimeout(150);
   const us = await p.evaluate(() => { const A = window.__avel, k = A.spriteKinds(), f = key => k.find(x => x.key === key); return { names: ['usba', 'usba3', 'usbb', 'usbb3'].map(x => f(x) && f(x).names.join()), a2: A.spritePrompt(f('usba')), a3: A.spritePrompt(f('usba3')), b3: A.spritePrompt(f('usbb3')), size: A.sockSize({ connector: 'USB-B (USB 3)' }), pr: A.prompt(A.EDIT, '', []) }; });
   ok(us.names.join('|') === 'USB-A (USB 2)|USB-A (USB 3)|USB-B (USB 2)|USB-B (USB 3)' && /USB 2\.0, with a black plastic tongue/.test(us.a2) && /NOT in the middle/.test(us.a2) && /blue tongue/.test(us.a3), 'USB-A and USB-B come as USB 2 (black tongue) and USB 3 (blue tongue), each with its own picture');
-  ok(await p.evaluate(() => { const A = window.__avel, m = A.spritePrompt(A.spriteKinds().find(x => x.key === 'micro')); return /Metal shells are thin/.test(A.SPRITE_STYLE) && /6\.9 mm wide and only 1\.8 mm tall/.test(m) && /small, shallow angle/.test(m) && /along the TOP inside edge/.test(m); }), 'the style asks for thin metal shells, and micro USB is described as very flat with small cut corners');
+  ok(await p.evaluate(() => { const A = window.__avel, m = A.spritePrompt(A.spriteKinds().find(x => x.key === 'micro')); return /simple technical line drawing/.test(A.SPRITE_STYLE) && /all the same thickness/.test(A.SPRITE_STYLE) && /6\.9 mm wide and only 1\.8 mm tall/.test(m) && /small, shallow angle/.test(m) && /along the TOP inside edge/.test(m); }), 'the style asks for line drawings with even lines, and micro USB is described as very flat with small cut corners');
   ok(await p.evaluate(() => { const A = window.__avel, t = A.spritePrompt(A.spriteKinds().find(x => x.key === 'rj45')), sv = A.sprite({ connector: 'RJ45', signals: [] }); return /notch .* cut UP out of the middle of its TOP edge/.test(t) && /along the BOTTOM inside edge/.test(t) && /M-5\.8 4\.4h11\.6v-6\.6h-3v-2/.test(sv); }), 'RJ45 is the right way up: the clip notch at the top and the contacts along the bottom, in the prompt and the drawing');
-  ok(/box on the roof/.test(us.b3) && /blue plastic tongue/.test(us.b3) && us.size[1] > us.size[0] && /"USB-A \(USB 3\)" or "USB-B \(USB 3\)" when the maker says/.test(us.pr), 'USB-B 3.0 is drawn and described with its extra section on top, and Claude is told when to use the USB 3 words');
-  ok(/HDMI Type A socket/.test(sk.hdmi) && /15\.2 mm wide and 6 mm tall/.test(sk.hdmi) && /transparent background/.test(sk.style) && /No text, no labels, no logos/.test(sk.style) && /one picture per message/.test(sk.style), 'the ChatGPT prompts give the style once, then each connector with its real shape, and no logos');
+  ok(/tall narrow box/.test(us.b3) && /blue plastic tongue/.test(us.b3) && us.size[1] > us.size[0] && /"USB-A \(USB 3\)" or "USB-B \(USB 3\)" when the maker says/.test(us.pr), 'USB-B 3.0 is drawn and described with its extra section on top, and Claude is told when to use the USB 3 words');
+  ok(/HDMI Type A socket/.test(sk.hdmi) && /15\.2 mm wide and 6 mm tall/.test(sk.hdmi) && /plain white background/.test(sk.style) && /No text, no labels, no logos/.test(sk.style) && /one picture per message/.test(sk.style), 'the ChatGPT prompts give the style once, then each connector with its real shape, and no logos');
   await p.click('#sprstyle'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => /Copied the style/.test(document.getElementById('sprmsg').textContent) || document.getElementById('infodlg').open), 'Copy the style copies it (or shows it to copy)');
   if (await p.evaluate(() => document.getElementById('infodlg').open)) { await p.click('#infodlg [data-close]'); await p.waitForTimeout(100); }
   await p.setInputFiles('input[data-sprup="hdmi"]', { name: 'hdmi.png', mimeType: 'image/png', buffer: png });
   await p.waitForFunction(() => window.__avel.SPRITES.hdmi, null, { timeout: 15000 }).catch(() => {});
   const sp1 = await p.evaluate(() => ({ s: window.__avel.SPRITES.hdmi, row: /Made by ChatGPT/.test(document.querySelector('#sprlist .sprrow').textContent),
-    img: [...document.querySelectorAll('#pnl .tile')].filter(c => /HDMI/.test(c.title)).every(c => c.querySelector('img.sprimg')), rj: [...document.querySelectorAll('#pnl .tile')].filter(c => /RJ45/.test(c.title)).every(c => c.querySelector('svg')) }));
-  ok(sp1.s && /^data:image\/png/.test(sp1.s.data) && sp1.row && sp1.img && sp1.rj, 'an uploaded picture is kept for everyone, and every HDMI on the port panel uses it (others keep their drawing)');
+    img: /img/.test(window.__avel.sprite({ connector: 'HDMI', signals: [] })), rj: /<svg/.test(window.__avel.sprite({ connector: 'RJ45', signals: [] })) }));
+  ok(sp1.s && /^data:image\/png/.test(sp1.s.data) && sp1.row && sp1.img && sp1.rj, 'an uploaded picture is kept for everyone, and every HDMI picture uses it (others keep their drawing)');
   const cs = await p.evaluate(async () => { const c = document.createElement('canvas'); c.width = 300; c.height = 200; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 300, 200); g.fillStyle = '#333'; g.fillRect(100, 50, 60, 40);
     const b = await new Promise(r => c.toBlob(r, 'image/png')), f = await window.__avel.cleanSprite(new File([b], 'usb.jpg', { type: 'image/png' })), bm = await createImageBitmap(f), d = document.createElement('canvas'); d.width = bm.width; d.height = bm.height; const h = d.getContext('2d'); h.drawImage(bm, 0, 0);
     return { w: bm.width, h: bm.height, name: f.name, type: f.type }; });
@@ -548,7 +747,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     const b = await new Promise(r => c.toBlob(r, 'image/png')), f = await window.__avel.cleanSprite(new File([b], 'x.png', { type: 'image/png' })), bm = await createImageBitmap(f); return { w: bm.width, h: bm.height }; });
   ok(cs2.w === 80 && cs2.h === 60, 'one with a clear background just has its empty edges cropped, keeping its light parts');
   await p.click('#sprlist [data-spr="del"][data-key="hdmi"]'); await p.waitForTimeout(150);
-  ok(await p.evaluate(() => !window.__avel.SPRITES.hdmi && !document.querySelector('#pnl img.sprimg')), 'Use the drawing goes back to the built-in drawing');
+  ok(await p.evaluate(() => !window.__avel.SPRITES.hdmi && /<svg/.test(window.__avel.sprite({ connector: 'HDMI', signals: [] }))), 'Use the drawing goes back to the built-in drawing');
   await p.click('#sprdlg [data-close]'); await p.waitForTimeout(100);
 
   // mark it checked
@@ -638,6 +837,17 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     ok(mp && mp.size.w === 890 && mp.claude.includes('size.w') && mp.ports.length === 2 && mp.ports[0]._was.label === 'LAN' && mp.ports[0].pos && mp.ports[1]._claude
       && mp.lookup.doneAt && mp.lookup.by === 'u1' && mp.lookup.note === 'Speed not stated' && mp.link === 'https://example.com/bar' && mp.updatedBy === 'claude',
       'tools/merge-answer.js fills a product from a chat look-up exactly like the page, and marks the look-up done'); }
+
+  // checking port views across products, with the page's own code
+  { const dir = fs.mkdtempSync('/tmp/avel-views-'), pf = path.join(dir, 'p.json'), pv = { Back: { pic: { name: 'b.jpg', data: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==' }, crop: [0, 0, 1, 1], ar: 5 } };
+    const port = (label, connector, x, y, more) => Object.assign({ label, connector, signals: [], direction: 'Both', purpose: '', count: 1, side: 'Back', pos: x == null ? null : { side: 'Back', on: 'pic', x, y } }, more || {});
+    fs.writeFileSync(pf, JSON.stringify([
+      { id: 'a', maker: 'Acme', model: 'One', size: { w: 220, h: 44 }, portViews: pv, ports: [port('LAN A', 'RJ45', .5, .5), port('LAN B', 'RJ45', .52, .5), port('GPIO', 'Phoenix (Euroblock)', .2, .5, { pins: 6, pitch: '3.5 mm', blockColour: 'Black' }), port('USB', 'USB-C', null)] },
+      { id: 'b', maker: 'Acme', model: 'Two', size: { w: 400, h: 44 }, portViews: pv, ports: [port('GPIO', 'Phoenix (Euroblock)', .2, .5, { pins: 6, pitch: '3.81 mm', blockColour: 'Black' })] },
+      { id: 'c', maker: 'Acme', model: 'Bar', size: { w: 900, h: 80 }, portViews: { Back: Object.assign({}, pv.Back, { w: 150 }) }, ports: [port('HDMI', 'HDMI', .5, .5)] }]));
+    let rep = ''; try { rep = require('child_process').execFileSync('node', [path.resolve(__dirname, '../tools/check-views.js'), pf], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 90000 }).toString(); } catch (e) {}
+    ok(/LAN A and LAN B would be drawn on top of each other/.test(rep) && /1 socket not marked/.test(rep) && /the photo makes it 220 mm wide but its size says 400 mm/.test(rep) && !/900 mm/.test(rep) && /gpio: Acme One \(Phoenix \(Euroblock\), 6-pin, 3\.5 mm, black\) vs Acme Two \(Phoenix \(Euroblock\), 6-pin, 3\.81 mm, black\)/.test(rep),
+      'tools/check-views.js finds overlapping sockets, unmarked ones, a photo that doesn\'t match the size (but not a crop of just the port area), and the same port differing across a maker\'s products (' + rep.replace(/\n/g, ' / ').slice(0, 300) + ')'); }
 
   // dark mode: text stays readable
   { const dctx = await browser.newContext({ viewport: { width: 1300, height: 900 }, colorScheme: 'dark' });

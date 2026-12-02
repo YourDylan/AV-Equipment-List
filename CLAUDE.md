@@ -43,8 +43,47 @@ Data sheets and guides stay in the page: their `asset` ids only open there.
 
 ## Pictures
 
-Products have no pictures: their ports are drawn on the port panel (see FORMAT.md). Never add a maker's photo, logo or
-marketing image to a product. Connector pictures (`sprites`) are made by ChatGPT from the page's prompts, by people.
+A product's only pictures are its **port photos** (`portViews`, one per side): the owner's own straight-on photo of
+that side (or ChatGPT's clean redraw of it, with no printed text, logos or brand names). They're for marking: the port
+view **draws** each side from its marks, with each socket's connector picture at its real size, and shows the photo
+only on request. Each product is also drawn as a **schematic block** from its ports. Never add a maker's photo, logo or
+marketing image to a product, and don't make port photos yourself; people do.
+
+Connector pictures (`sprites`, one per kind of socket, and a header per block colour with its `cuts`) are line drawings
+cut from one ChatGPT sheet: same line weight at real size, no text or logos. New ones come from the page's prompts, by
+people, in the same style.
+
+When asked to **mark the new pictures** (or a product's photo):
+
+1. Find products with a port photo and sockets on that side with no `{on: "pic"}` mark (`db_list` products).
+2. **Clean the photo** first: read it (`read_asset` saves it to a file), then run
+   `python3 tools/clean-photo.py photo.jpg cleaned.jpg`. It levels it, crops it to the unit with a little white space,
+   makes the background plain white, and warns if it was taken at an angle, cut off or too small (say so to the
+   owner). Copy it into the working folder (`upload_asset` won't take `/tmp`), upload it, and set that side's
+   `portViews` to it with the `crop` and `ar` the tool prints, so the marks are on the cleaned photo. Never repaint
+   anything on the unit: odd details in a ChatGPT render (pins on black blocks, a dropped pin) don't show, because
+   the page draws the side from the connector pictures; only where each socket is matters.
+3. Check it against the ports: every socket there, each block's pin count, the order. Say what doesn't match (a
+   dropped pin, a socket that isn't there) rather than guessing.
+4. Mark each socket's centre as `{side, on: "pic", x, y}`, fractions across and down the cropped photo (`crop`). A
+   few mm out is fine. Add `r` (quarter turns clockwise, 1 to 3) to any socket fitted turned from how its connector
+   picture is drawn: an upright power inlet, the lower of two stacked network sockets (often upside down). Then check
+   the drawing over the photo (Overlay): where a socket's drawn size is clearly off from the photo (more than about a
+   mm), measure it on the photo (the panel's mm: its height times the photo's shape) and add `s: [width, height]` in
+   mm, as its connector picture is drawn (before any turn). Check the
+   product has its size (the drawing needs its height). A photo cropped to just the port area (a video bar's recess)
+   needs its own width instead (`portViews[side].w`, mm across the crop): the page works it out when the photo shows
+   the whole unit and the crop has a second box for the port area (`src.area`); otherwise from the maker's drawing, or
+   from a standard socket on it (an HDMI is 15.2 mm across, an RJ45 with lights 16 mm). Keep the rest of the product as it is, and write it back with
+   `ifVersion`.
+5. **Check every port view together**: save all the products (`db_list`) to a file and run
+   `node tools/check-views.js products.json`. It uses the page's own code to find sizes that don't match the photo,
+   sockets not marked, sockets drawn on top of each other or past the edge (a wrong mark or a missing turn), and the
+   same port named the same on a maker's other products but with a different connector, pins, spacing or colour. Fix
+   what's yours to fix; ask about the rest.
+6. Tell the owner, per product, what was cleaned and marked, and anything that didn't match.
+
+Panel sizes (`panels`) and marks from the old port panels (`on` other than `pic`) are kept as they were, unused.
 
 ## Filling in products
 
@@ -72,8 +111,8 @@ When asked to fill in products from data sheets, or to **do the online look-ups*
      so they're marked N/A. Don't estimate anything yourself: the page works out estimates (see FORMAT.md).
 4. Run `node tools/merge-answer.js product.json answer.json --source <url> [--datasheet <pdf url>] --note "<what
    couldn't be found>"` with the product as `db_get` gave it. It uses the page's own code, so it works the same as Fill
-   with Claude: empty fields are filled and flagged, Claude's ports replace the old ones but keep their spots on the
-   port panel, a port it changed keeps what it was (`_changed`, `_was`), and an old port Claude didn't list stays,
+   with Claude: empty fields are filled and flagged, Claude's ports replace the old ones (keeping any old marks), a
+   port it changed keeps what it was (`_changed`, `_was`), and an old port Claude didn't list stays,
    flagged (`_missing`). It marks the look-up done.
 5. Write the printed product back with `db_write` (`set`, `ifVersion` from your read), and in the same call delete
    its `lookups/<id>` document (with that document's version), so both happen or neither does. One product per call.

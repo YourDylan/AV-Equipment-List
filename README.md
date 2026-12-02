@@ -15,7 +15,7 @@ can use it without any new code.
 | `data/words.json` | The word lists: roles, connectors, signals, purposes, systems and the rest |
 | `data/seed/` | The 90 parts brought across from the old Board Kit Builder, all marked for checking |
 | `docs/FORMAT.md` | What every field means, and how the algorithm will use it |
-| `tools/` | `from-builder.py`, which made the starting list |
+| `tools/` | `merge-answer.js` (a look-up done in a chat, merged like the page does), `clean-photo.py` (levels and crops a port photo on white), `check-views.js` (checks every port view), and `from-builder.py`, which made the starting list |
 | `tests/test.js` | Browser checks for the page |
 
 ## The page
@@ -27,7 +27,7 @@ it's shared with sees the same list:
 - Everyone needs to be signed in to Claude.
 - **Fill with Claude** reads the data sheet PDF and fills in empty fields, then adds what it already knows
   about the product for anything still missing (dashed outline). What it fills shows yellow until someone checks it and
-  presses **Mark as checked**. Its list of every port replaces the old one: ports keep their spots on the port panel, a
+  presses **Mark as checked**. Its list of every port replaces the old one: a
   port it changed shows orange with what it was, and an old port it didn't find gets a red outline.
 - **Fill with Claude** also looks the product up online, after asking (it uses Claude usage): Claude can't search the
   web from inside the page, so it starts a Claude task that can. It finds the maker's data sheet and guides,
@@ -36,10 +36,14 @@ it's shared with sees the same list:
 - **Colour options** (e.g. Carbon or First Light) stay on one product, each with its part number.
 - **Add product** asks what it is (the role), so the page opens with the right sections. Splitters, switchers and
   extenders have their own specs (outputs, max resolution, HDCP, HDR, EDID, distance and so on).
-- **Port panels**: each side with ports is drawn as a faceplate, with a little drawing of each connector, a symbol for
-  what it's for (laptop for inputs, screen for outputs…) and its number. Drag each port anywhere on it (it snaps to a
-  fine grid and never lands on another), and turn ones that sit on their side. Products have no pictures, so nothing on
-  the website is a maker's photo or logo.
+- **Port view**: a tab for each side with ports draws it: a plain panel with each socket's line drawing where it is,
+  at its real size, a numbered callout for each port and a table of them, all from the port list. Where each socket
+  goes comes from a straight-on photo of that side: mark each socket with one tap when the page asks (or ask Claude
+  to). **Overlay** puts the drawing over the photo to check them, and **Move ports** drags, rotates or resizes any
+  that are off. Nothing on the website is a maker's photo or logo.
+- **Schematic block**: each product is also drawn as a block from its ports, the same way every time: inputs on the
+  left, outputs on the right, two-way ports (network, USB, control) and power under lines, each pin coloured by what it
+  carries with its connector beside it. Connections between products are for the room design, not this list.
 - **Connector pictures**: each kind of connector, and each Phoenix block (pins, size and colour), can use a picture made
   by ChatGPT, shared by everyone. The page gives the prompts (the style once, then one per connector) so they can all be
   made in one ChatGPT chat and match, and counts how many are done. The Phoenix blocks AMX, Biamp and Q-SYS gear uses

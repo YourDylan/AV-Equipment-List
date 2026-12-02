@@ -136,65 +136,89 @@ section.sec h3{margin-bottom:12px}
 .tblwrap{overflow-x:auto}
 .fileline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
 .fileline .flab{width:100%}
-.markbox{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
-.pnlhead{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin-bottom:8px}
-.pnlhead .cnt{font-size:11px;color:var(--mute);font-weight:600}
-.pnlwrap{overflow-x:auto;padding:2px 4px 16px;max-width:100%}
-.pnl{position:relative;flex:none;border-radius:9px;color:#eef1f3;touch-action:manipulation;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23m)'/%3E%3C/svg%3E"),
-    linear-gradient(180deg,#24282c,#1a1d20 50%,#15181a);
-  box-shadow:inset 0 1px 0 rgb(255 255 255/.10),inset 0 -2px 0 rgb(0 0 0/.45),inset 0 0 0 1px #33393f,0 1px 0 #08090a,0 8px 18px rgb(0 0 0/.3)}
-.pnl.edit::before{content:'';position:absolute;inset:32px 16px 16px;border-radius:3px;pointer-events:none;background-image:radial-gradient(circle,rgb(255 255 255/.16) 1px,transparent 1.5px);background-size:16px 16px;background-position:-8px -8px}
-.pnl.placing{cursor:crosshair}
-.pnl.placing.edit::before{background-image:radial-gradient(circle,rgb(184 245 208/.4) 1.1px,transparent 1.6px)}
-.vent{position:absolute;left:30px;right:30px;top:7px;height:15px;pointer-events:none;border-radius:2px;
-  background:radial-gradient(circle at 50% 55%,#020303 2.1px,rgb(255 255 255/.07) 2.6px,transparent 3px) 0 0/8px 15px,
-    radial-gradient(circle at 50% 55%,#020303 2.1px,rgb(255 255 255/.07) 2.6px,transparent 3px) 4px 7.5px/8px 15px}
-.scr{position:absolute;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#c3cbd2,#6d767e 50%,#2b3036);box-shadow:0 1px 1px rgb(0 0 0/.6),inset 0 0 0 1px #121416}
-.scr::before,.scr::after{content:'';position:absolute;left:2px;right:2px;top:5.25px;height:1.5px;border-radius:1px;background:#16191c;transform:rotate(45deg)}
-.scr::after{transform:rotate(-45deg)}
-.tile{all:unset;position:absolute;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:2px 0;border-radius:6px;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
-.pnl.edit .tile:hover{background:rgb(255 255 255/.045)}
-.tile:focus-visible{outline:2px solid var(--mint);outline-offset:-1px}
-.tile.sel{outline:2px solid var(--mint);outline-offset:-1px;background:rgb(184 245 208/.09)}
-.tile.dragging{opacity:.25}
-.tile:disabled{cursor:default}
-.tile .sym{display:flex;align-items:center;gap:3px;height:13px;flex:none;font-size:11px;font-weight:700;line-height:1;color:#eef2f5}
-.tile .ico{width:13px;height:13px}
-.tile .pno{font-size:8.5px;font-weight:600;color:#7f8e9a;margin-right:1px}
-.tile .spr{position:relative;display:flex;align-items:center;justify-content:center;flex:none}
-.tile .rot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;flex:none}
-.tile .plab{font-size:9px;line-height:11px;height:11px;flex:none;font-weight:600;letter-spacing:.04em;text-transform:uppercase;max-width:calc(100% - 4px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9e0e5}
-.drop{position:absolute;box-sizing:border-box;border:2px dashed var(--mint);border-radius:6px;background:rgb(184 245 208/.08);pointer-events:none}
-.ico{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.ico .f{fill:#222a31}
 .sprimg.fill{object-fit:fill}
-.pins{position:relative;display:block;flex:none;line-height:1;font-weight:700;color:#e8edf1;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-.pins i{position:absolute;bottom:0;font-style:normal;text-align:center;white-space:nowrap;overflow:hidden;transform:translateX(-50%)}
-.pins.low i{bottom:auto;top:0}
-.pins.up i{writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);max-height:24px;text-align:start}
-.pins.low.up i{text-align:end}
-.pins.turn i{top:50%;bottom:auto;overflow:visible}
 .hdrpic{display:flex;flex-direction:column;flex:none}
 .hdrrow{display:flex;flex:1}
 .hdrrow i{display:block;flex:none;height:100%;background-image:var(--u);background-repeat:no-repeat}
-.pnltools{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:6px;font-size:13px}
-.gsz{display:inline-flex;align-items:center;gap:4px}
-.gsz .btn{min-width:36px;padding:0}
-.gsz b{min-width:18px;text-align:center}
-.tray{margin-top:10px}
-.tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.tchip{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px 4px 6px;border-radius:8px;background:#1f272e;color:#e8edf1;font-size:12px;font-weight:600;cursor:grab;touch-action:none}
-.tchip .spr{display:flex;align-items:center;justify-content:center;min-width:30px}
-.tchip.sel,.tchip:focus-visible{outline:2px solid var(--mint)}
-.ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%);padding:8px;border-radius:10px;background:#1f272e;box-shadow:0 6px 16px rgb(0 0 0/.35);opacity:.92}
-.ghost.tileghost{transform:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:7px;color:#e4e9ed;background:rgb(38 44 50/.92);outline:2px solid var(--mint)}
-.ghost.tileghost .sym{display:flex;align-items:center;gap:3px;height:14px;font-size:11px;font-weight:700}
-.ghost.tileghost .pno{font-size:8.5px;color:#7f8e9a}
-.ghost.tileghost .spr,.ghost.tileghost .rot{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none}
-.ghost.tileghost .plab{font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
-#markhint{font-size:12px;color:var(--mute);margin:8px 0 0}
+.schbox{margin-top:14px;border:1px solid var(--line);border-radius:8px;padding:12px;min-width:0}
+.vtabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.vtabs button{all:unset;cursor:pointer;font-size:13px;padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.vtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.vtabs button:focus-visible{outline:2px solid var(--mint)}
+.pvfig{overflow-x:auto;margin:2px 0 6px}
+.pvsvg{display:block;max-width:none;font-family:inherit}
+.pvline{stroke:var(--ink);stroke-width:1}
+.pvdot{fill:var(--ink);stroke:var(--bg);stroke-width:1.4}
+.pvcall{cursor:pointer}
+.pvcall circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.pvcall text{fill:var(--ink);font-size:12px;font-weight:700}
+.pvfig.marking .pvhit{cursor:crosshair}
+.pvpanel{fill:#f3f3f1;stroke:#303030;stroke-width:.5}
+.pvtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px}
+.pvtop .vtabs{margin:0}
+.pvbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:var(--soft)}
+.seg button{all:unset;cursor:pointer;font-size:13px;padding:6px 12px;color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:2px solid var(--mint);outline-offset:-2px}
+.pvsvg.both .pvpanel{fill:none;stroke-opacity:.45}
+.pvsvg.both .pvsock{opacity:.6}
+.pvline,.pvdot{pointer-events:none}
+.pvgrab{fill:transparent}
+.schbox .pvsvg:not(.moving) .pvsock{cursor:pointer}
+.pvsvg.moving .pvsock{cursor:grab;touch-action:none}
+.pvsvg.moving .pvgrab{stroke:var(--mint);stroke-width:.3;stroke-dasharray:1 .8;stroke-opacity:.8}
+.pvsock.sel .pvgrab{fill:rgb(29 158 117/.16);stroke:var(--mint);stroke-width:.5;stroke-dasharray:none;stroke-opacity:1}
+.pvwarn{font-size:13px;margin:4px 0 8px;padding:7px 10px;border-left:3px solid var(--warn);background:var(--soft);border-radius:4px}
+.pvmove .nudge{display:inline-flex;gap:4px;margin:0 4px}
+.pvmove .pvtip,.pvarea .pvtip{color:var(--mute);font-size:12px}
+.pvarea input{width:88px}
+.pvdraw{overflow:visible}
+.pvsz{cursor:nwse-resize;touch-action:none}
+.pvszhit{fill:transparent}
+.pvszdot{fill:var(--mint);stroke:var(--bg);pointer-events:none}
+.pvlab{font-size:12px;color:var(--mute);align-self:center;margin-right:2px}
+.tbgap{stroke:#fff;stroke-width:.35;stroke-linecap:round;opacity:.6}
+.pvhint{margin:0 0 6px}
+.pvask{font-size:13px;margin:4px 0 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pvnone{font-size:13px;color:var(--mute);background:var(--soft);border:1px dashed var(--line);border-radius:8px;padding:12px;margin:0 0 10px}
+.pvcols{display:grid;grid-template-columns:1fr;gap:0 24px;align-items:start}
+.pvcols.two{grid-template-columns:1fr 1fr}
+.pvtbl{width:100%;border-collapse:collapse;font-size:13px}
+.pvtbl td{padding:6px 5px;border-bottom:1px solid var(--line);vertical-align:top}
+.pvtbl tr{cursor:pointer}
+.pvn{display:inline-flex;width:19px;height:19px;border-radius:50%;border:1.5px solid var(--ink);align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.pvtbl .nb{width:26px}.pvtbl .cn{display:block;color:var(--mute);font-size:12px}.pvtbl .wt{color:var(--mute);width:45%}
+.pvtbl .pp{display:block;font-size:12px}
+.pvtbl .nm-tag{display:inline-block;margin-left:6px;font-size:11px;padding:0 6px;border-radius:999px;background:var(--cl);color:var(--ink)}
+.pvtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#cropdlg{width:min(980px,98vw);padding:16px}
+.cropwrap{margin-top:8px;text-align:center;background:#eee;border-radius:6px;line-height:0}
+.cropstage{position:relative;display:inline-block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cropstage img{display:block;max-width:100%;max-height:62vh}
+#cropsvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#cropdim{fill:rgb(0 0 0/.42)}
+#cropline{fill:none;stroke:var(--mint);stroke-width:2}
+#cropdim2{fill:rgb(0 0 0/.22)}
+#cropline2{fill:none;stroke:#E8A33D;stroke-width:2}
+#cropsvg.unit #cropline2,#cropsvg.area #cropline{stroke-dasharray:6 4}
+.croph.area{border-color:#E8A33D}.croph.area::after{background:#E8A33D}
+.croprow{flex-wrap:wrap}
+.croph{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;box-sizing:border-box;border-radius:50%;background:rgb(255 255 255/.35);border:3px solid var(--mint);box-shadow:0 1px 4px rgb(0 0 0/.5);cursor:grab}
+.croph::after{content:'';position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--mint)}
+.croploupe{position:absolute;top:8px;width:132px;height:132px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 10px rgb(0 0 0/.55);pointer-events:none;background:#fff}
+.schwrap{overflow-x:auto;margin-top:8px;padding-bottom:4px}
+.schem{display:block;font-family:inherit}
+.schem .sbody{fill:var(--soft);stroke:var(--ink);stroke-width:1.2}
+.schem .stitle{fill:var(--ink);font-size:14px;font-weight:600}
+.schem .ssub,.schem .sc,.schem .scap{fill:var(--mute);font-size:11px}
+.schem .sn{fill:var(--ink);font-size:12px}
+.schem .sdiv{stroke:var(--line);stroke-width:1}
+.schem .schpin{cursor:pointer;outline:none}
+.schem .schpin:hover .sn,.schem .schpin:focus-visible .sn{fill:var(--mintink);font-weight:600}
+.schhint{font-size:12px;color:var(--mute);margin:8px 0 0}
+.prow.flash{animation:rowflash 1.6s ease}
+@keyframes rowflash{0%,45%{box-shadow:0 0 0 3px var(--mint)}100%{box-shadow:0 0 0 0 transparent}}
 dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:20px;width:min(560px,94vw)}
 dialog::backdrop{background:rgb(0 0 0/.45)}
 dialog .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
@@ -296,7 +320,7 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
 
 <dialog id="sprdlg" aria-labelledby="sprtitle">
   <h2 id="sprtitle">Connector pictures</h2>
-  <p style="font-size:14px;color:var(--mute);margin:6px 0">Each connector on the port panels can use a picture made by ChatGPT. Make them all in one ChatGPT chat, so they match:</p>
+  <p style="font-size:14px;color:var(--mute);margin:6px 0">Each kind of connector can have a picture made by ChatGPT, kept for showing connections later. Make them all in one ChatGPT chat, so they match:</p>
   <ol class="drawsteps">
     <li>Press <b>Copy the style</b> and paste it into a new ChatGPT chat.</li>
     <li>For each connector, press <b>Copy</b>, paste it into the same chat, and save the picture it makes.</li>
@@ -321,6 +345,13 @@ dialog .msg{font-size:14px;margin:8px 0 0;color:var(--warn)}
   <div class="row"><button class="btn quiet" type="button" data-close>Cancel</button><button class="btn main" type="button" id="askyes">Yes</button></div>
 </dialog>
 
+<dialog id="cropdlg" aria-labelledby="croptitle">
+  <h2 id="croptitle">Crop to the unit</h2>
+  <p id="crophint"></p>
+  <div class="cropwrap"><div class="cropstage" id="cropstage"><img id="cropimg" alt="The port photo" draggable="false"><svg id="cropsvg" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path id="cropdim" fill-rule="evenodd"/><path id="cropdim2" fill-rule="evenodd"/><path id="cropline" vector-effect="non-scaling-stroke"/><path id="cropline2" vector-effect="non-scaling-stroke"/></svg><i class="croph" data-c="0" hidden></i><i class="croph" data-c="1" hidden></i><i class="croph" data-c="2" hidden></i><i class="croph" data-c="3" hidden></i><canvas class="croploupe" id="croploupe" hidden></canvas></div></div>
+  <div class="row croprow"><button class="btn quiet" type="button" data-close>Cancel</button><button class="btn quiet" type="button" id="croparea">Ports in a smaller area</button><button class="btn quiet" type="button" id="cropnoarea" hidden>Whole side</button><button class="btn main" type="button" id="cropok">Use this</button></div>
+  <input type="file" id="picfile" accept="image/*" hidden>
+</dialog>
 <dialog id="infodlg" aria-labelledby="infotitle">
   <h2 id="infotitle"></h2>
   <p id="infotext" style="white-space:pre-wrap"></p>
@@ -444,7 +475,7 @@ function blank(maker, model, part){
     power:{source:'',poeClass:'',wattsTyp:null,wattsMax:null,plug:'',brick:'',leadM:null},
     ports:[], limits:[], coverage:{}, system:'', platforms:[], lockins:'', worksNote:'',
     commercial:{priceAud:null,priceDate:'',supplier:'',warrantyYears:null,availableAu:''},
-    files:{datasheet:null,manual:null,cad:[]}, panels:{}, notes:'', specs:{}, claude:[], claudeKnown:[], est:{}, na:[], checked:null, lookup:null,
+    files:{datasheet:null,manual:null,cad:[]}, panels:{}, portViews:{}, notes:'', specs:{}, claude:[], claudeKnown:[], est:{}, na:[], checked:null, lookup:null,
     createdBy:null, createdAt:today(), updatedBy:null, updatedAt:today()};
 }
 /* fill in any keys an older or imported product is missing */
@@ -456,12 +487,14 @@ function norm(p){ const b = blank(); const o = Object.assign(b, clone(p));
   if (!o.specs || typeof o.specs !== 'object' || Array.isArray(o.specs)) o.specs = {};
   o.colours = (Array.isArray(o.colours) ? o.colours : []).filter(c => c && typeof c === 'object').map(c => ({name:String(c.name || ''), part:String(c.part || '')}));
   if (!Array.isArray(o.files.cad)) o.files.cad = [];
-  /* products have no pictures any more (ports are drawn on the port panel): older port views, photos and drawings go */
+  /* products have no pictures: port pictures from before (portViews) are kept as they were, unused, and older port views,
+     photos and drawings in its files go */
   delete o.files.views; delete o.files.photos; delete o.files.drawings;
+  if (!o.portViews || typeof o.portViews !== 'object' || Array.isArray(o.portViews)) o.portViews = {};
+  Object.keys(o.portViews).forEach(sd => { const v = o.portViews[sd]; if (!SIDES.includes(sd) || !v || !v.pic || !(v.pic.asset || v.pic.data)) delete o.portViews[sd]; });
   o.ports.forEach(x => { if (!Array.isArray(x.signals)) x.signals = x.signals ? [x.signals] : []; if (RENAMED.connectors[x.connector]) x.connector = RENAMED.connectors[x.connector]; });
-  /* each side's port panel: every mark in a free spot on its grid (older marks are moved over) */
+  /* where sockets were on the old port panels (marks, panel sizes, port pictures) is kept as it was, unused */
   if (!o.panels || typeof o.panels !== 'object' || Array.isArray(o.panels)) o.panels = {};
-  SIDES.forEach(sd => layoutSide(o, sd));
   if (RENAMED.plugs[o.power.plug]) o.power.plug = RENAMED.plugs[o.power.plug];
   return o; }
 function rolesOf(p){ return [p.role].concat(p.alsoRoles || []).filter(Boolean); }
@@ -545,7 +578,6 @@ let LOOKCFG = null;
 const ONLINE = {};
 const SLOW = 20 * 60e3;
 let NAMES = {};
-let MARKSIDE = null, MARKPORT = null, MARKSUB = 0;
 const FILECACHE = new Map();   /* asset id -> Blob picked this visit, so Claude can read it without fetching */
 let LOADED = false;
 
@@ -575,12 +607,12 @@ async function start(){
       LOADED = true; clearTimeout(timer);
       const next = {}; snap.docs.forEach(d => { next[d.id] = d.data(); }); P = next;
       fillFilters();
-      if (OPEN && P[OPEN] && !dirty && !editorFocused()) { EDIT = norm(P[OPEN]); renderEditor(); }
+      if (OPEN && P[OPEN] && !dirty && !editorFocused() && !PVDRAG && !PVSIZE) { const n = norm(P[OPEN]); if (stableJson(n) !== stableJson(EDIT)) { EDIT = n; renderEditor(); } }   /* our own save coming back changes nothing */
       if (OPEN && !P[OPEN] && !dirty) closeEditor();
       renderAll(); resolveNames();
     }, e => { clearTimeout(timer); banner('The shared list stopped answering (' + (e && e.code) + '). Reload the page to reconnect.'); });
     DB.doc('settings/lookups').onSnapshot(s => { LOOKCFG = s.exists ? s.data() : null; renderLook(); }, () => {});
-    DB.collection('sprites').onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); SPRITES = o; if ($('#sprdlg').open) openSprites(); if (EDIT) drawPanel(); }, () => {});
+    DB.collection('sprites').onSnapshot(snap => { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); SPRITES = o; if ($('#sprdlg').open) openSprites(); if (EDIT && VIEW && VIEW !== 'schem') drawBlockSoon(); }, () => {});
     DB.doc('settings/words').onSnapshot(s => { WORDS = s.exists ? mergeWords(s.data()) : clone(DEFAULT_WORDS); fillFilters(); if (EDIT && !editorFocused()) renderEditor(); }, () => {});
     if (!CANWRITE) banner('You can look but not change anything. Ask the owner to share it with you as an Editor.');
     else if (!ASSETS) banner('You can edit, but only Editors can upload data sheets. Ask the owner to share it with you as an Editor.');
@@ -593,6 +625,7 @@ async function start(){
 }
 function conn(t){ $('#conn').textContent = t; }
 function banner(t){ const b = $('#banner'); b.textContent = t; b.hidden = !t; }
+const stableJson = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((t, j) => { t[j] = v[j]; return t; }, {}) : v);
 function editorFocused(){ const a = document.activeElement; return !!(a && $('#editor').contains(a) && /INPUT|SELECT|TEXTAREA/.test(a.tagName)); }
 async function resolveNames(){
   if (!USER || !USER.profiles) return;
@@ -641,7 +674,7 @@ function renderList(){
 function openProduct(id){
   if (OPEN && OPEN !== id) flush();
   if (!P[id]) return;
-  OPEN = id; EDIT = norm(P[id]); dirty = false; MARKSIDE = null; MARKPORT = null; PNLX = 0;
+  OPEN = id; EDIT = norm(P[id]); dirty = false; VIEW = null; MARKING = null; PVMODE = 'draw'; MOVE = false; PICK = []; SEVERAL = false;
   $('#main').classList.remove('solo'); $('#main').classList.add('open');
   try { if (location.hash !== '#p-' + id) history.replaceState(null, '', '#p-' + id); } catch (e) {}
   renderEditor(); renderList(); resolveNames();
@@ -706,7 +739,7 @@ function renderEditor(){
     h += '</section>';
   });
   if (simple) h += '<p class="hint" style="font-size:13px;color:var(--mute)">Simple mode shows the basics. Add the data sheet, then press Fill with Claude, and someone checks the rest in full mode.</p>';
-  $('#editor').innerHTML = h; renderHead(); drawPanel(); showJob();
+  $('#editor').innerHTML = h; renderHead(); drawBlock(); showJob();
 }
 function renderHead(){
   const e = $('#ehead'); if (!e || !EDIT) return; const p = EDIT, s = status(p);
@@ -807,12 +840,12 @@ function portsHtml(){
       + '<div class="f">' + lab(i,'count','Count') + '<input id="pt' + i + 'count" data-port="' + i + '" data-k="count" inputmode="numeric" value="' + esc(x.count || 1) + '"' + dis + '></div>'
       + '<div class="f">' + lab(i,'side','Side') + sel(SIDES, x.side, 'id="pt' + i + 'side" data-port="' + i + '" data-k="side"') + '</div>'
       + '<div class="f pnote">' + lab(i,'note','Note') + '<input id="pt' + i + 'note" data-port="' + i + '" data-k="note" value="' + esc(x.note) + '"' + dis + '></div>'
-      + (CANWRITE ? '<div class="pbtn"><button class="btn small quiet" type="button" data-act="markport" data-i="' + i + '">' + markLabel(x, i) + '</button><button class="btn small quiet" type="button" data-act="dupport" data-i="' + i + '">Copy</button><button class="btn small quiet" type="button" data-act="delport" data-i="' + i + '" aria-label="Delete port ' + (i + 1) + '">Delete</button></div>' : '')
+      + (CANWRITE ? '<div class="pbtn"><button class="btn small quiet" type="button" data-act="dupport" data-i="' + i + '">Copy</button><button class="btn small quiet" type="button" data-act="delport" data-i="' + i + '" aria-label="Delete port ' + (i + 1) + '">Delete</button></div>' : '')
       + '</div></div>';
   });
   if (!EDIT.ports.length) h += '<p class="empty" style="padding:8px 0">No ports yet.</p>';
   if (CANWRITE) h += '<button class="btn small" type="button" data-act="addport" style="margin-top:8px">Add a port</button>';
-  if (EDIT.ports.length) h += '<div class="markbox" id="pnlbox"></div>';
+  h += '<div class="schbox" id="schbox"></div>';
   return h;
 }
 const PORT_WORDS = {label:'name', connector:'connector', signals:'signals', direction:'direction', purpose:'for', count:'count', side:'side', pins:'pins', pitch:'size', blockColour:'colour', blockRows:'rows', pinNames:'pin names'};
@@ -825,20 +858,14 @@ function portFlag(x, i){
   return '';
 }
 const colNames = p => (p.colours || []).map(c => c.name.trim()).filter(Boolean);
-/* where a port's sockets are on the side's port panel: pos is one mark {side, on, x, y} for a single socket, or a list with one
-   mark per socket (named 3.1, 3.2, 3.3…) when the row has a count */
+/* where a port's sockets were marked on the old port panels (kept, unused): pos is one mark for a single socket, or a list
+   with one per socket (named 3.1, 3.2, 3.3…) when the row has a count */
 function marksOf(x){ const n = Math.max(1, x.count || 1), a = Array.isArray(x.pos) ? x.pos : x.pos ? [x.pos] : []; return Array.from({length:n}, (_, k) => a[k] || null); }
 function setMarks(x, a){ const n = Math.max(1, x.count || 1); a = a.slice(0, n); x.pos = n === 1 ? (a[0] || null) : (a.some(Boolean) ? a.map(m => m || null) : null); }
 const markName = (i, k, x) => (i + 1) + ((x.count || 1) > 1 ? '.' + (k + 1) : '');
-function markLabel(x, i){ const m = marksOf(x), n = m.length, done = m.filter(Boolean).length;
-  if (i === MARKPORT) return 'Stop marking';
-  return n === 1 ? (done ? 'Marked ✓' : 'Mark on panel') : done === n ? 'Marked all ' + n + ' ✓' : done ? 'Marked ' + done + ' of ' + n : 'Mark all ' + n + ' on panel'; }
-/* ---------------- port panels ----------------
-   Each side with ports is drawn as a dark block with a snap grid. Every socket is a small drawing of its connector, with
-   a symbol for what it's for (a laptop for a content input, a screen for an output…), its number among those, and its
-   name under it. It shows which ports are on that side and roughly where, not what the hardware looks like.
-   The grid is p.panels[side] = {cols, rows}; a socket's mark is the centre of its cell, {side, on:'panel', x, y}, as
-   fractions of the block, so older marks made on pictures snap to the nearest cell. No logos: names are plain text. */
+/* ---------------- connector drawings ----------------
+   Each kind of connector has a small drawing (or a ChatGPT picture of it, under Connector pictures), at its real
+   proportions, kept for showing connections later. */
 const PC = {metal:'#b9c6d1', dk:'#7d8d9a', hole:'#06090c', tongue:'#d9dee3', blue:'#2f6fd6', gold:'#c9a227', led:'#3ddc84', amber:'#f0b429',
   green:'#2f8a45', black:'#15191d', bezel:'#2b343d', rim:'#5b6a77', ivory:'#e6dfcc'};
 /* which drawing a port gets, from its connector word (so a new word still finds the nearest drawing) */
@@ -879,16 +906,17 @@ function tbPins(x){ const m = ((x.label || '') + ' ' + (x.note || '')).match(/(\
   if (sockKind(x) === 'spk' || /Speaker/.test(s)) return 2;
   if (/GPIO/.test(s)) return 6;
   return 3; }
-const SOCK = {rj45:[14.6,13.2], sfp:[14.4,10], usbc:[9.2,3.4], usba:[12.6,5.4], usba3:[12.6,5.4], usbb:[8.6,7.8], usbb3:[8.6,10.6], micro:[7.5,2.5], hdmi:[15.2,6], mhdmi:[6.8,2.8],
+const SOCK = {rj45:[16,13.2], sfp:[14.4,10], usbc:[9.2,3.4], usba:[12.6,5.4], usba3:[12.6,5.4], usbb:[8.6,7.8], usbb3:[10.3,12.4], micro:[7.5,2.5], hdmi:[15.2,6], mhdmi:[6.8,2.8],
   dp:[16.2,6.4], jack:[6.8,6.8], jack6:[11,11], dc:[8.4,8.4], rca:[8.8,8.8], bnc:[12,12], xlr:[26,31], lc:[13,9], db9:[31,9.4], toslink:[10,9],
   ftype:[10,10], iec:[27,19], c8:[18,12], c6:[20,18], c20:[32,22], gpo:[30,30], lead:[12,12], gen:[8,5]};
 /* a Phoenix block's pin spacing and colour: as recorded, otherwise the usual ones for what it carries
    (speakers and power on 5.08 mm; orange for power, black for control, green for audio) */
 const BLOCK_HEX = {green:'#2f8a45', black:'#15191d', orange:'#e3761c', blue:'#2a62c4', grey:'#8b959e', gray:'#8b959e', red:'#c0392b', white:'#e6e9ec', yellow:'#e2b929'};
+const ctlBlock = s => /RS-232|IR control|GPIO|Contact closure/.test(s);   /* control blocks are small and black, even with a +12 V pin */
 function blockPitch(x){ const p = parseFloat(x.pitch), s = (x.signals || []).join(' ');
-  return p > 0 ? p : sockKind(x) === 'spk' || /Speaker|power/i.test(s) ? 5.08 : 3.5; }
+  return p > 0 ? p : sockKind(x) === 'spk' || /Speaker/i.test(s) || (/power/i.test(s) && !ctlBlock(s)) ? 5.08 : 3.5; }
 function blockColour(x){ const s = (x.signals || []).join(' ');
-  return x.blockColour || (/power/i.test(s) ? 'Orange' : /RS-232|IR control|GPIO|Network/.test(s) ? 'Black' : 'Green'); }
+  return x.blockColour || (ctlBlock(s) ? 'Black' : /power/i.test(s) ? 'Orange' : /Network/.test(s) ? 'Black' : 'Green'); }
 const tbRows = x => x.blockRows === 2 || x.blockRows === '2' ? 2 : 1;
 /* its size in mm, [wide, tall]: a block is its pins (in a row) times their spacing; seen from the wire side, each row of
    holes is a little taller than the spacing, under a short plain forehead where the screws are (blanked out) */
@@ -901,10 +929,10 @@ const pr = v => Math.round(v * 100) / 100;
 function sockSvg(x, plug){ const C = PC, k = sockKind(x), dir = x.direction;
   const hexP = (rr, cx) => { cx = cx || 0; return 'M' + pr(cx + rr) + ' 0L' + pr(cx + rr / 2) + ' ' + pr(rr * .866) + 'H' + pr(cx - rr / 2) + 'L' + pr(cx - rr) + ' 0L' + pr(cx - rr / 2) + ' ' + pr(-rr * .866) + 'H' + pr(cx + rr / 2) + 'z'; };
   switch (k) {
-  case 'rj45': return '<rect x="-7.3" y="-6.6" width="14.6" height="13.2" rx=".6" fill="' + C.metal + '" stroke="' + C.dk + '" stroke-width=".25"/>'
+  case 'rj45': return '<rect x="-8" y="-6.6" width="16" height="13.2" rx=".6" fill="' + C.metal + '" stroke="' + C.dk + '" stroke-width=".25"/>'
     + '<path d="M-5.8 4.4h11.6v-6.6h-3v-2h-5.6v2h-3z" fill="' + C.hole + '"/>'
     + [0,1,2,3,4,5,6,7].map(i => '<rect x="' + pr(-4.2 + i * 1.2) + '" y="2.8" width=".5" height="1.6" fill="' + C.gold + '"/>').join('')
-    + '<rect x="-6.4" y="-6.1" width="1.6" height="1.1" fill="' + C.led + '"/><rect x="4.8" y="-6.1" width="1.6" height="1.1" fill="' + C.amber + '"/>';
+    + '<rect x="-7.1" y="-6.1" width="1.6" height="1.1" fill="' + C.led + '"/><rect x="5.5" y="-6.1" width="1.6" height="1.1" fill="' + C.amber + '"/>';
   case 'sfp': return '<rect x="-7.2" y="-5" width="14.4" height="10" rx=".4" fill="' + C.metal + '" stroke="' + C.dk + '" stroke-width=".25"/>'
     + '<rect x="-6.3" y="-4.1" width="12.6" height="8.2" fill="' + C.hole + '"/><rect x="-4.5" y="1.6" width="9" height="1.4" fill="#2a333c"/>';
   case 'usbc': return '<rect x="-4.6" y="-1.7" width="9.2" height="3.4" rx="1.7" fill="' + C.metal + '"/><rect x="-3.9" y="-1.1" width="7.8" height="2.2" rx="1.1" fill="' + C.hole + '"/>'
@@ -996,12 +1024,9 @@ function plugSvg(x){ const C = PC, n = tbPins(x), rows = tbRows(x), per = Math.c
         s += '<rect x="' + pr(cx - p * .36) + '" y="' + pr(top + hr * .14) + '" width="' + pr(p * .72) + '" height="' + pr(hr * .72) + '" rx=".25" fill="' + C.hole + '"/>'
           + '<rect x="' + pr(cx - p * .24) + '" y="' + pr(top + hr * .42) + '" width="' + pr(p * .48) + '" height="' + pr(hr * .3) + '" rx=".15" fill="' + C.metal + '" opacity=".7"/>'; } }
     return s; }
-/* the drawing as a small picture, at most bw × bh px, with the usual sizes kept in step (2 px per mm) */
-/* 3 px per mm, so sockets keep their sizes next to each other, within a 64 x 42 px box; a terminal block gets at least 12 px
-   per pin, so what each pin is for can be read, and as wide as that takes (its column on the panel widens to fit) */
+/* px per mm for a small picture of a socket (in the tray and the pictures dialog): 3, so sockets keep their sizes next to
+   each other, within a bw × bh px box (64 × 42 unless given); a terminal block gets at least 12 px per pin */
 const sprScale = (x, bw, bh) => { const s = sockSize(x); return Math.min(isBlock(x) ? Math.max(3, 12 / blockPitch(x)) : 3, (bw || 64) / s[0], (bh || 42) / s[1]); };
-/* the box a socket is drawn in on the panel */
-const panelBox = x => isBlock(x) ? [320, 42] : [64, 42];
 /* a header joined up from its colour's picture: left end, a middle pin for each pin between, right end; a row each */
 function headerParts(x){ const v = SPRITES[headerKey(x)], per = Math.ceil(tbPins(x) / tbRows(x)), u = v && v.cuts && v.iw && per >= 2 && blobUrl(v); if (!u) return null;
   const [a, b] = v.cuts, L = a * v.iw, C = (b - a) * v.iw, R = (1 - b) * v.iw; return {u, v, per, L, C, R, nat:L + C * (per - 2) + R}; }
@@ -1010,213 +1035,407 @@ function headerPic(x, wpx, hpx){ const H = headerParts(x); if (!H) return null; 
   const row = '<span class="hdrrow">' + piece(0, H.L) + piece(H.L, H.C).repeat(H.per - 2) + piece(H.v.cuts[1] * H.v.iw, H.R) + '</span>';
   return '<span class="hdrpic" style="width:' + pr(wpx) + 'px;height:' + pr(hpx) + 'px;--u:url(&quot;' + esc(H.u) + '&quot;)">' + row.repeat(rows) + '</span>'; }
 /* where each pin's middle is across a block w px wide: from its header picture, or evenly spread */
-function pinXs(x, w){ const H = headerParts(x), per = Math.ceil(tbPins(x) / tbRows(x));
-  return Array.from({length:per}, (_, j) => H ? (H.L - H.C / 2 + j * H.C) * w / H.nat : (j + .5) * w / per); }
+function pinXs(x, w){ const H = headerParts(x), per = Math.ceil(tbPins(x) / tbRows(x)), sw = sockSize(x)[0];
+  return Array.from({length:per}, (_, j) => H ? (H.L - H.C / 2 + j * H.C) * w / H.nat : (.5 + (j + .5) * (sw - 1) / per) / sw * w); }
 /* a block shows its header (its colour's picture joined up, or the page's drawing) unless plug is asked for: then its
    plug picture, or the plug drawing */
-function sprite(x, bw, bh, plug){ const s = sockSize(x), w = s[0], h = s[1], k = sprScale(x, bw, bh);
+function sprite(x, bw, bh, plug){ return spriteK(x, sprScale(x, bw, bh), plug); }
+/* the same at k px per mm */
+function spriteK(x, k, plug){ const s = sockSize(x), w = s[0], h = s[1];
   if (isBlock(x) && !plug) { const hp = headerPic(x, w * k, h * k); if (hp) return hp; }
   const key = isBlock(x) && !plug ? null : spriteKey(x), u = key && SPRITES[key] && blobUrl(SPRITES[key]);
   if (u) return '<img class="sprimg' + (isBlock(x) ? ' fill' : '') + '" src="' + esc(u) + '" width="' + pr(w * k) + '" height="' + pr(h * k) + '" alt="" draggable="false">';
   return '<svg width="' + pr(w * k) + '" height="' + pr(h * k) + '" viewBox="' + pr(-w / 2) + ' ' + pr(-h / 2) + ' ' + pr(w) + ' ' + pr(h) + '" aria-hidden="true">' + sockSvg(x, plug) + '</svg>'; }
-/* symbols printed over each socket: what it's for */
-const ICONS = {
-  laptop:'<rect x="3" y="3" width="10" height="7" rx="1"/><path d="M1 13h14l-1.6-2.5H2.6z"/>',
-  screen:'<rect x="1.5" y="2" width="13" height="9" rx="1"/><path d="M8 11v3M5 14h6"/>',
-  camera:'<rect x="1" y="4" width="10" height="8" rx="1.5"/><path d="M11 7l4-2.5v7L11 9z"/>',
-  mic:'<rect x="6" y="1.5" width="4" height="8" rx="2"/><path d="M3.5 7.5a4.5 4.5 0 0 0 9 0M8 12v2.5M5.5 14.5h5"/>',
-  speaker:'<path d="M2 6h3l4-3.5v11L5 10H2z"/><path d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.5 6.5 0 0 1 0 9"/>',
-  note:'<path d="M6 12.5V3.2l8-1.7v9"/><circle cx="4.2" cy="12.5" r="1.8"/><circle cx="12.2" cy="10.5" r="1.8"/>',
-  network:'<rect x="5.5" y="1.5" width="5" height="4" rx=".6"/><rect x="1" y="10.5" width="5" height="4" rx=".6"/><rect x="10" y="10.5" width="5" height="4" rx=".6"/><path d="M8 5.5V8M3.5 10.5V8h9v2.5"/>',
-  power:'<path d="M9.5 1.5L3.5 9h4.2l-1.2 5.5L12.5 7H8.3z"/>',
-  control:'<path d="M2 4h12M2 8h12M2 12h12"/><circle cx="5" cy="4" r="1.6" class="f"/><circle cx="10.5" cy="8" r="1.6" class="f"/><circle cx="7" cy="12" r="1.6" class="f"/>',
-  tablet:'<rect x="2.5" y="1.5" width="11" height="13" rx="1.5"/><path d="M7 12.3h2"/>',
-  plug:'<path d="M6 1.5v3M10 1.5v3M4 4.5h8v3a4 4 0 0 1-8 0zM8 11.5v3"/>',
-  link:'<path d="M6.5 9.5l3-3M7 4.5l1.5-1.5a2.8 2.8 0 0 1 4 4L11 8.5M9 11.5L7.5 13a2.8 2.8 0 0 1-4-4L5 7.5"/>'};
-const PURPOSE_ICON = {'Camera in':'camera', 'Content in':'laptop', 'Screen out':'screen', 'Mic in':'mic', 'Audio in':'note', 'Audio out':'speaker', 'Speaker out':'speaker',
-  'Network uplink':'network', 'Network to a device':'network', 'Power in':'power', 'Power out':'power', 'Control':'control', 'Touch panel link':'tablet',
-  'USB to computer':'laptop', 'USB to peripheral':'plug', 'Link to its own kit':'link'};
-function portIcon(x){ const s = (x.signals || []).join(' '), d = x.direction, k = sockKind(x);
-  if (PURPOSE_ICON[x.purpose]) return PURPOSE_ICON[x.purpose];
-  if (/Video|HDBaseT/.test(s)) return d === 'Out' ? 'screen' : 'laptop';
-  if (/Network|PoE|Dante|AES67|AV over IP/.test(s)) return 'network';
-  if (/power/i.test(s)) return 'power';
-  if (/mic/i.test(s)) return 'mic';
-  if (/audio|Speaker/i.test(s)) return d === 'Out' ? 'speaker' : 'note';
-  if (/RS-232|IR control|GPIO/.test(s)) return 'control';
-  if (/USB/.test(s)) return 'plug';
-  if (/^(iec|c8|c6|c20|dc|lead|gpo)$/.test(k)) return 'power';
-  if (/^(rj45|sfp|lc)$/.test(k)) return 'network';
-  return ''; }
-const iconSvg = n => n && ICONS[n] ? '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true">' + ICONS[n] + '</svg>' : '';
-/* each socket's number among the ones with the same symbol, in the order of the rows (inputs 1, 2, 3…); none when it's the only one */
-function panelNums(p){ const tot = {}, seen = {};
-  p.ports.forEach(x => { const ic = portIcon(x); tot[ic] = (tot[ic] || 0) + Math.max(1, x.count || 1); });
-  return p.ports.map(x => { const ic = portIcon(x), n = Math.max(1, x.count || 1);
-    return Array.from({length:n}, () => { seen[ic] = (seen[ic] || 0) + 1; return !ic || tot[ic] < 2 ? '' : String(seen[ic]); }); }); }
 const shortName = x => String(x.label || '').trim().replace(/(.)\s+port$/i, '$1') || String(x.connector || '').replace(/\s*\(.*\)$/, '') || 'Port';
-/* how many sockets are on a side: ports set to that side, and marks on it */
-function sideCount(p, sd){ return p.ports.reduce((n, x) => n + (x.side === sd ? Math.max(1, x.count || 1) : marksOf(x).filter(m => m && m.side === sd).length), 0); }
-/* The port panel is a faceplate with a grid of dots 16 px apart. Each socket is a tile: its row number and symbol on top,
-   its drawing, and its name printed under it. A mark is the middle of its drawing, {side, on:'panel', cx, cy}, in 8 px steps
-   (PU) from the faceplate's top-left, always even, so it sits on a dot, and rot, how many quarter turns clockwise it's turned
-   (left out when 0). A tile's box is just round what it shows, and boxes never overlap: one put on another goes to the
-   nearest free dot. The faceplate's size is panels[side] = {w, h} in steps; vents run along its top. */
-const PU = 8, SNAP = 2, PM = 2, EDGE = {l:12, r:12, t:28, b:12}, TILE_GAP = 3;
-const hits = (a, b) => a.x0 < b.x1 + TILE_GAP && b.x0 < a.x1 + TILE_GAP && a.y0 < b.y1 + TILE_GAP && b.y0 < a.y1 + TILE_GAP;
-const snapS = v => SNAP * Math.round(v / SNAP);
-let MEASURE = null;
-/* how wide a name is when printed under a tile (9 px capitals, a little spaced) */
-function labelW(t){ t = String(t).toUpperCase();
-  try { if (!MEASURE) { MEASURE = document.createElement('canvas').getContext('2d'); MEASURE.font = '600 9px system-ui,-apple-system,"Segoe UI",sans-serif'; }
-    return Math.min(96, Math.ceil(MEASURE.measureText(t).width + t.length * .36)); } catch (e) { return Math.min(96, Math.ceil(t.length * 6.2)); } }
-/* a tile's box round the middle of its drawing, in px: how wide, and how far it reaches up and down */
-function tileBox(x, rot, num, pno){ const b = panelBox(x), w0 = sockSize(x)[0] * sprScale(x, b[0], b[1]), h0 = sprHeight(x, rot), turn = (rot & 1) === 1, sw = turn ? h0 : w0, sh = turn ? w0 : h0;
-  const sym = String(pno || '').length * 5 + 3 + (portIcon(x) ? 18 : 0) + String(num || '').length * 7;
-  return {w:Math.ceil(Math.max(sw, labelW(shortName(x)), sym) + 6), up:sh / 2 + 17, down:sh / 2 + 15, sw, sh}; }
-const boxAt = (B, cx, cy) => ({x0:cx * PU - B.w / 2, x1:cx * PU + B.w / 2, y0:cy * PU - B.up, y1:cy * PU + B.down});
-/* the faceplate's size in steps: as saved; from an older grid of columns and rows; or from how many sockets the side has */
-function panelSize(p, sd){ const g = p.panels && p.panels[sd], ev = v => SNAP * Math.ceil(v / SNAP);
-  if (g && g.w > 0 && g.h > 0) return {w:ev(g.w), h:ev(g.h)};
-  if (g && g.cols > 0 && g.rows > 0) return {w:ev(g.cols * 10 + 2 * PM), h:ev(g.rows * 12 + 2 * PM)};
-  const n = sideCount(p, sd), f = FACE[sd] || FACE.Back, a = p.size[f[0]], b = p.size[f[1]], wide = !(a && b) || a / b >= 3, rows = n > 12 || (!wide && n > 6) ? 2 : 1;
-  return {w:ev(Math.min(200, Math.max(40, Math.ceil(n / rows) * 9 + 2 * PM + 4))), h:ev(rows * 11 + 6)}; }
-/* the dots a tile's middle can go on, so its box stays inside the faceplate (below the vents) */
-function dotRange(S, B){ return {x0:SNAP * Math.ceil((EDGE.l + B.w / 2) / (SNAP * PU)), x1:SNAP * Math.floor((S.w * PU - EDGE.r - B.w / 2) / (SNAP * PU)),
-  y0:SNAP * Math.ceil((EDGE.t + B.up) / (SNAP * PU)), y1:SNAP * Math.floor((S.h * PU - EDGE.b - B.down) / (SNAP * PU))}; }
-/* the nearest free dot to (cx, cy) for a tile, or null */
-function freeSpot(S, others, B, cx, cy){ const R = dotRange(S, B); if (R.x1 < R.x0 || R.y1 < R.y0) return null;
-  const c0 = Math.min(R.x1, Math.max(R.x0, snapS(cx))), r0 = Math.min(R.y1, Math.max(R.y0, snapS(cy)));
-  const fits = (x, y) => x >= R.x0 && x <= R.x1 && y >= R.y0 && y <= R.y1 && !others.some(o => hits(boxAt(B, x, y), o.r));
-  if (fits(c0, r0)) return [c0, r0];
-  for (let r = SNAP, M = Math.max(R.x1 - R.x0, R.y1 - R.y0) + SNAP; r <= M; r += SNAP) { let best = null, bd = 1e9;
-    const at = (dx, dy) => { const d = dx * dx + 1.5 * dy * dy; if (d < bd && fits(c0 + dx, r0 + dy)) { bd = d; best = [c0 + dx, r0 + dy]; } };
-    for (let d = -r; d <= r; d += SNAP) { at(d, -r); at(d, r); if (Math.abs(d) < r) { at(-r, d); at(r, d); } }
-    if (best) return best; }
-  return null; }
-/* finds a dot for a tile, making the faceplate tall enough for it, and wider when it's full */
-function spotIn(S, others, B, cx, cy){
-  S.h = Math.max(S.h, SNAP * Math.ceil((EDGE.t + B.up + B.down + EDGE.b + SNAP * PU) / (SNAP * PU)));
-  S.w = Math.max(S.w, SNAP * Math.ceil((EDGE.l + B.w + EDGE.r + SNAP * PU) / (SNAP * PU)));
-  let f = freeSpot(S, others, B, cx, cy); while (!f) { S.w += SNAP * Math.ceil((B.w + TILE_GAP) / (SNAP * PU)); f = freeSpot(S, others, B, S.w, cy); }
-  return f; }
-/* the size a tile had before (top-left marks, gx and gy), so those marks keep their place */
-function oldTile(x, rot, num, pno){ const b = panelBox(x), w0 = sockSize(x)[0] * sprScale(x, b[0], b[1]), h0 = sprHeight(x), turn = (rot & 1) === 1;
-  const lab = Math.min(88, Math.ceil(shortName(x).length * 6.2) + 6), sym = String(pno || '').length * 5 + 4 + (portIcon(x) ? 17 : 0) + String(num || '').length * 7;
-  return [Math.max(5, Math.ceil((Math.max(turn ? h0 : w0, lab, sym) + 10) / PU)), Math.max(11, Math.ceil(((turn ? w0 : h0) + 40) / PU))]; }
-/* every tile on a side, each on a free dot (the nearest one to where it was). Older marks move over: top-left corners
-   (gx, gy), and x and y as fractions of a grid of columns and rows. Marks that change are saved, and so is the size. */
-function layoutSide(p, sd){ const S = panelSize(p, sd), g = p.panels && p.panels[sd], nums = panelNums(p), items = [], list = [];
-  p.ports.forEach((x, i) => marksOf(x).forEach((m, k) => { if (m && m.side === sd) list.push({i, k, m, x}); }));
-  list.forEach(o => { const {i, k, m, x} = o, rot = o.rot = (m.rot | 0) & 3, num = nums[i][k], pno = markName(i, k, x), B = o.B = tileBox(x, rot, num, pno);
-    let cx = +m.cx, cy = +m.cy;
-    if (!Number.isFinite(cx) || !Number.isFinite(cy)) { o.old = true;
-      if (Number.isFinite(+m.gx) && Number.isFinite(+m.gy)) { const t = oldTile(x, rot, num, pno); cx = +m.gx + t[0] / 2; cy = +m.gy + t[1] / 2; }
-      else { const cw = g && g.cols > 0 ? g.cols * 10 : S.w - 2 * PM, ch = g && g.rows > 0 ? g.rows * 12 : S.h - 2 * PM; cx = PM + (+m.x || 0) * cw; cy = PM + (+m.y || 0) * ch; } }
-    o.cx = cx; o.cy = snapS(cy); });
-  /* older marks that were in one row stay in one row: on the lowest dot the tallest of them can sit on */
-  const rows = {}; list.filter(o => o.old).forEach(o => { (rows[o.cy] = rows[o.cy] || []).push(o); });
-  Object.values(rows).forEach(r => { const cy = Math.max(r[0].cy, ...r.map(o => SNAP * Math.ceil((EDGE.t + o.B.up) / (SNAP * PU)))); r.forEach(o => { o.cy = cy; }); });
-  list.forEach(({i, k, m, x, rot, B, cx, cy}) => {
-    const f = spotIn(S, items, B, cx, cy), nm = Object.assign({side:sd, on:'panel', cx:f[0], cy:f[1]}, rot ? {rot} : {});
-    if (m.on !== 'panel' || m.cx !== nm.cx || m.cy !== nm.cy || (m.rot | 0) !== rot || 'x' in m || 'gx' in m) { const a = marksOf(x); a[k] = nm; setMarks(x, a); }
-    items.push({i, k, x, cx:f[0], cy:f[1], rot, B, r:boxAt(B, f[0], f[1])}); });
-  if (list.length && (!g || g.w !== S.w || g.h !== S.h || 'cols' in g)) p.panels[sd] = {w:S.w, h:S.h};
-  return {S, items}; }
-/* where socket k of port i would go with its middle at (cx, cy): that dot, or the nearest free one */
-function tileSpot(p, sd, i, k, cx, cy, rot){ const L = layoutSide(p, sd), x = p.ports[i], it = L.items.find(o => o.i === i && o.k === k), r = rot == null ? (it ? it.rot : 0) : rot & 3,
-    B = tileBox(x, r, panelNums(p)[i][k], markName(i, k, x)), S = Object.assign({}, L.S), f = spotIn(S, L.items.filter(o => o !== it), B, cx, cy);
-  return {f, S, B, r, box:boxAt(B, f[0], f[1])}; }
-/* puts socket k of port i on the side there (or the nearest free dot), turned rot quarter turns (or as it was) */
-function putTile(p, sd, i, k, cx, cy, rot){ const t = tileSpot(p, sd, i, k, cx, cy, rot), x = p.ports[i], a = marksOf(x);
-  a[k] = Object.assign({side:sd, on:'panel', cx:t.f[0], cy:t.f[1]}, t.r ? {rot:t.r} : {}); setMarks(x, a); if (!x.side) x.side = sd;
-  p.panels[sd] = {w:t.S.w, h:t.S.h}; return true; }
-/* a quarter turn clockwise, about the middle of its drawing */
-function turnTile(p, sd, i, k){ const it = layoutSide(p, sd).items.find(o => o.i === i && o.k === k); if (!it) return false;
-  return putTile(p, sd, i, k, it.cx, it.cy, (it.rot + 1) & 3); }
-/* a wider or narrower, taller or shorter faceplate: never smaller than what's on it */
-function resizeFace(p, sd, dw, dh){ const {S, items} = layoutSide(p, sd), ev = v => SNAP * Math.ceil(v / SNAP);
-  const w = Math.min(400, Math.max(16, S.w + dw, ...items.map(o => ev((o.r.x1 + EDGE.r) / PU)))), h = Math.min(120, Math.max(10, S.h + dh, ...items.map(o => ev((o.r.y1 + EDGE.b) / PU))));
-  if (w === S.w && h === S.h) return false; p.panels[sd] = {w, h}; return true; }
-/* sockets not placed yet that belong on this side (or have no side yet) */
-function trayOf(p, sd){ const t = []; p.ports.forEach((x, i) => { if (x.side && x.side !== sd) return; marksOf(x).forEach((m, k) => { if (!m) t.push([i, k]); }); }); return t; }
-/* puts the rest on the first free dots, left to right and top to bottom (so a row lines up through the middles of its
-   sockets), widening the faceplate when it's full */
-function placeRest(p, sd){ const tray = trayOf(p, sd), nums = panelNums(p), box = ([i, k]) => tileBox(p.ports[i], 0, nums[i][k], markName(i, k, p.ports[i]));
-  /* the first row is on the highest dot the tallest of them can sit on, so they all line up */
-  const top = Math.max(0, ...tray.map(ik => SNAP * Math.ceil((EDGE.t + box(ik).up) / (SNAP * PU))));
-  tray.forEach(([i, k]) => { const {S, items} = layoutSide(p, sd), B = box([i, k]), R = dotRange(S, B);
-    let f = null; for (let cy = Math.max(R.y0, top); cy <= R.y1 && !f; cy += SNAP) for (let cx = R.x0; cx <= R.x1 && !f; cx += SNAP) if (!items.some(o => hits(boxAt(B, cx, cy), o.r))) f = [cx, cy];
-    if (!f) f = [S.w, Math.max(R.y0, top)];
-    putTile(p, sd, i, k, f[0], f[1], 0); }); }
-function tileHtml(it, num){ const x = it.x, b = panelBox(x), w0 = sockSize(x)[0] * sprScale(x, b[0], b[1]), h0 = sprHeight(x, it.rot), turn = (it.rot & 1) === 1, two = isBlock(x) && tbRows(x) === 2;
-  return '<span class="sym"><span class="pno">' + markName(it.i, it.k, x) + '</span>' + iconSvg(portIcon(x)) + (num ? '<b>' + esc(num) + '</b>' : '') + '</span>'
-    + '<span class="spr" style="width:' + pr(turn ? h0 : w0) + 'px;height:' + pr(turn ? w0 : h0) + 'px"><span class="rot" style="width:' + pr(w0) + 'px;height:' + pr(h0) + 'px' + (it.rot ? ';transform:rotate(' + it.rot * 90 + 'deg)' : '') + '">'
-    + (isBlock(x) ? pinNamesHtml(x, 0, it.rot) : '') + sprite(x, b[0], b[1]) + (two ? pinNamesHtml(x, 1, it.rot) : '') + '</span></span><span class="plab">' + esc(shortName(x)) + '</span>'; }
-/* what each pin is for, written over a block's pins (under them for its bottom row), lined up with them: across when the
-   names are short enough, otherwise up the page */
-function pinNamesHtml(x, row, rot){ rot = (rot | 0) & 3; const L = pinLayout(x, row, rot); if (!L) return ''; const xs = pinXs(x, L.w);
-  /* a turned block turns its names with it; each is turned back so it reads level, beside its pin, like the printing on a real panel */
-  const back = rot === 2 ? (L.across ? 'translateX(-50%) rotate(180deg)' : 'translateX(-50%)') : rot ? 'translate(-50%,-50%) rotate(' + (-rot * 90) + 'deg)' : '';
-  return '<span class="pins' + (L.across ? '' : ' up') + (row ? ' low' : '') + (rot & 1 ? ' turn' : '') + '" style="width:' + pr(L.w) + 'px;height:' + pr(L.h) + 'px;font-size:' + L.fs + 'px" aria-hidden="true">'
-    + Array.from({length:L.per}, (_, j) => '<i style="left:' + pr(xs[j]) + 'px;max-width:' + pr(rot & 1 ? L.h : L.across ? L.w / L.per + 2 : L.fs + 3) + 'px' + (back ? ';transform:' + back : '') + '">' + esc(L.names[j] || '') + '</i>').join('') + '</span>'; }
-/* how one row of pin names is laid out: as wide as the block, and how tall (across, or up the page to at most 24 px) */
-function pinLayout(x, row, rot){ const per = Math.ceil(tbPins(x) / tbRows(x)), names = pinList(x.pinNames).slice(row * per, row * per + per);
-  if (!names.some(Boolean)) return null;
-  const b = panelBox(x), w = sockSize(x)[0] * sprScale(x, b[0], b[1]), cell = w / per, up = pr(Math.max(5.5, Math.min(9, cell * .8))), long = Math.max(...names.map(n => n.length));
-  /* turned on its side, each name sits level beside its pin: the strip is as deep as the longest name is wide */
-  if ((rot | 0) & 1) { const fs = pr(Math.min(up, cell - 2)); return {per, names, w, fs, across:true, h:Math.min(40, Math.ceil(long * fs * .62) + 3)}; }
-  const fit = (cell - 2) / (long * .66), across = fit >= 7, fs = across ? pr(Math.min(up, fit)) : up;
-  return {per, names, w, fs, across, h:across ? fs + 1 : Math.min(24, Math.ceil(long * fs * .62) + 1)}; }
-/* how tall a socket's drawing is on the panel, with its pin names */
-function sprHeight(x, rot){ const b = panelBox(x), h = sockSize(x)[1] * sprScale(x, b[0], b[1]); if (!isBlock(x)) return h;
-  return [0, 1].slice(0, tbRows(x)).reduce((t, r) => { const L = pinLayout(x, r, rot); return t + (L ? L.h + 1 : 0); }, h); }
-let PNLX = 0;   /* how far the panel is scrolled sideways, kept when it's drawn again */
-function drawPanel(){ const box = $('#pnlbox'); if (!box || !EDIT) return;
-  const used = SIDES.filter(sd => sideCount(EDIT, sd) > 0);
-  if (!MARKSIDE || !SIDES.includes(MARKSIDE)) MARKSIDE = used.slice().sort((a, b) => sideCount(EDIT, b) - sideCount(EDIT, a))[0] || 'Back';
-  const sd = MARKSIDE, tabs = used.includes(sd) ? used : used.concat([sd]).sort((a, b) => SIDES.indexOf(a) - SIDES.indexOf(b));
-  const {S, items} = layoutSide(EDIT, sd), nums = panelNums(EDIT), tray = trayOf(EDIT, sd);
-  const sel = MARKPORT != null && EDIT.ports[MARKPORT] ? [MARKPORT, MARKSUB] : null, sx = sel && EDIT.ports[sel[0]], sm = sel && marksOf(sx)[sel[1]], placed = !!(sm && sm.side === sd);
-  const dis = CANWRITE ? '' : ' disabled', scr = (l, t) => '<i class="scr" style="' + l + ':6px;' + t + ':6px" aria-hidden="true"></i>';
-  let h = '<div class="pnlhead"><span class="flab">Port panel</span><div class="checks">' + tabs.map(s => '<label><input type="radio" name="markside" value="' + s + '"' + (s === sd ? ' checked' : '') + '>' + s + ' <span class="cnt">' + sideCount(EDIT, s) + '</span></label>').join('') + '</div></div>';
-  h += '<div class="pnlwrap"><div class="pnl' + (CANWRITE ? ' edit' : '') + (sel ? ' placing' : '') + '" id="pnl" style="width:' + S.w * PU + 'px;height:' + S.h * PU + 'px" aria-label="' + sd + ' panel">'
-    + '<i class="vent" aria-hidden="true"></i>' + scr('left', 'top') + scr('right', 'top') + scr('left', 'bottom') + scr('right', 'bottom');
-  items.forEach(it => { const x = it.x, on = sel && sel[0] === it.i && sel[1] === it.k, nm = markName(it.i, it.k, x), pins = isBlock(x) && x.pinNames ? pinList(x.pinNames) : null;
-    h += '<button type="button" class="tile' + (on ? ' sel' : '') + '" style="left:' + pr(it.r.x0) + 'px;top:' + pr(it.r.y0) + 'px;width:' + pr(it.B.w) + 'px;height:' + pr(it.B.up + it.B.down) + 'px" data-pi="' + it.i + '" data-pk="' + it.k + '"'
-      + ' title="' + esc(nm + ': ' + shortName(x) + (x.connector ? ' (' + x.connector + (isBlock(x) ? ', ' + blockName(x) : '') + ')' : '') + (pins ? '. Pins: ' + pins.map(n => n || '–').join(' ') : '') + (it.rot ? '. Turned ' + it.rot * 90 + '°' : '')) + '"'
-      + ' aria-label="' + esc('Port ' + nm + ', ' + shortName(x) + (pins ? ', pins ' + pins.map(n => n || 'blank').join(', ') : '') + (it.rot ? ', turned ' + it.rot * 90 + ' degrees' : '')) + '"' + dis + '>' + tileHtml(it, nums[it.i][it.k]) + '</button>'; });
-  h += '</div></div>';
-  if (CANWRITE) h += '<div class="pnltools"><span class="gsz">Width <button type="button" class="btn small quiet" data-act="face" data-dw="-4" data-dh="0" aria-label="Narrower">−</button><button type="button" class="btn small quiet" data-act="face" data-dw="4" data-dh="0" aria-label="Wider">+</button></span>'
-    + '<span class="gsz">Height <button type="button" class="btn small quiet" data-act="face" data-dw="0" data-dh="-2" aria-label="Shorter">−</button><button type="button" class="btn small quiet" data-act="face" data-dw="0" data-dh="2" aria-label="Taller">+</button></span>'
-    + (tray.length ? '<button type="button" class="btn small" data-act="placerest">Place the rest (' + tray.length + ')</button>' : '')
-    + (placed ? '<button type="button" class="btn small" data-act="turn">Turn ' + markName(sel[0], sel[1], sx) + ' ↻</button><button type="button" class="btn small quiet" data-act="unplace">Take ' + markName(sel[0], sel[1], sx) + ' off</button>' : '') + '</div>';
-  if (tray.length) h += '<div class="tray"><span class="flab">Not placed yet</span><div class="tchips">' + tray.map(ik => { const x = EDIT.ports[ik[0]], on = sel && sel[0] === ik[0] && sel[1] === ik[1];
-    return '<button type="button" class="tchip' + (on ? ' sel' : '') + '" data-pi="' + ik[0] + '" data-pk="' + ik[1] + '"' + dis + '><span class="spr">' + sprite(x, 30, 14) + '</span>' + markName(ik[0], ik[1], x) + ' ' + esc(shortName(x)) + '</button>'; }).join('') + '</div></div>';
-  const n = sx ? marksOf(sx).length : 0, what = sx ? (n > 1 ? 'socket ' : 'port ') + markName(sel[0], sel[1], sx) + ' (' + shortName(sx) + ')' : '';
-  h += '<p class="hint" id="markhint">' + esc(!sel ? (CANWRITE ? 'Drag a port from "Not placed yet" onto the panel (or tap it, then tap a spot). Drag one to move it anywhere; it snaps to the grid. Tap one to turn it or take it off. The small grey numbers match the rows above.' : 'The small grey numbers match the rows above.')
-    : placed ? 'Tap a spot to move ' + what + ' there, drag it, or use the arrow keys. Turn spins it a quarter turn (R on a keyboard).'
-    : 'Now tap where ' + what + ' goes on the ' + sd.toLowerCase() + ' panel, or drag it there.' + (n > 1 ? ' That\'s ' + (sel[1] + 1) + ' of ' + n + ': it moves on to the next one by itself.' : '')) + '</p>';
-  box.innerHTML = h; const w = box.querySelector('.pnlwrap'); if (w) w.scrollLeft = PNLX; }
-/* after a change on the panel: draw it again and update the Mark buttons */
-function refreshMarks(){ drawPanel(); document.querySelectorAll('#s_ports [data-act="markport"]').forEach(b => { const i = +b.dataset.i; if (EDIT.ports[i]) b.textContent = markLabel(EDIT.ports[i], i); }); }
-/* a tap on a spot: with a socket picked, it goes there; with none, a socket there is picked */
-/* a tap on the panel at (cx, cy) on screen: on a tile with nothing being placed, it's picked (or let go); anywhere with a
-   socket picked, the socket goes there (centred on the tap), or as near as it fits */
-function panelTap(cx, cy, occ){ const sd = MARKSIDE, sel = MARKPORT != null && EDIT.ports[MARKPORT] ? [MARKPORT, MARKSUB] : null;
-  const x = sel && EDIT.ports[sel[0]], cur = sel && marksOf(x)[sel[1]], moving = !!(cur && cur.side === sd);
-  if (occ && (!sel || moving)) { if (sel && occ[0] === sel[0] && occ[1] === sel[1]) MARKPORT = null; else { MARKPORT = occ[0]; MARKSUB = occ[1]; } refreshMarks(); return; }
-  const at = faceXY(cx, cy); if (!sel || !at) return;
-  dropAt(sel[0], sel[1], at, null); touch();
-  if (moving) MARKPORT = null; else { const nx = marksOf(x).findIndex(v => !v); if (nx >= 0) MARKSUB = nx; else MARKPORT = null; }
-  refreshMarks(); }
-/* a point on screen as px from the faceplate's top-left, or null when it's off the faceplate */
-function faceXY(cx, cy){ const el = $('#pnl'); if (!el) return null; const r = el.getBoundingClientRect(), x = cx - r.left, y = cy - r.top;
-  return x < 0 || y < 0 || x > r.width || y > r.height ? null : [x, y]; }
-/* the middle (in steps) for socket k of port i dropped at a point: there, or held where it was grabbed (grab is how far
-   the pointer was from the middle of its drawing) */
-const dropMiddle = (at, grab) => [(at[0] - (grab ? grab[0] : 0)) / PU, (at[1] - (grab ? grab[1] : 0)) / PU];
-function dropAt(i, k, at, grab){ const c = dropMiddle(at, grab); return putTile(EDIT, MARKSIDE, i, k, c[0], c[1]); }
+/* ---------------- schematic block ----------------
+   Each product is drawn as a schematic block from its ports, the same way for every product. Inputs come in on the left
+   and outputs leave on the right. Two-way ports (network, USB, control, Flex) come under a line, each port's sockets
+   kept on one side, filling whichever side is shorter. Power comes last, under its own line: in on the left, out on the
+   right. Each socket is a pin (a row with a count gives one per socket, numbered), and an audio Phoenix block gives one
+   pin per channel. A pin's colour says what it carries, and its connector is written beside it, outside the block.
+   Where a socket sits on the unit isn't shown: marks and port pictures from before stay in the data, unused. */
+const FAMILIES = {video:['Video', '#378ADD'], audio:['Audio', '#1D9E75'], network:['Network', '#7F77DD'], usb:['USB', '#D4537E'],
+  control:['Control', '#BA7517'], power:['Power', '#E24B4A'], other:['Other', '#888780']};
+/* how wide text is in em, from a table (so a block is the same size on every device) */
+const EMW = {I:.28, J:.56, M:.83, W:.94, i:.28, j:.28, l:.28, f:.33, t:.33, r:.39, m:.89, w:.78, ' ':.28, '.':.28, ',':.28, '/':.28, ':':.33, '-':.33, '(':.33, ')':.33, '|':.28, '⏚':.75};
+function textEm(t){ let w = 0; for (const c of String(t || '')) w += EMW[c] != null ? EMW[c] : /[A-Z]/.test(c) ? (/[GOQ]/.test(c) ? .78 : /[EKPSXYV]/.test(c) ? .68 : /[FLTZ]/.test(c) ? .62 : .72) : /[a-z]/.test(c) ? .56 : /\d/.test(c) ? .56 : .62;
+  return w; }
+const isPowerPort = x => { const k = sockKind(x), s = x.signals || [];
+  return /^Power (in|out)$/.test(x.purpose || '') || /^(iec|c8|c6|c20|dc|lead|gpo)$/.test(k) || (s.length > 0 && s.every(g => /power/i.test(g) && !/PoE/.test(g))); };
+/* what a port carries, for its colour */
+function sigFamily(x){ const k = sockKind(x), s = (x.signals || []).join(' ');
+  if (isPowerPort(x)) return 'power';
+  if (/HDBaseT/.test(s)) return 'video';
+  if (/^(rj45|sfp|lc)$/.test(k)) return 'network';
+  if (/^(usba|usba3|usbb|usbb3|usbc|micro)$/.test(k)) return 'usb';
+  if (/^(hdmi|mhdmi|dp|bnc)$/.test(k) || /Video/i.test(s)) return 'video';
+  if (/RS-232|IR control|GPIO|Contact closure|Relay/i.test(s) || k === 'db9') return 'control';
+  if (/Network|Dante|AES67|AV over IP/.test(s)) return 'network';
+  if (/USB/.test(s)) return 'usb';
+  if (/audio|mic|Speaker/i.test(s) || /^(xlr|jack|jack6|rca|spk|toslink|tb)$/.test(k)) return 'audio';
+  return 'other'; }
+const SHORTCON = {rj45:'RJ45', sfp:'SFP', usba:'USB-A', usba3:'USB-A', usbb:'USB-B', usbb3:'USB-B', usbc:'USB-C', micro:'Micro USB', hdmi:'HDMI', mhdmi:'Micro HDMI', dp:'DP',
+  xlr:'XLR', jack:'3.5 mm', jack6:'6.35 mm', rca:'RCA', bnc:'BNC', lc:'LC fibre', db9:'DB9', toslink:'Optical', ftype:'F', tb:'Phoenix', spk:'Speaker', iec:'IEC C14', c8:'IEC C8',
+  c6:'IEC C6', c20:'IEC C20', gpo:'GPO', lead:'3-pin plug', dc:'DC'};
+const shortCon = x => SHORTCON[sockKind(x)] || String(x.connector || '').replace(/\s*\(.*\)$/, '') || '?';
+/* an audio Phoenix block's channels: its pins in threes (+ − ⏚), or twos for a speaker block, when there are at least two;
+   named from a range in its name ("Mic in CH1-CH4" gives Mic in 1 to 4), otherwise counted on from earlier sockets */
+function blockChannels(x){ if (!isBlock(x) || sigFamily(x) !== 'audio') return 0; const n = tbPins(x), sp = sockKind(x) === 'spk' || /Speaker/.test((x.signals || []).join(' ')), g = sp ? 2 : 3;
+  return n % g === 0 && n / g >= 2 ? n / g : 0; }
+function chanNames(x, k, start){ const c = blockChannels(x), m = shortName(x).match(/^(.*?)[\s:]*(?:ch(?:annels?)?\.?\s*)?(\d+)\s*(?:-|–|to)\s*(?:ch\.?\s*)?(\d+)\s*$/i);
+  const base = m ? m[1].trim() : shortName(x), from = m && +m[3] - +m[2] + 1 === c * Math.max(1, x.count || 1) ? +m[2] : start;
+  return Array.from({length:c}, (_, j) => (base || 'Channel') + ' ' + (from + k * c + j)); }
+/* every pin, in the order of the rows: {i, k, name, fam, con, dir, sock} */
+function blockPins(p){ const out = [], seen = {};
+  p.ports.forEach((x, i) => { if (!x.connector && !x.label) return; const n = Math.max(1, x.count || 1), fam = sigFamily(x), con = shortCon(x), c = blockChannels(x);
+    const base = shortName(x); seen[base] = seen[base] || 0;
+    for (let k = 0; k < n; k++) {
+      if (c) { chanNames(x, k, seen[base] + 1).forEach(nm => out.push({i, k, name:nm, fam, con, dir:x.direction, x})); }
+      else out.push({i, k, name:n > 1 ? base + ' ' + (k + 1) : base, fam, con, dir:x.direction, x}); }
+    seen[base] += c ? c * n : n; });
+  return out; }
+/* which side each pin goes on, and in which section: in/out, two-way, power */
+function blockLayout(p){ const pins = blockPins(p), S = {io:{l:[], r:[]}, two:{l:[], r:[]}, pow:{l:[], r:[]}}, byPort = {};
+  pins.forEach(q => { if (q.fam === 'power') S.pow[q.dir === 'Out' ? 'r' : 'l'].push(q); else if (q.dir === 'In') S.io.l.push(q); else if (q.dir === 'Out') S.io.r.push(q); else (byPort[q.i] = byPort[q.i] || []).push(q); });
+  /* two-way ports: each port's pins on one side, on whichever side is shorter so far (counting the inputs and outputs) */
+  Object.keys(byPort).map(Number).sort((a, b) => a - b).forEach(i => { const l = S.io.l.length + S.two.l.length, r = S.io.r.length + S.two.r.length; S.two[l <= r ? 'l' : 'r'].push(...byPort[i]); });
+  return {pins, S}; }
+/* the block as an SVG: pins 22 px apart, names inside, connectors outside, a key of what the colours mean */
+function blockSvg(p){ const {pins, S} = blockLayout(p), P = 22, FS = 12, ST = 16, pad = 10, title = (p.model || 'Product'), sub = [p.maker, p.role].filter(Boolean).join(' · ');
+  const w = t => textEm(t) * FS, lw = Math.max(0, ...['io', 'two', 'pow'].map(s => Math.max(0, ...S[s].l.map(q => w(q.name))))), rw = Math.max(0, ...['io', 'two', 'pow'].map(s => Math.max(0, ...S[s].r.map(q => w(q.name)))));
+  const cw = Math.max(0, ...pins.map(q => textEm(q.con) * 11)) + 6, bw = Math.ceil(Math.max(lw + rw + 3 * pad + 24, textEm(title) * 14 + 2 * pad, textEm(sub) * 11 + 2 * pad, 150));
+  const x0 = Math.ceil(ST + cw), x1 = x0 + bw, W = x1 + ST + cw, sects = [['io', ''], ['two', 'Two-way'], ['pow', 'Power']].filter(([s]) => S[s].l.length || S[s].r.length);
+  let y = 50, h = '', key = new Set();
+  const pin = (q, side, py) => { const c = FAMILIES[q.fam][1], out = side === 'r', ex = out ? x1 : x0, sx = out ? x1 + ST : x0 - ST, arrow = q.dir === 'In' ? (out ? -1 : 1) : q.dir === 'Out' ? (out ? 1 : -1) : 0, mid = (ex + sx) / 2;
+    key.add(q.fam); const pn = isBlock(q.x) && q.x.pinNames ? pinList(q.x.pinNames).map(n => n || '–').join(' ') : '';
+    return '<g class="schpin" data-pi="' + q.i + '" data-pk="' + q.k + '" tabindex="0" role="button" aria-label="' + esc(q.name + ', ' + q.con + (q.x.direction ? ', ' + q.x.direction.toLowerCase() : '') + '. Show its row') + '">'
+      + '<title>' + esc(markName(q.i, q.k, q.x) + ' ' + q.name + ' · ' + (q.x.connector || q.con) + (q.x.signals && q.x.signals.length ? ' · ' + q.x.signals.join(', ') : '') + (pn ? ' · pins ' + pn : '') + (q.x.side ? ' · ' + q.x.side.toLowerCase() : '')) + '</title>'
+      + '<rect x="' + (out ? x1 - bw / 2 : x0 - ST - cw) + '" y="' + (py - P / 2) + '" width="' + (bw / 2 + ST + cw) + '" height="' + P + '" fill="transparent"/>'
+      + '<line x1="' + sx + '" y1="' + py + '" x2="' + ex + '" y2="' + py + '" stroke="' + c + '" stroke-width="2"/>'
+      + (arrow ? '<path d="M' + (mid - 3 * arrow) + ' ' + (py - 3.5) + 'L' + (mid + 3 * arrow) + ' ' + py + 'L' + (mid - 3 * arrow) + ' ' + (py + 3.5) + 'z" fill="' + c + '"/>' : '')
+      + '<rect x="' + (sx - 3) + '" y="' + (py - 3) + '" width="6" height="6" fill="' + c + '"/>'
+      + '<text class="sn" x="' + (out ? x1 - pad : x0 + pad) + '" y="' + py + '" text-anchor="' + (out ? 'end' : 'start') + '" dominant-baseline="central">' + esc(q.name) + '</text>'
+      + '<text class="sc" x="' + (out ? sx + 6 : sx - 6) + '" y="' + py + '" text-anchor="' + (out ? 'start' : 'end') + '" dominant-baseline="central">' + esc(q.con) + '</text></g>'; };
+  sects.forEach(([s, cap], n) => { if (n) { h += '<line class="sdiv" x1="' + x0 + '" y1="' + y + '" x2="' + x1 + '" y2="' + y + '"/>' + (cap ? '<text class="scap" x="' + (x0 + x1) / 2 + '" y="' + (y + 10) + '" text-anchor="middle" dominant-baseline="central">' + cap + '</text>' : ''); y += cap ? 20 : 6; }
+    const L = S[s].l, R = S[s].r, rows = Math.max(L.length, R.length);
+    L.forEach((q, j) => { h += pin(q, 'l', y + P / 2 + j * P); }); R.forEach((q, j) => { h += pin(q, 'r', y + P / 2 + j * P); });
+    y += rows * P + 6; });
+  const H = Math.max(y + 4, 90);
+  let kh = '', kxp = 0; [...Object.keys(FAMILIES)].filter(f => key.has(f)).forEach(f => { const t = FAMILIES[f][0]; kh += '<rect x="' + kxp + '" y="' + (H + 14) + '" width="10" height="10" rx="2" fill="' + FAMILIES[f][1] + '"/><text class="sc" x="' + (kxp + 14) + '" y="' + (H + 19) + '" dominant-baseline="central">' + t + '</text>'; kxp += 14 + textEm(t) * 11 + 14; });
+  const VW = Math.ceil(Math.max(W, kxp)), VH = H + (kh ? 32 : 8);
+  return '<svg class="schem" viewBox="0 0 ' + VW + ' ' + VH + '" width="' + VW + '" style="max-width:100%;height:auto" role="img" aria-label="' + esc('Schematic of ' + [p.maker, p.model].filter(Boolean).join(' ') + ': ' + pins.length + ' pins') + '">'
+    + '<rect class="sbody" x="' + x0 + '" y="1" width="' + bw + '" height="' + (H - 2) + '" rx="6"/>'
+    + '<text class="stitle" x="' + (x0 + x1) / 2 + '" y="20" text-anchor="middle" dominant-baseline="central">' + esc(title) + '</text>'
+    + (sub ? '<text class="ssub" x="' + (x0 + x1) / 2 + '" y="37" text-anchor="middle" dominant-baseline="central">' + esc(sub) + '</text>' : '')
+    + h + kh + '</svg>'; }
+/* ---------------- port view ----------------
+   Under the ports, each side with ports has a tab, and so does the schematic. A side's tab draws it from its port photo
+   (portViews[side]: your own photo of that side, straightened between the unit's four corners) with a numbered callout for each of that side's ports, outside the unit with a thin line to each of its
+   sockets, and a table of those ports (name, connector, what it's for), all from the port list, so every product looks
+   the same. A socket's mark on the picture is {side, on:'pic', x, y}: fractions across and down the cropped picture
+   (times the side's size, that's where it is in mm, for routing cables). Sockets not marked yet are listed: Mark them
+   asks for each in turn, one tap each, and a mark can be dragged. A side with no picture offers the prompt and Add a
+   port picture. Older marks from the port panels are kept as they were, unused. */
+let VIEW = null;      /* the tab showing: a side, or 'schem' */
+let MARKING = null;   /* [i, k]: the socket being asked for */
+const portSide = x => x.side || 'Back';
+const picMark = (m, sd) => !!(m && m.on === 'pic' && m.side === sd && Number.isFinite(+m.x) && Number.isFinite(+m.y));
+/* the sides with ports or a picture, in order */
+const viewSides = p => SIDES.filter(sd => p.ports.some(x => portSide(x) === sd) || portView(p, sd));
+const portView = (p, sd) => { const v = p.portViews && p.portViews[sd]; return v && v.pic && blobUrl(v.pic) ? v : null; };
+/* that side's ports, numbered 1, 2, 3… in row order */
+const sidePorts = (p, sd) => p.ports.map((x, i) => ({x, i})).filter(o => portSide(o.x) === sd).map((o, j) => Object.assign(o, {n:j + 1}));
+/* sockets on that side with no mark on its picture yet: [i, k] */
+const unmarked = (p, sd) => sidePorts(p, sd).flatMap(o => marksOf(o.x).map((m, k) => picMark(m, sd) ? null : [o.i, k]).filter(Boolean));
+const sockName = (x, k) => shortName(x) + ((x.count || 1) > 1 ? ' ' + (k + 1) : '');
+/* what a port is for, short, for the table: its purpose, or what it carries */
+const portWhat = x => x.purpose && x.purpose !== 'Other' ? x.purpose : (x.signals || []).slice(0, 2).join(', ');
+/* pin names, short: a repeated group once, with how many times ("+ − ⏚ ×4") */
+function pinsShort(l){ l = l.map(v => v || '–'); for (let g = 1; g <= l.length / 2; g++) { if (l.length % g) continue; const a = l.slice(0, g).join(' ');
+    if (l.every((v, j) => v === l[j % g])) return a + ' ×' + (l.length / g); } return l.join(' '); }
+const conWhat = x => shortCon(x) + (isBlock(x) ? ' ' + tbPins(x) + '-pin' + (tbRows(x) === 2 ? ', 2 rows' : '') : '');
+/* the picture with its callouts, w px wide: numbers above the unit for sockets in its top half, below for the bottom half,
+   spread so they don't touch, each with a line to its sockets */
+/* The side is drawn, not shown as its photo: a plain panel the side's size, with each marked socket's connector picture
+   at its mark, at its real size, turned by the mark's r (quarter turns clockwise). The photo is for marking, and can be
+   shown instead of the drawing, or under it (Overlay) to line the sockets up with Move ports. */
+let PVMODE = 'draw', MOVE = false, PICK = [], SEVERAL = false;   /* what's shown (draw, photo, or both: the drawing over the photo); moving sockets; the sockets picked, [[i, k]...]; picking several */
+let PVDRAG = null, PVSIZE = null;   /* a socket being dragged, or resized by its dot: nothing redraws the port view until it's let go */
+const picked = (i, k) => PICK.some(q => q[0] === i && q[1] === k);
+/* a socket's size as drawn, in mm the way its picture is drawn (before any turn): the mark's own s when it has one
+   (set to match the photo), otherwise the connector's usual size */
+const markSize = (x, m) => m && Array.isArray(m.s) && m.s.length === 2 && m.s.every(v => +v > 0) ? [+m.s[0], +m.s[1]] : sockSize(x);
+const turnOf = m => { const r = Math.round(+(m && m.r) || 0) % 4; return r < 0 ? r + 4 : r; };
+/* the side's size in mm as photographed: its height (from the product's size) times the picture's shape, so a rack
+   unit photographed without its ears still comes out right; or from its width if there's no height; null with neither */
+function panelMm(p, sd, V){ const s = p.size || {}, ar = V && V.ar > 0 ? +V.ar : 0; if (!ar) return null;
+  if (+V.w > 0) return [+V.w, pr(V.w / ar)];   /* cropped to just the port area (a video bar's recess): its own width */
+  const h = /^(Top|Bottom)$/.test(sd) ? +s.d : +s.h, w = /^(Left|Right)$/.test(sd) ? +s.d : +s.w;
+  return h > 0 ? [pr(h * ar), h] : w > 0 ? [w, pr(w / ar)] : null; }
+/* one socket in mm around (0, 0): its connector picture, a terminal block joined up from its colour's header picture
+   (a row each), or the page's own drawing if there's no picture */
+/* pins in each group on a block, for a line between groups: a channel's + - ⏚ (or a speaker's + -), or a pattern its
+   pin names repeat (TX RX ⏚ TX RX ⏚); 0 if it isn't in groups */
+function blockGroup(x){ if (!isBlock(x)) return 0; const n = tbPins(x), c = blockChannels(x); if (c) return n / c;
+  const pn = (x.pinNames || []).map(t => String(t).trim()); if (pn.length !== n) return 0;
+  for (let g = 2; g <= 4; g++) if (n % g === 0 && n / g >= 2 && new Set(pn.slice(0, g)).size === g && pn.every((t, i) => t === pn[i % g])) return g;
+  return 0; }
+/* round sockets keep their shape; the rest are stretched to their real size (a drawing a little taller or wider than the
+   real thing would otherwise come out too small) */
+const ROUND_SOCK = new Set(['jack', 'jack6', 'rca', 'bnc', 'ftype', 'dc', 'xlr', 'xlrm', 'lead', 'c8', 'c6']);
+function sockDrawn(x, size){ const s = size || sockSize(x), w = s[0], h = s[1];
+  if (isBlock(x)) { const H = headerParts(x);
+    if (H) { const rows = tbRows(x), rh = h / rows, sx = w / H.nat, ih = H.v.ih || Math.round(H.v.iw / 2), ov = Math.min(H.C * .1, 8);
+      /* each piece runs on a little past its end and the next is drawn over that, so no seam shows where they join */
+      const piece = (x0, pw, at, y, last) => { const vw = pw + (last ? 0 : ov); return '<svg x="' + pr(at) + '" y="' + pr(y) + '" width="' + pr(vw * sx) + '" height="' + pr(rh) + '" viewBox="' + pr(x0) + ' 0 ' + pr(vw) + ' ' + ih + '" preserveAspectRatio="none"><image href="' + esc(H.u) + '" width="' + H.v.iw + '" height="' + ih + '" preserveAspectRatio="none"/></svg>'; };
+      let o = '', lines = ''; const g = blockGroup(x);
+      for (let r = 0; r < rows; r++) { const y = -h / 2 + r * rh; let at = -w / 2;
+        o += piece(0, H.L, at, y); at += H.L * sx;
+        for (let j = 0; j < H.per - 2; j++) { o += piece(H.L, H.C, at, y); at += H.C * sx; }
+        o += piece(H.v.cuts[1] * H.v.iw, H.R, at, y, true);
+        /* a line where one group of pins ends and the next starts (halfway between the two pins), inside the opening only */
+        if (g) for (let j = 1; j < H.per; j++) if ((r * H.per + j) % g === 0) { const lx = pr(-w / 2 + (H.L + (j - 1) * H.C) * sx), op = H.v.open || [.23, .8], ins = (op[1] - op[0]) * .12;
+          lines += '<line class="tbgap" x1="' + lx + '" y1="' + pr(y + rh * (op[0] + ins)) + '" x2="' + lx + '" y2="' + pr(y + rh * (op[1] - ins)) + '"/>'; } }
+      return o + lines; } }
+  else { const key = spriteKey(x), u = key && SPRITES[key] && blobUrl(SPRITES[key]);
+    if (u) return '<image href="' + esc(u) + '" x="' + pr(-w / 2) + '" y="' + pr(-h / 2) + '" width="' + w + '" height="' + h + '" preserveAspectRatio="' + (ROUND_SOCK.has(sockKind(x)) ? 'xMidYMid meet' : 'none') + '"/>'; }
+  return sockSvg(x); }
+function viewFig(p, sd, V, w){ const c = V.crop, ar = V.ar > 0 ? V.ar : 4, ih = Math.round(w / ar), T = 46, B = 46, H = T + ih + B, R = 11;
+  const Dm = panelMm(p, sd, V), mode = MARKING || !Dm ? 'photo' : MOVE && PVMODE === 'photo' ? 'both' : PVMODE, D = mode !== 'photo' && Dm, k = Dm ? ih / Dm[1] : 0, stacks = [];
+  let socks = '', dot = '';
+  sidePorts(p, sd).forEach(o => { const mine = [];
+    marksOf(o.x).forEach((m, j) => { if (!picMark(m, sd)) return; const r = turnOf(m), sz = markSize(o.x, m);
+      if (D) socks += '<g class="pvsock' + (picked(o.i, j) ? ' sel' : '') + '" data-pi="' + o.i + '" data-pk="' + j + '" transform="translate(' + pr(+m.x * D[0]) + ' ' + pr(+m.y * D[1]) + ')' + (r ? ' rotate(' + r * 90 + ')' : '') + '">'
+        + sockDrawn(o.x, sz) + '<rect class="pvgrab" x="' + pr(-sz[0] / 2 - .8) + '" y="' + pr(-sz[1] / 2 - .8) + '" width="' + pr(sz[0] + 1.6) + '" height="' + pr(sz[1] + 1.6) + '" rx="1"><title>' + esc(sockName(o.x, j)) + '</title></rect></g>';
+      if (D && MOVE && PICK.length === 1 && picked(o.i, j)) { const u = D[0] / w;   /* the picked socket's resize dot, on its corner (sized in px) */
+        dot = '<g class="pvsz" data-pi="' + o.i + '" data-pk="' + j + '" transform="translate(' + pr(+m.x * D[0] + (r % 2 ? sz[1] : sz[0]) / 2 + .8) + ' ' + pr(+m.y * D[1] + (r % 2 ? sz[0] : sz[1]) / 2 + .8) + ')"><title>Drag to resize</title>'
+          + '<circle class="pvszhit" r="' + pr(16 * u) + '"/><circle class="pvszdot" r="' + pr(6 * u) + '" stroke-width="' + pr(2 * u) + '"/></g>'; }
+      mine.push({x:+m.x * w, y:T + +m.y * ih, hw:(r % 2 ? sz[1] : sz[0]) * k / 2, hh:(r % 2 ? sz[0] : sz[1]) * k / 2}); });
+    /* a port's sockets one above another (a stack) get one line, to the stack's near edge */
+    mine.sort((a, b) => a.x - b.x).forEach(q => { const st = stacks.find(t => t.i === o.i && Math.abs(t.x - q.x) < Math.max(t.hw, q.hw, 6)); if (st) st.pts.push(q); else stacks.push({i:o.i, n:o.n, x:q.x, hw:q.hw, pts:[q]}); }); });
+  stacks.forEach(st => { const ys = st.pts.map(q => q.y); st.hw = Math.max(...st.pts.map(q => q.hw)); st.up = (Math.min(...ys) + Math.max(...ys)) / 2 < T + ih / 2; st.ex = st.pts.reduce((t, q) => t + q.x, 0) / st.pts.length;
+    st.ey = st.up ? Math.min(...st.pts.map(q => q.y - q.hh)) - (Dm ? .4 * k : 0) : Math.max(...st.pts.map(q => q.y + q.hh)) + (Dm ? .4 * k : 0); });
+  /* stacks of one port close side by side (less than about 8 mm between them) share a callout, with a line to each; far apart, each gets its own */
+  const calls = [];
+  stacks.slice().sort((a, b) => a.ex - b.ex).forEach(st => { const c = calls.find(g => { const l = g.pts[g.pts.length - 1]; return g.i === st.i && g.up === st.up && st.ex - l.ex - st.hw - l.hw < Math.max(24, 8 * k); });
+    if (c) c.pts.push(st); else calls.push({i:st.i, n:st.n, up:st.up, pts:[st]}); });
+  calls.forEach(g => { g.cx = g.pts.reduce((t, q) => t + q.ex, 0) / g.pts.length; });
+  const spread = l => { l.sort((a, b) => a.cx - b.cx); for (let t = 0; t < 60; t++) { let moved = false; for (let j = 1; j < l.length; j++) if (l[j].cx - l[j - 1].cx < 2 * R + 6) { const m = (l[j].cx + l[j - 1].cx) / 2; l[j - 1].cx = m - R - 3; l[j].cx = m + R + 3; moved = true; } if (!moved) break; }
+    if (l.length) { const lo = R + 2 - l[0].cx, hi = w - R - 2 - l[l.length - 1].cx; if (lo > 0) l.forEach(g => g.cx += lo); else if (hi < 0) l.forEach(g => g.cx += hi); } return l; };
+  const all = spread(calls.filter(g => g.up)).concat(spread(calls.filter(g => !g.up)));
+  let h = '<svg class="pvsvg ' + mode + (MOVE && D ? ' moving' : '') + '" viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" role="img" aria-label="' + esc(sd + ' of the ' + [p.maker, p.model].filter(Boolean).join(' ') + ', with its ports numbered') + '">'
+    + (mode !== 'draw' ? '<svg x="0" y="' + T + '" width="' + w + '" height="' + ih + '" viewBox="' + [c[0], c[1], c[2] - c[0], c[3] - c[1]].join(' ') + '" preserveAspectRatio="none"><image class="pvimg" href="' + esc(blobUrl(V.pic)) + '" x="0" y="0" width="1" height="1" preserveAspectRatio="none"/></svg>' : '')
+    + '<rect class="pvhit" x="0" y="' + T + '" width="' + w + '" height="' + ih + '" fill="transparent"/>'
+    + (D ? '<svg class="pvdraw" x="0" y="' + T + '" width="' + w + '" height="' + ih + '" viewBox="0 0 ' + D[0] + ' ' + D[1] + '" preserveAspectRatio="none"><rect class="pvpanel" x=".3" y=".3" width="' + pr(D[0] - .6) + '" height="' + pr(D[1] - .6) + '" rx="1.2"/>' + socks + dot + '</svg>' : '');
+  all.forEach(g => { const cy = g.up ? T / 2 - 4 : T + ih + B / 2 + 4, ky = g.up ? cy + R + 7 : cy - R - 7;
+    g.pts.forEach(q => { h += '<path class="pvline" d="M' + pr(g.cx) + ' ' + pr(g.up ? cy + R : cy - R) + 'L' + pr(g.cx) + ' ' + pr(ky) + 'L' + pr(q.ex) + ' ' + pr(q.ey) + '" fill="none"/><circle class="pvdot" cx="' + pr(q.ex) + '" cy="' + pr(q.ey) + '" r="2.6"/>'; });
+    h += '<g class="pvcall" data-pi="' + g.i + '"><circle cx="' + pr(g.cx) + '" cy="' + pr(cy) + '" r="' + R + '"/><text x="' + pr(g.cx) + '" y="' + pr(cy) + '" text-anchor="middle" dominant-baseline="central">' + g.n + '</text></g>'; });
+  return h + '</svg>'; }
+/* When the photo's shape and the product's size don't agree, the panel comes out the wrong width and every socket looks
+   the wrong size: say so, and if its height and depth look swapped (common in the old builder's parts), offer to swap them */
+function sizeHint(p, sd, V){ if (!/^(Front|Back)$/.test(sd) || +V.w > 0) return ''; const s = p.size || {}, D = panelMm(p, sd, V), w = +s.w; if (!D || !(w > 0)) return '';
+  if ((w > 470 && w < 495 && D[0] > 395 && D[0] < 455) || Math.abs(D[0] - w) / w <= .12) return '';   /* a rack unit photographed without its ears is fine */
+  const swapped = +s.d > 0 && Math.abs(V.ar * s.d - w) / w <= .12;
+  return '<p class="pvwarn">The photo and the size don\'t agree: from its height (' + s.h + ' mm) the ' + sd.toLowerCase() + ' comes out ' + Math.round(D[0]) + ' mm wide, but its width is ' + w + ' mm, so the sockets look the wrong size. '
+    + (swapped ? 'Its height and depth look swapped.' + (CANWRITE ? ' <button type="button" class="btn small" data-act="swaphd">Swap height and depth</button>' : '') : 'Check its height and width, or the crop.')
+    + (CANWRITE && !swapped ? ' Cropped to just the ports? <button type="button" class="btn small" data-act="pvarea">Set the port area\'s size</button>' : '') + '</p>'; }
+/* a photo cropped to just the port area: its width across, typed in or worked out from a socket (Scale from this) */
+let AREA = null;
+function areaBar(p, sd, V){ const D = panelMm(p, sd, V), b = (act, t, cls) => '<button type="button" class="btn small ' + (cls || 'quiet') + '" data-act="' + act + '">' + t + '</button>';
+  if (CANWRITE && AREA && AREA.e === p && AREA.v === sd) return '<div class="pvask pvarea"><label for="pvareaw">Width across the photo</label><input id="pvareaw" type="number" min="5" max="5000" step="0.5" inputmode="decimal" value="' + (+V.w > 0 ? +V.w : D ? Math.round(D[0]) : '') + '"> mm '
+    + b('pvareaok', 'Use', 'main') + b('pvareano', 'Cancel') + '<span class="pvtip">Measure across what\'s in the photo. Or, in Move ports, fit a standard socket (an HDMI is best) over the photo\'s and press Scale from this.</span></div>';
+  if (!(+V.w > 0) || !D) return '';
+  const boxed = !!(V.src && Array.isArray(V.src.area));   /* cropped with a second box: its size comes from the unit's */
+  return '<p class="pvask pvarea">Port area only: <b>' + Math.round(D[0]) + ' × ' + Math.round(D[1]) + ' mm</b>' + (boxed ? ', from the unit\'s width' : '')
+    + (CANWRITE ? (boxed ? b('piccrop', 'Change the boxes') : b('pvarea', 'Change') + b('pvareaoff', 'Whole side')) : '') + '</p>'; }
+/* Scale from this: the picked sockets fitted to the photo (their own size, s) set the panel's scale, so each comes out
+   its connector's real size; every other socket's own size on this side scales with it, so nothing moves on screen */
+function scaleSel(){ const V = portView(EDIT, VIEW), D = V && panelMm(EDIT, VIEW, V), L = pickedMarks().filter(q => Array.isArray(q[3].s)); if (!D || !L.length) return;
+  const f = L.reduce((t, q) => { const u = sockSize(q[0]), j = u[0] >= u[1] ? 0 : 1; return t + u[j] / q[3].s[j]; }, 0) / L.length; if (!(f > .05 && f < 20)) return;
+  V.w = pr(D[0] * f);
+  EDIT.ports.forEach((x, i) => { const a = marksOf(x); let ch = false;
+    a.forEach((m, k) => { if (!m || !picMark(m, VIEW) || !Array.isArray(m.s)) return; const n = Object.assign({}, m); if (L.some(q => q[4] === i && q[2] === k)) delete n.s; else n.s = m.s.map(v => pr(v * f)); a[k] = n; ch = true; });
+    if (ch) setMarks(x, a); });
+  touch(); drawBlock(); }
+/* Moving sockets: a bar under the figure. A tap picks a socket: Rotate turns it a quarter, the dot on its corner resizes it
+   and Usual size puts its size back; picked several can be lined up, spaced evenly or made the size of the first one
+   picked. The arrow keys nudge (0.5 mm; Shift, 2 mm). */
+function moveBar(){ const n = PICK.length, L = pickedMarks(), one = n === 1 && EDIT.ports[PICK[0][0]], b = (act, t, more) => '<button type="button" class="btn small quiet" data-act="' + act + '"' + (more || '') + '>' + t + '</button>';
+  const several = b('pvseveral', SEVERAL ? 'Pick one at a time' : 'Pick several', ' aria-pressed="' + SEVERAL + '"');
+  if (!n) return '<p class="pvask pvmove" role="status">' + (SEVERAL ? 'Tap the sockets to line up.' : 'Drag a socket to move it, or tap it to rotate or resize it.') + ' ' + several + '</p>';
+  const same = n > 1 && L.length === n && new Set(L.map(q => sockKind(q[0]))).size === 1;
+  const line = n > 1 ? '<span class="nudge" role="group" aria-label="Line up">' + b('pvline', 'Same height', ' data-how="row"') + b('pvline', 'Same column', ' data-how="col"') + (n > 2 ? b('pvline', 'Space evenly', ' data-how="space"') : '')
+    + (same ? b('pvsame', 'Same size', ' title="The size of the first one picked"') : '') + '</span>' : '';
+  return '<p class="pvask pvmove" role="status"><b>' + (one ? esc(sockName(one, PICK[0][1])) : n + ' sockets') + '</b>' + line + b('pvturn', 'Rotate')
+    + (L.some(q => Array.isArray(q[3].s)) ? b('pvsize0', 'Usual size') + b('pvscale', L.filter(q => Array.isArray(q[3].s)).length > 1 ? 'Scale from these' : 'Scale from this', ' title="Set the panel\'s scale so this socket is its real size"') : '') + (n > 1 ? b('pvclear', 'Clear') : '') + several
+    + (one && L.length ? '<span class="pvtip">Drag the dot on its corner to resize it.</span>' : '') + '</p>'; }
+/* each picked socket's mark, as [port, marks, k, mark, i], when it's on this side's photo */
+const pickedMarks = () => PICK.map(([i, k]) => { const x = EDIT.ports[i], a = x && marksOf(x); return a && picMark(a[k], VIEW) ? [x, a, k, a[k], i] : null; }).filter(Boolean);
+/* change one mark, read fresh each time (two picked sockets can be the same port's) */
+const editMark = (i, k, fn) => { const x = EDIT.ports[i], a = x && marksOf(x); if (!a || !a[k]) return; a[k] = fn(Object.assign({}, a[k])); setMarks(x, a); };
+function sizeSel0(){ pickedMarks().forEach(q => editMark(q[4], q[2], m => { delete m.s; return m; })); touch(); drawBlock(); }
+function sameSel(){ const L = pickedMarks(), s = L[0] && L[0][3].s; L.slice(1).forEach(q => editMark(q[4], q[2], m => { if (Array.isArray(s)) m.s = s.slice(); else delete m.s; return m; })); touch(); drawBlock(); }
+function nudgeSel(dir, mm){ const V = portView(EDIT, VIEW), D = V && panelMm(EDIT, VIEW, V); if (!D) return;
+  const f = v => Math.round(Math.min(1, Math.max(0, v)) * 1e4) / 1e4, dx = {l:-1, r:1}[dir] || 0, dy = {u:-1, d:1}[dir] || 0;
+  pickedMarks().forEach(([x, a, j, m, i]) => putPicMark(i, j, [f(+m.x + dx * mm / D[0]), f(+m.y + dy * mm / D[1])])); touch(); drawBlock(); }
+function turnSel(){ pickedMarks().forEach(q => editMark(q[4], q[2], m => { const r = (turnOf(m) + 1) % 4; if (r) m.r = r; else delete m.r; return m; })); touch(); drawBlock(); }
+/* Line up the picked sockets: the same height (centres level), the same column (centres one above another), or evenly
+   spaced (the outermost two stay put and the gaps between the sockets' edges come out equal, across or down, whichever
+   way they're spread) */
+function lineUp(how){ const V = portView(EDIT, VIEW), D = V && panelMm(EDIT, VIEW, V), L = pickedMarks(); if (!D || L.length < 2) return;
+  const it = L.map(([x, a, j, m, i]) => { const s = markSize(x, m), r = turnOf(m); return {i, j, x:+m.x * D[0], y:+m.y * D[1], w:r % 2 ? s[1] : s[0], h:r % 2 ? s[0] : s[1]}; }), avg = l => l.reduce((t, v) => t + v, 0) / l.length;
+  if (how === 'row') { const y = avg(it.map(q => q.y)); it.forEach(q => { q.y = y; }); }
+  else if (how === 'col') { const x = avg(it.map(q => q.x)); it.forEach(q => { q.x = x; }); }
+  else if (how === 'space' && it.length > 2) { const xs = it.map(q => q.x), ys = it.map(q => q.y), across = Math.max(...xs) - Math.min(...xs) >= Math.max(...ys) - Math.min(...ys), ax = across ? 'x' : 'y', sz = across ? 'w' : 'h';
+    it.sort((p, q) => p[ax] - q[ax]); const a = it[0], z = it[it.length - 1], mid = it.slice(1, -1), gap = (z[ax] - z[sz] / 2 - (a[ax] + a[sz] / 2) - mid.reduce((t, q) => t + q[sz], 0)) / (it.length - 1);
+    let at = a[ax] + a[sz] / 2; mid.forEach(q => { at += gap; q[ax] = at + q[sz] / 2; at += q[sz]; }); }
+  const f = v => Math.round(Math.min(1, Math.max(0, v)) * 1e4) / 1e4; it.forEach(q => putPicMark(q.i, q.j, [f(q.x / D[0]), f(q.y / D[1])])); touch(); drawBlock(); }
+/* the table of that side's ports, in two columns on a wide screen */
+function viewTable(p, sd, wide){ const rows = sidePorts(p, sd).map(o => { const x = o.x, n = Math.max(1, x.count || 1), left = marksOf(x).filter(m => !picMark(m, sd)).length, pins = isBlock(x) && x.pinNames ? pinsShort(pinList(x.pinNames)) : '';
+    return '<tr data-pi="' + o.i + '"><td class="nb"><span class="pvn">' + o.n + '</span></td><td><b>' + esc(shortName(x)) + (n > 1 ? ' ×' + n : '') + '</b>'
+      + (portView(p, sd) && left ? '<span class="nm-tag">' + (left === n ? 'not marked' : left + ' not marked') + '</span>' : '') + '<span class="cn">' + esc(conWhat(x)) + '</span></td>'
+      + '<td class="wt">' + esc(portWhat(x)) + (pins ? '<span class="pp">Pins ' + esc(pins) + '</span>' : '') + '</td></tr>'; });
+  const half = wide ? Math.ceil(rows.length / 2) : rows.length, t = l => '<table class="pvtbl">' + l.join('') + '</table>';
+  return rows.length ? '<div class="pvcols' + (wide && rows.length > 1 ? ' two' : '') + '">' + t(rows.slice(0, half)) + (rows.length > half ? t(rows.slice(half)) : '') + '</div>' : '<p class="empty" style="padding:8px 0">No ports on the ' + sd.toLowerCase() + '.</p>'; }
+/* the tabs and what's under them; redrawn after every change (and when the window changes size). A wide figure scrolled
+   sideways (Move ports on a phone) stays where it was. */
+let DRAWN = {};
+function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; if (PVDRAG || PVSIZE) { drawBlockSoon(); return; } const sides = viewSides(EDIT);
+  if (!VIEW || (VIEW !== 'schem' && !sides.includes(VIEW))) VIEW = sides.find(sd => portView(EDIT, sd)) || 'schem';
+  const f0 = box.querySelector('.pvfig'), mid = f0 && DRAWN.e === (EDIT.id || EDIT) && DRAWN.v === VIEW && f0.scrollWidth > f0.clientWidth + 1 ? (f0.scrollLeft + f0.clientWidth / 2) / f0.scrollWidth : null;
+  const tabs = sides.concat(['schem']), mk = MARKING && EDIT.ports[MARKING[0]] ? MARKING : (MARKING = null);
+  const V0 = VIEW !== 'schem' && portView(EDIT, VIEW), D0 = V0 && panelMm(EDIT, VIEW, V0), bar = D0 && !mk ? '<div class="pvbar"><div class="seg" role="group" aria-label="Show">' + [['draw', 'Drawing'], ['photo', 'Photo'], ['both', 'Overlay']].map(([v, t]) => '<button type="button" data-pvmode="' + v + '" aria-pressed="' + (PVMODE === v) + '" class="' + (PVMODE === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
+    + (CANWRITE ? '<button type="button" class="btn small' + (MOVE ? ' main' : ' quiet') + '" data-act="pvmove" aria-pressed="' + MOVE + '">' + (MOVE ? 'Done moving' : 'Move ports') + '</button>' : '') + '</div>' : '';
+  let h = '<div class="pvtop"><div class="vtabs" role="tablist">' + tabs.map(t => '<button type="button" role="tab" aria-selected="' + (t === VIEW) + '" class="' + (t === VIEW ? 'on' : '') + '" data-view="' + t + '">' + (t === 'schem' ? 'Schematic' : t + (portView(EDIT, t) ? '' : ' ·')) + '</button>').join('') + '</div>' + bar + '</div>';
+  if (VIEW === 'schem') { const n = blockPins(EDIT).length;
+    h += n ? '<div class="schwrap">' + blockSvg(EDIT) + '</div><p class="hint schhint">Inputs come in on the left, outputs leave on the right. Two-way ports (network, USB, control) and power are under the lines. Tap a pin to see its row.</p>'
+      : '<p class="empty" style="padding:8px 0">Add its ports to see it drawn.</p>'; }
+  else { const sd = VIEW, V = portView(EDIT, sd), left = unmarked(EDIT, sd);
+    if (V) { const fit = Math.max(280, Math.min(1100, box.clientWidth - 26)), w = MOVE && D0 ? Math.max(fit, Math.round(D0[0] * 3)) : fit;   /* at least 3 px a mm while moving: scroll sideways on a phone */
+      h += '<div class="pvfig' + (mk ? ' marking' : '') + '">' + viewFig(EDIT, sd, V, w) + '</div>';
+      if (MOVE && D0 && !mk) h += moveBar();
+      if (!mk) h += sizeHint(EDIT, sd, V) + areaBar(EDIT, sd, V);
+      if (!mk && !panelMm(EDIT, sd, V)) h += '<p class="hint pvhint">Add its size (height) to have the ' + sd.toLowerCase() + ' drawn from its marks instead of the photo.</p>';
+      if (mk) h += '<p class="pvask" role="status">Tap <b>' + esc(sockName(EDIT.ports[mk[0]], mk[1])) + '</b> on the photo. <button type="button" class="btn small quiet" data-act="markskip">Skip</button> <button type="button" class="btn small quiet" data-act="markstop">Done</button></p>';
+      else if (left.length && CANWRITE && !MOVE) h += '<p class="pvask">' + left.length + ' socket' + (left.length > 1 ? 's' : '') + ' not marked on the photo yet. <button type="button" class="btn small" data-act="markrest">Mark them</button></p>'; }
+    else h += '<div class="pvnone"><b>No photo of the ' + sd.toLowerCase() + ' yet.</b> Take a straight-on photo of it and add it here. Once each socket is marked on it, the ' + sd.toLowerCase() + ' is drawn from the connector pictures.</div>';
+    h += viewTable(EDIT, sd, box.clientWidth > 900);
+    if (CANWRITE) h += '<div class="pvtools"><span class="pvlab">Photo</span>' + (V ? '<button type="button" class="btn small quiet" data-act="picadd">Replace</button><button type="button" class="btn small quiet" data-act="piccrop">Crop</button><button type="button" class="btn small quiet" data-act="picdel">Remove</button>' + (+V.w > 0 ? '' : '<button type="button" class="btn small quiet" data-act="pvarea">Port area size</button>')
+      : '<button type="button" class="btn small" data-act="picadd">Add a photo</button>') + '</div>'; }
+  box.innerHTML = h; DRAWN = {e:EDIT.id || EDIT, v:VIEW};
+  const f1 = mid !== null && box.querySelector('.pvfig'); if (f1) f1.scrollLeft = Math.max(0, mid * f1.scrollWidth - f1.clientWidth / 2); }
+let BLOCKT = 0; const drawBlockSoon = () => { clearTimeout(BLOCKT); BLOCKT = setTimeout(drawBlock, 120); };
+let LASTW = window.innerWidth;   /* a phone's toolbar showing or hiding changes only the height: no redraw for that */
+window.addEventListener('resize', () => { if (window.innerWidth === LASTW) return; LASTW = window.innerWidth; if (EDIT && VIEW && VIEW !== 'schem') drawBlockSoon(); });
+/* a point on the picture as fractions across and down it, or null when it's off the picture */
+function picXY(cx, cy){ const r = $('#schbox .pvhit'); if (!r) return null; const b = r.getBoundingClientRect(), x = (cx - b.left) / b.width, y = (cy - b.top) / b.height;
+  return x < -.01 || y < -.01 || x > 1.01 || y > 1.01 ? null : [Math.round(Math.min(1, Math.max(0, x)) * 1e4) / 1e4, Math.round(Math.min(1, Math.max(0, y)) * 1e4) / 1e4]; }
+function putPicMark(i, k, at){ const x = EDIT.ports[i], a = marksOf(x), o = a[k] || {}, r = turnOf(o); a[k] = Object.assign({side:VIEW, on:'pic', x:at[0], y:at[1]}, r ? {r} : {}, Array.isArray(o.s) ? {s:o.s.slice()} : {}); setMarks(x, a); if (!x.side) x.side = VIEW; }
+/* the next socket to ask for after [i, k], or null */
+function nextUnmarked(after){ const l = unmarked(EDIT, VIEW); if (!after) return l[0] || null; const j = l.findIndex(q => q[0] > after[0] || (q[0] === after[0] && q[1] > after[1])); return j >= 0 ? l[j] : null; }
+/* Adding a port photo: it's cropped to the unit's edges (found by itself on a plain background, or by tapping two
+   corners, then dragging any corner to fine-tune). */
+let CROP = null;   /* {url, q (the unit's corners as fractions of the photo: top-left, top-right, bottom-right, bottom-left), a (the port area's corners, when the ports are in a smaller area), edit ('unit' or 'area': the box being moved), file (a new photo waiting to be kept), keep (the stored photo it comes from), iw, ih} */
+/* where the unit is in a picture on a plain background: the box round everything that isn't the background colour */
+function autoCrop(img){ try { const W = 400, H = Math.max(1, Math.round(W * img.naturalHeight / img.naturalWidth)), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'); g.drawImage(img, 0, 0, W, H); const d = g.getImageData(0, 0, W, H).data, at = (x, y) => (y * W + x) * 4, bg = [0, 1, 2].map(k => (d[k] + d[at(W - 1, 0) + k] + d[at(0, H - 1) + k] + d[at(W - 1, H - 1) + k]) / 4);
+    const off = (x, y) => { const i = at(x, y); return Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) + Math.abs(d[i + 2] - bg[2]) > 60; };
+    const rowOn = y => { let n = 0; for (let x = 0; x < W; x++) if (off(x, y)) n++; return n > W * .08; }, colOn = x => { let n = 0; for (let y = 0; y < H; y++) if (off(x, y)) n++; return n > H * .08; };
+    let y0 = 0, y1 = H - 1, x0 = 0, x1 = W - 1; while (y0 < H - 1 && !rowOn(y0)) y0++; while (y1 > y0 && !rowOn(y1)) y1--; while (x0 < W - 1 && !colOn(x0)) x0++; while (x1 > x0 && !colOn(x1)) x1--;
+    return x1 - x0 > W * .1 && y1 - y0 > H * .05 ? [x0 / W, y0 / H, (x1 + 1) / W, (y1 + 1) / H].map(v => Math.round(v * 1e4) / 1e4) : [0, 0, 1, 1]; } catch (e) { return [0, 0, 1, 1]; } }
+const rectQuad = c => [[c[0], c[1]], [c[2], c[1]], [c[2], c[3]], [c[0], c[3]]];
+/* Cropping is like a document scanner: drag a circle onto each corner of the unit (a magnifier shows where your finger
+   is), and Use this straightens the photo between them into a rectangle. The photo as taken is kept too (src), so it can
+   be cropped again. */
+function openCrop(url, q, file, keep, a){ CROP = {url, q:q || null, a:a || null, edit:a ? 'area' : 'unit', file, keep}; const im = $('#cropimg');
+  im.onload = () => { if (!CROP) return; CROP.iw = im.naturalWidth; CROP.ih = im.naturalHeight; if (!CROP.q) { const c = autoCrop(im); CROP.q = rectQuad(c[2] - c[0] > .97 && c[3] - c[1] > .97 ? [.08, .2, .92, .8] : c); } cropDraw(); };
+  im.src = url; cropDraw(); const d = $('#cropdlg'); if (!d.open) d.showModal(); }
+/* the box being moved: the unit's corners, or the port area's */
+const cropQ = () => CROP && (CROP.edit === 'area' && CROP.a ? CROP.a : CROP.q);
+function cropDraw(){ const q = CROP && CROP.q, ok = !!(q && CROP.iw), a = ok && CROP.a, area = !!a && CROP.edit === 'area', Q = cropQ(), W = cropWide(EDIT, VIEW && VIEW !== 'schem' ? VIEW : 'Back');
+  $('#croptitle').textContent = area ? 'Crop to the port area' : 'Crop to the unit';
+  $('#crophint').textContent = area ? 'Drag each orange circle onto a corner of the port area. Its size is worked out from the unit\'s ' + (W ? 'width (' + W + ' mm)' : 'width, so add that under Size first (or set the port area\'s size after)') + ', so the green box\'s ends need to be on the unit\'s ends; its top and bottom don\'t matter.'
+    : 'Drag each circle onto a corner of the unit: a magnifier shows exactly where. Drag inside to move them all. A tilted or angled photo is straightened when you press Use this.' + (a ? ' The orange box is the port area.' : ' If the ports are in a smaller area (a video bar), put this on the whole unit, then press Ports in a smaller area.');
+  const svg = $('#cropsvg'); svg.style.display = ok ? '' : 'none'; svg.setAttribute('class', a ? CROP.edit : '');
+  const path = l => l.map(p => p[0] + ' ' + p[1]).join(' L');
+  if (ok) { $('#cropdim').setAttribute('d', 'M0 0H1V1H0Z M' + path(q) + 'Z'); $('#cropline').setAttribute('d', 'M' + path(q) + 'Z');
+    $('#cropdim2').setAttribute('d', a ? 'M' + path(q) + 'Z M' + path(a) + 'Z' : ''); $('#cropline2').setAttribute('d', a ? 'M' + path(a) + 'Z' : ''); }
+  document.querySelectorAll('#cropdlg .croph').forEach(e => { const p = ok && Q[+e.dataset.c]; e.hidden = !p; e.classList.toggle('area', area); if (p) { e.style.left = p[0] * 100 + '%'; e.style.top = p[1] * 100 + '%'; } });
+  const ab = $('#croparea'); ab.hidden = !ok; ab.textContent = !a ? 'Ports in a smaller area' : area ? 'Move the unit\'s corners' : 'Move the port area'; $('#cropnoarea').hidden = !a;
+  $('#cropok').disabled = !ok; }
+/* the magnifier: three times closer round the corner being dragged, with the crop's edges and a cross on the point */
+function cropLoupe(c){ const L = $('#croploupe'), im = $('#cropimg'), Q = cropQ(), p = Q[c], S = 132, Z = 3, dpr = window.devicePixelRatio || 1, r = im.getBoundingClientRect(); if (!r.width) return;
+  if (L.width !== Math.round(S * dpr)) L.width = L.height = Math.round(S * dpr);
+  const g = L.getContext('2d'), span = S / Z * CROP.iw / r.width, cx = p[0] * CROP.iw, cy = p[1] * CROP.ih, sx = cx - span / 2, sy = cy - span / 2, k = S / span;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#eee'; g.fillRect(0, 0, S, S);
+  const x0 = Math.max(0, sx), y0 = Math.max(0, sy), x1 = Math.min(CROP.iw, sx + span), y1 = Math.min(CROP.ih, sy + span);   /* only the part that's on the photo */
+  if (x1 > x0 && y1 > y0) g.drawImage(im, x0, y0, x1 - x0, y1 - y0, (x0 - sx) * k, (y0 - sy) * k, (x1 - x0) * k, (y1 - y0) * k);
+  const at = v => [(v[0] * CROP.iw - sx) * k, (v[1] * CROP.ih - sy) * k], a = at(Q[(c + 3) % 4]), b = at(p), d = at(Q[(c + 1) % 4]);
+  g.strokeStyle = Q === CROP.a ? '#E8A33D' : '#1D9E75'; g.lineWidth = 2; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(d[0], d[1]); g.stroke();
+  g.strokeStyle = 'rgb(255 255 255/.9)'; g.lineWidth = 1; g.beginPath(); g.moveTo(S / 2, S / 2 - 14); g.lineTo(S / 2, S / 2 + 14); g.moveTo(S / 2 - 14, S / 2); g.lineTo(S / 2 + 14, S / 2); g.stroke();
+  Object.assign(L.style, p[0] < .5 ? {left:'auto', right:'8px'} : {left:'8px', right:'auto'}); L.hidden = false; }
+let CROPDRAG = null;
+const cropAt = e => { const r = $('#cropimg').getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+const inQuad = (p, q) => { let n = false; for (let i = 0, j = 3; i < 4; j = i++) { const a = q[i], b = q[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) n = !n; } return n; };
+$('#cropstage').addEventListener('pointerdown', e => { if (!CROP || !CROP.q || !CROP.iw) return; const hd = e.target.closest('.croph'), p = cropAt(e), Q = cropQ(); if (!hd && !inQuad(p, Q)) return;
+  e.preventDefault(); CROPDRAG = {c:hd ? +hd.dataset.c : -1, id:e.pointerId, from:p, q0:Q.map(v => v.slice()), k:Q === CROP.a ? 'a' : 'q'}; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} if (hd) cropLoupe(CROPDRAG.c); });
+$('#cropstage').addEventListener('pointermove', e => { const g = CROPDRAG; if (!g || e.pointerId !== g.id || !CROP) return; e.preventDefault(); const p = cropAt(e), f = v => Math.round(Math.min(1, Math.max(0, v)) * 1e4) / 1e4;
+  if (g.c >= 0) CROP[g.k][g.c] = [f(p[0]), f(p[1])];
+  else { const xs = g.q0.map(v => v[0]), ys = g.q0.map(v => v[1]), dx = Math.min(Math.max(p[0] - g.from[0], -Math.min(...xs)), 1 - Math.max(...xs)), dy = Math.min(Math.max(p[1] - g.from[1], -Math.min(...ys)), 1 - Math.max(...ys)); CROP[g.k] = g.q0.map(v => [f(v[0] + dx), f(v[1] + dy)]); }
+  cropDraw(); if (g.c >= 0) cropLoupe(g.c); });
+['pointerup', 'pointercancel'].forEach(t => $('#cropstage').addEventListener(t, e => { if (CROPDRAG && e.pointerId === CROPDRAG.id) { CROPDRAG = null; $('#croploupe').hidden = true; } }));
+/* the photo between four corners, straightened into a rectangle: each pixel of the result is looked up in the photo
+   through the projective map from a square to the four corners (what a document scanner does) */
+/* the projective map from a unit square to four corners (top-left, top-right, bottom-right, bottom-left):
+   x = (a u + b v + c) / z, y = (d u + e v + f) / z, z = g u + h v + 1 */
+function sqMap(Q){ const [x0, y0] = Q[0], [x1, y1] = Q[1], [x2, y2] = Q[2], [x3, y3] = Q[3], dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3;
+  if (Math.abs(dx3) < 1e-9 && Math.abs(dy3) < 1e-9) return [x1 - x0, x2 - x1, x0, y1 - y0, y2 - y1, y0, 0, 0];
+  const den = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / den, h = (dx1 * dy3 - dx3 * dy1) / den; return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h]; }
+/* how wide the unit's photographed side is in mm, from its size: the width for the front, back, top and bottom */
+const cropWide = (p, sd) => { const s = (p && p.size) || {}, v = /^(Left|Right)$/.test(sd) ? +s.d : +s.w; return v > 0 ? v : 0; };
+/* the port area's size in mm. The scale comes from the unit's width over the green box's longer side, in pixels, and is
+   the same down as across. Not from its height, nor from the box's shape as if it were the photo's angle: a bar's ends
+   are rounded, so its bottom corners sit in from its top ones, and the side photographed is rarely its whole height. */
+function areaMm(p, sd, q, a, iw, ih){ const W = cropWide(p, sd); if (!W || !q || !a || !(iw > 0) || !(ih > 0)) return null;
+  const L = (s, t) => Math.hypot((t[0] - s[0]) * iw, (t[1] - s[1]) * ih), k = W / Math.max(L(q[0], q[1]), L(q[3], q[2]));
+  const w = (L(a[0], a[1]) + L(a[3], a[2])) / 2 * k, h = (L(a[0], a[3]) + L(a[1], a[2])) / 2 * k; return w > 0 && h > 0 ? [pr(w), pr(h)] : null; }
+function warpQuad(img, q, maxW){ const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, P = q.map(p => [p[0] * iw, p[1] * ih]), len = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  const W0 = (len(P[0], P[1]) + len(P[3], P[2])) / 2, H0 = (len(P[0], P[3]) + len(P[1], P[2])) / 2, s = Math.min(1, (maxW || 2400) / W0), W = Math.max(2, Math.round(W0 * s)), H = Math.max(2, Math.round(H0 * s));
+  /* only the part of the photo round the corners, at about the result's scale */
+  const bx0 = Math.max(0, Math.floor(Math.min(...P.map(p => p[0])))), by0 = Math.max(0, Math.floor(Math.min(...P.map(p => p[1])))), bx1 = Math.min(iw, Math.ceil(Math.max(...P.map(p => p[0])))), by1 = Math.min(ih, Math.ceil(Math.max(...P.map(p => p[1]))));
+  const sc = Math.min(1, s * 1.25), sw = Math.max(1, Math.round((bx1 - bx0) * sc)), sh = Math.max(1, Math.round((by1 - by0) * sc)), src = document.createElement('canvas'); src.width = sw; src.height = sh;
+  const sg = src.getContext('2d'); sg.drawImage(img, bx0, by0, bx1 - bx0, by1 - by0, 0, 0, sw, sh); const sd = sg.getImageData(0, 0, sw, sh).data, Q = P.map(p => [(p[0] - bx0) * sc, (p[1] - by0) * sc]);
+  const [a, b, c, d, e, f, g, h] = sqMap(Q);
+  const out = document.createElement('canvas'); out.width = W; out.height = H; const og = out.getContext('2d'), od = og.createImageData(W, H), o = od.data;
+  for (let y = 0; y < H; y++) { const v = (y + .5) / H;
+    for (let x = 0; x < W; x++) { const u = (x + .5) / W, z = g * u + h * v + 1, X = Math.min(sw - 1.001, Math.max(0, (a * u + b * v + c) / z - .5)), Y = Math.min(sh - 1.001, Math.max(0, (d * u + e * v + f) / z - .5));
+      const xi = X | 0, yi = Y | 0, fx = X - xi, fy = Y - yi, i00 = (yi * sw + xi) * 4, i10 = i00 + 4, i01 = i00 + sw * 4, i11 = i01 + 4, j = (y * W + x) * 4;
+      for (let k = 0; k < 3; k++) o[j + k] = (sd[i00 + k] * (1 - fx) + sd[i10 + k] * fx) * (1 - fy) + (sd[i01 + k] * (1 - fx) + sd[i11 + k] * fx) * fy;
+      o[j + 3] = 255; } }
+  og.putImageData(od, 0, 0); return out; }
+$('#cropok').addEventListener('click', async () => { if (!CROP || !CROP.q || !EDIT) return; const C = CROP, sd = VIEW && VIEW !== 'schem' ? VIEW : 'Back', b = $('#cropok'); b.disabled = true;
+  try { const area = !!(C.a && C.a.length === 4), cv = warpQuad($('#cropimg'), area ? C.a : C.q, 2400), blob = await new Promise((res, rej) => cv.toBlob(x => x ? res(x) : rej({message:'the straightened photo couldn\'t be made'}), 'image/jpeg', .9));
+    const src = C.file ? await storeFile(C.file, true, 3000) : C.keep, pic = await storeFile(new File([blob], sd.toLowerCase() + '.jpg', {type:'image/jpeg'}), true, 2400);
+    const v = {pic, crop:[0, 0, 1, 1], ar:pr(cv.width / cv.height), at:today(), by:ME}; if (src) v.src = Object.assign({pic:src, quad:C.q.map(p => p.slice())}, area ? {area:C.a.map(p => p.slice())} : {});
+    const old = EDIT.portViews[sd], im = $('#cropimg'), m = area && areaMm(EDIT, sd, C.q, C.a, im.naturalWidth, im.naturalHeight);
+    if (m) { v.w = m[0]; v.ar = pr(m[0] / m[1]); }   /* the port area's size, from the unit's width */
+    else if (!area && !C.file && old && !(old.src && old.src.area) && +old.w > 0 && old.src && Array.isArray(old.src.quad) && old.src.quad.length === 4 && im.naturalWidth) { const W = im.naturalWidth, H = im.naturalHeight,
+      len = q => (Math.hypot((q[1][0] - q[0][0]) * W, (q[1][1] - q[0][1]) * H) + Math.hypot((q[2][0] - q[3][0]) * W, (q[2][1] - q[3][1]) * H)) / 2, a = len(old.src.quad), b = len(C.q); if (a > 0 && b > 0) v.w = pr(old.w * b / a); }   /* the same photo cropped again keeps a typed-in port area's scale */
+    EDIT.portViews[sd] = v; CROP = null; $('#cropdlg').close(); VIEW = sd; touch(); drawBlock(); }
+  catch (err) { info('That photo could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); }
+  finally { b.disabled = false; } });
+$('#picfile').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f || !EDIT) return;
+  if (/\.(heic|heif)$/i.test(f.name) || /heic|heif/i.test(f.type)) { info('That photo is HEIC, which the page can\'t show. On an iPhone, set Settings, Camera, Formats to Most Compatible and take it again, or send a screenshot of it.'); return; }
+  openCrop(URL.createObjectURL(f), null, f); });
+$('#croparea').addEventListener('click', () => { if (!CROP || !CROP.q) return;
+  if (!CROP.a) { const M = sqMap(CROP.q), at = (u, v) => { const [a, b, c, d, e, f, g, h] = M, z = g * u + h * v + 1, r4 = t => Math.round(t * 1e4) / 1e4; return [r4((a * u + b * v + c) / z), r4((d * u + e * v + f) / z)]; };
+    CROP.a = [at(.25, .12), at(.75, .12), at(.75, .88), at(.25, .88)]; CROP.edit = 'area'; }
+  else CROP.edit = CROP.edit === 'area' ? 'unit' : 'area';
+  cropDraw(); });
+$('#cropnoarea').addEventListener('click', () => { if (!CROP) return; CROP.a = null; CROP.edit = 'unit'; cropDraw(); });
+$('#cropdlg').addEventListener('close', () => { if (CROP && CROP.file) { try { URL.revokeObjectURL(CROP.url); } catch (er) {} } CROP = null; });
+/* a pin's port row, brought into view and lit up for a moment */
+function showRow(i){ const r = document.querySelectorAll('#s_ports .prow')[i]; if (!r) return; r.scrollIntoView({block:'center', behavior:'smooth'}); r.classList.remove('flash'); void r.offsetWidth; r.classList.add('flash'); }
 function limitsHtml(){
   const dis = CANWRITE ? '' : ' disabled';
   let h = '<p class="hint" style="font-size:13px;color:var(--mute);margin:0 0 8px">What it can handle that the ports don\'t show, e.g. "3 PTZ cameras over the network", "PoE budget 125 W", "8 Dante channels in".</p>';
@@ -1252,7 +1471,7 @@ function mine(path){ let ch = false; if (EDIT.est && path in EDIT.est) { delete 
   if (ch) { const w = document.querySelector('[data-wrap="' + path + '"]'); if (w) { w.classList.remove('est','na'); const n = w.querySelector('.estnote'); if (n) n.remove(); } } }
 function unflag(path){ mine(path); const k = EDIT.claudeKnown || []; if (k.includes(path)) k.splice(k.indexOf(path),1); const c = EDIT.claude || []; const i = c.indexOf(path); if (i >= 0) { c.splice(i,1); const w = document.querySelector('[data-wrap="' + path + '"]'); if (w) w.classList.remove('cl','ck'); } }
 function touch(){
-  EDIT.updatedAt = today(); EDIT.updatedBy = ME; dirty = true;
+  EDIT.updatedAt = today(); EDIT.updatedBy = ME; dirty = true; drawBlockSoon();
   const s = $('#savestate'); if (s) s.textContent = 'Saving…';
   clearTimeout(saveTimer); saveTimer = setTimeout(flush, 800);
 }
@@ -1273,19 +1492,19 @@ function readInput(el){
 }
 const ed = $('#editor');
 ed.addEventListener('input', e => {
-  const el = e.target; if (!EDIT || !CANWRITE) return;
+  const el = e.target; if (!EDIT) return;
+  if (!CANWRITE) return;
   if (el.dataset.p && el.dataset.t !== 'multi' && el.tagName !== 'SELECT') { set(EDIT, el.dataset.p, readInput(el)); unflag(el.dataset.p); touch(); if (el.dataset.p === 'maker' || el.dataset.p === 'model') renderHead(); return; }
   if (el.dataset.col != null) { EDIT.colours[+el.dataset.col][el.dataset.k] = el.value; unflag('colours'); touch(); return; }
   if (el.dataset.port != null && el.tagName === 'INPUT') { const x = EDIT.ports[+el.dataset.port], k = el.dataset.k;
-    if (k === 'pins') { const n = Math.round(num(el.value)); if (n > 0) x.pins = Math.min(24, n); else delete x.pins; refreshMarks(); }
-    else if (k === 'pinNames') { const l = pinList(el.value); if (l.length) x.pinNames = l; else delete x.pinNames; refreshMarks(); }
+    if (k === 'pins') { const n = Math.round(num(el.value)); if (n > 0) x.pins = Math.min(24, n); else delete x.pins; }
+    else if (k === 'pinNames') { const l = pinList(el.value); if (l.length) x.pinNames = l; else delete x.pinNames; }
     else x[k] = k === 'count' ? (num(el.value) || 1) : el.value;
-    if (k === 'count') { setMarks(x, marksOf(x)); if (MARKPORT === +el.dataset.port) MARKPORT = null; refreshMarks(); } const row = el.closest('.prow'); unflagPort(x); row.classList.remove('cl','ck','cg','cm'); const fl = row.querySelector('.pflag'); if (fl) fl.remove(); touch(); return; }
+    if (k === 'count') setMarks(x, marksOf(x)); const row = el.closest('.prow'); unflagPort(x); row.classList.remove('cl','ck','cg','cm'); const fl = row.querySelector('.pflag'); if (fl) fl.remove(); touch(); return; }
   if (el.dataset.lim != null && el.tagName === 'INPUT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.dataset.k === 'max' ? num(el.value) : el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
 });
 ed.addEventListener('change', async e => {
   const el = e.target; if (!EDIT) return;
-  if (el.name === 'markside') { MARKSIDE = el.value; PNLX = 0; if (MARKPORT != null && EDIT.ports[MARKPORT] && EDIT.ports[MARKPORT].side && EDIT.ports[MARKPORT].side !== MARKSIDE) MARKPORT = null; refreshMarks(); return; }
   if (!CANWRITE) return;
   if (el.dataset.col != null) return;
   if (el.dataset.p && el.dataset.t === 'num' && /^coverage\./.test(el.dataset.p)) { if (applyEstimates(EDIT, true)) { touch(); rerenderSection('coverage'); } else { const h = $('#esthint'); if (h) h.innerHTML = estHint(); } return; }
@@ -1298,7 +1517,7 @@ ed.addEventListener('change', async e => {
     else if (el.dataset.k === 'blockRows') { if (el.value === '2') x.blockRows = 2; else delete x.blockRows; }
     else x[el.dataset.k] = el.value;
     if (el.dataset.k === 'connector' && !isBlock(x)) { delete x.pins; delete x.pitch; delete x.blockColour; delete x.blockRows; delete x.pinNames; }
-    if (el.dataset.k === 'side') { setMarks(x, marksOf(x).map(m => m && m.side === x.side ? m : null)); if (x.side) MARKSIDE = x.side; if (MARKPORT === i) MARKPORT = null; }
+    if (el.dataset.k === 'side') setMarks(x, marksOf(x).map(m => m && m.side === x.side ? m : null));
     unflagPort(x); touch(); rerenderSection('ports'); return; }
   if (el.dataset.lim != null && el.tagName === 'SELECT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
   if (el.dataset.link) { const v = el.value.trim(); if (!/^https:\/\//.test(v)) { info('That link needs to start with https://'); return; }
@@ -1313,43 +1532,64 @@ ed.addEventListener('change', async e => {
     touch(); rerenderSection('files');
   } catch (err) { info('That file could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); }
 });
-/* drag a socket on the panel (or from "Not placed yet") anywhere on the panel: a dashed outline shows where it will snap to */
-let DRAG = null, DRAGEND = 0;
-ed.addEventListener('pointerdown', e => { const s = e.target.closest('#pnl .tile, .tchip'); if (!s || !CANWRITE || !EDIT || e.button > 0) return;
-  const tile = s.classList.contains('tile'), sp = tile && s.querySelector('.spr').getBoundingClientRect(), r = s.getBoundingClientRect();
-  DRAG = {el:s, i:+s.dataset.pi, k:+s.dataset.pk, x:e.clientX, y:e.clientY, id:e.pointerId, ghost:null,
-    grab:tile ? [e.clientX - (sp.left + sp.width / 2), e.clientY - (sp.top + sp.height / 2)] : null, edge:tile ? [e.clientX - r.left, e.clientY - r.top] : null}; });
-ed.addEventListener('pointermove', e => { const d = DRAG; if (!d || e.pointerId !== d.id) return;
-  if (!d.ghost) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8) return;
-    d.ghost = document.createElement('div'); d.ghost.className = 'ghost' + (d.grab ? ' tileghost' : '');
-    if (d.grab) { const r = d.el.getBoundingClientRect(); d.ghost.style.width = r.width + 'px'; d.ghost.style.height = r.height + 'px'; d.ghost.innerHTML = d.el.innerHTML; d.el.classList.add('dragging'); }
-    else d.ghost.innerHTML = (d.el.querySelector('.spr') || d.el).innerHTML;
-    document.body.appendChild(d.ghost); try { d.el.setPointerCapture(e.pointerId); } catch (er) {} }
-  e.preventDefault(); d.ghost.style.left = (e.clientX - (d.edge ? d.edge[0] : 0)) + 'px'; d.ghost.style.top = (e.clientY - (d.edge ? d.edge[1] : 0)) + 'px';
-  const face = $('#pnl'), at = faceXY(e.clientX, e.clientY); let dr = face && face.querySelector('.drop');
-  if (!at) { if (dr) dr.remove(); return; }
-  if (!dr) { dr = document.createElement('div'); dr.className = 'drop'; face.appendChild(dr); }
-  const c = dropMiddle(at, d.grab), t = tileSpot(EDIT, MARKSIDE, d.i, d.k, c[0], c[1]);
-  Object.assign(dr.style, {left:t.box.x0 + 'px', top:t.box.y0 + 'px', width:t.B.w + 'px', height:(t.B.up + t.B.down) + 'px'}); });
-ed.addEventListener('pointerup', e => { const d = DRAG; if (!d || e.pointerId !== d.id) return; DRAG = null; if (!d.ghost) return;
-  d.ghost.remove(); DRAGEND = Date.now(); const at = faceXY(e.clientX, e.clientY);
-  if (at) { dropAt(d.i, d.k, at, d.grab); touch(); }
-  MARKPORT = null; refreshMarks(); });
-ed.addEventListener('pointercancel', () => { if (DRAG && DRAG.ghost) DRAG.ghost.remove(); DRAG = null; refreshMarks(); });
-/* with a placed socket picked: the arrow keys move it a step, R turns it */
-ed.addEventListener('keydown', e => { const t = e.target.closest && e.target.closest('#pnl .tile'); if (!t || !CANWRITE || !EDIT) return;
-  const i = +t.dataset.pi, k = +t.dataset.pk, mv = {ArrowLeft:[-1, 0], ArrowRight:[1, 0], ArrowUp:[0, -1], ArrowDown:[0, 1]}[e.key];
-  if (!mv && !/^r$/i.test(e.key)) return;
-  e.preventDefault(); const it = layoutSide(EDIT, MARKSIDE).items.find(o => o.i === i && o.k === k); if (!it) return;
-  if (mv) putTile(EDIT, MARKSIDE, i, k, it.cx + mv[0] * SNAP, it.cy + mv[1] * SNAP); else turnTile(EDIT, MARKSIDE, i, k);
-  MARKPORT = i; MARKSUB = k; touch(); refreshMarks(); const n = document.querySelector('#pnl .tile[data-pi="' + i + '"][data-pk="' + k + '"]'); if (n) n.focus(); });
-ed.addEventListener('scroll', e => { if (e.target.classList && e.target.classList.contains('pnlwrap')) PNLX = e.target.scrollLeft; }, true);
+/* Move ports: drag a socket to move it; a tap picks it, to rotate or resize it. The drag follows the pointer
+   anywhere on the page (past the panel's edge it stops at the edge), ends wherever it's let go, scrolls a wide figure
+   when held near its side, and where two sockets' edges overlap it takes the one whose centre is nearer. */
+function picXYfree(cx, cy){ const r = $('#schbox .pvhit'); if (!r) return null; const b = r.getBoundingClientRect(); return b.width ? [(cx - b.left) / b.width, (cy - b.top) / b.height] : null; }
+function nearSock(e){ const l = [...new Set(document.elementsFromPoint(e.clientX, e.clientY).map(el => el.closest && el.closest('#schbox .pvsvg.moving .pvsock')).filter(Boolean))];
+  if (l.length < 2) return l[0] || null; const d = el => { const r = el.querySelector('.pvgrab').getBoundingClientRect(); return Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY); };
+  return l.sort((a, b) => d(a) - d(b))[0]; }
+ed.addEventListener('pointerdown', e => { const g0 = MOVE && CANWRITE && EDIT && !PVDRAG && !PVSIZE && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsock'); if (!g0) return; const g = nearSock(e) || g0;
+  const i = +g.dataset.pi, k = +g.dataset.pk, at = picXYfree(e.clientX, e.clientY), m = marksOf(EDIT.ports[i])[k]; if (!at || !m) return;
+  const group = (picked(i, k) && PICK.length > 1 ? PICK : [[i, k]]).map(([a, b]) => { const q = marksOf(EDIT.ports[a])[b]; return q && {i:a, k:b, x:+q.x, y:+q.y, el:$('#schbox .pvsock[data-pi="' + a + '"][data-pk="' + b + '"]')}; }).filter(q => q && q.el);
+  e.preventDefault(); PVDRAG = {el:g, i, k, id:e.pointerId, moved:false, start:at, group, from:[e.clientX, e.clientY], last:[e.clientX, e.clientY], raf:0}; try { g.setPointerCapture(e.pointerId); } catch (er) {} });
+function pvMove(){ const g = PVDRAG, at = g && picXYfree(g.last[0], g.last[1]), vb = $('#schbox .pvdraw') && $('#schbox .pvdraw').viewBox.baseVal; if (!at || !vb) return; g.moved = true;
+  const f = v => Math.round(Math.min(1, Math.max(0, v)) * 1e4) / 1e4, dx = at[0] - g.start[0], dy = at[1] - g.start[1];
+  g.group.forEach(q => { q.at = [f(q.x + dx), f(q.y + dy)]; q.el.setAttribute('transform', q.el.getAttribute('transform').replace(/translate\([^)]*\)/, 'translate(' + pr(q.at[0] * vb.width) + ' ' + pr(q.at[1] * vb.height) + ')')); }); }
+/* held within 28 px of a scrolled figure's side, it scrolls that way, a little each frame */
+function pvEdge(){ const g = PVDRAG, fg = $('#schbox .pvfig'); if (!g || !g.moved || !fg || fg.scrollWidth <= fg.clientWidth + 1) { if (g) g.raf = 0; return; }
+  const r = fg.getBoundingClientRect(), x = g.last[0], dir = x < r.left + 28 ? -1 : x > r.right - 28 ? 1 : 0, was = fg.scrollLeft;
+  if (dir) fg.scrollLeft = was + dir * 6; if (fg.scrollLeft !== was) pvMove(); g.raf = dir && fg.scrollLeft !== was ? requestAnimationFrame(pvEdge) : 0; }
+window.addEventListener('pointermove', e => { const g = PVDRAG; if (!g || e.pointerId !== g.id) return; e.preventDefault();
+  if (e.pointerType === 'mouse' && !(e.buttons & 1)) { pvDrop({type:'pointerup', pointerId:g.id}); return; }   /* let go somewhere the page didn't hear */
+  g.last = [e.clientX, e.clientY]; if (!g.moved && Math.hypot(e.clientX - g.from[0], e.clientY - g.from[1]) < 4) return;
+  pvMove(); if (!g.raf) g.raf = requestAnimationFrame(pvEdge); }, {passive:false});
+function pvDrop(e){ const g = PVDRAG; if (!g || e.pointerId !== g.id) return; PVDRAG = null; if (g.raf) cancelAnimationFrame(g.raf);
+  if (g.moved) { g.group.forEach(q => { if (q.at) putPicMark(q.i, q.k, q.at); }); if (!picked(g.i, g.k)) PICK = [[g.i, g.k]]; touch(); }   /* kept where it was let go, even if the phone took over the touch */
+  else if (e.type === 'pointerup') { if (!SEVERAL) PICK = [[g.i, g.k]]; else if (picked(g.i, g.k)) PICK = PICK.filter(q => !(q[0] === g.i && q[1] === g.k)); else PICK = PICK.concat([[g.i, g.k]]); }
+  drawBlock(); }
+window.addEventListener('pointerup', pvDrop); window.addEventListener('pointercancel', pvDrop);
+/* the picked socket's corner dot: drag it to resize the socket about its centre (a round one keeps its shape); the
+   size is saved, in mm as its connector picture is drawn (before any turn), when it's let go */
+ed.addEventListener('pointerdown', e => { const z = MOVE && CANWRITE && EDIT && !PVDRAG && !PVSIZE && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsz'); if (!z) return;
+  const i = +z.dataset.pi, k = +z.dataset.pk, x = EDIT.ports[i], m = x && marksOf(x)[k], V = portView(EDIT, VIEW), D = V && panelMm(EDIT, VIEW, V), el = $('#schbox .pvsock[data-pi="' + i + '"][data-pk="' + k + '"]'); if (!m || !D || !el) return;
+  e.preventDefault(); PVSIZE = {i, k, z, el, D, id:e.pointerId, c:[+m.x * D[0], +m.y * D[1]], r:turnOf(m), s0:markSize(x, m), round:ROUND_SOCK.has(sockKind(x)), tf:el.getAttribute('transform'), s:null};
+  try { z.setPointerCapture(e.pointerId); } catch (er) {} });
+window.addEventListener('pointermove', e => { const g = PVSIZE; if (!g || e.pointerId !== g.id) return; e.preventDefault();
+  if (e.pointerType === 'mouse' && !(e.buttons & 1)) { pvSizeDrop({type:'pointerup', pointerId:g.id}); return; } const at = picXYfree(e.clientX, e.clientY); if (!at) return;
+  const sw = g.r % 2 ? [g.s0[1], g.s0[0]] : g.s0, q = v => Math.round(v * 10) / 10;   /* sw: its size as it shows */
+  let W = 2 * Math.max(.5, Math.abs(at[0] * g.D[0] - g.c[0]) - .8), H = 2 * Math.max(.5, Math.abs(at[1] * g.D[1] - g.c[1]) - .8);
+  if (g.round) { const f = Math.max(W / sw[0], H / sw[1]); W = sw[0] * f; H = sw[1] * f; }
+  g.s = g.r % 2 ? [q(H), q(W)] : [q(W), q(H)];
+  g.el.setAttribute('transform', g.tf + ' scale(' + (g.s[0] / g.s0[0]).toFixed(4) + ' ' + (g.s[1] / g.s0[1]).toFixed(4) + ')');
+  g.z.setAttribute('transform', 'translate(' + pr(g.c[0] + W / 2 + .8) + ' ' + pr(g.c[1] + H / 2 + .8) + ')'); }, {passive:false});
+function pvSizeDrop(e){ const g = PVSIZE; if (!g || e.pointerId !== g.id) return; PVSIZE = null;
+  if (g.s && e.type === 'pointerup') { editMark(g.i, g.k, m => Object.assign(m, {s:g.s})); touch(); } drawBlock(); }
+window.addEventListener('pointerup', pvSizeDrop); window.addEventListener('pointercancel', pvSizeDrop);
+/* iPhones scroll on a drag unless the touch is stopped here */
+ed.addEventListener('touchstart', e => { if (MOVE && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsock, #schbox .pvsvg.moving .pvsz')) e.preventDefault(); }, {passive:false});
+document.addEventListener('keydown', e => { if (!EDIT || !MOVE || !PICK.length || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable) return; const d = {ArrowLeft:'l', ArrowRight:'r', ArrowUp:'u', ArrowDown:'d'}[e.key];
+  if (d) { e.preventDefault(); nudgeSel(d, e.shiftKey ? 2 : .5); } });
+ed.addEventListener('keydown', e => { if (e.target.id === 'pvareaw' && e.key === 'Enter') { e.preventDefault(); const b = $('[data-act="pvareaok"]'); if (b) b.click(); } });
+ed.addEventListener('keydown', e => { const q = e.target.closest && e.target.closest('#schbox .schpin'); if (q && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showRow(+q.dataset.pi); } });
 ed.addEventListener('click', async e => {
-  const tile = e.target.closest('#pnl .tile'), face = e.target.closest('#pnl'), tc = e.target.closest('.tchip');
-  if ((face || tc) && EDIT) { if (!CANWRITE || Date.now() - DRAGEND < 400) return;
-    if (face) panelTap(e.clientX, e.clientY, tile ? [+tile.dataset.pi, +tile.dataset.pk] : null);
-    else { const pi = +tc.dataset.pi, pk = +tc.dataset.pk; if (MARKPORT === pi && MARKSUB === pk) MARKPORT = null; else { MARKPORT = pi; MARKSUB = pk; } refreshMarks(); }
-    return; }
+  const pin = e.target.closest('#schbox .schpin, #schbox .pvcall, #schbox .pvtbl tr[data-pi], #schbox .pvsvg:not(.moving) .pvsock');
+  if (pin && EDIT) { showRow(+pin.dataset.pi); return; }
+  const tab = e.target.closest('#schbox [data-view]');
+  if (tab && EDIT) { VIEW = tab.dataset.view; MARKING = null; PICK = []; drawBlock(); return; }
+  const md = e.target.closest('#schbox [data-pvmode]');
+  if (md && EDIT) { PVMODE = md.dataset.pvmode; drawBlock(); return; }
+  if (MARKING && EDIT && CANWRITE && e.target.closest('#schbox .pvsvg')) { const at = picXY(e.clientX, e.clientY); if (at) { const m = MARKING; putPicMark(m[0], m[1], at); MARKING = nextUnmarked(m); touch(); drawBlock(); } return; }
   const nb = e.target.closest('[data-na],[data-unna]');
   if (nb && EDIT && CANWRITE) { e.preventDefault(); const k = nb.dataset.na || nb.dataset.unna, sec = (SECTIONS.find(s => s.f && s.f.some(f => f.p === k)) || {id:'coverage'}).id;
     if (nb.dataset.na) { unflag(k); if (!EDIT.na.includes(k)) EDIT.na.push(k); } else EDIT.na = EDIT.na.filter(x => x !== k);
@@ -1364,16 +1604,29 @@ ed.addEventListener('click', async e => {
   if (a === 'delete') { if (await ask('Delete ' + (EDIT.maker + ' ' + EDIT.model).trim() + ' from the list for everyone? This can\'t be undone.')) { const id = EDIT.id; dirty = false; OPEN = null; EDIT = null; closeEditor(); try { await delProduct(id); delete P[id]; renderAll(); } catch (err) { info('Could not delete it: ' + (err.message || err.code)); } } return; }
   if (a === 'addport') { EDIT.ports.push({label:'',connector:'',signals:[],direction:'',purpose:'',count:1,side:'',note:''}); touch(); rerenderSection('ports'); return; }
   if (a === 'dupport') { EDIT.ports.splice(i + 1, 0, Object.assign(clone(EDIT.ports[i]), {pos:null})); touch(); rerenderSection('ports'); return; }
-  if (a === 'delport') { EDIT.ports.splice(i,1); MARKPORT = null; touch(); rerenderSection('ports'); return; }
+  if (a === 'picadd') { const fi = $('#picfile'); fi.value = ''; fi.click(); return; }
+  if (a === 'piccrop') { const V = portView(EDIT, VIEW); if (!V) return; const S = V.src && V.src.pic && blobUrl(V.src.pic) && Array.isArray(V.src.quad) && V.src.quad.length === 4 ? V.src : null;
+    if (S) openCrop(blobUrl(S.pic), S.quad.map(p => p.slice()), null, S.pic, Array.isArray(S.area) && S.area.length === 4 ? S.area.map(p => p.slice()) : null); else openCrop(blobUrl(V.pic), rectQuad(V.crop || [0, 0, 1, 1]), null, V.pic); return; }
+  if (a === 'picdel') { if (await ask('Remove the ' + VIEW.toLowerCase() + '\'s photo? Its marks are kept, for a new photo of the same side.')) { delete EDIT.portViews[VIEW]; MARKING = null; touch(); drawBlock(); } return; }
+  if (a === 'markrest') { MARKING = nextUnmarked(null); MOVE = false; PICK = []; SEVERAL = false; drawBlock(); return; }
+  if (a === 'pvmove') { MOVE = !MOVE; PICK = []; SEVERAL = false; MARKING = null; drawBlock(); return; }
+  if (a === 'pvseveral') { SEVERAL = !SEVERAL; if (!SEVERAL) PICK = PICK.slice(0, 1); drawBlock(); return; }
+  if (a === 'pvclear') { PICK = []; drawBlock(); return; }
+  if (a === 'pvline') { lineUp(b.dataset.how); return; }
+  if (a === 'pvturn') { turnSel(); return; }
+  if (a === 'pvsame') { sameSel(); return; }
+  if (a === 'pvscale') { scaleSel(); return; }
+  if (a === 'pvarea') { AREA = {e:EDIT, v:VIEW}; drawBlock(); const i = $('#pvareaw'); if (i) { i.focus(); i.select(); } return; }
+  if (a === 'pvareano') { AREA = null; drawBlock(); return; }
+  if (a === 'pvareaoff') { const V = portView(EDIT, VIEW); if (V) delete V.w; AREA = null; touch(); drawBlock(); return; }
+  if (a === 'pvareaok') { const V = portView(EDIT, VIEW), i = $('#pvareaw'), v = i && parseFloat(String(i.value).replace(',', '.')); if (!V || !(v >= 5 && v <= 5000)) { if (i) i.focus(); return; }
+    V.w = pr(v); AREA = null; touch(); drawBlock(); return; }
+  if (a === 'pvsize0') { sizeSel0(); return; }
+  if (a === 'swaphd') { const z = EDIT.size; [z.h, z.d] = [z.d, z.h]; touch(); rerenderSection('size'); drawBlock(); return; }
+  if (a === 'markskip') { MARKING = nextUnmarked(MARKING); drawBlock(); return; }
+  if (a === 'markstop') { MARKING = null; drawBlock(); return; }
+  if (a === 'delport') { EDIT.ports.splice(i,1); MARKING = null; PICK = []; touch(); rerenderSection('ports'); return; }
   if (a === 'unsig') { const x = EDIT.ports[i]; x.signals.splice(+b.dataset.j,1); unflagPort(x); touch(); rerenderSection('ports'); return; }
-  if (a === 'markport') { if (MARKPORT === i) { MARKPORT = null; refreshMarks(); return; }
-    const x = EDIT.ports[i], mk = marksOf(x), free = mk.findIndex(m => !m);
-    MARKPORT = i; MARKSUB = free < 0 ? 0 : free; if (x.side && x.side !== MARKSIDE) { MARKSIDE = x.side; PNLX = 0; }
-    refreshMarks(); const st = $('#pnlbox'); if (st) st.scrollIntoView({block:'nearest'}); return; }
-  if (a === 'face') { if (resizeFace(EDIT, MARKSIDE, +b.dataset.dw, +b.dataset.dh)) touch(); else info('The panel can\'t get any smaller with the ports where they are. Move the ones at the edge in first.'); refreshMarks(); return; }
-  if (a === 'turn') { if (MARKPORT != null && EDIT.ports[MARKPORT] && turnTile(EDIT, MARKSIDE, MARKPORT, MARKSUB)) touch(); refreshMarks(); return; }
-  if (a === 'placerest') { placeRest(EDIT, MARKSIDE); MARKPORT = null; touch(); refreshMarks(); return; }
-  if (a === 'unplace') { if (MARKPORT != null && EDIT.ports[MARKPORT]) { const x = EDIT.ports[MARKPORT], m = marksOf(x); m[MARKSUB] = null; setMarks(x, m); MARKPORT = null; touch(); } refreshMarks(); return; }
   if (a === 'estimate') { applyEstimates(EDIT); touch(); rerenderSection('coverage'); renderHead(); return; }
   if (a === 'portkeep') { unflagPort(EDIT.ports[i]); touch(); renderEditorKeep(); return; }
   if (a === 'portundo') { const x = EDIT.ports[i]; Object.assign(x, clone(x._was || {})); unflagPort(x); touch(); renderEditorKeep(); return; }
@@ -1388,7 +1641,7 @@ function rerenderSection(id){
   const s = $('#s_' + id); if (!s) return;
   const t = SECTIONS.find(x => x.id === id);
   const body = id === 'files' ? filesHtml() : id === 'ports' ? portsHtml() : id === 'limits' ? limitsHtml() : id === 'coverage' ? coverHtml() : id === 'specs' ? specsHtml() : t && t.f ? '<div class="grid">' + t.f.filter(f => MODE !== 'simple' || f.simple).map(fieldHtml).join('') + '</div>' : '';
-  s.innerHTML = '<h3>' + esc(t.title ? t.title(EDIT) : t.t) + '</h3>' + body; if (id === 'ports') drawPanel(); renderHead();
+  s.innerHTML = '<h3>' + esc(t.title ? t.title(EDIT) : t.t) + '</h3>' + body; if (id === 'ports') drawBlock(); renderHead();
 }
 /* re-draw the product page where it is, e.g. when the last orange or red port is dealt with and the note above changes */
 function renderEditorKeep(){ const y = window.scrollY; renderEditor(); window.scrollTo(0, y); }
@@ -1540,7 +1793,7 @@ async function fillWithClaude(id, onlineNext){
   }
 }
 function prompt(p, text, parts){
-  const now = clone(p); ['files','claude','claudeKnown','checked','lookup','createdBy','updatedBy','createdAt','updatedAt'].forEach(k => delete now[k]);
+  const now = clone(p); ['files','portViews','panels','claude','claudeKnown','checked','lookup','createdBy','updatedBy','createdAt','updatedAt'].forEach(k => delete now[k]);
   now.ports = now.ports.map(x => { const y = {}; PORT_FACTS.concat(['note']).forEach(k => { if (!empty(x[k])) y[k] = x[k]; }); return y; }).filter(y => y.connector || y.label);
   now.limits = now.limits.map(x => { const y = clone(x); delete y._claude; delete y._known; return y; });
   const cov = Object.values(COVER).flat().map(f => '"' + f.p.split('.')[1] + '": ' + (f.t === 'text' ? 'string' : 'number (' + f.u + ')') + ' — ' + f.l).join(', ');
@@ -1712,7 +1965,7 @@ const FACE = {Front:['w','h','wide','tall'], Back:['w','h','wide','tall'], Left:
 
 /* ---------------- connector pictures ----------------
    Each kind of connector can have a picture made by ChatGPT, shared by everyone (the sprites collection, one document
-   per kind). The port panel uses it in place of the built-in drawing, at the connector's real shape. They're made in
+   per kind), kept for showing connections later, at the connector's real shape. They're made in
    one ChatGPT chat so they all match: the style first, then one connector per message. Phoenix and other terminal
    blocks stay drawn by the page, since their pins, size and colour vary. */
 let SPRITES = {};
@@ -1725,7 +1978,7 @@ const SPRITE_INFO = {
   usba:'a USB-A socket (USB 2.0, with a black plastic tongue). The opening is a plain rectangle in a metal shell. The tongue is NOT in the middle: it is a flat black plastic bar against the TOP of the opening, filling only the top half, with its four gold contacts on its underside facing down, just showing under its front edge. The bottom half of the opening is an empty slot where the plug goes. Small springy metal tabs grip from the shell, top and bottom',
   usba3:'a USB-A socket (USB 3, with a blue tongue). The opening is a plain rectangle in a metal shell. The tongue is NOT in the middle: it is a flat blue plastic bar against the TOP of the opening, filling only the top half, with its gold contacts on its underside facing down, just showing under its front edge. The bottom half of the opening is an empty slot where the plug goes. Small springy metal tabs grip from the shell, top and bottom',
   usbb:'a USB-B socket (USB 2.0, the squarish kind). The opening is about 8.5 mm wide and 7.8 mm tall, almost square, with its two TOP corners cut off at an angle like a little house shape, edged by a thin, even metal shell. The inside is a deep, dark cavity, nearly black. Centred in it stands a small black plastic post (the tongue), only about half the width of the opening (about 4.5 mm wide and 3.3 mm tall), with a clear dark gap of about 1.5 mm all round it where the plug\'s shell goes. Its gold contacts lie flat on its top and bottom faces, so seen straight on you only see their thin front edges: two along the top of the post and two along the bottom',
-  usbb3:'a USB-B 3.0 (SuperSpeed) socket. Its outline is the USB-B house shape (about 8.5 mm wide and 7.8 mm tall, almost square, its two top corners cut off at an angle) with an extra, narrower box (about 5 mm wide and 3 mm tall) sitting on top in the middle, like a box on the roof, so the whole opening is taller than wide; a thin, even metal shell edges it all. The inside is a deep, dark cavity, nearly black, NOT blue. Centred in the lower part stands a small blue plastic tongue, a post only about half the width of the opening (about 4.5 mm wide and 3.3 mm tall), with a clear dark gap of about 1.5 mm all round it; a thinner blue bar (about 2.5 mm wide) rises from the top of the post up into the roof box, with a dark gap either side of it too. Its gold contacts lie flat on the faces of the post and the bar, so seen straight on you only see their thin front edges: two along the top of the post, two along its bottom, and five fine ones along the bar. Keep it simple and slim: the tongue must not fill the opening',
+  usbb3:'a USB-B 3.0 (SuperSpeed) socket, with its shell about 10.3 mm wide and 12.4 mm tall. Its outline is a tall narrow box (about 6 mm wide) on top, whose sides slope out at 45 degrees to a wider base (the full 10.3 mm) below, like a house with a tall chimney; a thin, even metal shell edges it all, with the opening the same shape inside it. The inside is a deep, dark cavity, nearly black, NOT blue. Centred in the lower part stands a small blue plastic tongue, a post only about half the width of the opening (about 4.5 mm wide and 3.3 mm tall), with a clear dark gap of about 1.5 mm all round it; a thinner blue bar (about 2.5 mm wide) rises from the top of the post up into the roof box, with a dark gap either side of it too. Its gold contacts lie flat on the faces of the post and the bar, so seen straight on you only see their thin front edges: two along the top of the post, two along its bottom, and five fine ones along the bar. Keep it simple and slim: the tongue must not fill the opening',
   usbc:'a USB-C socket. The opening is a small slot with fully rounded ends (a long, flat oval), about 8.3 mm wide and 2.5 mm tall, edged by a thin sheet-metal shell. Here the tongue IS in the middle: a thin flat tongue runs along the centre of the slot with a row of fine gold contacts on its top and bottom faces, and an even gap all round it',
   micro:'a Micro USB (Micro-B) socket. The opening is very flat, about 6.9 mm wide and only 1.8 mm tall (about 4 : 1), with its two BOTTOM corners cut off at a small, shallow angle, so the bottom edge is only a little shorter than the top; a thin sheet-metal edge goes round it. A thin black plastic tongue runs along the TOP inside edge, with five tiny gold contacts on its underside facing down; the rest of the opening below it is an empty dark slot. Two tiny latch dimples in the bottom edge of the shell',
   rj45:'an RJ45 network socket, the right way up as it is on most equipment: the opening is roughly square, with a narrower notch for the plug\'s clip cut UP out of the middle of its TOP edge. Eight thin gold spring contacts sit side by side along the BOTTOM inside edge, angling up from the back of the socket (not hanging from the top). A small green light sits in one top corner, outside the opening, and an amber one in the other, either side of the notch',
@@ -1805,13 +2058,11 @@ function spriteKinds(){ const m = new Map();
 const headerKey = x => 'hd-' + slug(blockColour(x));
 const SPRITE_STYLE = ['I\'m making a set of small pictures of AV connector sockets for an equipment catalogue, one picture per message. Every picture in this chat must match:',
   '- The socket as fitted to the back of a device, seen dead straight on: no angle, no perspective, nothing plugged in.',
-  '- Only the socket: its metal shell or plastic surround, and its flange, nut or lights if it has them. No device panel around it, no cables, no hands.',
-  '- A transparent background (PNG with transparency), cropped tight to the socket\'s outer edge.',
-  '- A clean, crisp technical render, like a catalogue image: soft even light from the front, gentle shading, and fine detail in the contacts, tongues and latches, so each kind is easy to tell apart.',
-  '- Real colours and materials: nickel-silver metal shells, black or dark grey plastic, gold contacts, and the usual coloured inserts.',
-  '- The inside of each opening is a deep, dark cavity, nearly black, so the tongue, pins and contacts stand out against it.',
-  '- Metal shells are thin, like real sheet metal: a narrow, bright edge round the opening, never a thick, rounded frame.',
-  '- No text, no labels, no logos or brand names, and no shadow outside the socket.',
+  '- Only the socket: its shell or surround, and its flange, nut or lights if it has them. No device panel around it, no cables, no hands.',
+  '- A simple technical line drawing, like the connector icons on an equipment maker\'s support site: clean dark grey outlines, all the same thickness, and white fills. Tongues, pins and holes deep in an opening are filled flat dark grey. No shading, gradients, shadows or textures.',
+  '- The only colour: USB 3 tongues are light blue, and a terminal block\'s body is a light tint of its plastic\'s colour.',
+  '- A plain white background, cropped tight to the socket\'s outer edge.',
+  '- No text, no labels, no logos or brand names.',
   '- Terminal blocks (Euroblock style): a header (the socket fixed on a device) is shown straight on, with its pins in a dark opening; a plug is shown from the side the wires go in, a short plain band on top, then a row of wire holes. No screws on either.',
   '- Get the shape exactly right, as I describe it: the outline of the opening, which corners are cut, and where the tongue, pins or contacts sit inside it. That matters more than shading.',
   '- Square-on and at least 1024 pixels across.',
@@ -1824,14 +2075,14 @@ function spritePrompt(it){ const s = sockSize(it.x), w = s[0], h = s[1], x = it.
         + (r === 2 ? 'in each row, ' : '') + 'a row of ' + per + ' square wire holes, each with its metal clamp inside, and a thin wall of plastic round them. NO screws or screw heads (the band on top is plain), no numbers or markings'; })()
     : SPRITE_INFO[it.key] || 'a ' + it.names[0] + ' socket';
   return 'Next: ' + what + '. It is about ' + w + ' mm wide and ' + h + ' mm tall, so keep that shape (about ' + (Math.round(10 * w / h) / 10) + ' : 1). Same style as the others in this chat: straight on, a transparent background, no text or logos.'; }
-const HEADER_HUE = {green:'the usual mid green', black:'black', orange:'bright orange', blue:'mid blue', grey:'light grey', red:'red'};
+const HEADER_HUE = {green:'light green', black:'mid grey (standing for black plastic)', orange:'light orange', blue:'light blue', grey:'very light grey', red:'light red'};
 function headerPrompt(col){ const c = lc(col);
-  return 'Next: a 3-pin pluggable terminal block HEADER (Euroblock style): the socket fixed on the back of a device that a terminal block plug pushes into, in ' + (HEADER_HUE[c] || c) + ' plastic. '
+  return 'Next: a 3-pin pluggable terminal block HEADER (Euroblock style): the socket fixed on the back of a device that a terminal block plug pushes into, its body tinted ' + (HEADER_HUE[c] || 'light ' + c) + '. '
     + 'Seen exactly straight on from the front, flat and square to the camera, with no perspective or tilt. A rectangular plastic surround about 11.5 mm wide and 7.5 mm tall (about 1.5 : 1), its front open: '
-    + 'a dark opening, nearly black, running across almost its whole width. Inside it, three small square silver pins (tin-plated), all the same, 3.5 mm apart, evenly spaced and centred in the opening, a little below its middle. '
+    + 'a dark grey opening running across almost its whole width. Inside it, three small white square pins, all the same, 3.5 mm apart, evenly spaced and centred in the opening, a little below its middle. '
     + 'The top wall is thicker, with a small latch slot near each end; the two end walls are the same thickness as each other. '
-    + 'Light it evenly from left to right, so every pin and the plastic between them look exactly alike: I\'ll cut the picture into a left end, the middle pin and a right end, and join them up again to make longer headers. '
-    + 'On a plain white background this time (not transparent, no checkerboard), with no shadow. Only the header: no circuit board or device panel round it, no screws or mounting flanges, no plug in it, no text, numbers or markings.'; }
+    + 'Draw every pin and the plastic between them exactly alike: I\'ll cut the picture into a left end, the middle pin and a right end, and join them up again to make longer headers. '
+    + 'Same line drawing style as the others, on a plain white background, with no shadow. Only the header: no circuit board or device panel round it, no screws or mounting flanges, no plug in it, no text, numbers or markings.'; }
 function spritesHtml(){ const up = CANWRITE && (!!ASSETS || LOCAL), all = spriteKinds(), made = it => !!(SPRITES[it.key] && blobUrl(SPRITES[it.key]));
   const row = it => '<div class="sprrow" data-row="' + esc(it.key) + '"><span class="sprpic">' + sprite(it.x, 76, 38, true) + '</span><span class="sprname">' + esc(it.names.join(', ')) + '<small>' + (made(it) ? 'Made by ChatGPT' : 'Built-in drawing') + (it.use && it.use.length ? ' · ' + esc(it.use.join('; ')) : '') + '</small></span>'
       + '<span class="sprbtns"><button class="btn small quiet" type="button" data-spr="copy" data-key="' + esc(it.key) + '">Copy</button>'
@@ -1840,9 +2091,9 @@ function spritesHtml(){ const up = CANWRITE && (!!ASSETS || LOCAL), all = sprite
   const conn = all.filter(it => it.group === 'conn'), blk = all.filter(it => it.group === 'block'), hdr = all.filter(it => it.group === 'header'), opt = (l, v) => l.map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('');
   return '<p class="sprcount" id="sprcount">' + all.filter(made).length + ' of ' + all.length + ' made</p>'
     + '<h3 class="sprh">Connectors</h3>' + conn.map(row).join('')
-    + '<h3 class="sprh">Phoenix (Euroblock) headers</h3><p class="hint" style="font-size:12px;color:var(--mute);margin:0 0 4px">The socket on the device, as the port panel shows it. One 3-pin picture per colour: the page cuts it into a left end, a middle pin and a right end, and joins them up for any number of pins, at any size.</p>'
+    + '<h3 class="sprh">Phoenix (Euroblock) headers</h3><p class="hint" style="font-size:12px;color:var(--mute);margin:0 0 4px">The socket on the device. One 3-pin picture per colour: the page cuts it into a left end, a middle pin and a right end, and joins them up for any number of pins, at any size.</p>'
     + hdr.map(row).join('')
-    + '<h3 class="sprh">Phoenix (Euroblock) plugs</h3><p class="hint" style="font-size:12px;color:var(--mute);margin:0 0 4px">One picture of the plug for each number of pins, size and colour, kept for showing a port in use. The ones AMX, Biamp and Q-SYS gear uses are here, plus any a product on the list uses. On the port panel the page draws each block as the header on the device instead.</p>'
+    + '<h3 class="sprh">Phoenix (Euroblock) plugs</h3><p class="hint" style="font-size:12px;color:var(--mute);margin:0 0 4px">One picture of the plug for each number of pins, size and colour, kept for showing a port in use. The ones AMX, Biamp and Q-SYS gear uses are here, plus any a product on the list uses.</p>'
     + '<label class="sprall"><input type="checkbox" id="blkall"' + (BLOCK_ALL ? ' checked' : '') + '> Show each of these in every colour</label>'
     + blk.map(row).join('')
     + '<div class="sprrow sprnew"><span class="sprname">Another block<small>Pins, size and colour</small></span><span class="sprbtns">'
@@ -1888,12 +2139,16 @@ async function headerCuts(file){ const bmp = await createImageBitmap(file), w = 
   const pins = merged.filter(r => r[0] > w * .04 && r[1] < w * .96).map(r => (r[0] + r[1]) / 2);
   if (pins.length !== 3) throw {message:'it needs exactly 3 pins to be cut up, and ' + pins.length + ' were found. Ask ChatGPT for 3 pins, evenly lit'};
   const a = pins[1] - pins[0], b = pins[2] - pins[1]; if (Math.abs(a - b) > Math.max(a, b) * .15) throw {message:'its pins aren\'t evenly spaced, so the joins would show. Try another picture'};
-  return {cuts:[(pins[0] + pins[1]) / 2 / w, (pins[1] + pins[2]) / 2 / w].map(v => Math.round(v * 10000) / 10000), iw:w, ih:h}; }
+  /* the opening's top and bottom: the longest unbroken run of dark rows (the outline's own rows are short runs) */
+  let best = [0, 0], from = -1; for (let j = 0; j <= rows.length; j++) { if (j < rows.length && from >= 0 && rows[j] === rows[j - 1] + 1) continue;
+    if (from >= 0 && rows[j - 1] - rows[from] > best[1] - best[0]) best = [rows[from], rows[j - 1] + 1]; from = j; }
+  const r4 = v => Math.round(v * 10000) / 10000;
+  return {cuts:[(pins[0] + pins[1]) / 2 / w, (pins[1] + pins[2]) / 2 / w].map(r4), open:[r4(best[0] / h), r4(best[1] / h)], iw:w, ih:h}; }
 async function copyText(t, done){ try { await navigator.clipboard.writeText(t); $('#sprmsg').textContent = done; } catch (e) { info('Copying isn\'t allowed here. Copy this yourself:', 'Prompt', t); } }
 async function saveSprite(key, v){
   if (LOCAL) { if (v) SPRITES[key] = v; else delete SPRITES[key]; localSave(); }
   else if (v) await DB.collection('sprites').doc(key).set(v); else await DB.collection('sprites').doc(key).delete();
-  if (LOCAL || !DB) { if ($('#sprdlg').open) openSprites(); if (EDIT) refreshMarks(); } }
+  if (LOCAL || !DB) { if ($('#sprdlg').open) openSprites(); } }
 $('#sprbtn').addEventListener('click', openSprites);
 $('#sprstyle').addEventListener('click', () => copyText(SPRITE_STYLE, 'Copied the style. Paste it into a new ChatGPT chat, then copy each connector into the same chat.'));
 $('#sprlist').addEventListener('click', async e => { const b = e.target.closest('[data-spr]'); if (!b) return;
@@ -1907,7 +2162,7 @@ $('#sprlist').addEventListener('change', async e => { const el = e.target;
   if (el.id === 'blkall') { BLOCK_ALL = el.checked; const y = $('#sprlist').scrollTop; openSprites(); $('#sprlist').scrollTop = y; return; }
   const f = el.files && el.files[0]; if (!el.dataset.sprup || !f || !CANWRITE) return;
   try { const pic = await cleanSprite(f), hd = /^hd-/.test(el.dataset.sprup) ? await headerCuts(pic) : null, r = await storeFile(pic, false); r.at = today(); if (ME) r.by = ME; if (hd) Object.assign(r, hd);
-    await saveSprite(el.dataset.sprup, r); $('#sprmsg').textContent = 'Saved. Every port panel uses it now.'; }
+    await saveSprite(el.dataset.sprup, r); $('#sprmsg').textContent = 'Saved. Everyone gets it now.'; }
   catch (err) { info('That picture could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); } });
 
 /* ---------------- add, words, export, import ---------------- */
@@ -1970,7 +2225,8 @@ async function zipRead(buf){ const v = new DataView(buf), u = new Uint8Array(buf
   return out; }
 const fileExt = f => ((/\.([a-z0-9]{2,5})$/i.exec(f.name || '') || [])[1] || ((f.type || '').split('/')[1] || 'bin').replace(/[^a-z0-9]/gi, '').slice(0, 5) || 'bin').toLowerCase();
 /* every file a product keeps, as [holder, key] so it can be swapped for another */
-const productFiles = p => { const F = p.files || {}, l = []; ['datasheet', 'manual'].forEach(k => { if (F[k]) l.push([F, k]); }); (F.cad || []).forEach((f, i) => { if (f) l.push([F.cad, i]); }); return l; };
+const productFiles = p => { const F = p.files || {}, l = []; ['datasheet', 'manual'].forEach(k => { if (F[k]) l.push([F, k]); }); (F.cad || []).forEach((f, i) => { if (f) l.push([F.cad, i]); });
+  Object.keys(p.portViews || {}).sort().forEach(sd => { const v = p.portViews[sd]; if (v && v.pic) l.push([v, 'pic']); if (v && v.src && v.src.pic) l.push([v.src, 'pic']); }); return l; };
 async function exportZip(step){ flush();
   const list = JSON.parse(JSON.stringify(Object.values(P).map(norm).sort((a,b) => a.id.localeCompare(b.id)))), files = {}, entries = [], missing = [], sprites = {};
   const want = []; list.forEach(p => productFiles(p).forEach(([o, k]) => want.push([o[k], p.maker + ' ' + p.model]))); Object.keys(SPRITES).sort().forEach(k => want.push([SPRITES[k], 'connector picture ' + k]));
@@ -2049,7 +2305,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, portIcon, panelNums, panelSize, layoutSide, putTile, turnTile, resizeFace, tileBox, PU, SNAP, placeRest, trayOf, sprite, sockSize, blockFacts, pinList, pinNamesHtml, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, get MARKSIDE(){ return MARKSIDE; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {get DRAG(){ return !!(PVDRAG || PVSIZE); }, stableJson, sizeHint, areaBar, scaleSel, sqMap, areaMm, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
