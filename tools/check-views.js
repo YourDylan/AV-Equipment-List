@@ -45,7 +45,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
           A.sidePorts(p, sd).forEach(o => A.marksOf(o.x).forEach((m, k) => { if (!A.picMark(m, sd)) return; const nm = A.sockName(o.x, k);
             if (m.x < 0 || m.x > 1 || m.y < 0 || m.y > 1) lines.push(sd + ': ' + nm + ' is marked off the photo');
             if (A.sockKind(o.x) === 'gen') lines.push(sd + ': ' + nm + ' (' + (o.x.connector || 'no connector') + ') has no connector picture, so the page draws a plain box');
-            if (!D) return; const sz = A.sockSize(o.x), r = A.turnOf(m), w = r % 2 ? sz[1] : sz[0], h = r % 2 ? sz[0] : sz[1], cx = m.x * D[0], cy = m.y * D[1];
+            if (!D) return; const sz = A.markSize(o.x, m), r = A.turnOf(m), w = r % 2 ? sz[1] : sz[0], h = r % 2 ? sz[0] : sz[1], cx = m.x * D[0], cy = m.y * D[1];
             const b = { nm, x0: cx - w / 2, x1: cx + w / 2, y0: cy - h / 2, y1: cy + h / 2 };
             if (b.x0 < -1 || b.y0 < -1 || b.x1 > D[0] + 1 || b.y1 > D[1] + 1) lines.push(sd + ': ' + nm + ' would be drawn past the edge of the panel (check its mark, its turn or the size)');
             boxes.push(b); }));

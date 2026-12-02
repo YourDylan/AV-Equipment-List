@@ -358,12 +358,12 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   const pg = await browser.newPage({ viewport: { width: 600, height: 180 } }); await pg.setContent('<body style="margin:0;background:#fff"><div style="position:absolute;left:60px;top:40px;width:480px;height:96px;background:#16181a"></div><div style="position:absolute;left:100px;top:70px;width:60px;height:20px;background:#2a62c4"></div></body>');
   const pic = await pg.screenshot(); await pg.close();
   await p.setInputFiles('#picfile', { name: 'back.png', mimeType: 'image/png', buffer: pic }); await p.waitForTimeout(500);
-  const cr = await p.evaluate(() => ({ open: document.getElementById('cropdlg').open, box: !document.getElementById('cropr').hidden, ok: !document.getElementById('cropok').disabled, c: window.__avel.autoCrop(document.getElementById('cropimg')) }));
-  ok(cr.open && cr.box && cr.ok && Math.abs(cr.c[0] - .1) < .01 && Math.abs(cr.c[1] - .222) < .015 && Math.abs(cr.c[2] - .9) < .01 && Math.abs(cr.c[3] - .756) < .015, 'Add a port picture finds the unit on its plain background and shows the crop (' + JSON.stringify(cr.c) + ')');
-  await p.click('#cropok'); await p.waitForTimeout(400);
+  const cr = await p.evaluate(() => { const A = window.__avel; return { open: document.getElementById('cropdlg').open, handles: [...document.querySelectorAll('#cropdlg .croph')].filter(e => !e.hidden).length, ok: !document.getElementById('cropok').disabled, c: A.autoCrop(document.getElementById('cropimg')), q: A.CROP.q }; });
+  ok(cr.open && cr.handles === 4 && cr.ok && Math.abs(cr.c[0] - .1) < .01 && Math.abs(cr.c[1] - .222) < .015 && Math.abs(cr.c[2] - .9) < .01 && Math.abs(cr.c[3] - .756) < .015 && JSON.stringify(cr.q) === JSON.stringify([[cr.c[0], cr.c[1]], [cr.c[2], cr.c[1]], [cr.c[2], cr.c[3]], [cr.c[0], cr.c[3]]]), 'Add a photo finds the unit on its plain background and puts a corner circle on each of its corners (' + JSON.stringify(cr) + ')');
+  await p.click('#cropok'); await p.waitForTimeout(600);
   const pv = await p.evaluate(() => { const A = window.__avel, v = A.EDIT.portViews.Back, s = document.querySelector('#schbox .pvsvg');
-    return { v: v && { ar: v.ar, pic: !!(v.pic && (v.pic.data || v.pic.asset)) }, view: A.VIEW, img: !!(s && s.querySelector('image.pvimg')), drawn: !!(s && s.querySelector('.pvdraw .pvpanel')), ask: (document.querySelector('#schbox .pvask') || {}).textContent || '', calls: document.querySelectorAll('#schbox .pvcall').length, tags: document.querySelectorAll('#schbox .nm-tag').length }; });
-  ok(pv.v && pv.v.pic && Math.abs(pv.v.ar - 5) < .2 && pv.view === 'Back' && pv.drawn && !pv.img && /not marked on the photo yet/.test(pv.ask) && pv.calls === 0 && pv.tags > 0, 'Use this keeps the photo for that side, cropped to the unit; the side is drawn as a plain panel, and it says which sockets aren\'t marked yet (' + JSON.stringify(pv) + ')');
+    return { v: v && { ar: v.ar, pic: !!(v.pic && (v.pic.data || v.pic.asset)), crop: v.crop, src: !!(v.src && v.src.pic && v.src.quad && v.src.quad.length === 4) }, view: A.VIEW, img: !!(s && s.querySelector('image.pvimg')), drawn: !!(s && s.querySelector('.pvdraw .pvpanel')), ask: (document.querySelector('#schbox .pvask') || {}).textContent || '', calls: document.querySelectorAll('#schbox .pvcall').length, tags: document.querySelectorAll('#schbox .nm-tag').length }; });
+  ok(pv.v && pv.v.pic && pv.v.src && JSON.stringify(pv.v.crop) === '[0,0,1,1]' && Math.abs(pv.v.ar - 5) < .2 && pv.view === 'Back' && pv.drawn && !pv.img && /not marked on the photo yet/.test(pv.ask) && pv.calls === 0 && pv.tags > 0, 'Use this keeps the photo for that side, straightened to the unit\'s corners (and the photo as taken, to crop again); the side is drawn as a plain panel, and it says which sockets aren\'t marked yet (' + JSON.stringify(pv) + ')');
   // Mark them: asks for each socket in turn; one tap each
   await p.click('[data-act="markrest"]'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => /Tap HDMI in 1 on the photo/.test(document.querySelector('#schbox .pvask').textContent) && JSON.stringify(window.__avel.MARKING) === '[0,0]' && !!document.querySelector('#schbox image.pvimg') && !document.querySelector('#schbox .pvdraw')), 'Mark them shows the photo and asks for the first socket by name');
@@ -415,6 +415,29 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
   ok(/rotate\(90\)/.test(tn.tf) && tn.t === 3 && tn.n === 3 && /HDMI in 2/.test(bar) && after.r === 2 && Math.abs(after.x - before.x - .5 / D[0]) < .0002 && Math.abs(before.y - key.y - .5 / D[1]) < .0002 && kept.r === 2 && kept.x > key.x && Math.abs(kept.y - key.y) < .01 && !await p.evaluate(() => window.__avel.MOVE),
     'a mark\'s r turns its socket; in Move ports a tapped socket can be turned, nudged 0.5 mm (buttons or arrow keys) and dragged, keeping its turn (' + JSON.stringify([tn, before, after, key, kept]) + ')');
+  // a socket's own size, to match the photo: Narrower, Wider, Shorter, Taller; Usual size goes back
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(150);
+  const z1 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.click(z1.x, z1.y); await p.waitForTimeout(120);
+  const usual = await p.evaluate(() => { const A = window.__avel; return A.markSize(A.EDIT.ports[0], A.EDIT.ports[0].pos[1]); });
+  await p.click('[data-act="pvsize"][data-dim="w"][data-k="1"]'); await p.waitForTimeout(80); await p.click('[data-act="pvsize"][data-dim="w"][data-k="1"]'); await p.waitForTimeout(80); await p.click('[data-act="pvsize"][data-dim="h"][data-k="-1"]'); await p.waitForTimeout(80);
+  const sz = await p.evaluate(() => { const A = window.__avel, m = A.EDIT.ports[0].pos[1], g = document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab'); return { s: m.s, grab: +g.getAttribute('width'), reset: !!document.querySelector('[data-act="pvsize0"]') }; });
+  const z2 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="1"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+  await p.mouse.move(z2.x, z2.y); await p.mouse.down(); await p.mouse.move(z2.x + 20, z2.y, { steps: 3 }); await p.mouse.up(); await p.waitForTimeout(150);
+  const keptS = await p.evaluate(() => window.__avel.EDIT.ports[0].pos[1].s);
+  await p.click('[data-act="pvsize0"]'); await p.waitForTimeout(100);
+  const sback = await p.evaluate(() => ({ s: window.__avel.EDIT.ports[0].pos[1].s, r: window.__avel.EDIT.ports[0].pos[1].r }));
+  await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  const step = v => Math.max(.25, v * .02), sw1 = Math.round((usual[0] + step(usual[0])) * 100) / 100, sw2 = Math.round((sw1 + step(sw1)) * 100) / 100, sh1 = Math.round((usual[1] - step(usual[1])) * 100) / 100;
+  ok(JSON.stringify(sz.s) === JSON.stringify([sw2, sh1]) && Math.abs(sz.grab - (sw2 + 1.6)) < .01 && sz.reset && JSON.stringify(keptS) === JSON.stringify(sz.s) && sback.s === undefined && sback.r === 2,
+    'a picked socket can be made narrower, wider, shorter or taller to match the photo (its own size, s, in mm), keeps it when moved, and Usual size goes back (' + JSON.stringify([usual, sz, keptS, sback]) + ')');
+  ok(await p.evaluate(() => { const A = window.__avel, x = { connector: 'USB-B (USB 3)', signals: [] }; return JSON.stringify(A.markSize(x, { s: [9, 8] })) === '[9,8]' && JSON.stringify(A.markSize(x, {})) === '[10.3,12.4]' && JSON.stringify(A.markSize(x, { s: [0, 3] })) === '[10.3,12.4]'; }),
+    'a mark\'s own size is used when it has one; otherwise the connector\'s usual size (a USB-B 3.0 with its shell is 10.3 x 12.4 mm)');
+  ok(await p.evaluate(png => { const A = window.__avel; A.SPRITES.usba3 = { data: png }; A.SPRITES.xlr = { data: png };
+    const sq = A.sockDrawn({ connector: 'USB-A (USB 3)', signals: [] }), rd = A.sockDrawn({ connector: 'XLR (female)', signals: [] }); delete A.SPRITES.usba3; delete A.SPRITES.xlr;
+    return /preserveAspectRatio="none"/.test(sq) && /preserveAspectRatio="xMidYMid meet"/.test(rd) && A.ROUND_SOCK.has('xlr') && !A.ROUND_SOCK.has('usba3'); }, PNG),
+    'a rectangular socket\'s picture is stretched to its real size; a round one keeps its shape');
   // callouts: a stack of one port's sockets gets one line; two close side by side share a callout; far apart, one each
   const st = await p.evaluate(png => { const A = window.__avel, P = (c, pos) => ({ connector: c, count: pos.length, side: 'Back', signals: [], pos: pos.map(([x, y]) => ({ side: 'Back', on: 'pic', x, y })) });
     const fig = ports => { const d = document.createElement('div'); d.innerHTML = A.viewFig(A.norm({ maker: 'a', model: 'b', size: { w: 200, h: 40 }, ports }), 'Back', { ar: 5, crop: [0, 0, 1, 1], pic: { data: png } }, 1000); return { calls: d.querySelectorAll('.pvcall').length, lines: d.querySelectorAll('.pvline').length }; };
@@ -434,16 +457,29 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(JSON.stringify(grp) === '{"g":[3,0,3,3,2],"lines":[3,0,1,0,1],"inside":true}', 'a block in groups of pins (a channel\'s + - ⏚, a speaker\'s + -, a repeated TX RX ⏚) gets a line between groups inside its opening only, but not between rows (' + JSON.stringify(grp) + ')');
   const pm = await p.evaluate(() => { const A = window.__avel, V = { ar: 5 }; return [A.panelMm({ size: { w: 100, h: 20 } }, 'Back', V), A.panelMm({ size: { w: 100 } }, 'Back', V), A.panelMm({ size: { d: 50, h: 10 } }, 'Left', V), A.panelMm({ size: { w: 80, d: 40 } }, 'Top', V), A.panelMm({ size: {} }, 'Back', V)]; });
   ok(JSON.stringify(pm) === '[[100,20],[100,20],[50,10],[200,40],null]', 'a side\'s size comes from its height and the photo\'s shape, or its width, or nothing (' + JSON.stringify(pm) + ')');
-  // crop again, by tapping two corners
-  await p.click('[data-act="piccrop"]'); await p.waitForTimeout(400);
-  const ci = await p.$eval('#cropimg', i => { const r = i.getBoundingClientRect(); return { w: r.width, h: r.height }; });
-  await p.click('#cropimg', { position: { x: ci.w * .2, y: ci.h * .25 } }); await p.waitForTimeout(60);
-  ok(await p.evaluate(() => /bottom-right/.test(document.getElementById('crophint').textContent) && document.getElementById('cropok').disabled), 'Crop: tap the unit\'s top-left corner, then its bottom-right');
-  await p.click('#cropimg', { position: { x: ci.w * .8, y: ci.h * .75 } }); await p.waitForTimeout(60);
-  const hd = await p.$eval('#cropdlg .croph[data-c="3"]', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, hidden: e.hidden }; }), cb = await p.$eval('#cropimg', i => { const r = i.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
-  await p.mouse.move(hd.x, hd.y); await p.mouse.down(); await p.mouse.move(cb.x + .85 * cb.w, cb.y + .8 * cb.h, { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(60);
-  await p.click('#cropok'); await p.waitForTimeout(300);
-  ok(!hd.hidden && await p.evaluate(() => { const c = window.__avel.EDIT.portViews.Back.crop; return Math.abs(c[0] - .2) < .01 && Math.abs(c[1] - .25) < .01 && Math.abs(c[2] - .85) < .01 && Math.abs(c[3] - .8) < .01; }), 'a corner of the crop can be dragged to fine-tune it, and the new crop is kept');
+  // crop again: the photo as taken, with its corners where they were; drag inside to move them all, drag a circle (with the magnifier) to move one
+  const q0 = await p.evaluate(() => window.__avel.EDIT.portViews.Back.src.quad);
+  await p.click('[data-act="piccrop"]'); await p.waitForTimeout(500);
+  const reopen = await p.evaluate(() => JSON.stringify(window.__avel.CROP.q));
+  const cb = await p.$eval('#cropimg', i => { const r = i.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }), at = (x, y) => [cb.x + x * cb.w, cb.y + y * cb.h];
+  const mid = at((q0[0][0] + q0[2][0]) / 2, (q0[0][1] + q0[2][1]) / 2);
+  await p.mouse.move(mid[0], mid[1]); await p.mouse.down(); await p.mouse.move(mid[0] + .05 * cb.w, mid[1], { steps: 5 }); await p.mouse.up(); await p.waitForTimeout(60);
+  const moved = await p.evaluate(() => window.__avel.CROP.q);
+  const drag = async (c, x, y) => { const h = await p.$eval('#cropdlg .croph[data-c="' + c + '"]', e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }), to = at(x, y);
+    await p.mouse.move(h.x, h.y); await p.mouse.down(); await p.mouse.move(to[0], to[1], { steps: 6 }); const lp = await p.evaluate(() => !document.getElementById('croploupe').hidden); await p.mouse.up(); await p.waitForTimeout(60); return lp; };
+  const lp = await drag(2, .85, .8); await drag(0, .2, .25);
+  const loupeGone = await p.evaluate(() => document.getElementById('croploupe').hidden);
+  await p.click('#cropok'); await p.waitForTimeout(600);
+  const rq = await p.evaluate(() => { const v = window.__avel.EDIT.portViews.Back; return { q: v.src.quad, crop: v.crop, ar: v.ar }; });
+  ok(reopen === JSON.stringify(q0) && moved.every((v, i) => Math.abs(v[0] - q0[i][0] - .05) < .006 && Math.abs(v[1] - q0[i][1]) < .006) && lp && loupeGone && Math.abs(rq.q[0][0] - .2) < .01 && Math.abs(rq.q[0][1] - .25) < .01 && Math.abs(rq.q[2][0] - .85) < .01 && Math.abs(rq.q[2][1] - .8) < .01 && JSON.stringify(rq.crop) === '[0,0,1,1]',
+    'Crop reopens the photo as taken with its corners; dragging inside moves them all, dragging a circle moves one with a magnifier showing, and the new corners are kept (' + JSON.stringify([q0, moved, rq]) + ')');
+  // straightening: the photo between four corners comes out as a level rectangle
+  const wq = await p.evaluate(() => { const A = window.__avel, c = document.createElement('canvas'); c.width = 400; c.height = 300; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 400, 300);
+    g.translate(200, 150); g.rotate(10 * Math.PI / 180); g.fillStyle = '#0000ff'; g.fillRect(-120, -40, 240, 80); g.fillStyle = '#ff0000'; g.fillRect(-120 + 48, -40 + 16, 36, 32);
+    const co = Math.cos(10 * Math.PI / 180), si = Math.sin(10 * Math.PI / 180), P = (x, y) => [(200 + x * co - y * si) / 400, (150 + x * si + y * co) / 300];
+    const out = A.warpQuad(c, [P(-120, -40), P(120, -40), P(120, 40), P(-120, 40)], 2400), og = out.getContext('2d'), px = (u, v) => [...og.getImageData(Math.floor(u * out.width), Math.floor(v * out.height), 1, 1).data.slice(0, 3)];
+    return { w: out.width, h: out.height, red: px(.27, .4), blue: px(.7, .7) }; });
+  ok(Math.abs(wq.w / wq.h - 3) < .05 && wq.red[0] > 200 && wq.red[2] < 60 && wq.blue[2] > 200 && wq.blue[0] < 60, 'a tilted unit between four corners comes out as a level rectangle, the right way round (' + JSON.stringify(wq) + ')');
   await p.click('[data-act="picdel"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => !window.__avel.EDIT.portViews.Back && !!document.querySelector('#schbox .pvnone') && window.__avel.EDIT.ports[0].pos[0].on === 'pic'), 'Remove picture takes the picture away; the marks are kept for a new picture of that side');
   await p.click('#schbox [data-view="schem"]'); await p.waitForTimeout(150);
@@ -563,7 +599,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(us.names.join('|') === 'USB-A (USB 2)|USB-A (USB 3)|USB-B (USB 2)|USB-B (USB 3)' && /USB 2\.0, with a black plastic tongue/.test(us.a2) && /NOT in the middle/.test(us.a2) && /blue tongue/.test(us.a3), 'USB-A and USB-B come as USB 2 (black tongue) and USB 3 (blue tongue), each with its own picture');
   ok(await p.evaluate(() => { const A = window.__avel, m = A.spritePrompt(A.spriteKinds().find(x => x.key === 'micro')); return /simple technical line drawing/.test(A.SPRITE_STYLE) && /all the same thickness/.test(A.SPRITE_STYLE) && /6\.9 mm wide and only 1\.8 mm tall/.test(m) && /small, shallow angle/.test(m) && /along the TOP inside edge/.test(m); }), 'the style asks for line drawings with even lines, and micro USB is described as very flat with small cut corners');
   ok(await p.evaluate(() => { const A = window.__avel, t = A.spritePrompt(A.spriteKinds().find(x => x.key === 'rj45')), sv = A.sprite({ connector: 'RJ45', signals: [] }); return /notch .* cut UP out of the middle of its TOP edge/.test(t) && /along the BOTTOM inside edge/.test(t) && /M-5\.8 4\.4h11\.6v-6\.6h-3v-2/.test(sv); }), 'RJ45 is the right way up: the clip notch at the top and the contacts along the bottom, in the prompt and the drawing');
-  ok(/box on the roof/.test(us.b3) && /blue plastic tongue/.test(us.b3) && us.size[1] > us.size[0] && /"USB-A \(USB 3\)" or "USB-B \(USB 3\)" when the maker says/.test(us.pr), 'USB-B 3.0 is drawn and described with its extra section on top, and Claude is told when to use the USB 3 words');
+  ok(/tall narrow box/.test(us.b3) && /blue plastic tongue/.test(us.b3) && us.size[1] > us.size[0] && /"USB-A \(USB 3\)" or "USB-B \(USB 3\)" when the maker says/.test(us.pr), 'USB-B 3.0 is drawn and described with its extra section on top, and Claude is told when to use the USB 3 words');
   ok(/HDMI Type A socket/.test(sk.hdmi) && /15\.2 mm wide and 6 mm tall/.test(sk.hdmi) && /plain white background/.test(sk.style) && /No text, no labels, no logos/.test(sk.style) && /one picture per message/.test(sk.style), 'the ChatGPT prompts give the style once, then each connector with its real shape, and no logos');
   await p.click('#sprstyle'); await p.waitForTimeout(150);
   ok(await p.evaluate(() => /Copied the style/.test(document.getElementById('sprmsg').textContent) || document.getElementById('infodlg').open), 'Copy the style copies it (or shows it to copy)');
