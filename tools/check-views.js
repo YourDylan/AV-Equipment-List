@@ -34,15 +34,16 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
       const A = window.__avel, out = [], seen = {};
       const name = p => (p.maker + ' ' + p.model).trim() || p.id;
       const tbKey = x => [x.connector || 'no connector'].concat(A.isBlock(x) ? [A.tbPins(x) + '-pin' + (A.tbRows(x) === 2 ? ' in 2 rows' : ''), x.pitch || 'spacing not given', (x.blockColour || 'colour not given').toLowerCase()] : []).join(', ');
-      list.forEach(raw => { const p = A.norm(raw), lines = [];
-        A.SIDES.forEach(sd => { const V = A.portView(p, sd); if (!V) return;
-          const D = A.panelMm(p, sd, V), s = p.size || {};
+      list.forEach(raw => { const p = A.norm(raw), lines = [], told = {};
+        A.viewSides(p).forEach(vk => { const V = A.portView(p, vk); if (!V) return;   /* each photo: a side's own, and its others ("Back (bay, left wall)") */
+          const sd = A.viewName(p, vk), D = A.panelMm(p, vk, V), s = p.size || {};
           if (!D) lines.push(sd + ': no size to draw it from (add its height)');
+          else if (A.isMore(vk) && !(+V.w > 0)) lines.push(sd + ': its width isn\'t set, so its sockets may be drawn the wrong size');
           else if (/^(Front|Back)$/.test(sd) && +s.w > 0 && !(+V.w > 0)) {   /* a crop of just the port area has its own width */ const rack = s.w > 470 && s.w < 495 && D[0] > 395 && D[0] < 455;
             if (!rack && Math.abs(D[0] - s.w) / s.w > .12) lines.push(sd + ': the photo makes it ' + Math.round(D[0]) + ' mm wide but its size says ' + s.w + ' mm: check the crop or the size'); }
-          const left = A.unmarked(p, sd); if (left.length) lines.push(sd + ': ' + left.length + ' socket' + (left.length > 1 ? 's' : '') + ' not marked');
+          const left = A.unmarked(p, vk), sw = A.sideOf(vk); if (left.length && !told[sw]) { told[sw] = 1; lines.push(sw + ': ' + left.length + ' socket' + (left.length > 1 ? 's' : '') + ' not marked on any photo'); }
           const boxes = [];
-          A.sidePorts(p, sd).forEach(o => A.marksOf(o.x).forEach((m, k) => { if (!A.picMark(m, sd)) return; const nm = A.sockName(o.x, k);
+          A.sidePorts(p, vk).forEach(o => A.marksOf(o.x).forEach((m, k) => { if (!A.picMark(m, vk)) return; const nm = A.sockName(o.x, k);
             if (m.x < 0 || m.x > 1 || m.y < 0 || m.y > 1) lines.push(sd + ': ' + nm + ' is marked off the photo');
             if (A.sockKind(o.x) === 'gen') lines.push(sd + ': ' + nm + ' (' + (o.x.connector || 'no connector') + ') has no connector picture, so the page draws a plain box');
             if (!D) return; const sz = A.markSize(o.x, m), r = A.turnOf(m), w = r % 2 ? sz[1] : sz[0], h = r % 2 ? sz[0] : sz[1], cx = m.x * D[0], cy = m.y * D[1];

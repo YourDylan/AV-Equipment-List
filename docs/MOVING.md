@@ -14,7 +14,7 @@ you delete it.
 
 Give Claude this file and the `.zip`, and ask it to "set up the AV Equipment List from this export".
 
-1. Attach the repo `YourDylan/av-equipment-list` (GitHub needs to be connected on that account) and clone it.
+1. Attach the repo `YourDylan/AV-Equipment-List` (GitHub needs to be connected on that account) and clone it.
 2. Publish a new artifact called **AV Equipment List** from `app/`, with these files:
    `index.html`, `vendor/pdf.min.js`, `vendor/pdf.worker.min.js` and `seed/builder-parts.json`.
 3. Declare its capabilities, all of them in one call:
