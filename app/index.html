@@ -191,6 +191,8 @@ section.sec h3{margin-bottom:12px}
 .pvtbl .nb{width:26px}.pvtbl .cn{display:block;color:var(--mute);font-size:12px}.pvtbl .wt{color:var(--mute);width:45%}
 .pvtbl .pp{display:block;font-size:12px}
 .pvtbl .nm-tag{display:inline-block;margin-left:6px;font-size:11px;padding:0 6px;border-radius:999px;background:var(--cl);color:var(--ink)}
+.pvtbl .nm-tag.else{background:var(--soft);color:var(--mute)}
+.pvname{display:inline-flex;gap:6px;align-items:center;font-size:13px}.pvname input{width:13em;max-width:52vw}
 .pvtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #cropdlg{width:min(980px,98vw);padding:16px}
 .cropwrap{margin-top:8px;text-align:center;background:#eee;border-radius:6px;line-height:0}
@@ -383,6 +385,11 @@ const RENAMED = {
   plugs:{'IEC C13 lead':'IEC C13 lead (standard IEC)', 'IEC C7 lead':'IEC C7 lead (figure 8)', 'IEC C5 lead':'IEC C5 lead (cloverleaf)', 'AU 3-pin plug':'AU 3-pin plug (AS/NZS 3112)'}};
 const WORD_LABELS = {roles:'Roles',connectors:'Connectors',signals:'Signals',purposes:'Purposes',systems:'Systems',platforms:'Platforms',mounting:'Mounting',plugs:'Plugs and leads',units:'Limit units',blockSizes:'Phoenix sizes (pin spacing)',blockColours:'Phoenix colours'};
 const SIDES = ['Front','Back','Left','Right','Top','Bottom'];
+/* A side can have more photos than its own: "Back 2", "Back 3"… (ports on the walls of a bay in a video bar's back, or a
+   second port area). Its ports are still on that side; a socket marked on one has view: that key. */
+const sideOf = k => String(k || '').split(' ')[0];
+const isMore = k => !!k && k !== 'schem' && sideOf(k) !== k;
+const viewKeyOk = k => SIDES.includes(k) || (/^[A-Za-z]+ \d+$/.test(k) && SIDES.includes(sideOf(k)) && +k.split(' ')[1] >= 2);
 const DIRS = ['In','Out','Both'];
 const POWER = ['Mains','PoE','DC','USB-C','Passive (no power)','Other'];
 const POE = ['Class 1 (4 W)','Class 2 (7 W)','Class 3 (15.4 W)','Class 4 / PoE+ (30 W)','Class 6 / PoE++ (60 W)','Class 8 / PoE++ (90 W)'];
@@ -491,7 +498,7 @@ function norm(p){ const b = blank(); const o = Object.assign(b, clone(p));
      photos and drawings in its files go */
   delete o.files.views; delete o.files.photos; delete o.files.drawings;
   if (!o.portViews || typeof o.portViews !== 'object' || Array.isArray(o.portViews)) o.portViews = {};
-  Object.keys(o.portViews).forEach(sd => { const v = o.portViews[sd]; if (!SIDES.includes(sd) || !v || !v.pic || !(v.pic.asset || v.pic.data)) delete o.portViews[sd]; });
+  Object.keys(o.portViews).forEach(sd => { const v = o.portViews[sd]; if (!viewKeyOk(sd) || !v || !v.pic || !(v.pic.asset || v.pic.data)) delete o.portViews[sd]; });
   o.ports.forEach(x => { if (!Array.isArray(x.signals)) x.signals = x.signals ? [x.signals] : []; if (RENAMED.connectors[x.connector]) x.connector = RENAMED.connectors[x.connector]; });
   /* where sockets were on the old port panels (marks, panel sizes, port pictures) is kept as it was, unused */
   if (!o.panels || typeof o.panels !== 'object' || Array.isArray(o.panels)) o.panels = {};
@@ -1136,17 +1143,30 @@ function blockSvg(p){ const {pins, S} = blockLayout(p), P = 22, FS = 12, ST = 16
    (times the side's size, that's where it is in mm, for routing cables). Sockets not marked yet are listed: Mark them
    asks for each in turn, one tap each, and a mark can be dragged. A side with no picture offers the prompt and Add a
    port picture. Older marks from the port panels are kept as they were, unused. */
-let VIEW = null;      /* the tab showing: a side, or 'schem' */
+let VIEW = null;      /* the tab showing: a side, one of its other photos ("Back 2"), or 'schem' */
 let MARKING = null;   /* [i, k]: the socket being asked for */
+let NEWVIEW = null;   /* another photo of a side being added: its key */
+let NAMEIT = false;   /* a new photo was just added: ask for its name */
 const portSide = x => x.side || 'Back';
-const picMark = (m, sd) => !!(m && m.on === 'pic' && m.side === sd && Number.isFinite(+m.x) && Number.isFinite(+m.y));
-/* the sides with ports or a picture, in order */
-const viewSides = p => SIDES.filter(sd => p.ports.some(x => portSide(x) === sd) || portView(p, sd));
+const markView = m => m && (m.view || m.side);
+/* a mark on that photo (a side's own, or one of its other photos) */
+const picMark = (m, sd) => !!(m && m.on === 'pic' && markView(m) === sd && Number.isFinite(+m.x) && Number.isFinite(+m.y));
+/* marked on any photo of its side that's there */
+const sideMarked = (p, m, sd) => !!(m && m.on === 'pic' && m.side === sideOf(sd) && Number.isFinite(+m.x) && Number.isFinite(+m.y) && (!m.view || !!portView(p, m.view)));
 const portView = (p, sd) => { const v = p.portViews && p.portViews[sd]; return v && v.pic && blobUrl(v.pic) ? v : null; };
-/* that side's ports, numbered 1, 2, 3… in row order */
-const sidePorts = (p, sd) => p.ports.map((x, i) => ({x, i})).filter(o => portSide(o.x) === sd).map((o, j) => Object.assign(o, {n:j + 1}));
-/* sockets on that side with no mark on its picture yet: [i, k] */
-const unmarked = (p, sd) => sidePorts(p, sd).flatMap(o => marksOf(o.x).map((m, k) => picMark(m, sd) ? null : [o.i, k]).filter(Boolean));
+/* a side's other photos, in order */
+const moreViews = (p, sd) => Object.keys(p.portViews || {}).filter(k => isMore(k) && sideOf(k) === sd && portView(p, k)).sort((a, b) => +a.split(' ')[1] - +b.split(' ')[1]);
+/* the tabs: each side with ports or a photo, then its other photos. A side whose sockets are all on its other photos (and
+   with no photo of its own) has no tab of its own */
+const viewSides = p => SIDES.flatMap(sd => { const ex = moreViews(p, sd), own = portView(p, sd) || p.ports.some(x => portSide(x) === sd && (!ex.length || marksOf(x).some(m => picMark(m, sd))));
+  return (own ? [sd] : []).concat(ex); });
+/* what a photo is called: "Back", or "Back (bay, left wall)" */
+const viewNameOnly = (p, k) => { const v = p.portViews && p.portViews[k]; return (v && String(v.name || '').trim()) || 'photo ' + String(k).split(' ')[1]; };
+const viewName = (p, k) => isMore(k) ? sideOf(k) + ' (' + viewNameOnly(p, k) + ')' : k;
+/* that side's ports, numbered 1, 2, 3… in row order (the same numbers on each of its photos) */
+const sidePorts = (p, sd) => p.ports.map((x, i) => ({x, i})).filter(o => portSide(o.x) === sideOf(sd)).map((o, j) => Object.assign(o, {n:j + 1}));
+/* sockets on that side with no mark on any of its photos yet: [i, k] */
+const unmarked = (p, sd) => sidePorts(p, sd).flatMap(o => marksOf(o.x).map((m, k) => sideMarked(p, m, sd) ? null : [o.i, k]).filter(Boolean));
 const sockName = (x, k) => shortName(x) + ((x.count || 1) > 1 ? ' ' + (k + 1) : '');
 /* what a port is for, short, for the table: its purpose, or what it carries */
 const portWhat = x => x.purpose && x.purpose !== 'Other' ? x.purpose : (x.signals || []).slice(0, 2).join(', ');
@@ -1170,7 +1190,7 @@ const turnOf = m => { const r = Math.round(+(m && m.r) || 0) % 4; return r < 0 ?
    unit photographed without its ears still comes out right; or from its width if there's no height; null with neither */
 function panelMm(p, sd, V){ const s = p.size || {}, ar = V && V.ar > 0 ? +V.ar : 0; if (!ar) return null;
   if (+V.w > 0) return [+V.w, pr(V.w / ar)];   /* cropped to just the port area (a video bar's recess): its own width */
-  const h = /^(Top|Bottom)$/.test(sd) ? +s.d : +s.h, w = /^(Left|Right)$/.test(sd) ? +s.d : +s.w;
+  const h = /^(Top|Bottom)$/.test(sideOf(sd)) ? +s.d : +s.h, w = /^(Left|Right)$/.test(sideOf(sd)) ? +s.d : +s.w;
   return h > 0 ? [pr(h * ar), h] : w > 0 ? [w, pr(w / ar)] : null; }
 /* one socket in mm around (0, 0): its connector picture, a terminal block joined up from its colour's header picture
    (a row each), or the page's own drawing if there's no picture */
@@ -1223,7 +1243,7 @@ function viewFig(p, sd, V, w){ const c = V.crop, ar = V.ar > 0 ? V.ar : 4, ih = 
   const spread = l => { l.sort((a, b) => a.cx - b.cx); for (let t = 0; t < 60; t++) { let moved = false; for (let j = 1; j < l.length; j++) if (l[j].cx - l[j - 1].cx < 2 * R + 6) { const m = (l[j].cx + l[j - 1].cx) / 2; l[j - 1].cx = m - R - 3; l[j].cx = m + R + 3; moved = true; } if (!moved) break; }
     if (l.length) { const lo = R + 2 - l[0].cx, hi = w - R - 2 - l[l.length - 1].cx; if (lo > 0) l.forEach(g => g.cx += lo); else if (hi < 0) l.forEach(g => g.cx += hi); } return l; };
   const all = spread(calls.filter(g => g.up)).concat(spread(calls.filter(g => !g.up)));
-  let h = '<svg class="pvsvg ' + mode + (MOVE && D ? ' moving' : '') + '" viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" role="img" aria-label="' + esc(sd + ' of the ' + [p.maker, p.model].filter(Boolean).join(' ') + ', with its ports numbered') + '">'
+  let h = '<svg class="pvsvg ' + mode + (MOVE && D ? ' moving' : '') + '" viewBox="0 0 ' + w + ' ' + H + '" width="' + w + '" height="' + H + '" role="img" aria-label="' + esc(viewName(p, sd) + ' of the ' + [p.maker, p.model].filter(Boolean).join(' ') + ', with its ports numbered') + '">'
     + (mode !== 'draw' ? '<svg x="0" y="' + T + '" width="' + w + '" height="' + ih + '" viewBox="' + [c[0], c[1], c[2] - c[0], c[3] - c[1]].join(' ') + '" preserveAspectRatio="none"><image class="pvimg" href="' + esc(blobUrl(V.pic)) + '" x="0" y="0" width="1" height="1" preserveAspectRatio="none"/></svg>' : '')
     + '<rect class="pvhit" x="0" y="' + T + '" width="' + w + '" height="' + ih + '" fill="transparent"/>'
     + (D ? '<svg class="pvdraw" x="0" y="' + T + '" width="' + w + '" height="' + ih + '" viewBox="0 0 ' + D[0] + ' ' + D[1] + '" preserveAspectRatio="none"><rect class="pvpanel" x=".3" y=".3" width="' + pr(D[0] - .6) + '" height="' + pr(D[1] - .6) + '" rx="1.2"/>' + socks + dot + '</svg>' : '');
@@ -1246,8 +1266,8 @@ function areaBar(p, sd, V){ const D = panelMm(p, sd, V), b = (act, t, cls) => '<
     + b('pvareaok', 'Use', 'main') + b('pvareano', 'Cancel') + '<span class="pvtip">Measure across what\'s in the photo. Or, in Move ports, fit a standard socket (an HDMI is best) over the photo\'s and press Scale from this.</span></div>';
   if (!(+V.w > 0) || !D) return '';
   const boxed = !!(V.src && Array.isArray(V.src.area));   /* cropped with a second box: its size comes from the unit's */
-  return '<p class="pvask pvarea">Port area only: <b>' + Math.round(D[0]) + ' × ' + Math.round(D[1]) + ' mm</b>' + (boxed ? ', from the unit\'s width' : '')
-    + (CANWRITE ? (boxed ? b('piccrop', 'Change the boxes') : b('pvarea', 'Change') + b('pvareaoff', 'Whole side')) : '') + '</p>'; }
+  return '<p class="pvask pvarea">' + (isMore(sd) ? 'This photo' : 'Port area only') + ': <b>' + Math.round(D[0]) + ' × ' + Math.round(D[1]) + ' mm</b>' + (boxed ? ', from the unit\'s width' : '')
+    + (CANWRITE ? (boxed ? b('piccrop', 'Change the boxes') : b('pvarea', 'Change') + (isMore(sd) ? '' : b('pvareaoff', 'Whole side'))) : '') + '</p>'; }
 /* Scale from this: the picked sockets fitted to the photo (their own size, s) set the panel's scale, so each comes out
    its connector's real size; every other socket's own size on this side scales with it, so nothing moves on screen */
 function scaleSel(){ const V = portView(EDIT, VIEW), D = V && panelMm(EDIT, VIEW, V), L = pickedMarks().filter(q => Array.isArray(q[3].s)); if (!D || !L.length) return;
@@ -1268,7 +1288,13 @@ function moveBar(){ const n = PICK.length, L = pickedMarks(), one = n === 1 && E
     + (same ? b('pvsame', 'Same size', ' title="The size of the first one picked"') : '') + '</span>' : '';
   return '<p class="pvask pvmove" role="status"><b>' + (one ? esc(sockName(one, PICK[0][1])) : n + ' sockets') + '</b>' + line + b('pvturn', 'Rotate')
     + (L.some(q => Array.isArray(q[3].s)) ? b('pvsize0', 'Usual size') + b('pvscale', L.filter(q => Array.isArray(q[3].s)).length > 1 ? 'Scale from these' : 'Scale from this', ' title="Set the panel\'s scale so this socket is its real size"') : '') + (n > 1 ? b('pvclear', 'Clear') : '') + several
-    + (one && L.length ? '<span class="pvtip">Drag the dot on its corner to resize it.</span>' : '') + '</p>'; }
+    + (one && L.length ? '<span class="pvtip">Drag the dot on its corner to resize it.</span>' : '') + toOther(L.length) + '</p>'; }
+/* picked sockets that are on another of the side's photos (a bay's other wall) moved there, where they can be dragged into place */
+function toOther(n){ const l = viewSides(EDIT).filter(k => k !== VIEW && sideOf(k) === sideOf(VIEW) && portView(EDIT, k)); if (!n || !l.length) return '';
+  return '<span class="nudge" role="group" aria-label="Move to another photo"><span class="pvlab">Move to</span>' + l.map(k => '<button type="button" class="btn small quiet" data-act="pvto" data-to="' + esc(k) + '">'
+    + esc(isMore(k) ? viewNameOnly(EDIT, k) : 'the ' + k.toLowerCase() + ' photo') + '</button>').join('') + '</span>'; }
+function moveTo(to){ if (!portView(EDIT, to) || sideOf(to) !== sideOf(VIEW)) return;
+  pickedMarks().forEach(q => editMark(q[4], q[2], m => { if (isMore(to)) m.view = to; else delete m.view; return m; })); VIEW = to; touch(); drawBlock(); }
 /* each picked socket's mark, as [port, marks, k, mark, i], when it's on this side's photo */
 const pickedMarks = () => PICK.map(([i, k]) => { const x = EDIT.ports[i], a = x && marksOf(x); return a && picMark(a[k], VIEW) ? [x, a, k, a[k], i] : null; }).filter(Boolean);
 /* change one mark, read fresh each time (two picked sockets can be the same port's) */
@@ -1291,12 +1317,15 @@ function lineUp(how){ const V = portView(EDIT, VIEW), D = V && panelMm(EDIT, VIE
     let at = a[ax] + a[sz] / 2; mid.forEach(q => { at += gap; q[ax] = at + q[sz] / 2; at += q[sz]; }); }
   const f = v => Math.round(Math.min(1, Math.max(0, v)) * 1e4) / 1e4; it.forEach(q => putPicMark(q.i, q.j, [f(q.x / D[0]), f(q.y / D[1])])); touch(); drawBlock(); }
 /* the table of that side's ports, in two columns on a wide screen */
-function viewTable(p, sd, wide){ const rows = sidePorts(p, sd).map(o => { const x = o.x, n = Math.max(1, x.count || 1), left = marksOf(x).filter(m => !picMark(m, sd)).length, pins = isBlock(x) && x.pinNames ? pinsShort(pinList(x.pinNames)) : '';
+function viewTable(p, sd, wide){ const many = viewSides(p).filter(k => sideOf(k) === sideOf(sd) && portView(p, k)).length > 1,
+    where = k => isMore(k) ? viewNameOnly(p, k) : 'the ' + k.toLowerCase() + ' photo';
+  const rows = sidePorts(p, sd).map(o => { const x = o.x, n = Math.max(1, x.count || 1), M = marksOf(x), left = M.filter(m => !sideMarked(p, m, sd)).length,
+    there = many && !left && !M.some(m => picMark(m, sd)) ? [...new Set(M.map(markView))].map(where).join(', ') : '', pins = isBlock(x) && x.pinNames ? pinsShort(pinList(x.pinNames)) : '';
     return '<tr data-pi="' + o.i + '"><td class="nb"><span class="pvn">' + o.n + '</span></td><td><b>' + esc(shortName(x)) + (n > 1 ? ' ×' + n : '') + '</b>'
-      + (portView(p, sd) && left ? '<span class="nm-tag">' + (left === n ? 'not marked' : left + ' not marked') + '</span>' : '') + '<span class="cn">' + esc(conWhat(x)) + '</span></td>'
+      + (portView(p, sd) && left ? '<span class="nm-tag">' + (left === n ? 'not marked' : left + ' not marked') + '</span>' : '') + (there ? '<span class="nm-tag else">on ' + esc(there) + '</span>' : '') + '<span class="cn">' + esc(conWhat(x)) + '</span></td>'
       + '<td class="wt">' + esc(portWhat(x)) + (pins ? '<span class="pp">Pins ' + esc(pins) + '</span>' : '') + '</td></tr>'; });
   const half = wide ? Math.ceil(rows.length / 2) : rows.length, t = l => '<table class="pvtbl">' + l.join('') + '</table>';
-  return rows.length ? '<div class="pvcols' + (wide && rows.length > 1 ? ' two' : '') + '">' + t(rows.slice(0, half)) + (rows.length > half ? t(rows.slice(half)) : '') + '</div>' : '<p class="empty" style="padding:8px 0">No ports on the ' + sd.toLowerCase() + '.</p>'; }
+  return rows.length ? '<div class="pvcols' + (wide && rows.length > 1 ? ' two' : '') + '">' + t(rows.slice(0, half)) + (rows.length > half ? t(rows.slice(half)) : '') + '</div>' : '<p class="empty" style="padding:8px 0">No ports on the ' + sideOf(sd).toLowerCase() + '.</p>'; }
 /* the tabs and what's under them; redrawn after every change (and when the window changes size). A wide figure scrolled
    sideways (Move ports on a phone) stays where it was. */
 let DRAWN = {};
@@ -1306,7 +1335,7 @@ function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; if (P
   const tabs = sides.concat(['schem']), mk = MARKING && EDIT.ports[MARKING[0]] ? MARKING : (MARKING = null);
   const V0 = VIEW !== 'schem' && portView(EDIT, VIEW), D0 = V0 && panelMm(EDIT, VIEW, V0), bar = D0 && !mk ? '<div class="pvbar"><div class="seg" role="group" aria-label="Show">' + [['draw', 'Drawing'], ['photo', 'Photo'], ['both', 'Overlay']].map(([v, t]) => '<button type="button" data-pvmode="' + v + '" aria-pressed="' + (PVMODE === v) + '" class="' + (PVMODE === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
     + (CANWRITE ? '<button type="button" class="btn small' + (MOVE ? ' main' : ' quiet') + '" data-act="pvmove" aria-pressed="' + MOVE + '">' + (MOVE ? 'Done moving' : 'Move ports') + '</button>' : '') + '</div>' : '';
-  let h = '<div class="pvtop"><div class="vtabs" role="tablist">' + tabs.map(t => '<button type="button" role="tab" aria-selected="' + (t === VIEW) + '" class="' + (t === VIEW ? 'on' : '') + '" data-view="' + t + '">' + (t === 'schem' ? 'Schematic' : t + (portView(EDIT, t) ? '' : ' ·')) + '</button>').join('') + '</div>' + bar + '</div>';
+  let h = '<div class="pvtop"><div class="vtabs" role="tablist">' + tabs.map(t => '<button type="button" role="tab" aria-selected="' + (t === VIEW) + '" class="' + (t === VIEW ? 'on' : '') + '" data-view="' + esc(t) + '">' + (t === 'schem' ? 'Schematic' : esc(viewName(EDIT, t)) + (portView(EDIT, t) ? '' : ' ·')) + '</button>').join('') + '</div>' + bar + '</div>';
   if (VIEW === 'schem') { const n = blockPins(EDIT).length;
     h += n ? '<div class="schwrap">' + blockSvg(EDIT) + '</div><p class="hint schhint">Inputs come in on the left, outputs leave on the right. Two-way ports (network, USB, control) and power are under the lines. Tap a pin to see its row.</p>'
       : '<p class="empty" style="padding:8px 0">Add its ports to see it drawn.</p>'; }
@@ -1315,14 +1344,27 @@ function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; if (P
       h += '<div class="pvfig' + (mk ? ' marking' : '') + '">' + viewFig(EDIT, sd, V, w) + '</div>';
       if (MOVE && D0 && !mk) h += moveBar();
       if (!mk) h += sizeHint(EDIT, sd, V) + areaBar(EDIT, sd, V);
-      if (!mk && !panelMm(EDIT, sd, V)) h += '<p class="hint pvhint">Add its size (height) to have the ' + sd.toLowerCase() + ' drawn from its marks instead of the photo.</p>';
+      /* another photo of a side (a bay's wall) has no size of its own until its width is set */
+      if (!mk && isMore(sd) && !(+V.w > 0) && !(AREA && AREA.e === EDIT && AREA.v === sd)) h += '<p class="pvwarn">Its width isn\'t set yet, so its sockets may be drawn the wrong size.'
+        + (CANWRITE ? ' <button type="button" class="btn small" data-act="pvarea">Set its width</button> Or, in Move ports, fit a standard socket (an HDMI is best) over the photo\'s and press Scale from this.' : '') + '</p>';
+      if (!mk && !panelMm(EDIT, sd, V)) h += '<p class="hint pvhint">Add its size (height) to have the ' + sideOf(sd).toLowerCase() + ' drawn from its marks instead of the photo.</p>';
       if (mk) h += '<p class="pvask" role="status">Tap <b>' + esc(sockName(EDIT.ports[mk[0]], mk[1])) + '</b> on the photo. <button type="button" class="btn small quiet" data-act="markskip">Skip</button> <button type="button" class="btn small quiet" data-act="markstop">Done</button></p>';
-      else if (left.length && CANWRITE && !MOVE) h += '<p class="pvask">' + left.length + ' socket' + (left.length > 1 ? 's' : '') + ' not marked on the photo yet. <button type="button" class="btn small" data-act="markrest">Mark them</button></p>'; }
-    else h += '<div class="pvnone"><b>No photo of the ' + sd.toLowerCase() + ' yet.</b> Take a straight-on photo of it and add it here. Once each socket is marked on it, the ' + sd.toLowerCase() + ' is drawn from the connector pictures.</div>';
+      else if (left.length && CANWRITE && !MOVE) { const many = sides.filter(k => sideOf(k) === sideOf(sd) && portView(EDIT, k)).length > 1;
+        h += '<p class="pvask">' + left.length + ' socket' + (left.length > 1 ? 's' : '') + ' not marked on ' + (many ? 'any of the ' + sideOf(sd).toLowerCase() + '\'s photos' : 'the photo') + ' yet. <button type="button" class="btn small" data-act="markrest">Mark them</button>'
+          + (many ? '<span class="pvtip">Skip any that are on another photo.</span>' : '') + '</p>'; } }
+    else h += '<div class="pvnone"><b>No photo of the ' + sideOf(sd).toLowerCase() + ' yet.</b> Take a straight-on photo of it and add it here. Once each socket is marked on it, the ' + sd.toLowerCase() + ' is drawn from the connector pictures.</div>';
     h += viewTable(EDIT, sd, box.clientWidth > 900);
-    if (CANWRITE) h += '<div class="pvtools"><span class="pvlab">Photo</span>' + (V ? '<button type="button" class="btn small quiet" data-act="picadd">Replace</button><button type="button" class="btn small quiet" data-act="piccrop">Crop</button><button type="button" class="btn small quiet" data-act="picdel">Remove</button>' + (+V.w > 0 ? '' : '<button type="button" class="btn small quiet" data-act="pvarea">Port area size</button>')
+    if (CANWRITE) h += '<div class="pvtools"><span class="pvlab">Photo</span>'
+      + (V && isMore(sd) ? '<label class="pvname">Name <input id="pvname" type="text" maxlength="40" placeholder="e.g. bay, left wall" value="' + esc(V.name || '') + '"></label>' : '')
+      + (V ? '<button type="button" class="btn small quiet" data-act="picadd">Replace</button><button type="button" class="btn small quiet" data-act="piccrop">Crop</button><button type="button" class="btn small quiet" data-act="picdel">Remove</button>'
+        + (+V.w > 0 ? '' : '<button type="button" class="btn small quiet" data-act="pvarea">' + (isMore(sd) ? 'Its width' : 'Port area size') + '</button>')
+        + (moreViews(EDIT, sideOf(sd)).length < 5 ? '<button type="button" class="btn small quiet" data-act="picmore" title="For ports in a bay or on its walls, which can\'t be photographed straight on with the rest">Another photo of the ' + sideOf(sd).toLowerCase() + '</button>' : '')
       : '<button type="button" class="btn small" data-act="picadd">Add a photo</button>') + '</div>'; }
+  const ae = document.activeElement, typing = ae && ae.id === 'pvname' && box.contains(ae) && DRAWN.v === VIEW ? ae.value : null;   /* a name being typed survives a redraw */
   box.innerHTML = h; DRAWN = {e:EDIT.id || EDIT, v:VIEW};
+  const ni = box.querySelector('#pvname'); if (ni && (NAMEIT || typing !== null)) { if (typing !== null) ni.value = typing; ni.focus(); }
+  if (NAMEIT) setTimeout(() => { const i = box.querySelector('#pvname'); if (i && document.activeElement !== i && !document.querySelector('dialog[open]')) i.focus(); }, 60);
+  NAMEIT = false;
   const f1 = mid !== null && box.querySelector('.pvfig'); if (f1) f1.scrollLeft = Math.max(0, mid * f1.scrollWidth - f1.clientWidth / 2); }
 let BLOCKT = 0; const drawBlockSoon = () => { clearTimeout(BLOCKT); BLOCKT = setTimeout(drawBlock, 120); };
 let LASTW = window.innerWidth;   /* a phone's toolbar showing or hiding changes only the height: no redraw for that */
@@ -1330,7 +1372,7 @@ window.addEventListener('resize', () => { if (window.innerWidth === LASTW) retur
 /* a point on the picture as fractions across and down it, or null when it's off the picture */
 function picXY(cx, cy){ const r = $('#schbox .pvhit'); if (!r) return null; const b = r.getBoundingClientRect(), x = (cx - b.left) / b.width, y = (cy - b.top) / b.height;
   return x < -.01 || y < -.01 || x > 1.01 || y > 1.01 ? null : [Math.round(Math.min(1, Math.max(0, x)) * 1e4) / 1e4, Math.round(Math.min(1, Math.max(0, y)) * 1e4) / 1e4]; }
-function putPicMark(i, k, at){ const x = EDIT.ports[i], a = marksOf(x), o = a[k] || {}, r = turnOf(o); a[k] = Object.assign({side:VIEW, on:'pic', x:at[0], y:at[1]}, r ? {r} : {}, Array.isArray(o.s) ? {s:o.s.slice()} : {}); setMarks(x, a); if (!x.side) x.side = VIEW; }
+function putPicMark(i, k, at){ const x = EDIT.ports[i], a = marksOf(x), o = a[k] || {}, r = turnOf(o); a[k] = Object.assign({side:sideOf(VIEW), on:'pic', x:at[0], y:at[1]}, isMore(VIEW) ? {view:VIEW} : {}, r ? {r} : {}, Array.isArray(o.s) ? {s:o.s.slice()} : {}); setMarks(x, a); if (!x.side) x.side = sideOf(VIEW); }
 /* the next socket to ask for after [i, k], or null */
 function nextUnmarked(after){ const l = unmarked(EDIT, VIEW); if (!after) return l[0] || null; const j = l.findIndex(q => q[0] > after[0] || (q[0] === after[0] && q[1] > after[1])); return j >= 0 ? l[j] : null; }
 /* Adding a port photo: it's cropped to the unit's edges (found by itself on a plain background, or by tapping two
@@ -1352,16 +1394,17 @@ function openCrop(url, q, file, keep, a){ CROP = {url, q:q || null, a:a || null,
   im.src = url; cropDraw(); const d = $('#cropdlg'); if (!d.open) d.showModal(); }
 /* the box being moved: the unit's corners, or the port area's */
 const cropQ = () => CROP && (CROP.edit === 'area' && CROP.a ? CROP.a : CROP.q);
-function cropDraw(){ const q = CROP && CROP.q, ok = !!(q && CROP.iw), a = ok && CROP.a, area = !!a && CROP.edit === 'area', Q = cropQ(), W = cropWide(EDIT, VIEW && VIEW !== 'schem' ? VIEW : 'Back');
-  $('#croptitle').textContent = area ? 'Crop to the port area' : 'Crop to the unit';
+function cropDraw(){ const q = CROP && CROP.q, ok = !!(q && CROP.iw), a = ok && CROP.a, area = !!a && CROP.edit === 'area', Q = cropQ(), more = isMore(cropFor()), W = cropWide(EDIT, cropFor());
+  $('#croptitle').textContent = area ? 'Crop to the port area' : more ? 'Crop to the ports' : 'Crop to the unit';
   $('#crophint').textContent = area ? 'Drag each orange circle onto a corner of the port area. Its size is worked out from the unit\'s ' + (W ? 'width (' + W + ' mm)' : 'width, so add that under Size first (or set the port area\'s size after)') + ', so the green box\'s ends need to be on the unit\'s ends; its top and bottom don\'t matter.'
+    : more ? 'Drag each circle onto a corner of what the ports are on (a bay\'s wall, say): a magnifier shows exactly where. Drag inside to move them all. A tilted or angled photo is straightened when you press Use this. Set its width after.'
     : 'Drag each circle onto a corner of the unit: a magnifier shows exactly where. Drag inside to move them all. A tilted or angled photo is straightened when you press Use this.' + (a ? ' The orange box is the port area.' : ' If the ports are in a smaller area (a video bar), put this on the whole unit, then press Ports in a smaller area.');
   const svg = $('#cropsvg'); svg.style.display = ok ? '' : 'none'; svg.setAttribute('class', a ? CROP.edit : '');
   const path = l => l.map(p => p[0] + ' ' + p[1]).join(' L');
   if (ok) { $('#cropdim').setAttribute('d', 'M0 0H1V1H0Z M' + path(q) + 'Z'); $('#cropline').setAttribute('d', 'M' + path(q) + 'Z');
     $('#cropdim2').setAttribute('d', a ? 'M' + path(q) + 'Z M' + path(a) + 'Z' : ''); $('#cropline2').setAttribute('d', a ? 'M' + path(a) + 'Z' : ''); }
   document.querySelectorAll('#cropdlg .croph').forEach(e => { const p = ok && Q[+e.dataset.c]; e.hidden = !p; e.classList.toggle('area', area); if (p) { e.style.left = p[0] * 100 + '%'; e.style.top = p[1] * 100 + '%'; } });
-  const ab = $('#croparea'); ab.hidden = !ok; ab.textContent = !a ? 'Ports in a smaller area' : area ? 'Move the unit\'s corners' : 'Move the port area'; $('#cropnoarea').hidden = !a;
+  const ab = $('#croparea'); ab.hidden = !ok || more; ab.textContent = !a ? 'Ports in a smaller area' : area ? 'Move the unit\'s corners' : 'Move the port area'; $('#cropnoarea').hidden = !a;
   $('#cropok').disabled = !ok; }
 /* the magnifier: three times closer round the corner being dragged, with the crop's edges and a cross on the point */
 function cropLoupe(c){ const L = $('#croploupe'), im = $('#cropimg'), Q = cropQ(), p = Q[c], S = 132, Z = 3, dpr = window.devicePixelRatio || 1, r = im.getBoundingClientRect(); if (!r.width) return;
@@ -1392,7 +1435,7 @@ function sqMap(Q){ const [x0, y0] = Q[0], [x1, y1] = Q[1], [x2, y2] = Q[2], [x3,
   if (Math.abs(dx3) < 1e-9 && Math.abs(dy3) < 1e-9) return [x1 - x0, x2 - x1, x0, y1 - y0, y2 - y1, y0, 0, 0];
   const den = dx1 * dy2 - dx2 * dy1, g = (dx3 * dy2 - dx2 * dy3) / den, h = (dx1 * dy3 - dx3 * dy1) / den; return [x1 - x0 + g * x1, x3 - x0 + h * x3, x0, y1 - y0 + g * y1, y3 - y0 + h * y3, y0, g, h]; }
 /* how wide the unit's photographed side is in mm, from its size: the width for the front, back, top and bottom */
-const cropWide = (p, sd) => { const s = (p && p.size) || {}, v = /^(Left|Right)$/.test(sd) ? +s.d : +s.w; return v > 0 ? v : 0; };
+const cropWide = (p, sd) => { if (isMore(sd)) return 0; const s = (p && p.size) || {}, v = /^(Left|Right)$/.test(sd) ? +s.d : +s.w; return v > 0 ? v : 0; };
 /* the port area's size in mm. The scale comes from the unit's width over the green box's longer side, in pixels, and is
    the same down as across. Not from its height, nor from the box's shape as if it were the photo's angle: a bar's ends
    are rounded, so its bottom corners sit in from its top ones, and the side photographed is rarely its whole height. */
@@ -1413,14 +1456,18 @@ function warpQuad(img, q, maxW){ const iw = img.naturalWidth || img.width, ih = 
       for (let k = 0; k < 3; k++) o[j + k] = (sd[i00 + k] * (1 - fx) + sd[i10 + k] * fx) * (1 - fy) + (sd[i01 + k] * (1 - fx) + sd[i11 + k] * fx) * fy;
       o[j + 3] = 255; } }
   og.putImageData(od, 0, 0); return out; }
-$('#cropok').addEventListener('click', async () => { if (!CROP || !CROP.q || !EDIT) return; const C = CROP, sd = VIEW && VIEW !== 'schem' ? VIEW : 'Back', b = $('#cropok'); b.disabled = true;
+const cropFor = () => NEWVIEW || (VIEW && VIEW !== 'schem' ? VIEW : 'Back');   /* the photo being cropped */
+$('#cropok').addEventListener('click', async () => { if (!CROP || !CROP.q || !EDIT) return; const C = CROP, sd = cropFor(), b = $('#cropok'); b.disabled = true;
   try { const area = !!(C.a && C.a.length === 4), cv = warpQuad($('#cropimg'), area ? C.a : C.q, 2400), blob = await new Promise((res, rej) => cv.toBlob(x => x ? res(x) : rej({message:'the straightened photo couldn\'t be made'}), 'image/jpeg', .9));
-    const src = C.file ? await storeFile(C.file, true, 3000) : C.keep, pic = await storeFile(new File([blob], sd.toLowerCase() + '.jpg', {type:'image/jpeg'}), true, 2400);
+    const src = C.file ? await storeFile(C.file, true, 3000) : C.keep, pic = await storeFile(new File([blob], sd.toLowerCase().replace(' ', '-') + '.jpg', {type:'image/jpeg'}), true, 2400);
     const v = {pic, crop:[0, 0, 1, 1], ar:pr(cv.width / cv.height), at:today(), by:ME}; if (src) v.src = Object.assign({pic:src, quad:C.q.map(p => p.slice())}, area ? {area:C.a.map(p => p.slice())} : {});
     const old = EDIT.portViews[sd], im = $('#cropimg'), m = area && areaMm(EDIT, sd, C.q, C.a, im.naturalWidth, im.naturalHeight);
     if (m) { v.w = m[0]; v.ar = pr(m[0] / m[1]); }   /* the port area's size, from the unit's width */
     else if (!area && !C.file && old && !(old.src && old.src.area) && +old.w > 0 && old.src && Array.isArray(old.src.quad) && old.src.quad.length === 4 && im.naturalWidth) { const W = im.naturalWidth, H = im.naturalHeight,
       len = q => (Math.hypot((q[1][0] - q[0][0]) * W, (q[1][1] - q[0][1]) * H) + Math.hypot((q[2][0] - q[3][0]) * W, (q[2][1] - q[3][1]) * H)) / 2, a = len(old.src.quad), b = len(C.q); if (a > 0 && b > 0) v.w = pr(old.w * b / a); }   /* the same photo cropped again keeps a typed-in port area's scale */
+    if (old && old.name) v.name = old.name;   /* another photo of a side keeps its name, and its width when the same photo is cropped again */
+    if (isMore(sd) && !v.w && old && +old.w > 0 && !C.file) v.w = old.w;
+    NAMEIT = NEWVIEW === sd; NEWVIEW = null;
     EDIT.portViews[sd] = v; CROP = null; $('#cropdlg').close(); VIEW = sd; touch(); drawBlock(); }
   catch (err) { info('That photo could not be saved: ' + ((err && (err.message || err.code)) || 'unknown problem')); }
   finally { b.disabled = false; } });
@@ -1506,6 +1553,7 @@ ed.addEventListener('input', e => {
 ed.addEventListener('change', async e => {
   const el = e.target; if (!EDIT) return;
   if (!CANWRITE) return;
+  if (el.id === 'pvname') { const V = portView(EDIT, VIEW); if (V && isMore(VIEW)) { const t = String(el.value || '').trim().slice(0, 40); if (t) V.name = t; else delete V.name; touch(); drawBlock(); } return; }
   if (el.dataset.col != null) return;
   if (el.dataset.p && el.dataset.t === 'num' && /^coverage\./.test(el.dataset.p)) { if (applyEstimates(EDIT, true)) { touch(); rerenderSection('coverage'); } else { const h = $('#esthint'); if (h) h.innerHTML = estHint(); } return; }
   if (el.dataset.p && (el.dataset.t === 'multi' || el.tagName === 'SELECT')) {
@@ -1580,7 +1628,7 @@ window.addEventListener('pointerup', pvSizeDrop); window.addEventListener('point
 ed.addEventListener('touchstart', e => { if (MOVE && e.target.closest && e.target.closest('#schbox .pvsvg.moving .pvsock, #schbox .pvsvg.moving .pvsz')) e.preventDefault(); }, {passive:false});
 document.addEventListener('keydown', e => { if (!EDIT || !MOVE || !PICK.length || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable) return; const d = {ArrowLeft:'l', ArrowRight:'r', ArrowUp:'u', ArrowDown:'d'}[e.key];
   if (d) { e.preventDefault(); nudgeSel(d, e.shiftKey ? 2 : .5); } });
-ed.addEventListener('keydown', e => { if (e.target.id === 'pvareaw' && e.key === 'Enter') { e.preventDefault(); const b = $('[data-act="pvareaok"]'); if (b) b.click(); } });
+ed.addEventListener('keydown', e => { if (e.target.id === 'pvname' && e.key === 'Enter') { e.preventDefault(); e.target.blur(); return; } if (e.target.id === 'pvareaw' && e.key === 'Enter') { e.preventDefault(); const b = $('[data-act="pvareaok"]'); if (b) b.click(); } });
 ed.addEventListener('keydown', e => { const q = e.target.closest && e.target.closest('#schbox .schpin'); if (q && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); showRow(+q.dataset.pi); } });
 ed.addEventListener('click', async e => {
   const pin = e.target.closest('#schbox .schpin, #schbox .pvcall, #schbox .pvtbl tr[data-pi], #schbox .pvsvg:not(.moving) .pvsock');
@@ -1604,10 +1652,16 @@ ed.addEventListener('click', async e => {
   if (a === 'delete') { if (await ask('Delete ' + (EDIT.maker + ' ' + EDIT.model).trim() + ' from the list for everyone? This can\'t be undone.')) { const id = EDIT.id; dirty = false; OPEN = null; EDIT = null; closeEditor(); try { await delProduct(id); delete P[id]; renderAll(); } catch (err) { info('Could not delete it: ' + (err.message || err.code)); } } return; }
   if (a === 'addport') { EDIT.ports.push({label:'',connector:'',signals:[],direction:'',purpose:'',count:1,side:'',note:''}); touch(); rerenderSection('ports'); return; }
   if (a === 'dupport') { EDIT.ports.splice(i + 1, 0, Object.assign(clone(EDIT.ports[i]), {pos:null})); touch(); rerenderSection('ports'); return; }
-  if (a === 'picadd') { const fi = $('#picfile'); fi.value = ''; fi.click(); return; }
-  if (a === 'piccrop') { const V = portView(EDIT, VIEW); if (!V) return; const S = V.src && V.src.pic && blobUrl(V.src.pic) && Array.isArray(V.src.quad) && V.src.quad.length === 4 ? V.src : null;
+  if (a === 'picadd') { NEWVIEW = null; const fi = $('#picfile'); fi.value = ''; fi.click(); return; }
+  if (a === 'picmore') { const sd = sideOf(VIEW); let n = 2; while (EDIT.portViews[sd + ' ' + n]) n++; NEWVIEW = sd + ' ' + n; const fi = $('#picfile'); fi.value = ''; fi.click(); return; }
+  if (a === 'pvto') { moveTo(b.dataset.to); return; }
+  if (a === 'piccrop') { NEWVIEW = null; const V = portView(EDIT, VIEW); if (!V) return; const S = V.src && V.src.pic && blobUrl(V.src.pic) && Array.isArray(V.src.quad) && V.src.quad.length === 4 ? V.src : null;
     if (S) openCrop(blobUrl(S.pic), S.quad.map(p => p.slice()), null, S.pic, Array.isArray(S.area) && S.area.length === 4 ? S.area.map(p => p.slice()) : null); else openCrop(blobUrl(V.pic), rectQuad(V.crop || [0, 0, 1, 1]), null, V.pic); return; }
-  if (a === 'picdel') { if (await ask('Remove the ' + VIEW.toLowerCase() + '\'s photo? Its marks are kept, for a new photo of the same side.')) { delete EDIT.portViews[VIEW]; MARKING = null; touch(); drawBlock(); } return; }
+  if (a === 'picdel') { const k = VIEW;
+    if (isMore(k)) { if (await ask('Remove the photo ' + viewName(EDIT, k) + '? The sockets marked on it will need marking again.')) {
+        EDIT.ports.forEach(x => { const l = marksOf(x); let ch = false; l.forEach((m, j) => { if (m && m.view === k) { l[j] = null; ch = true; } }); if (ch) setMarks(x, l); });
+        delete EDIT.portViews[k]; VIEW = sideOf(k); MARKING = null; touch(); drawBlock(); } return; }
+    if (await ask('Remove the ' + k.toLowerCase() + '\'s photo? Its marks are kept, for a new photo of the same side.')) { delete EDIT.portViews[k]; MARKING = null; touch(); drawBlock(); } return; }
   if (a === 'markrest') { MARKING = nextUnmarked(null); MOVE = false; PICK = []; SEVERAL = false; drawBlock(); return; }
   if (a === 'pvmove') { MOVE = !MOVE; PICK = []; SEVERAL = false; MARKING = null; drawBlock(); return; }
   if (a === 'pvseveral') { SEVERAL = !SEVERAL; if (!SEVERAL) PICK = PICK.slice(0, 1); drawBlock(); return; }
@@ -2305,7 +2359,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {get DRAG(){ return !!(PVDRAG || PVSIZE); }, stableJson, sizeHint, areaBar, scaleSel, sqMap, areaMm, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {sideOf, isMore, viewKeyOk, viewName, viewSides, moreViews, sideMarked, moveTo, get DRAG(){ return !!(PVDRAG || PVSIZE); }, stableJson, sizeHint, areaBar, scaleSel, sqMap, areaMm, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }

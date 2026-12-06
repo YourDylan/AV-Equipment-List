@@ -610,8 +610,40 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     && tb1.aMoved && tb1.q === tb0.q && Math.abs(tb2.w - barWant.w) < .1 && Math.abs(tb2.ar - barWant.px) < .02 && tb2.area && tb2.D[0] === tb2.w && new RegExp('Port area only: ' + Math.round(barWant.w) + ' × ' + Math.round(barWant.h) + ' mm, from the unit\'s width').test(tb2.bar) && tb2.boxes && !tb2.warn
     && tb3.edit === 'area' && tb3.a && tb4.a === null && tb4.btn === 'Ports in a smaller area' && tb4.orange === 0,
     'Crop has a second box for the port area: its corners move on their own, and Use this keeps just the port area, its width worked out from the unit\'s width over the green box\'s longer side (a bar\'s rounded ends don\'t skew it) and its shape kept as photographed; Crop again opens on it, and Whole side takes it away (' + JSON.stringify([fwd, barWant, tb0, tb1, tb2, tb3, tb4]) + ')');
+  // another photo of a side: ports on the walls of a bay (a video bar's back) get a photo each, still on the back
+  await p.click('#schbox .pvtools [data-act="picmore"]'); await p.waitForTimeout(100);
+  await p.setInputFiles('#picfile', { name: 'wall.png', mimeType: 'image/png', buffer: pic }); await p.waitForTimeout(500);
+  const ov0 = await p.evaluate(() => ({ area: document.getElementById('croparea').hidden, title: document.getElementById('croptitle').textContent }));
+  await p.click('#cropok'); await p.waitForTimeout(600);
+  const ov1 = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews['Back 2']; return { view: A.VIEW, pic: !!(V && V.pic), tabs: [...document.querySelectorAll('#schbox [data-view]')].map(b => b.dataset.view + '=' + b.textContent),
+    focus: (document.activeElement || {}).id, warn: (document.querySelector('#schbox .pvwarn') || {}).textContent || '', back: !!A.EDIT.portViews.Back.pic }; });
+  await p.fill('#pvname', 'bay, left wall'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  await p.click('#schbox .pvwarn [data-act="pvarea"]'); await p.waitForTimeout(100); await p.fill('#pvareaw', '60'); await p.keyboard.press('Enter'); await p.waitForTimeout(150);
+  const ov2 = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews['Back 2']; return { name: V.name, w: V.w, D: A.panelMm(A.EDIT, 'Back 2', V), tab: document.querySelector('#schbox [data-view="Back 2"]').textContent,
+    bar: (document.querySelector('#schbox .pvarea') || {}).textContent || '', whole: !!document.querySelector('#schbox [data-act="pvareaoff"]'), warn: !!document.querySelector('#schbox .pvwarn') }; });
+  await p.click('#schbox [data-view="Back"]'); await p.waitForTimeout(150); await p.click('[data-act="pvmove"]'); await p.waitForTimeout(150);
+  await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"]', g => g.scrollIntoView({ block: 'center', inline: 'center' })); await p.waitForTimeout(100);
+  const mq0 = await p.$eval('#schbox .pvsock[data-pi="0"][data-pk="0"] .pvgrab', g => { const r = g.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }); await p.mouse.click(mq0.x, mq0.y); await p.waitForTimeout(120);
+  const toBtn = await p.evaluate(() => [...document.querySelectorAll('[data-act="pvto"]')].map(b => b.dataset.to + '=' + b.textContent));
+  await p.click('[data-act="pvto"][data-to="Back 2"]'); await p.waitForTimeout(150);
+  const ov3 = await p.evaluate(() => { const A = window.__avel, m = A.EDIT.ports[0].pos[0]; return { view: A.VIEW, m: { side: m.side, view: m.view }, here: !!document.querySelector('#schbox .pvsock[data-pi="0"][data-pk="0"]'),
+    onBack: A.picMark(m, 'Back'), left: A.unmarked(A.EDIT, 'Back').some(q => q[0] === 0 && q[1] === 0), back: [...document.querySelectorAll('[data-act="pvto"]')].map(b => b.dataset.to) }; });
+  await p.click('[data-act="pvto"][data-to="Back"]'); await p.waitForTimeout(150); await p.click('[data-act="pvmove"]'); await p.waitForTimeout(120);
+  const ov4 = await p.evaluate(() => { const A = window.__avel, m = A.EDIT.ports[0].pos[0]; return { view: A.VIEW, hasView: 'view' in m, onBack: A.picMark(m, 'Back') }; });
+  const mtag = await p.evaluate(() => { const A = window.__avel, x = A.EDIT.ports[0], keep = JSON.stringify(x.pos); x.pos = x.pos.map(m => m && Object.assign({}, m, { view: 'Back 2' }));
+    A.drawBlock(); const tag = (document.querySelector('#schbox .pvtbl tr[data-pi="0"] .nm-tag.else') || {}).textContent || ''; x.pos = JSON.parse(keep); A.drawBlock(); return tag; });
+  const keep1 = await p.evaluate(() => { const A = window.__avel, x = A.EDIT.ports[0], k = JSON.stringify(x.pos[1]); x.pos[1] = Object.assign({}, x.pos[1], { view: 'Back 2' }); document.querySelector('#schbox [data-view="Back 2"]').click(); return k; });
+  await p.waitForTimeout(100); await p.click('#schbox [data-act="picdel"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(200);
+  const ov5 = await p.evaluate(k => { const A = window.__avel, x = A.EDIT.ports[0], r = { gone: !A.EDIT.portViews['Back 2'], cleared: x.pos[1] === null, view: A.VIEW, tab: !!document.querySelector('#schbox [data-view="Back 2"]') }; x.pos[1] = JSON.parse(k); A.drawBlock(); return r; }, keep1);
+  const nk = await p.evaluate(() => { const A = window.__avel, pic = { asset: 'p1', name: 'b.jpg', type: 'image/jpeg' }, x = A.norm({ maker: 'a', model: 'b', portViews: { 'Back 2': { pic }, 'Back 1': { pic }, 'Nope 2': { pic }, Back: { pic } } });
+    return Object.keys(x.portViews).sort().join(',') + '|' + A.sideOf('Back 2') + '|' + A.isMore('Back') + A.isMore('Back 2'); });
+  ok(ov0.area && ov0.title === 'Crop to the ports' && ov1.view === 'Back 2' && ov1.pic && ov1.back && ov1.tabs.includes('Back=Back') && ov1.tabs.includes('Back 2=Back (photo 2)') && ov1.focus === 'pvname' && /width isn't set/.test(ov1.warn)
+    && ov2.name === 'bay, left wall' && ov2.w === 60 && ov2.D[0] === 60 && ov2.tab === 'Back (bay, left wall)' && /This photo: 60 × \d+ mm/.test(ov2.bar) && !ov2.whole && !ov2.warn
+    && JSON.stringify(toBtn) === '["Back 2=bay, left wall"]' && ov3.view === 'Back 2' && ov3.m.side === 'Back' && ov3.m.view === 'Back 2' && ov3.here && !ov3.onBack && !ov3.left && JSON.stringify(ov3.back) === '["Back"]'
+    && mtag === 'on bay, left wall' && ov4.view === 'Back' && !ov4.hasView && ov4.onBack && ov5.gone && ov5.cleared && ov5.view === 'Back' && !ov5.tab && nk === 'Back,Back 2|Back|falsetrue',
+    'Another photo of a side: its own crop (no port-area box), named, its own width, its own tab; a socket can be moved to it and back (still on the back, marked, numbered the same), the table says which photo a port is on, and removing it clears the marks on it (' + JSON.stringify([ov0, ov1, ov2, toBtn, ov3, mtag, ov4, ov5, nk]) + ')');
   await p.click('[data-act="picdel"]'); await p.waitForTimeout(100); await p.click('#askyes'); await p.waitForTimeout(200);
-  ok(await p.evaluate(() => !window.__avel.EDIT.portViews.Back && !!document.querySelector('#schbox .pvnone') && window.__avel.EDIT.ports[0].pos[0].on === 'pic'), 'Remove picture takes the picture away; the marks are kept for a new picture of that side');
+  ok(await p.evaluate(() => !window.__avel.EDIT.portViews.Back &&!!document.querySelector('#schbox .pvnone') && window.__avel.EDIT.ports[0].pos[0].on === 'pic'), 'Remove picture takes the picture away; the marks are kept for a new picture of that side');
   await p.click('#schbox [data-view="schem"]'); await p.waitForTimeout(150);
 
   // colour options, each with its own part number
@@ -844,9 +876,10 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     fs.writeFileSync(pf, JSON.stringify([
       { id: 'a', maker: 'Acme', model: 'One', size: { w: 220, h: 44 }, portViews: pv, ports: [port('LAN A', 'RJ45', .5, .5), port('LAN B', 'RJ45', .52, .5), port('GPIO', 'Phoenix (Euroblock)', .2, .5, { pins: 6, pitch: '3.5 mm', blockColour: 'Black' }), port('USB', 'USB-C', null)] },
       { id: 'b', maker: 'Acme', model: 'Two', size: { w: 400, h: 44 }, portViews: pv, ports: [port('GPIO', 'Phoenix (Euroblock)', .2, .5, { pins: 6, pitch: '3.81 mm', blockColour: 'Black' })] },
-      { id: 'c', maker: 'Acme', model: 'Bar', size: { w: 900, h: 80 }, portViews: { Back: Object.assign({}, pv.Back, { w: 150 }) }, ports: [port('HDMI', 'HDMI', .5, .5)] }]));
+      { id: 'c', maker: 'Acme', model: 'Bar', size: { w: 900, h: 80 }, portViews: { Back: Object.assign({}, pv.Back, { w: 150 }) }, ports: [port('HDMI', 'HDMI', .5, .5)] },
+      { id: 'd', maker: 'Other', model: 'Bay', size: { w: 220, h: 44 }, portViews: { Back: pv.Back, 'Back 2': pv.Back }, ports: [port('HDMI', 'HDMI', .5, .5), port('USB', 'USB-A', null, null, { pos: { side: 'Back', view: 'Back 2', on: 'pic', x: .5, y: .5 } })] }]));
     let rep = ''; try { rep = require('child_process').execFileSync('node', [path.resolve(__dirname, '../tools/check-views.js'), pf], { stdio: ['ignore', 'pipe', 'ignore'], timeout: 90000 }).toString(); } catch (e) {}
-    ok(/LAN A and LAN B would be drawn on top of each other/.test(rep) && /1 socket not marked/.test(rep) && /the photo makes it 220 mm wide but its size says 400 mm/.test(rep) && !/900 mm/.test(rep) && /gpio: Acme One \(Phoenix \(Euroblock\), 6-pin, 3\.5 mm, black\) vs Acme Two \(Phoenix \(Euroblock\), 6-pin, 3\.81 mm, black\)/.test(rep),
+    ok(/LAN A and LAN B would be drawn on top of each other/.test(rep) && /1 socket not marked/.test(rep) && /Back \(photo 2\): its width isn't set/.test(rep) && !/HDMI and USB/.test(rep) && /the photo makes it 220 mm wide but its size says 400 mm/.test(rep) && !/900 mm/.test(rep) && /gpio: Acme One \(Phoenix \(Euroblock\), 6-pin, 3\.5 mm, black\) vs Acme Two \(Phoenix \(Euroblock\), 6-pin, 3\.81 mm, black\)/.test(rep),
       'tools/check-views.js finds overlapping sockets, unmarked ones, a photo that doesn\'t match the size (but not a crop of just the port area), and the same port differing across a maker\'s products (' + rep.replace(/\n/g, ' / ').slice(0, 300) + ')'); }
 
   // dark mode: text stays readable

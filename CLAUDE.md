@@ -43,7 +43,8 @@ Data sheets and guides stay in the page: their `asset` ids only open there.
 
 ## Pictures
 
-A product's only pictures are its **port photos** (`portViews`, one per side): the owner's own straight-on photo of
+A product's only pictures are its **port photos** (`portViews`, one per side, plus `"Back 2"`… for ports a side's own
+photo can't show straight on, like the walls of a video bar's bay): the owner's own straight-on photo of
 that side (or ChatGPT's clean redraw of it, with no printed text, logos or brand names). They're for marking: the port
 view **draws** each side from its marks, with each socket's connector picture at its real size, and shows the photo
 only on request. Each product is also drawn as a **schematic block** from its ports. Never add a maker's photo, logo or
@@ -65,7 +66,8 @@ When asked to **mark the new pictures** (or a product's photo):
    the page draws the side from the connector pictures; only where each socket is matters.
 3. Check it against the ports: every socket there, each block's pin count, the order. Say what doesn't match (a
    dropped pin, a socket that isn't there) rather than guessing.
-4. Mark each socket's centre as `{side, on: "pic", x, y}`, fractions across and down the cropped photo (`crop`). A
+4. Mark each socket's centre as `{side, on: "pic", x, y}`, fractions across and down the cropped photo (`crop`), with
+   `view: "Back 2"` (its key) when it's on another photo of that side; such a photo needs its own `w`. A
    few mm out is fine. Add `r` (quarter turns clockwise, 1 to 3) to any socket fitted turned from how its connector
    picture is drawn: an upright power inlet, the lower of two stacked network sockets (often upside down). Then check
    the drawing over the photo (Overlay): where a socket's drawn size is clearly off from the photo (more than about a

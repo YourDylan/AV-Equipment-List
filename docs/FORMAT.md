@@ -92,7 +92,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
 | `pins`, `pitch`, `blockColour`, `blockRows`, `pinNames` | Phoenix (Euroblock), terminal block and speaker terminal sockets only (below): how many pins on one block, the pin spacing (from `blockSizes`, e.g. `3.5 mm`), the plug's colour (from `blockColours`), `blockRows: 2` if its pins are in two rows, and what each pin is for, left to right as you face it (the top row first), short, as printed on the unit, e.g. `["+", "-", "G"]` (`""` for a pin with nothing printed). Left out for other connectors |
-| `pos` | Where each socket is on its side's port photo: `{side, on: "pic", x, y}`, with `r` (1 to 3, quarter turns clockwise) for one fitted turned, and `s` (`[width, height]` in mm, as its connector picture is drawn, before any turn) for one sized to match its photo rather than the connector's usual size (see Port view). A row with a `count` above 1 has a list, one mark per socket in order (3.1, 3.2…), `null` for one not marked yet. Marks from the old port panels (`on` `panel`, `view`, `drawing` or `photo`) are kept as they were, unused. Changing a port's side drops marks for other sides. |
+| `pos` | Where each socket is on its side's port photo: `{side, on: "pic", x, y}` (and `view`, the photo's key, when it's on another photo of that side, e.g. `"Back 2"`), with `r` (1 to 3, quarter turns clockwise) for one fitted turned, and `s` (`[width, height]` in mm, as its connector picture is drawn, before any turn) for one sized to match its photo rather than the connector's usual size (see Port view). A row with a `count` above 1 has a list, one mark per socket in order (3.1, 3.2…), `null` for one not marked yet. Marks from the old port panels (`on` `panel`, `view`, `drawing` or `photo`) are kept as they were, unused. Changing a port's side drops marks for other sides. |
 | `note` | Free text |
 | `_claude` | `true` until someone checks it |
 | `_known` | `true` if Claude added it from what it already knows (see `claudeKnown`) |
@@ -178,6 +178,12 @@ height and depth** (the old builder's parts often have them swapped).
    the photo, or offered by the size warning) takes its width across in mm, measured on a real unit or read off the
    maker's drawing, or use **Scale from this** (below). **Whole side** there goes back to the product's size, and
    cropping the same photo again keeps the scale.
+   **Ports on a bay's walls?** Some bars (the Yealink A50, Logitech Rally Bar) have their ports on the side walls of a
+   bay in the back, facing each other, so no photo of the back shows them straight on. Keep the back's own photo, then
+   press **Another photo of the back** under it for each wall: crop it to the wall, give it a **Name** ("bay, left
+   wall") and **Set its width** (or Scale from this). Each gets its own tab, "Back (bay, left wall)", and its ports are
+   still on the back for everything else. Mark them asks for every socket of the back not marked on any of its photos:
+   Skip the ones on another photo. A socket marked on the wrong photo moves with **Move to** in Move ports.
 4. **Each socket** is drawn at its connector's real size (an RJ45 with its lights is 16 x 13.2 mm). If the photo shows one bigger (a cut-out or a bezel round it,
    or a maker's drawing that draws small sockets larger than life), drag the dot on its corner in **Move ports** until
    it covers the photo's, then pick the rest of that kind and press **Same size**. **Usual size** goes back.
@@ -215,10 +221,11 @@ when it's exported.
 
 | Field | What it holds |
 |---|---|
-| `portViews` | One port photo per side: `{"Back": {"pic": {"name", "asset", "type"}, "crop": [x0, y0, x1, y1], "ar": 4.96, "src": {"pic", "quad": [[x, y] × 4]}, "at", "by"}}`. `pic` is the file (`data` instead of `asset` in a browser-only list): the unit, straightened; `crop` is the unit's edges as fractions of it (`[0, 0, 1, 1]` once straightened; older photos have a box round the unit); `ar` the cropped part's width over its height; `w`, when the photo is cropped to just the port area, its width across in mm (it then sets the scale, not the product's size); `src.area`, when that crop was made with a second box inside the unit's, the port area's four corners on the photo as taken (`w` is then worked out from them and the product's width, and `ar` is the port area's shape in the photo). `src` is the photo as taken and the unit's four corners on it (top-left, top-right, bottom-right, bottom-left, as fractions), to crop again. |
+| `portViews` | One port photo per side: `{"Back": {"pic": {"name", "asset", "type"}, "crop": [x0, y0, x1, y1], "ar": 4.96, "src": {"pic", "quad": [[x, y] × 4]}, "at", "by"}}`. `pic` is the file (`data` instead of `asset` in a browser-only list): the unit, straightened; `crop` is the unit's edges as fractions of it (`[0, 0, 1, 1]` once straightened; older photos have a box round the unit); `ar` the cropped part's width over its height; `w`, when the photo is cropped to just the port area, its width across in mm (it then sets the scale, not the product's size); `src.area`, when that crop was made with a second box inside the unit's, the port area's four corners on the photo as taken (`w` is then worked out from them and the product's width, and `ar` is the port area's shape in the photo). `src` is the photo as taken and the unit's four corners on it (top-left, top-right, bottom-right, bottom-left, as fractions), to crop again. A side can also have more photos, keyed `"Back 2"`, `"Back 3"`…, for ports that can't be photographed straight on with the rest (the walls of a bay in a video bar's back): each the same shape, with `name` (`"bay, left wall"`) and `w` (its width across in mm; until it's set, it's drawn from the product's height). Their ports are still on that side. |
 | `panels` | Kept from the old port panels, unused: a side's panel size. |
 
 A mark on a picture is `{side, on: "pic", x, y}`: fractions across and down the cropped picture, from its top-left.
+On another photo of the side, it also has `view`, that photo's key: `{side: "Back", view: "Back 2", on: "pic", x, y}`.
 Times the side's size (width × height for the back), that's the socket's centre in mm.
 
 ### Connector pictures
