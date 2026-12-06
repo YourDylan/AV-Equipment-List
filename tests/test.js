@@ -125,6 +125,37 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   ok(mt.ports[1].label === 'Ethernet' && mt.ports[1].pos && mt.ports[1]._was.label === 'LAN' && !mt.ports[0].pos, 'of two RJ45s, your "LAN" is matched to Claude\'s Ethernet, not the auxiliary one, and keeps its mark');
   ok(mt.ports[2].label === 'HDMI out' && mt.ports[mt.ports.length - 1].label === 'HDMI in' && mt.ports[mt.ports.length - 1]._missing, 'an HDMI out is never taken for your HDMI in');
   ok(mt.ports.filter(x => x.label === 'Ethernet').length === 1 && mt.ports.some(x => x.label === 'USB-C' && x._known), 'a port Claude knows of that the data sheet doesn\'t show is added, without doubling one it does');
+  // the ports in % done: there are ports, each row described (with its side), every socket marked on a photo
+  const pcx = await p.evaluate(() => { const A = window.__avel, pic = { asset: 'p1', name: 'b.jpg', type: 'image/jpeg' }, ks = l => l.map(o => o.k + ':' + o.ok).join(',');
+    const none = A.norm({ maker: 'M', model: 'S', role: 'Splitter' });
+    const half = A.norm({ maker: 'M', model: 'S', role: 'Splitter', ports: [{ connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'In', purpose: 'Content in', side: '', count: 2 }, { connector: 'DC barrel', signals: ['DC power'], direction: 'In', purpose: 'Power in', side: 'Back' }] });
+    const done = A.norm({ maker: 'M', model: 'S', role: 'Splitter', portViews: { Back: { pic, crop: [0, 0, 1, 1], ar: 5 } }, ports: [{ connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'In', purpose: 'Content in', side: 'Back', count: 1, pos: { side: 'Back', on: 'pic', x: .5, y: .5 } }] });
+    const cable = A.norm({ maker: 'M', model: 'C', role: 'Cable or adapter', ports: [{ connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'Both', purpose: 'Other', side: 'Back' }] });
+    const bracket = A.norm({ maker: 'M', model: 'B', role: 'Bracket or mount' });
+    const sc = x => A.score(x);
+    return { none: ks(A.portChecks(none)), half: ks(A.portChecks(half)), left: A.portsLeft(half), done: ks(A.portChecks(done)), cable: ks(A.portChecks(cable)), bracket: A.portChecks(bracket).length, s: [sc(none), sc(half), sc(done)] }; });
+  ok(pcx.none === 'listed:false,described:false,marked:false' && pcx.half === 'listed:true,described:false,marked:false' && JSON.stringify(pcx.left) === '["a side on row 1","3 sockets to mark on a photo (below)"]'
+    && pcx.done === 'listed:true,described:true,marked:true' && pcx.cable === 'listed:true,described:true' && pcx.bracket === 0 && pcx.s[0] < pcx.s[1] && pcx.s[1] < pcx.s[2],
+    'ports count three times in % done (listed, each row described with its side, every socket marked on a photo; a cable isn\'t photographed, a bracket has none), and the Ports section says what\'s left (' + JSON.stringify(pcx) + ')');
+  // picking a connector fills in the obvious, never over what's there
+  const cfx = await p.evaluate(() => { const A = window.__avel, a = { connector: 'DC barrel', signals: [], direction: '', purpose: '' }, b = { connector: 'RJ45', signals: ['PoE power'], direction: '', purpose: '' }, c = { connector: 'HDMI', signals: [], direction: '', purpose: '' }, d = { connector: 'XLR', signals: [], direction: '', purpose: '' };
+    [a, b, c, d].forEach(A.conFill); return [a, b, c, d].map(x => x.signals.join('+') + '/' + x.direction + '/' + x.purpose); });
+  ok(JSON.stringify(cfx) === '["DC power/In/Power in","PoE power/Both/","Video (HDMI)//","//"]', 'picking a connector fills its usual signals, direction and purpose when they\'re empty: DC barrel is DC power, In, Power in; an RJ45 keeps its PoE and gets Both; an HDMI only its signal; an XLR nothing (' + JSON.stringify(cfx) + ')');
+  // Fill with Claude reads the port photos: it marks sockets nobody has marked from where it saw them, and says where the photo and data sheet differ
+  const phx = await p.evaluate(() => { const A = window.__avel, pic = { asset: 'p1', name: 'b.jpg', type: 'image/jpeg' };
+    const x = A.norm({ maker: 'Y', model: 'Bar', role: 'Video bar', portViews: { Back: { pic, crop: [0, 0, 1, 1], ar: 5 }, 'Back 2': { pic, crop: [.1, .1, .9, .9], ar: 2 } },
+      ports: [{ label: 'HDMI out', connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'Out', purpose: 'Screen out', side: 'Back', count: 2, pos: [{ side: 'Back', on: 'pic', x: .1, y: .5 }, null] }] });
+    const n = A.merge(x, { fromSources: { photoVsSheet: ['The data sheet shows no Ethernet port'], ports: [
+      { label: 'HDMI out', connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'Out', purpose: 'Screen out', side: 'Back', count: 2, at: [{ view: 'Back', x: .9, y: .9 }, { view: 'Back', x: .3, y: .4 }] },
+      { label: 'Ethernet', connector: 'RJ45', signals: ['Network'], direction: 'Both', purpose: 'Network uplink', side: 'Back', count: 1, at: [{ view: 'Back 2', x: .5, y: .3 }] },
+      { label: 'USB', connector: 'USB-A', signals: ['USB data'], direction: 'Both', purpose: 'USB to peripheral', side: 'Left', count: 1, at: [{ view: 'Left', x: .5, y: .5 }] },
+      { label: 'Line out', connector: '3.5 mm jack', signals: ['Analogue audio (line)'], direction: 'Out', purpose: 'Audio out', side: 'Back', count: 1, at: [{ view: 'Back 2', x: .05, y: .5 }] }] } });
+    const by = l => x.ports.find(q => q.label === l);
+    return { n: { marked: n.marked, differ: n.differ }, hdmi: by('HDMI out').pos, eth: by('Ethernet').pos, usb: by('USB').pos, line: by('Line out').pos, flag: !!by('HDMI out')._claude, at: x.ports.some(q => '_at' in q),
+      pr: /"at": \[\{"view"/.test(A.prompt(x, '', [])) && /photoVsSheet/.test(A.prompt(x, '', [])), views: A.photoViews(x) }; });
+  ok(phx.n.marked === 2 && JSON.stringify(phx.n.differ) === '["The data sheet shows no Ethernet port"]' && phx.hdmi[0].x === .1 && phx.hdmi[1].x === .3 && phx.hdmi[1].y === .4 && phx.flag
+    && phx.eth.view === 'Back 2' && phx.eth.side === 'Back' && phx.eth.x === .5 && Math.abs(phx.eth.y - .25) < 1e-9 && !phx.usb && !phx.line && !phx.at && phx.pr && JSON.stringify(phx.views) === '["Back","Back 2"]',
+    'Fill with Claude reads the port photos: a socket already marked stays put, one not marked gets where Claude saw it (on the right photo, allowing for its crop), nothing is marked on a photo that isn\'t there or off the photo, and the differences from the data sheet are reported (' + JSON.stringify(phx) + ')');
   // estimates and N/A
   const es = await p.evaluate(() => { const A = window.__avel, x = A.norm({ maker: 'Neat', model: 'Bar Pro', role: 'Video bar', alsoRoles: ['Camera', 'Microphone', 'Speaker'], coverage: { camHFov: 113 } });
     const n = A.merge(x, { fromSources: { coverage: { micRadiusM: 10 }, notPublished: ['coverage.spkSpl', 'power.wattsTyp', 'maker', 'coverage.micRadiusM'] } });
@@ -272,7 +303,7 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
   await p.selectOption('[data-port="' + pi + '"][data-k="direction"]', 'Out');
   await p.selectOption('[data-port="' + pi + '"][data-k="purpose"]', 'USB to computer');
   const np = await p.evaluate(i => window.__avel.EDIT.ports[i], pi);
-  ok(np.connector === 'USB-C' && np.signals.join() === 'USB video (camera),USB audio' && np.direction === 'Out' && np.purpose === 'USB to computer', 'a port records connector, signals (several), direction and purpose');
+  ok(np.connector === 'USB-C' && np.signals.join() === 'USB data,USB video (camera),USB audio' && np.direction === 'Out' && np.purpose === 'USB to computer', 'a port records connector, signals (several), direction and purpose (picking USB-C first filled in USB data and Both, and the direction picked after replaces it)');
 
   // while Claude works: a bar with the stages and a timer, a marker in the list, and the button can't be pressed twice
   await p.click('#addbtn'); await p.fill('#amaker', 'Test'); await p.fill('#amodel', 'Slow One'); await p.click('#addform button[type=submit]'); await p.waitForTimeout(300);

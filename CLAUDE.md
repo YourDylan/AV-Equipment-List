@@ -93,11 +93,18 @@ When asked to fill in products from data sheets, or to **do the online look-ups*
 
 1. Find the products. For the look-ups, `db_list` the `lookups` collection: one small document per product waiting
    (its id is the product's id). If it's empty, stop: there's nothing to do. Otherwise, the ones asked for.
-2. For each one, find the maker's own data sheet or product page. Only record what it says, and never guess.
+2. For each one, look at its **port photos** first, if it has any (`portViews`: `read_asset` each `pic.asset`). They
+   show the unit as it really is. Then find the maker's own data sheet or product page. Only record what it says, and
+   never guess.
 3. Write what you found as an answer in the page's own shape (see `prompt()` in `app/index.html`), using the exact
    words from the word lists (if none fits, `Other`, with why in a note):
    `{"fromSources": {...what the maker's own sheet or page says...}, "fromKnowledge": {...anything from elsewhere...}}`.
    List **every** socket in `ports`, as the page asks: your list replaces the product's ports. Also:
+   - **Port photos**: list the sockets as they are on the photos, and give each port `at`: one
+     `{"view": "Back", "x": 0.42, "y": 0.6}` per socket (the photo's key, and the socket's centre as fractions across
+     and down the photo). Where a photo and the data sheet disagree (a socket in one but not the other, a different
+     count or connector), go by the photo, say what differs in that port's note, and add a line to `photoVsSheet`. The
+     merge tool marks only sockets nobody has marked yet, and flags them to check.
    - **Coverage**: look in the maker's design or room guides too (mic pickup range, camera reach, speaker coverage).
    - **Certified for**: check Zoom's, Microsoft's and Google's own certified-device lists. Any you find are added to
      the ones already there.

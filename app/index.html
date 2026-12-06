@@ -191,6 +191,7 @@ section.sec h3{margin-bottom:12px}
 .pvtbl .nb{width:26px}.pvtbl .cn{display:block;color:var(--mute);font-size:12px}.pvtbl .wt{color:var(--mute);width:45%}
 .pvtbl .pp{display:block;font-size:12px}
 .pvtbl .nm-tag{display:inline-block;margin-left:6px;font-size:11px;padding:0 6px;border-radius:999px;background:var(--cl);color:var(--ink)}
+.portleft{font-size:13px;margin:0 0 10px;padding:7px 10px;border-left:3px solid var(--warn);background:var(--soft);border-radius:4px}
 .pvtbl .nm-tag.else{background:var(--soft);color:var(--mute)}
 .pvname{display:inline-flex;gap:6px;align-items:center;font-size:13px}.pvname input{width:13em;max-width:52vw}
 .pvtools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -562,8 +563,22 @@ function applyEstimates(p, onlyExisting){
     set(p,k,e.v); p.est[k] = e.how; p.na = p.na.filter(x => x !== k); if (!p.claude.includes(k)) p.claude.push(k); n++; });
   return n; }
 const NA_OK = k => /^(coverage|power|size|specs)\./.test(k) || ['vesa','rackU','clearance'].includes(k);
-function portsOk(p){ if (partsOf(p).ports !== 'need') return true; return p.ports.length > 0 && p.ports.every(x => x.connector && x.signals && x.signals.length && x.direction && x.purpose); }
-function score(p){ const n = needs(p); const got = n.filter(k => has(p,k)).length + (portsOk(p) ? 1 : 0); return Math.round(100 * got / (n.length + 1)); }
+/* the ports' share of % done, three parts: there are ports; each row has its connector, signals, direction, what it's for
+   and its side; and every socket is marked on a photo of its side (not for a cable or adapter: its ends aren't
+   photographed). left: what's still to do, for the Ports section */
+const PORT_NEEDS = [['connector', 'a connector'], ['signals', 'signals'], ['direction', 'a direction'], ['purpose', 'what it\'s for'], ['side', 'a side']];
+function portChecks(p){ if (partsOf(p).ports !== 'need') return [];
+  const l = p.ports, gap = (x, k) => k === 'signals' ? !(x.signals && x.signals.length) : !x[k], rows = l.filter(x => PORT_NEEDS.some(([k]) => gap(x, k))).length;
+  const out = [{k:'listed', ok:l.length > 0}, {k:'described', ok:l.length > 0 && !rows, left:rows}];
+  if (!rolesOf(p).includes('Cable or adapter')) { const socks = l.reduce((t, x) => t + marksOf(x).filter(m => !sideMarked(p, m, portSide(x))).length, 0); out.push({k:'marked', ok:l.length > 0 && !socks, left:socks}); }
+  return out; }
+/* what the ports still need, in words: rows missing each detail, and sockets not marked on a photo */
+function portsLeft(p){ const c = portChecks(p); if (!c.length || !p.ports.length) return [];
+  const rowsOf = l => l.length === 1 ? 'row ' + l[0] : 'rows ' + l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1], out = [];
+  PORT_NEEDS.forEach(([k, t]) => { const l = p.ports.map((x, i) => (k === 'signals' ? !(x.signals && x.signals.length) : !x[k]) ? i + 1 : 0).filter(Boolean); if (l.length) out.push(t + ' on ' + rowsOf(l)); });
+  const m = c.find(o => o.k === 'marked'); if (m && m.left) out.push(m.left + ' socket' + (m.left > 1 ? 's' : '') + ' to mark on a photo (below)');
+  return out; }
+function score(p){ const n = needs(p), c = portChecks(p); const got = n.filter(k => has(p,k)).length + c.filter(o => o.ok).length; return Math.round(100 * got / (n.length + c.length)); }
 function status(p){
   if (flagged(p)) return 'Needs checking';
   if (p.checked) return 'Checked';
@@ -760,12 +775,15 @@ function renderHead(){
 }
 function canOnline(){ return !!(MCP && LOOKCFG && LOOKCFG.triggerId && CANWRITE && !LOCAL); }
 function hasFiles(p){ const f = p.files; return !!((f.datasheet && (f.datasheet.asset || f.datasheet.data)) || (f.manual && (f.manual.asset || f.manual.data))); }
+/* its port photos, which Claude reads too: the unit as it really is, so its sockets can be listed and marked from them */
+const photoViews = p => viewSides(p).filter(k => { const v = p.portViews && p.portViews[k]; return !!(v && v.pic && (v.pic.asset || v.pic.data)); });
 const lookBusy = p => lookWaiting(p) && Date.now() - new Date(p.lookup.at) < SLOW;
 /* Fill with Claude: ask whether to look it up online too, then read the files here, then start the online look-up */
 function fillChoice(p){ return new Promise(res => {
-  const d = $('#filldlg'), files = hasFiles(p);
-  $('#filltext').textContent = (files ? 'Claude reads the data sheet here, then' : 'Claude') + ' looks ' + ((p.maker + ' ' + p.model).trim() || 'it') + ' up online: the maker\'s data sheet and guides, certifications and an Australian price. The online part takes a few minutes in the background and uses your Claude usage. It fills empty fields, replaces the ports (keeping your marks) and flags anything it changed.';
-  $('#fillhere').textContent = files ? 'Only read the files here' : 'Only what Claude already knows';
+  const d = $('#filldlg'), files = hasFiles(p), pics = photoViews(p).length, what = [files ? 'the data sheet' : '', pics ? 'your port photo' + (pics > 1 ? 's' : '') : ''].filter(Boolean).join(' and ');
+  $('#filltext').textContent = (what ? 'Claude reads ' + what + ' here, then' : 'Claude') + ' looks ' + ((p.maker + ' ' + p.model).trim() || 'it') + ' up online: the maker\'s data sheet and guides, certifications and an Australian price. The online part takes a few minutes in the background and uses your Claude usage. It fills empty fields, replaces the ports (keeping your marks) and flags anything it changed.';
+  if (!pics && partsOf(p).ports === 'need') $('#filltext').textContent += ' Tip: add a photo of its ports first (under Ports). Claude reads it too, lists the sockets as they really are, marks them on it, and says where the data sheet disagrees.';
+  $('#fillhere').textContent = what ? 'Only read ' + (files && pics ? 'what\'s here' : files ? 'the files here' : 'the photos here') : 'Only what Claude already knows';
   $('#fillboth').onclick = () => d.close('both'); $('#fillhere').onclick = () => d.close('here');
   d.onclose = () => res(d.returnValue || ''); d.returnValue = ''; d.showModal(); }); }
 async function startFill(id){
@@ -773,7 +791,7 @@ async function startFill(id){
   if (!canOnline()) { fillWithClaude(id); return; }
   const c = await fillChoice(p); if (!c) return;
   if (c === 'here') { fillWithClaude(id); return; }
-  if (hasFiles(p)) await fillWithClaude(id, true);
+  if (hasFiles(p) || photoViews(p).length) await fillWithClaude(id, true);
   startLookup(id);
 }
 async function startLookup(id){
@@ -829,7 +847,8 @@ function sel(list, v, attrs){ const l = (v && !list.includes(v)) ? list.concat([
   return '<select ' + attrs + (CANWRITE ? '' : ' disabled') + '><option value=""></option>' + l.map(o => '<option' + (o === v ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>'; }
 function portsHtml(){
   const dis = CANWRITE ? '' : ' disabled';
-  let h = '<p class="hint" style="font-size:13px;color:var(--mute);margin:0 0 8px">Every socket, described four ways: the <b>connector</b>, the <b>signals</b> it carries, the <b>direction</b>, and what it is <b>for</b>. Identical sockets can share one row with a count.</p>';
+  let h = '<p class="hint" style="font-size:13px;color:var(--mute);margin:0 0 8px">Every socket, described four ways: the <b>connector</b>, the <b>signals</b> it carries, the <b>direction</b>, and what it is <b>for</b>, with the side it\'s on. Identical sockets can share one row with a count. Picking a connector fills in its usual signals and direction when they\'re empty.</p>';
+  const left = portsLeft(EDIT); if (left.length) h += '<p class="portleft" role="status"><b>To finish the ports:</b> ' + esc(left.join('; ')) + '.</p>';
   const lab = (i, k, t) => '<label for="pt' + i + k + '">' + t + '</label>';
   EDIT.ports.forEach((x,i) => {
     h += '<div class="prow' + (x._changed ? ' cg' : x._claude ? ' cl' : '') + (x._known ? ' ck' : '') + (x._missing ? ' cm' : '') + '"><span class="pnum" aria-hidden="true">' + (i + 1) + '</span><div class="pg">' + portFlag(x, i)
@@ -855,6 +874,20 @@ function portsHtml(){
   h += '<div class="schbox" id="schbox"></div>';
   return h;
 }
+/* a connector's usual signals, direction and what it's for, filled in when a port's own are empty (never over what's
+   there). Only the obvious: an HDMI could be in or out, an XLR mic or line, so those are left. Found by the connector's
+   words, so a renamed or new connector still matches; a signal or purpose not in the word lists is skipped. */
+const CON_FILL = [
+  [/hdmi/i, ['Video (HDMI)'], '', ''], [/displayport/i, ['Video (DisplayPort)'], '', ''],
+  [/usb/i, ['USB data'], 'Both', ''], [/rj45|sfp|fibre/i, ['Network'], 'Both', ''],
+  [/iec .*inlet|plug \(as\/nzs/i, ['Mains power'], 'In', 'Power in'], [/outlet|gpo/i, ['Mains power'], 'Out', 'Power out'], [/dc barrel/i, ['DC power'], 'In', 'Power in'],
+  [/rs-?232|db9/i, ['RS-232 control'], 'Both', 'Control'], [/^ir$/i, ['IR control'], 'Out', 'Control'],
+  [/jack|rca/i, ['Analogue audio (line)'], '', ''], [/speaker terminal/i, [], 'Out', 'Speaker out'], [/coax/i, ['RF (antenna)'], '', '']];
+function conFill(x){ const r = CON_FILL.find(([re]) => re.test(String(x.connector || ''))); if (!r) return false; let ch = false;
+  if (!(x.signals && x.signals.length)) { const g = r[1].filter(w => WORDS.signals.includes(w)); if (g.length) { x.signals = g; ch = true; } }
+  if (!x.direction && r[2]) { x.direction = r[2]; ch = true; }
+  if (!x.purpose && r[3] && WORDS.purposes.includes(r[3])) { x.purpose = r[3]; ch = true; }
+  return ch; }
 const PORT_WORDS = {label:'name', connector:'connector', signals:'signals', direction:'direction', purpose:'for', count:'count', side:'side', pins:'pins', pitch:'size', blockColour:'colour', blockRows:'rows', pinNames:'pin names'};
 function portFlag(x, i){
   const btn = (a, t) => CANWRITE ? '<button class="btn small" type="button" data-act="' + a + '" data-i="' + i + '">' + t + '</button>' : '';
@@ -1363,6 +1396,7 @@ function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; if (P
   const ae = document.activeElement, typing = ae && ae.id === 'pvname' && box.contains(ae) && DRAWN.v === VIEW ? ae.value : null;   /* a name being typed survives a redraw */
   box.innerHTML = h; DRAWN = {e:EDIT.id || EDIT, v:VIEW};
   const ni = box.querySelector('#pvname'); if (ni && (NAMEIT || typing !== null)) { if (typing !== null) ni.value = typing; ni.focus(); }
+  const pl = document.querySelector('#s_ports .portleft'); if (pl) { const l = portsLeft(EDIT); if (l.length) pl.innerHTML = '<b>To finish the ports:</b> ' + esc(l.join('; ')) + '.'; else pl.remove(); }
   if (NAMEIT) setTimeout(() => { const i = box.querySelector('#pvname'); if (i && document.activeElement !== i && !document.querySelector('dialog[open]')) i.focus(); }, 60);
   NAMEIT = false;
   const f1 = mid !== null && box.querySelector('.pvfig'); if (f1) f1.scrollLeft = Math.max(0, mid * f1.scrollWidth - f1.clientWidth / 2); }
@@ -1565,6 +1599,7 @@ ed.addEventListener('change', async e => {
     else if (el.dataset.k === 'blockRows') { if (el.value === '2') x.blockRows = 2; else delete x.blockRows; }
     else x[el.dataset.k] = el.value;
     if (el.dataset.k === 'connector' && !isBlock(x)) { delete x.pins; delete x.pitch; delete x.blockColour; delete x.blockRows; delete x.pinNames; }
+    if (el.dataset.k === 'connector') conFill(x);
     if (el.dataset.k === 'side') setMarks(x, marksOf(x).map(m => m && m.side === x.side ? m : null));
     unflagPort(x); touch(); rerenderSection('ports'); return; }
   if (el.dataset.lim != null && el.tagName === 'SELECT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
@@ -1802,7 +1837,7 @@ async function fillWithClaude(id, onlineNext){
   let lim = null; try { lim = await SAMPLE.limits(); } catch (e) {}
   const maxImg = (lim && lim.images && lim.images.maxCount) || 0;
   const ds = f.datasheet, man = f.manual;
-  const knowOnly = !(ds && (ds.asset || ds.data)) && !(man && (man.asset || man.data));
+  const pics = photoViews(p0), knowOnly = !(ds && (ds.asset || ds.data)) && !(man && (man.asset || man.data)) && !pics.length;
   const j = JOBS[id] = {stage:'read', started:Date.now(), chars:0, ports:0, read:0, ctl:new AbortController(), done:false, knowOnly};
   if (!jobTimer) jobTimer = setInterval(tick, 1000);
   tick(); renderList();
@@ -1810,6 +1845,9 @@ async function fillWithClaude(id, onlineNext){
   const finish = (ok, msg) => { j.done = true; j.ok = ok; j.msg = msg; j.ended = Date.now(); j.stage = ok ? 'done' : j.stage;
     renderList(); tick(); if (OPEN !== id) toast(id, (ok ? 'Claude finished ' : 'Claude stopped on ') + name + ': ' + msg.replace(/<[^>]*>/g,''), ok); };
   try {
+    /* the port photos first (the unit as it really is), a few at most, leaving room for the data sheet */
+    if (pics.length && maxImg) { j.reading = 'port photos'; tick();
+      for (const k of pics.slice(0, Math.min(4, Math.max(1, maxImg - 2)))) { try { images.push(await fileBlob(p0.portViews[k].pic)); parts.push('port photo "' + k + '" (' + viewName(p0, k).toLowerCase() + ')'); } catch (e) {} } }
     const docs = [['data sheet', ds], ['manual', man]].filter(x => x[1] && (x[1].asset || x[1].data));
     for (const [k, file] of docs) {
       j.reading = k; tick();
@@ -1832,7 +1870,8 @@ async function fillWithClaude(id, onlineNext){
     const estTxt = (n.est ? ' It worked out ' + n.est + ' estimate' + (n.est === 1 ? '' : 's') + ' from the other figures (each says how).' : '') + (n.na ? ' ' + n.na + ' thing' + (n.na === 1 ? '' : 's') + ' the maker doesn\'t publish ' + (n.na === 1 ? 'is' : 'are') + ' marked N/A.' : '');
     const knownTxt = n.known ? ' ' + n.known + ' of these came from what Claude already knows, not a file here (dashed outline): check those against the maker\'s website.' : '';
     const pl = (k, w) => k + ' ' + w + (k === 1 ? '' : 's');
-    const portTxt = (n.changed ? ' It changed ' + pl(n.changed, 'port') + ' you had (orange: each says what it was, so you can put yours back).' : '')
+    const photoTxt = (n.marked ? ' It marked ' + pl(n.marked, 'socket') + ' on your port photos: check them with Overlay.' : '') + (n.differ && n.differ.length ? ' Photo and data sheet differ: ' + n.differ.map(esc).join('; ') + '.' : '');
+    const portTxt = photoTxt + (n.changed ? ' It changed ' + pl(n.changed, 'port') + ' you had (orange: each says what it was, so you can put yours back).' : '')
       + (n.missing ? ' ' + (n.missing === 1 ? 'One port you had isn\'t' : n.missing + ' ports you had aren\'t') + ' in its list (red outline): keep or delete ' + (n.missing === 1 ? 'it' : 'them') + '.' : '')
       + (r && (n.ports || n.changed || n.filled || n.missing) && base.ports.some(x => x.pos) ? ' Ports you\'d marked on a picture keep their marks.' : '');
     const webTxt = onlineNext ? ' Now looking it up online as well.' : (j.knowOnly || !base.ports.length) && !canOnline() ? ' Claude here can\'t search the web. The online look-up can be started from the Claude account that set it up, or say "Look up ' + esc(name) + ' online for the AV Equipment List" in a chat.' : '';
@@ -1863,6 +1902,7 @@ function prompt(p, text, parts){
     '- leadM is the length of the power lead that comes in the box, in metres. plug is the lead it takes, and its power inlet port uses the matching inlet: standard IEC (IEC C13 lead, IEC C14 inlet), figure 8 (IEC C7 lead, IEC C8 inlet), cloverleaf (IEC C5 lead, IEC C6 inlet), 16 A IEC (IEC C19 lead, IEC C20 inlet).',
     '- Ports: list EVERY socket on the product, including the ones in "What we have so far". Your list replaces ours, so a socket you leave out is treated as not there. That means every network RJ45 (auxiliary and expansion ones too), every USB socket (service and debug ones too), every video, audio and control socket, and the power inlet. Leave out buttons, lights and security slots.',
     '- One entry per socket, or one entry with a count for identical sockets. Describe each four ways: connector, signals (a list: one socket can carry several, e.g. an RJ45 with Network and PoE power), direction (In, Out or Both) and what it is for. Use the name printed on the unit as the label, and the same name we already use for a socket if ours is right. Say which side it is on if you can tell. If a socket is there but not working yet, or is only for service, say so in its note.',
+    '- Port photos: some images may be our own straight-on photos of the unit\'s sides, cropped to the unit (or to the part with its ports), each with a key like "Back" or "Back 2". They show the unit as it really is, so trust them over the documents for which sockets are there: list every socket you can see on them, in fromSources. For each, give "at": where each of its sockets is, one per socket, as {"view": the photo\'s key, "x": how far across the photo its centre is, from 0 at the left edge to 1 at the right, "y": how far down, from 0 at the top to 1 at the bottom}. Where a photo and the documents disagree (a socket in one but not the other, a different count, connector or name), go by the photo, say what differs in that port\'s note, and add a short line about it to "photoVsSheet".',
     '- Limits: things it can handle that the ports do not show, e.g. how many cameras or mics it takes and over which signal, a PoE budget, Dante channels.',
     '- Coverage only applies to cameras, mics, speakers and screens.',
     specsOf(p).length ? '- specs are what matters about a ' + rolesOf(p).filter(r => ROLE_SPECS[r]).join(' or ').toLowerCase() + ': give each one the sources state, using the exact options listed.' : '',
@@ -1882,14 +1922,14 @@ function prompt(p, text, parts){
     '{"maker": string, "model": string, "partNumbers": [string], "variants": string, "role": one of roles, "alsoRoles": [roles], "lifecycle": "Current"|"End of sale"|"End of life", "replacedBy": string,',
     ' "size": {"w": number, "h": number, "d": number, "kg": number}, "mounting": [mounting], "vesa": string, "rackU": number, "clearance": string,',
     ' "power": {"source": one of power sources, "poeClass": one of PoE classes, "wattsTyp": number, "wattsMax": number, "plug": one of plugs, "brick": string, "leadM": number},',
-    ' "ports": [{"label": string, "connector": one of connectors, "signals": [signals], "direction": "In"|"Out"|"Both", "purpose": one of purposes, "count": number, "side": one of sides, "note": string,',
+    ' "ports": [{"label": string, "connector": one of connectors, "signals": [signals], "direction": "In"|"Out"|"Both", "purpose": one of purposes, "count": number, "side": one of sides, "note": string, "at": [{"view": a port photo\'s key, "x": number, "y": number}, one per socket, only for sockets you can see on a port photo],',
     '   and for Phoenix (Euroblock), terminal block and speaker terminal sockets only: "pins": number of pins on one block, "pitch": one of blockSizes (the spacing between pins), "blockColour": one of blockColours (the plug\'s colour), "blockRows": 2 only if its pins are in two rows, "pinNames": [what each pin is for, as printed on the unit or in the data sheet\'s pinout, short, left to right as you face it (top row first), e.g. ["+","-","G"] or ["Tx","Rx","GND"]]}],',
     ' "limits": [{"what": string, "max": number, "unit": one of limit units, "via": one of signals or "", "note": string}],',
     ' "coverage": {' + cov + '},',
     specsOf(p).length ? ' "specs": {' + specsOf(p).map(k => { const d = SPECS[k]; return '"' + k + '": ' + (d.t === 'num' ? 'number' + (d.u ? ' (' + d.u + ')' : '') : 'one of ' + d.o.join('|')) + ' — ' + d.l; }).join(', ') + '},' : '',
     ' "system": one of systems, "platforms": [platforms], "lockins": string, "worksNote": string, "colours": [{"name": string, "part": string}] (only if it is sold in more than one colour, each with its own part number),',
     ' "commercial": {"warrantyYears": number, "priceAud": number (Australian dollars, ex GST), "priceDate": string (e.g. "Nov 2026"), "supplier": string, "availableAu": "Yes"|"No"|"Not sure"},',
-    ' "notPublished": [keys, e.g. "coverage.spkSpl", for figures the maker does not publish for this product]}',
+    ' "notPublished": [keys, e.g. "coverage.spkSpl", for figures the maker does not publish for this product], "photoVsSheet": [string, one short line per difference between the port photos and the documents]}',
     'Only give a price that a document or page you were given states, with its supplier and date. Never give a price from what you already know.',
     'Do not estimate or work out figures yourself: give only published ones, and list the ones that are not published in notPublished. The page works out estimates itself.'
   ].join('\n');
@@ -1913,15 +1953,18 @@ function merge(p, r){
     /* ports from what Claude knows only add to the ones the documents show */
     if (Array.isArray(x.ports)) x.ports.forEach(y => { const c = cleanPort(y, known ? {_claude:true, _known:true} : {_claude:true});
       if (!c.connector && !c.label) return;
+      if (y && Array.isArray(y.at) && y.at.length) c._at = y.at.slice(0, 64);   /* where Claude saw its sockets on the port photos */
       if (known && list.some(z => !z._known && z.connector === c.connector && (lc(z.label) === lc(c.label) || (z.purpose && z.purpose === c.purpose)))) return;
       list.push(c); }); });
   if (list.length) mergePorts(p, list, out);
+  out.marked = placeMarks(p);
+  out.differ = []; parts.forEach(([x]) => { if (x && Array.isArray(x.photoVsSheet)) x.photoVsSheet.forEach(t => { t = String(t || '').trim().slice(0, 200); if (t && out.differ.length < 8) out.differ.push(t); }); });
   /* what the maker doesn't publish: marked N/A, so nobody looks again */
   out.na = 0; p.na = p.na || [];
   parts.forEach(([x]) => { if (x && Array.isArray(x.notPublished)) x.notPublished.forEach(k => { k = String(k);
     if (NA_OK(k) && (SCALARS.includes(k)) && empty(get(p,k)) && !p.na.includes(k) && !(pt.power === 'no' && /^power\./.test(k))) { p.na.push(k); out.na++; } }); });
   out.est = applyEstimates(p);
-  out.total = out.fields + out.ports + out.filled + out.changed + out.limits + out.na + out.est; return out;
+  out.total = out.fields + out.ports + out.filled + out.changed + out.limits + out.na + out.est + out.marked; return out;
 }
 /* one part of Claude's answer: fill empty fields only, and mark what came from what Claude already knows */
 function mergeOne(p, r, known, out){
@@ -1984,10 +2027,12 @@ function mergePorts(p, list, out){
   const res = [];
   list.forEach((b, j) => {
     if (!theirs.has(j)) { out.ports++; if (b._known) out.known++; res.push(b); return; }
-    const group = theirs.get(j), split = used(j) <= (b.count || 1);
-    group.forEach(i => res.push(onePort(old[i], Object.assign(clone(b), split ? {count:old[i].count || 1} : {}), out)));
+    const group = theirs.get(j), split = used(j) <= (b.count || 1), at = Array.isArray(b._at) ? b._at : null; let off = 0;
+    /* where Claude saw the sockets goes with them: each of our rows takes as many as it has sockets */
+    group.forEach(i => { const c = split ? old[i].count || 1 : b.count || 1, n = Object.assign(clone(b), split ? {count:old[i].count || 1} : {});
+      if (at) n._at = at.slice(off, off + c); else delete n._at; off += c; res.push(onePort(old[i], n, out)); });
     const rest = (b.count || 1) - used(j);
-    if (rest > 0) { out.ports++; if (b._known) out.known++; res.push(Object.assign(clone(b), {count:rest})); }
+    if (rest > 0) { out.ports++; if (b._known) out.known++; res.push(Object.assign(clone(b), {count:rest}, at ? {_at:at.slice(off)} : {})); }
   });
   const gone = old.filter((a, i) => !ours.has(i)).map(a => Object.assign(clone(a), {_missing:true}));
   out.missing = gone.length;
@@ -2011,9 +2056,23 @@ function onePort(a, n, out){
   if (a.pos) { n.pos = clone(a.pos); setMarks(n, marksOf(n)); }
   if (Object.keys(was).length) { n._changed = true; n._was = was; out.changed++; return n; }
   if (filled) { out.filled++; return n; }
-  const keep = clone(a); delete keep._missing; return keep;
+  const keep = clone(a); delete keep._missing; if (n._at) keep._at = n._at; return keep;
 }
 
+/* where Claude saw each socket on the port photos, as marks for the sockets nobody has marked yet (one that's marked is
+   never moved). A port it marked is flagged, for someone to check. Returns how many sockets it marked. */
+function placeMarks(p){ let n = 0;
+  p.ports.forEach(x => { const at = x._at; delete x._at; if (!Array.isArray(at) || !at.length) return;
+    const a = marksOf(x); let ch = false;
+    a.forEach((m, k) => { const t = at[k]; if (m || !t || typeof t !== 'object') return;
+      const key = String(t.view || '').trim(), V = viewKeyOk(key) && p.portViews && p.portViews[key]; if (!V || !V.pic || (x.side && sideOf(key) !== x.side)) return;
+      const tx = num(t.x), ty = num(t.y); if (tx == null || ty == null) return;
+      const c = Array.isArray(V.crop) && V.crop.length === 4 && V.crop[2] > V.crop[0] && V.crop[3] > V.crop[1] ? V.crop : [0, 0, 1, 1], X = (tx - c[0]) / (c[2] - c[0]), Y = (ty - c[1]) / (c[3] - c[1]);
+      if (!(X >= 0 && X <= 1 && Y >= 0 && Y <= 1)) return;
+      a[k] = Object.assign({side:sideOf(key), on:'pic', x:Math.round(X * 1e4) / 1e4, y:Math.round(Y * 1e4) / 1e4}, isMore(key) ? {view:key} : {});
+      if (!x.side) x.side = sideOf(key); ch = true; n++; });
+    if (ch) { setMarks(x, a); x._claude = true; } });
+  return n; }
 /* each side's width and height: which of the product's sizes they are */
 const FACE = {Front:['w','h','wide','tall'], Back:['w','h','wide','tall'], Left:['d','h','deep','tall'], Right:['d','h','deep','tall'], Top:['w','d','wide','deep'], Bottom:['w','d','wide','deep']};
 
@@ -2359,7 +2418,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {sideOf, isMore, viewKeyOk, viewName, viewSides, moreViews, sideMarked, moveTo, get DRAG(){ return !!(PVDRAG || PVSIZE); }, stableJson, sizeHint, areaBar, scaleSel, sqMap, areaMm, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {portChecks, portsLeft, conFill, placeMarks, photoViews, sideOf, isMore, viewKeyOk, viewName, viewSides, moreViews, sideMarked, moveTo, get DRAG(){ return !!(PVDRAG || PVSIZE); }, stableJson, sizeHint, areaBar, scaleSel, sqMap, areaMm, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
