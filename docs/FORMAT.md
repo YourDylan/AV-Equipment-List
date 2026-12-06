@@ -299,7 +299,20 @@ The page works out a status for each product. It isn't stored.
 - **Draft**: anything else
 
 "Done %" counts the key facts: maker, model, role, system, the four sizes, power source (and PoE class for PoE gear),
-the data sheet, price, warranty, the first coverage figure for each coverage group, and ports with all four descriptions.
+the data sheet, price, warranty, the first coverage figure for each coverage group, and the ports as three: there are
+ports; every row has its connector, signals, direction, what it's for and its side; and every socket is marked on a
+photo of its side (not for a cable or adapter). The Ports section says what's left ("To finish the ports: a side on
+rows 3 and 4; 5 sockets to mark on a photo").
+
+Picking a connector fills in its usual signals, direction and purpose when the row's are empty, and only the obvious
+ones (`CON_FILL` in `app/index.html`): DC barrel gives DC power, In, Power in; an RJ45 Network, Both; an HDMI only its
+signal, since it could be in or out. Nothing already there is changed.
+
+**Fill with Claude reads the port photos** as well as the data sheet, photos first: they show the unit as it really
+is. Claude lists the sockets as they are on them and says where each one is (`at`: one `{view, x, y}` per socket, the
+photo's key and its centre as fractions across and down). Sockets nobody has marked yet get those marks (one that's
+marked is never moved), and the port is flagged to check. Where a photo and the data sheet disagree, it goes by the
+photo, says so in the port's note, and lists it (`photoVsSheet`) in what it reports.
 
 ## Estimates
 
