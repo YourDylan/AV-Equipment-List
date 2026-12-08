@@ -146,6 +146,7 @@ section.sec h3{margin-bottom:12px}
 .vtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .vtabs button:focus-visible{outline:2px solid var(--mint)}
 .pvfig{overflow-x:auto;margin:2px 0 6px}
+.pvfig>.pvsvg{margin:0 auto}
 .pvsvg{display:block;max-width:none;font-family:inherit}
 .pvline{stroke:var(--ink);stroke-width:1}
 .pvdot{fill:var(--ink);stroke:var(--bg);stroke-width:1.4}
@@ -1373,7 +1374,11 @@ function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; if (P
     h += n ? '<div class="schwrap">' + blockSvg(EDIT) + '</div><p class="hint schhint">Inputs come in on the left, outputs leave on the right. Two-way ports (network, USB, control) and power are under the lines. Tap a pin to see its row.</p>'
       : '<p class="empty" style="padding:8px 0">Add its ports to see it drawn.</p>'; }
   else { const sd = VIEW, V = portView(EDIT, sd), left = unmarked(EDIT, sd);
-    if (V) { const fit = Math.max(280, Math.min(1100, box.clientWidth - 26)), w = MOVE && D0 ? Math.max(fit, Math.round(D0[0] * 3)) : fit;   /* at least 3 px a mm while moving: scroll sideways on a phone */
+    if (V) { const fit = Math.max(280, Math.min(1100, box.clientWidth - 26)), ar = V.ar > 0 ? V.ar : 4, n = sidePorts(EDIT, sd).reduce((t, o) => t + marksOf(o.x).filter(m => picMark(m, sd)).length, 0);
+      /* a tall, narrow photo (the end of a bar) is drawn no taller than about half the screen (most of it while
+         marking), so all its ports show without scrolling, but still wide enough for its numbers */
+      const tall = Math.max(320, Math.round((window.innerHeight || 800) * (mk ? .8 : .5))), fitH = Math.min(fit, Math.max(Math.round(tall * ar), 28 * (Math.ceil(n / 2) + 1)));
+      const w = MOVE && D0 ? Math.max(fitH, Math.round(D0[0] * 3)) : fitH;   /* at least 3 px a mm while moving: scroll sideways on a phone */
       h += '<div class="pvfig' + (mk ? ' marking' : '') + '">' + viewFig(EDIT, sd, V, w) + '</div>';
       if (MOVE && D0 && !mk) h += moveBar();
       if (!mk) h += sizeHint(EDIT, sd, V) + areaBar(EDIT, sd, V);

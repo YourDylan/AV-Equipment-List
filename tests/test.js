@@ -641,6 +641,11 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     && tb1.aMoved && tb1.q === tb0.q && Math.abs(tb2.w - barWant.w) < .1 && Math.abs(tb2.ar - barWant.px) < .02 && tb2.area && tb2.D[0] === tb2.w && new RegExp('Port area only: ' + Math.round(barWant.w) + ' × ' + Math.round(barWant.h) + ' mm, from the unit\'s width').test(tb2.bar) && tb2.boxes && !tb2.warn
     && tb3.edit === 'area' && tb3.a && tb4.a === null && tb4.btn === 'Ports in a smaller area' && tb4.orange === 0,
     'Crop has a second box for the port area: its corners move on their own, and Use this keeps just the port area, its width worked out from the unit\'s width over the green box\'s longer side (a bar\'s rounded ends don\'t skew it) and its shape kept as photographed; Crop again opens on it, and Whole side takes it away (' + JSON.stringify([fwd, barWant, tb0, tb1, tb2, tb3, tb4]) + ')');
+  // a tall, narrow photo (the end of a bar) fits the screen instead of running several screens down
+  const tallv = await p.evaluate(() => { const A = window.__avel, V = A.EDIT.portViews.Back, keep = V.ar; V.ar = .25; A.drawBlock();
+    const sv = document.querySelector('#schbox .pvsvg'), r = sv.getBoundingClientRect(), f = sv.parentNode.getBoundingClientRect(), out = { h: Math.round(r.height), w: Math.round(r.width), vh: innerHeight, centred: Math.abs((r.left + r.right) / 2 - (f.left + f.right) / 2) < 2 };
+    V.ar = keep; A.drawBlock(); return out; });
+  ok(tallv.h <= tallv.vh * .5 + 93 && tallv.w < 300 && tallv.centred, 'a tall, narrow photo (the end of a bar) is drawn no taller than about half the screen, centred, so all its ports show without scrolling (' + JSON.stringify(tallv) + ')');
   // another photo of a side: ports on the walls of a bay (a video bar's back) get a photo each, still on the back
   await p.click('#schbox .pvtools [data-act="picmore"]'); await p.waitForTimeout(100);
   await p.setInputFiles('#picfile', { name: 'wall.png', mimeType: 'image/png', buffer: pic }); await p.waitForTimeout(500);
