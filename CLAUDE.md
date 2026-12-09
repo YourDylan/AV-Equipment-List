@@ -1,6 +1,8 @@
 # Working on the AV Equipment List
 
-Read `README.md` for what this is and `docs/FORMAT.md` for the data format and why it looks that way.
+Read `README.md` for what this is and `docs/FORMAT.md` for the data format and why it looks that way. Before building
+the full software, read "To discuss before building" at the end of `docs/FORMAT.md` and talk each idea through with
+the owner: they're notes, not rules.
 
 ## The people
 
