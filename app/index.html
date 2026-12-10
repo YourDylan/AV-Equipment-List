@@ -1430,7 +1430,7 @@ function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; if (P
         h += '<p class="pvask">' + left.length + ' socket' + (left.length > 1 ? 's' : '') + ' not marked on ' + (many ? 'any of the ' + sideOf(sd).toLowerCase() + '\'s photos' : 'the photo') + ' yet. <button type="button" class="btn small" data-act="markrest">Mark them</button>'
           + (many ? '<span class="pvtip">Skip any that are on another photo.</span>' : '') + '</p>'; } }
     else if (isScreen(EDIT) && sidePorts(EDIT, sd).length) { const fit = Math.max(280, Math.min(1100, box.clientWidth - 26)), not = sidePorts(EDIT, sd).filter(o => !whereOf(o.x)).length;
-      h += '<div class="pvfig">' + screenFig(EDIT, sd, fit) + '</div><p class="hint pvhint">Drawn from the ports, grouped by <b>Where on the screen</b> in the port list (say it in words, e.g. "bottom left, facing down"). It isn\'t to scale with the screen.'
+      h += '<div class="pvfig">' + screenFig(EDIT, sd, fit) + '</div><p class="hint pvhint">Drawn from the ports, grouped by <b>Where on the screen</b> in the port list (say it in words, e.g. "bottom left, facing down", with left and right as you look at the front of the screen, the same as the board). It isn\'t to scale with the screen.'
         + (not ? ' ' + (not === 1 ? '1 port doesn\'t' : not + ' ports don\'t') + ' say where yet.' : '') + '</p>'; }
     else h += '<div class="pvnone"><b>No photo of the ' + sideOf(sd).toLowerCase() + ' yet.</b> Take a straight-on photo of it and add it here. Once each socket is marked on it, the ' + sd.toLowerCase() + ' is drawn from the connector pictures.</div>';
     h += viewTable(EDIT, sd, box.clientWidth > 900);
