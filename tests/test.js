@@ -918,6 +918,31 @@ const server = http.createServer((q, r) => { const f = path.join(root, decodeURI
     ok(/LAN A and LAN B would be drawn on top of each other/.test(rep) && /1 socket not marked/.test(rep) && /Back \(photo 2\): its width isn't set/.test(rep) && !/HDMI and USB/.test(rep) && /the photo makes it 220 mm wide but its size says 400 mm/.test(rep) && !/900 mm/.test(rep) && /gpio: Acme One \(Phoenix \(Euroblock\), 6-pin, 3\.5 mm, black\) vs Acme Two \(Phoenix \(Euroblock\), 6-pin, 3\.81 mm, black\)/.test(rep),
       'tools/check-views.js finds overlapping sockets, unmarked ones, a photo that doesn\'t match the size (but not a crop of just the port area), and the same port differing across a maker\'s products (' + rep.replace(/\n/g, ' / ').slice(0, 300) + ')'); }
 
+  // a screen with no port photo: its ports drawn in groups by "Where on the screen"
+  { const sctx = await browser.newContext({ viewport: { width: 1300, height: 900 } });
+    const sp = (label, connector, where, more) => Object.assign({ label, connector, signals: ['Video (HDMI)'], direction: 'In', purpose: 'Content in', count: 1, side: 'Back' }, where ? { where } : {}, more || {});
+    await sctx.addInitScript(ports => { localStorage.setItem('avel.v1', JSON.stringify({ products: { 'tv-1': { id: 'tv-1', maker: 'Acme', model: 'TV 65', role: 'Screen', ports } } })); }, [sp('HDMI 1', 'HDMI', 'Bottom left, facing down'), sp('HDMI 2', 'HDMI', 'bottom left, facing down'), sp('LAN', 'RJ45', 'Right side, facing sideways', { signals: ['Network'], direction: 'Both', purpose: 'Network uplink' }),
+      sp('AC IN', 'IEC C14 inlet (standard IEC)', '', { signals: ['Mains power'], purpose: 'Power in', count: 1 }), sp('USB', 'USB-A', 'Right side, facing sideways', { count: 2, signals: ['USB data'], direction: 'Both', purpose: 'USB to peripheral' })]);
+    const s = await sctx.newPage(); s.on('pageerror', e => errs.push('screen: ' + e.message)); await s.goto(url + '#p-tv-1'); await s.waitForTimeout(700);
+    const fig = await s.evaluate(() => ({ auto: !!document.querySelector('#schbox .pvsvg.auto'), caps: [...document.querySelectorAll('#schbox .pvcap')].map(t => t.textContent), socks: document.querySelectorAll('#schbox .pvsock').length,
+      calls: [...document.querySelectorAll('#schbox .pvcall text')].map(t => t.textContent).join(','), where: !!document.getElementById('pt0where'), tab: document.querySelector('#schbox .vtabs button.on').textContent,
+      left: (document.querySelector('#s_ports .portleft') || {}).textContent || '', wide: document.querySelector('#schbox .pvsvg.auto').getBoundingClientRect().width <= document.getElementById('schbox').clientWidth }));
+    ok(fig.auto && fig.tab === 'Back' && JSON.stringify(fig.caps) === JSON.stringify(['Bottom left, facing down', 'Right side, facing sideways', 'Where not given yet']) && fig.socks === 6 && fig.calls === '1,2,3,5,5,4' && fig.where && /where on the screen on row 4/.test(fig.left) && fig.wide,
+      'a screen with no photo draws its ports grouped by where they are on the screen, the same place typed two ways is one group, and ones not placed yet come last (' + JSON.stringify(fig) + ')');
+    await s.click('#schbox .pvsock[data-pi="2"]'); await s.waitForTimeout(400);
+    ok(await s.evaluate(() => document.querySelectorAll('#s_ports .prow')[2].classList.contains('flash')), 'tapping a socket on the screen\'s drawing shows its row');
+    await s.fill('#pt3where', 'Bottom left, facing down'); await s.waitForTimeout(400);
+    const after = await s.evaluate(() => { const A = window.__avel, p = A.EDIT; return { caps: document.querySelectorAll('#schbox .pvcap').length, marked: A.portChecks(p).find(c => c.k === 'marked').ok, left: !document.querySelector('#s_ports .portleft'), opts: document.querySelectorAll('#wherelist option').length }; });
+    await s.dispatchEvent('#pt3where', 'change'); await s.waitForTimeout(100);
+    const opts = await s.evaluate(() => [...document.querySelectorAll('#wherelist option')].map(o => o.value));
+    ok(after.caps === 2 && after.marked && after.left && opts.length === 2, 'typing where a port is redraws the screen\'s port view, counts it as placed, and offers the places typed so far (' + JSON.stringify([after, opts]) + ')');
+    const kept = await s.evaluate(() => { const A = window.__avel, p = A.norm(JSON.parse(JSON.stringify(A.EDIT)));
+      A.merge(p, { fromSources: { ports: [{ label: 'HDMI 1', connector: 'HDMI', signals: ['Video (HDMI)'], direction: 'In', purpose: 'Content in', count: 1, side: 'Back', note: 'HDMI 2.0' }] }, fromKnowledge: {} });
+      return p.ports.filter(x => /^bottom left, facing down$/i.test(x.where || '')).length; });
+    ok(kept === 3, 'a look-up that replaces a screen\'s ports keeps where each one is (' + kept + ')');
+    ok(await s.evaluate(() => { const A = window.__avel; return !A.isScreen({ role: 'Codec', alsoRoles: [] }) && A.isScreen({ role: 'Video bar', alsoRoles: ['Screen'] }); }), 'only screens get the drawn-from-the-ports view');
+    await sctx.close(); }
+
   // dark mode: text stays readable
   { const dctx = await browser.newContext({ viewport: { width: 1300, height: 900 }, colorScheme: 'dark' });
     await dctx.addInitScript(() => { localStorage.setItem('avel.v1', JSON.stringify({ products: {

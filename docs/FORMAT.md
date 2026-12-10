@@ -91,6 +91,7 @@ The only "works with" typed by hand is a maker lock-in, such as "Cisco cameras o
 | `purpose` | One word from `purposes` |
 | `count` | Identical sockets can share one entry |
 | `side` | `Front`, `Back`, `Left`, `Right`, `Top` or `Bottom` |
+| `where` | Screens only: where on the screen the socket is, in the owner's own words, e.g. `"bottom left, facing down"` or `"right side, facing sideways"`. Typed by people, never by the look-up, and kept when a look-up replaces the ports. Free text on purpose: for routing, a screen's cables run along the bracket's pull-out arms, with slack, to that area, so the rough place and the way the sockets face is all that's needed |
 | `pins`, `pitch`, `blockColour`, `blockRows`, `pinNames` | Phoenix (Euroblock), terminal block and speaker terminal sockets only (below): how many pins on one block, the pin spacing (from `blockSizes`, e.g. `3.5 mm`), the plug's colour (from `blockColours`), `blockRows: 2` if its pins are in two rows, and what each pin is for, left to right as you face it (the top row first), short, as printed on the unit, e.g. `["+", "-", "G"]` (`""` for a pin with nothing printed). Left out for other connectors |
 | `pos` | Where each socket is on its side's port photo: `{side, on: "pic", x, y}` (and `view`, the photo's key, when it's on another photo of that side, e.g. `"Back 2"`), with `r` (1 to 3, quarter turns clockwise) for one fitted turned, and `s` (`[width, height]` in mm, as its connector picture is drawn, before any turn) for one sized to match its photo rather than the connector's usual size (see Port view). A row with a `count` above 1 has a list, one mark per socket in order (3.1, 3.2…), `null` for one not marked yet. Marks from the old port panels (`on` `panel`, `view`, `drawing` or `photo`) are kept as they were, unused. Changing a port's side drops marks for other sides. |
 | `note` | Free text |
@@ -139,6 +140,13 @@ looks the same. Under the ports on the product page:
 
 Under the ports there's a tab for each side with ports (a port with no side counts as the back), then **Schematic**.
 The schematic shows first until a side has a picture.
+
+**Screens** don't need a photo. A screen's side with no photo is drawn from its ports: a small panel for each place
+its ports are (each port's **Where on the screen**, the same words typed in any case are one place), with the place
+written over it and its sockets in a row in the port list's order, each its connector's real size and numbered like
+the table. Ports that don't say where yet come last, under "Where not given yet". It isn't to scale with the screen.
+A tap on a socket shows its row. For % done, a screen's socket counts as placed when its port says where it is (or it's
+marked on a photo). A photo can still be added; then that side is drawn from the photo as usual.
 
 A side's tab shows that side **drawn**, the same way for every product: a plain panel the side's size, with each
 marked socket's connector picture (see Connector pictures) at its mark, at its real size (rectangular ones stretched to
@@ -362,5 +370,9 @@ owner first.
 - **Gaps to know about:** a port-area crop measures from that area, not the whole side (its place on the unit can be
   worked out from `src.quad` and `src.area`); an extra photo of a side (a bay's wall) doesn't record where on the side
   it is; nothing records how deep a socket sits.
+- **Screens:** they have no port photos. Each screen port has `where`, the owner's words for where it is on the
+  screen ("bottom left, facing down"). The screen's bundle runs from the board along the bracket's pull-out arms, with
+  slack, to that area, then to each socket. Reading those words into a rough spot (a corner or edge of the screen's
+  back, and which way the sockets face) is the routing code's job.
 - **Meanwhile:** marks on room products only need to be roughly right (the right photo, about the right spot). Exact
   sizes and Scale from this matter most for parts that go on the board.

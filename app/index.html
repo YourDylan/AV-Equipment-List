@@ -155,6 +155,9 @@ section.sec h3{margin-bottom:12px}
 .pvcall text{fill:var(--ink);font-size:12px;font-weight:700}
 .pvfig.marking .pvhit{cursor:crosshair}
 .pvpanel{fill:#f3f3f1;stroke:#303030;stroke-width:.5}
+.pvpanel.auto{stroke-width:1}
+.pvcap{fill:var(--ink);font-size:13px;font-weight:600}
+.pvcap.none{fill:var(--mute);font-weight:400;font-style:italic}
 .pvtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 10px}
 .pvtop .vtabs{margin:0}
 .pvbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -568,16 +571,23 @@ const NA_OK = k => /^(coverage|power|size|specs)\./.test(k) || ['vesa','rackU','
    and its side; and every socket is marked on a photo of its side (not for a cable or adapter: its ends aren't
    photographed). left: what's still to do, for the Ports section */
 const PORT_NEEDS = [['connector', 'a connector'], ['signals', 'signals'], ['direction', 'a direction'], ['purpose', 'what it\'s for'], ['side', 'a side']];
+/* A screen's port view isn't from a photo: its ports are drawn in groups, each where its "Where on the screen" says
+   ("bottom left, facing down"), so a socket counts as placed when its port says where it is, or it's marked on a photo */
+const isScreen = p => rolesOf(p).includes('Screen');
+const whereOf = x => String(x.where || '').trim();
+const wheres = p => { const seen = new Map(); p.ports.forEach(x => { const t = whereOf(x); if (t && !seen.has(lc(t))) seen.set(lc(t), t); }); return [...seen.values()]; };
+const placed = (p, x, m) => sideMarked(p, m, portSide(x)) || (isScreen(p) && !!whereOf(x));
 function portChecks(p){ if (partsOf(p).ports !== 'need') return [];
   const l = p.ports, gap = (x, k) => k === 'signals' ? !(x.signals && x.signals.length) : !x[k], rows = l.filter(x => PORT_NEEDS.some(([k]) => gap(x, k))).length;
   const out = [{k:'listed', ok:l.length > 0}, {k:'described', ok:l.length > 0 && !rows, left:rows}];
-  if (!rolesOf(p).includes('Cable or adapter')) { const socks = l.reduce((t, x) => t + marksOf(x).filter(m => !sideMarked(p, m, portSide(x))).length, 0); out.push({k:'marked', ok:l.length > 0 && !socks, left:socks}); }
+  if (!rolesOf(p).includes('Cable or adapter')) { const socks = l.reduce((t, x) => t + marksOf(x).filter(m => !placed(p, x, m)).length, 0); out.push({k:'marked', ok:l.length > 0 && !socks, left:socks}); }
   return out; }
 /* what the ports still need, in words: rows missing each detail, and sockets not marked on a photo */
 function portsLeft(p){ const c = portChecks(p); if (!c.length || !p.ports.length) return [];
   const rowsOf = l => l.length === 1 ? 'row ' + l[0] : 'rows ' + l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1], out = [];
   PORT_NEEDS.forEach(([k, t]) => { const l = p.ports.map((x, i) => (k === 'signals' ? !(x.signals && x.signals.length) : !x[k]) ? i + 1 : 0).filter(Boolean); if (l.length) out.push(t + ' on ' + rowsOf(l)); });
-  const m = c.find(o => o.k === 'marked'); if (m && m.left) out.push(m.left + ' socket' + (m.left > 1 ? 's' : '') + ' to mark on a photo (below)');
+  const m = c.find(o => o.k === 'marked'); if (m && m.left) { const l = isScreen(p) ? p.ports.map((x, i) => marksOf(x).some(q => !placed(p, x, q)) ? i + 1 : 0).filter(Boolean) : [];
+    out.push(l.length ? 'where on the screen on ' + rowsOf(l) : m.left + ' socket' + (m.left > 1 ? 's' : '') + ' to mark on a photo (below)'); }
   return out; }
 function score(p){ const n = needs(p), c = portChecks(p); const got = n.filter(k => has(p,k)).length + c.filter(o => o.ok).length; return Math.round(100 * got / (n.length + c.length)); }
 function status(p){
@@ -850,7 +860,9 @@ function portsHtml(){
   const dis = CANWRITE ? '' : ' disabled';
   let h = '<p class="hint" style="font-size:13px;color:var(--mute);margin:0 0 8px">Every socket, described four ways: the <b>connector</b>, the <b>signals</b> it carries, the <b>direction</b>, and what it is <b>for</b>, with the side it\'s on. Identical sockets can share one row with a count. Picking a connector fills in its usual signals and direction when they\'re empty.</p>';
   const left = portsLeft(EDIT); if (left.length) h += '<p class="portleft" role="status"><b>To finish the ports:</b> ' + esc(left.join('; ')) + '.</p>';
-  const lab = (i, k, t) => '<label for="pt' + i + k + '">' + t + '</label>';
+  const lab = (i, k, t) => '<label for="pt' + i + k + '">' + t + '</label>', scr = isScreen(EDIT);
+  /* a screen's ports say in words where they are ("bottom left, facing down"): what's been typed on this one is offered again */
+  if (scr) h += '<datalist id="wherelist">' + wheres(EDIT).map(t => '<option value="' + esc(t) + '">').join('') + '</datalist>';
   EDIT.ports.forEach((x,i) => {
     h += '<div class="prow' + (x._changed ? ' cg' : x._claude ? ' cl' : '') + (x._known ? ' ck' : '') + (x._missing ? ' cm' : '') + '"><span class="pnum" aria-hidden="true">' + (i + 1) + '</span><div class="pg">' + portFlag(x, i)
       + '<div class="f">' + lab(i,'label','Name on the unit') + '<input id="pt' + i + 'label" data-port="' + i + '" data-k="label" value="' + esc(x.label) + '"' + dis + '></div>'
@@ -866,6 +878,7 @@ function portsHtml(){
       + '<div class="f">' + lab(i,'purpose','For') + sel(WORDS.purposes, x.purpose, 'id="pt' + i + 'purpose" data-port="' + i + '" data-k="purpose"') + '</div>'
       + '<div class="f">' + lab(i,'count','Count') + '<input id="pt' + i + 'count" data-port="' + i + '" data-k="count" inputmode="numeric" value="' + esc(x.count || 1) + '"' + dis + '></div>'
       + '<div class="f">' + lab(i,'side','Side') + sel(SIDES, x.side, 'id="pt' + i + 'side" data-port="' + i + '" data-k="side"') + '</div>'
+      + (scr ? '<div class="f pwhere">' + lab(i,'where','Where on the screen') + '<input id="pt' + i + 'where" data-port="' + i + '" data-k="where" list="wherelist" maxlength="80" value="' + esc(x.where || '') + '" placeholder="e.g. bottom left, facing down"' + dis + '></div>' : '')
       + '<div class="f pnote">' + lab(i,'note','Note') + '<input id="pt' + i + 'note" data-port="' + i + '" data-k="note" value="' + esc(x.note) + '"' + dis + '></div>'
       + (CANWRITE ? '<div class="pbtn"><button class="btn small quiet" type="button" data-act="dupport" data-i="' + i + '">Copy</button><button class="btn small quiet" type="button" data-act="delport" data-i="' + i + '" aria-label="Delete port ' + (i + 1) + '">Delete</button></div>' : '')
       + '</div></div>';
@@ -1285,6 +1298,32 @@ function viewFig(p, sd, V, w){ const c = V.crop, ar = V.ar > 0 ? V.ar : 4, ih = 
     g.pts.forEach(q => { h += '<path class="pvline" d="M' + pr(g.cx) + ' ' + pr(g.up ? cy + R : cy - R) + 'L' + pr(g.cx) + ' ' + pr(ky) + 'L' + pr(q.ex) + ' ' + pr(q.ey) + '" fill="none"/><circle class="pvdot" cx="' + pr(q.ex) + '" cy="' + pr(q.ey) + '" r="2.6"/>'; });
     h += '<g class="pvcall" data-pi="' + g.i + '"><circle cx="' + pr(g.cx) + '" cy="' + pr(cy) + '" r="' + R + '"/><text x="' + pr(g.cx) + '" y="' + pr(cy) + '" text-anchor="middle" dominant-baseline="central">' + g.n + '</text></g>'; });
   return h + '</svg>'; }
+/* A screen's side with no photo is drawn from its ports instead: a small panel for each place its ports are ("bottom
+   left, facing down", from each port's Where on the screen), with that place written over it and its sockets in a row,
+   in the port list's order, each its connector's real size and numbered like the table. It's not to scale with the
+   screen: the cables run along the bracket's arms to the port area, so only where the area is matters. Ports that
+   don't say where yet are drawn last, under "Where not given yet". A tap on a socket shows its row. */
+function screenFig(p, sd, fit){ const R = 10, CAP = 24, PADX = 12, PADY = 10, GX = 12, GY = 10, k = fit < 520 ? 2.2 : 3, inner = Math.max(200, fit - 2) - 2 * PADX, groups = [];
+  sidePorts(p, sd).forEach(o => { const t = whereOf(o.x), key = lc(t); let g = groups.find(q => q.key === key);
+    if (!g) groups.push(g = {key, t, socks:[]}); marksOf(o.x).forEach((m, j) => g.socks.push({o, j, s:sockSize(o.x)})); });
+  groups.sort((a, b) => (a.key ? 0 : 1) - (b.key ? 0 : 1));
+  let y = 0, body = '';
+  groups.forEach(g => { const rows = []; let row = [], x = 0;
+    g.socks.forEach(q => { const sw = Math.max(q.s[0] * k, 2 * R + 6); if (row.length && x + sw > inner) { rows.push(row); row = []; x = 0; } q.sw = sw; q.cx = x + sw / 2; row.push(q); x += sw + GX; });
+    if (row.length) rows.push(row);
+    const pw = Math.max(...rows.map(r => r[r.length - 1].cx + r[r.length - 1].sw / 2)) + 2 * PADX, top = y + CAP;
+    body += '<text class="pvcap' + (g.key ? '' : ' none') + '" x="2" y="' + (y + 15) + '">' + esc(g.key ? g.t : 'Where not given yet') + '</text>';
+    let socks = '', calls = '', ry = top + PADY;
+    rows.forEach(r => { const rh = Math.max(...r.map(q => q.s[1] * k));
+      r.forEach(q => { const cx = pr(1 + PADX + q.cx), cy = pr(ry + rh / 2), s = q.s;
+        socks += '<g class="pvsock" data-pi="' + q.o.i + '" data-pk="' + q.j + '" transform="translate(' + cx + ' ' + cy + ') scale(' + k + ')">' + sockDrawn(q.o.x, s)
+          + '<rect class="pvgrab" x="' + pr(-s[0] / 2 - .8) + '" y="' + pr(-s[1] / 2 - .8) + '" width="' + pr(s[0] + 1.6) + '" height="' + pr(s[1] + 1.6) + '" rx="1"><title>' + esc(sockName(q.o.x, q.j)) + '</title></rect></g>';
+        calls += '<g class="pvcall" data-pi="' + q.o.i + '"><circle cx="' + cx + '" cy="' + pr(ry + rh + 6 + R) + '" r="' + R + '"/><text x="' + cx + '" y="' + pr(ry + rh + 6 + R) + '" text-anchor="middle" dominant-baseline="central">' + q.o.n + '</text></g>'; });
+      ry += rh + 6 + 2 * R + GY; });
+    const ph = ry - GY + PADY - top;
+    body += '<rect class="pvpanel auto" x="1" y="' + top + '" width="' + pr(pw) + '" height="' + pr(ph) + '" rx="6"/>' + socks + calls;
+    y = top + ph + 16; });
+  return '<svg class="pvsvg auto" viewBox="0 0 ' + fit + ' ' + Math.max(40, y) + '" width="' + fit + '" height="' + Math.max(40, y) + '" role="img" aria-label="' + esc(sideOf(sd) + ' of the ' + [p.maker, p.model].filter(Boolean).join(' ') + ': its ports, grouped by where they are') + '">' + body + '</svg>'; }
 /* When the photo's shape and the product's size don't agree, the panel comes out the wrong width and every socket looks
    the wrong size: say so, and if its height and depth look swapped (common in the old builder's parts), offer to swap them */
 function sizeHint(p, sd, V){ if (!/^(Front|Back)$/.test(sd) || +V.w > 0) return ''; const s = p.size || {}, D = panelMm(p, sd, V), w = +s.w; if (!D || !(w > 0)) return '';
@@ -1364,12 +1403,12 @@ function viewTable(p, sd, wide){ const many = viewSides(p).filter(k => sideOf(k)
    sideways (Move ports on a phone) stays where it was. */
 let DRAWN = {};
 function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; if (PVDRAG || PVSIZE) { drawBlockSoon(); return; } const sides = viewSides(EDIT);
-  if (!VIEW || (VIEW !== 'schem' && !sides.includes(VIEW))) VIEW = sides.find(sd => portView(EDIT, sd)) || 'schem';
+  if (!VIEW || (VIEW !== 'schem' && !sides.includes(VIEW))) VIEW = sides.find(sd => portView(EDIT, sd)) || (isScreen(EDIT) && sides[0]) || 'schem';
   const f0 = box.querySelector('.pvfig'), mid = f0 && DRAWN.e === (EDIT.id || EDIT) && DRAWN.v === VIEW && f0.scrollWidth > f0.clientWidth + 1 ? (f0.scrollLeft + f0.clientWidth / 2) / f0.scrollWidth : null;
   const tabs = sides.concat(['schem']), mk = MARKING && EDIT.ports[MARKING[0]] ? MARKING : (MARKING = null);
   const V0 = VIEW !== 'schem' && portView(EDIT, VIEW), D0 = V0 && panelMm(EDIT, VIEW, V0), bar = D0 && !mk ? '<div class="pvbar"><div class="seg" role="group" aria-label="Show">' + [['draw', 'Drawing'], ['photo', 'Photo'], ['both', 'Overlay']].map(([v, t]) => '<button type="button" data-pvmode="' + v + '" aria-pressed="' + (PVMODE === v) + '" class="' + (PVMODE === v ? 'on' : '') + '">' + t + '</button>').join('') + '</div>'
     + (CANWRITE ? '<button type="button" class="btn small' + (MOVE ? ' main' : ' quiet') + '" data-act="pvmove" aria-pressed="' + MOVE + '">' + (MOVE ? 'Done moving' : 'Move ports') + '</button>' : '') + '</div>' : '';
-  let h = '<div class="pvtop"><div class="vtabs" role="tablist">' + tabs.map(t => '<button type="button" role="tab" aria-selected="' + (t === VIEW) + '" class="' + (t === VIEW ? 'on' : '') + '" data-view="' + esc(t) + '">' + (t === 'schem' ? 'Schematic' : esc(viewName(EDIT, t)) + (portView(EDIT, t) ? '' : ' ·')) + '</button>').join('') + '</div>' + bar + '</div>';
+  let h = '<div class="pvtop"><div class="vtabs" role="tablist">' + tabs.map(t => '<button type="button" role="tab" aria-selected="' + (t === VIEW) + '" class="' + (t === VIEW ? 'on' : '') + '" data-view="' + esc(t) + '">' + (t === 'schem' ? 'Schematic' : esc(viewName(EDIT, t)) + (portView(EDIT, t) || isScreen(EDIT) ? '' : ' ·')) + '</button>').join('') + '</div>' + bar + '</div>';
   if (VIEW === 'schem') { const n = blockPins(EDIT).length;
     h += n ? '<div class="schwrap">' + blockSvg(EDIT) + '</div><p class="hint schhint">Inputs come in on the left, outputs leave on the right. Two-way ports (network, USB, control) and power are under the lines. Tap a pin to see its row.</p>'
       : '<p class="empty" style="padding:8px 0">Add its ports to see it drawn.</p>'; }
@@ -1390,6 +1429,9 @@ function drawBlock(){ const box = $('#schbox'); if (!box || !EDIT) return; if (P
       else if (left.length && CANWRITE && !MOVE) { const many = sides.filter(k => sideOf(k) === sideOf(sd) && portView(EDIT, k)).length > 1;
         h += '<p class="pvask">' + left.length + ' socket' + (left.length > 1 ? 's' : '') + ' not marked on ' + (many ? 'any of the ' + sideOf(sd).toLowerCase() + '\'s photos' : 'the photo') + ' yet. <button type="button" class="btn small" data-act="markrest">Mark them</button>'
           + (many ? '<span class="pvtip">Skip any that are on another photo.</span>' : '') + '</p>'; } }
+    else if (isScreen(EDIT) && sidePorts(EDIT, sd).length) { const fit = Math.max(280, Math.min(1100, box.clientWidth - 26)), not = sidePorts(EDIT, sd).filter(o => !whereOf(o.x)).length;
+      h += '<div class="pvfig">' + screenFig(EDIT, sd, fit) + '</div><p class="hint pvhint">Drawn from the ports, grouped by <b>Where on the screen</b> in the port list (say it in words, e.g. "bottom left, facing down"). It isn\'t to scale with the screen.'
+        + (not ? ' ' + (not === 1 ? '1 port doesn\'t' : not + ' ports don\'t') + ' say where yet.' : '') + '</p>'; }
     else h += '<div class="pvnone"><b>No photo of the ' + sideOf(sd).toLowerCase() + ' yet.</b> Take a straight-on photo of it and add it here. Once each socket is marked on it, the ' + sd.toLowerCase() + ' is drawn from the connector pictures.</div>';
     h += viewTable(EDIT, sd, box.clientWidth > 900);
     if (CANWRITE) h += '<div class="pvtools"><span class="pvlab">Photo</span>'
@@ -1585,6 +1627,7 @@ ed.addEventListener('input', e => {
   if (el.dataset.port != null && el.tagName === 'INPUT') { const x = EDIT.ports[+el.dataset.port], k = el.dataset.k;
     if (k === 'pins') { const n = Math.round(num(el.value)); if (n > 0) x.pins = Math.min(24, n); else delete x.pins; }
     else if (k === 'pinNames') { const l = pinList(el.value); if (l.length) x.pinNames = l; else delete x.pinNames; }
+    else if (k === 'where') { const t = el.value.slice(0, 80); if (t.trim()) x.where = t; else delete x.where; drawBlockSoon(); }
     else x[k] = k === 'count' ? (num(el.value) || 1) : el.value;
     if (k === 'count') setMarks(x, marksOf(x)); const row = el.closest('.prow'); unflagPort(x); row.classList.remove('cl','ck','cg','cm'); const fl = row.querySelector('.pflag'); if (fl) fl.remove(); touch(); return; }
   if (el.dataset.lim != null && el.tagName === 'INPUT') { const x = EDIT.limits[+el.dataset.lim]; x[el.dataset.k] = el.dataset.k === 'max' ? num(el.value) : el.value; delete x._claude; delete x._known; el.closest('tr').classList.remove('cl','ck'); touch(); return; }
@@ -1592,6 +1635,7 @@ ed.addEventListener('input', e => {
 ed.addEventListener('change', async e => {
   const el = e.target; if (!EDIT) return;
   if (!CANWRITE) return;
+  if (el.dataset.k === 'where' && el.dataset.port != null) { const d = $('#wherelist'); if (d) d.innerHTML = wheres(EDIT).map(t => '<option value="' + esc(t) + '">').join(''); return; }
   if (el.id === 'pvname') { const V = portView(EDIT, VIEW); if (V && isMore(VIEW)) { const t = String(el.value || '').trim().slice(0, 40); if (t) V.name = t; else delete V.name; touch(); drawBlock(); } return; }
   if (el.dataset.col != null) return;
   if (el.dataset.p && el.dataset.t === 'num' && /^coverage\./.test(el.dataset.p)) { if (applyEstimates(EDIT, true)) { touch(); rerenderSection('coverage'); } else { const h = $('#esthint'); if (h) h.innerHTML = estHint(); } return; }
@@ -2058,6 +2102,7 @@ function onePort(a, n, out){
   /* a port Claude changed before and nobody has checked: keep what it first was */
   if (a._was) Object.keys(a._was).forEach(k => { if (sameVal(k, a._was[k], n[k])) delete was[k]; else was[k] = clone(a._was[k]); });
   if (a.note) n.note = a.note;
+  if (whereOf(a)) n.where = a.where;   /* where on a screen it is: ours, Claude doesn't give it */
   if (a.pos) { n.pos = clone(a.pos); setMarks(n, marksOf(n)); }
   if (Object.keys(was).length) { n._changed = true; n._was = was; out.changed++; return n; }
   if (filled) { out.filled++; return n; }
@@ -2423,7 +2468,7 @@ window.addEventListener('hashchange', route);
 window.addEventListener('beforeunload', () => { flush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
 
-window.__avel = {portChecks, portsLeft, conFill, placeMarks, photoViews, sideOf, isMore, viewKeyOk, viewName, viewSides, moreViews, sideMarked, moveTo, get DRAG(){ return !!(PVDRAG || PVSIZE); }, stableJson, sizeHint, areaBar, scaleSel, sqMap, areaMm, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
+window.__avel = {portChecks, portsLeft, isScreen, wheres, screenFig, conFill, placeMarks, photoViews, sideOf, isMore, viewKeyOk, viewName, viewSides, moreViews, sideMarked, moveTo, get DRAG(){ return !!(PVDRAG || PVSIZE); }, stableJson, sizeHint, areaBar, scaleSel, sqMap, areaMm, ROUND_SOCK, markSize, warpQuad, rectQuad, get CROP(){ return CROP; }, viewFig, blockGroup, panelMm, sockDrawn, turnOf, picMark, sockName, isBlock, tbPins, tbRows, SIDES, get PVMODE(){ return PVMODE; }, get MOVE(){ return MOVE; }, get PSEL(){ return PICK.length ? PICK[0] : null; }, get PICK(){ return PICK; }, get SEVERAL(){ return SEVERAL; }, exportZip, importZip, zipRead, headerCuts, headerPrompt, pinXs, get P(){ return P; }, get EDIT(){ return EDIT; }, merge, mergePorts, portMatch, applyEstimates, marksOf, sockKind, productFiles, blockPins, blockLayout, blockSvg, drawBlock, portView, autoCrop, sidePorts, unmarked, picXY, get VIEW(){ return VIEW; }, get MARKING(){ return MARKING; }, sigFamily, blockChannels, shortCon, textEm, sprite, sockSize, blockFacts, pinList, sprScale, spriteKey, spriteKinds, cleanSprite, blockKey, blockName, blockFromKey, BLOCK_SET, spritePrompt, SPRITE_STYLE, get SPRITES(){ return SPRITES; }, queueLookup, startFill, setLook:(cfg, mcp, db) => { LOOKCFG = cfg; MCP = mcp; if (db !== undefined) { DB = db; LOCAL = !db; } renderLook(); if (EDIT) renderHead(); }, onlineDone, norm, status, score, needs, partsOf, prompt, exportJson, flush, words:() => WORDS};
 syncMode();
 start();
 }
