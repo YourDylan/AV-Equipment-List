@@ -343,3 +343,24 @@ The role decides which parts a product has (`ROLE_PARTS` in `app/index.html`):
 A part a role doesn't have is hidden on the page, left out of "Done %" and Needs ports, and Claude isn't asked for it.
 Coverage only shows for cameras, mics, speakers and screens. With several roles, the one that needs the most wins.
 A bracket's load and the screen sizes it takes go in its limits.
+
+## To discuss before building the full software (not rules yet)
+
+Ideas the owner wants to talk through with whoever programs the full software (Fable, or anyone else) before
+anything is decided. They're notes, not rules: bring each one up, give your own recommendation, and agree it with the
+owner first.
+
+### Cable routing: exact ports only on the board
+
+- **The idea:** only cables between parts on the board (or in a rack) need routing that follows each port's real
+  position. Everything out in the room (video bars, screens, cameras, mics, table boxes) gets its cables as one bundle
+  from the board to the product's port area, because that's how they're run on site.
+- **What the owner has said:** a board always sits behind a screen, and every screen has a board behind it.
+- **What the data already has:** each socket's side and position on its port photo (`pos`: `x`, `y` as fractions of
+  the cropped photo, `view` for an extra photo of a side), and each photo's size in mm (the product's size, or
+  `portViews[side].w` for a port-area crop). A bundle's entry point could be the middle of a side's marked sockets.
+- **Gaps to know about:** a port-area crop measures from that area, not the whole side (its place on the unit can be
+  worked out from `src.quad` and `src.area`); an extra photo of a side (a bay's wall) doesn't record where on the side
+  it is; nothing records how deep a socket sits.
+- **Meanwhile:** marks on room products only need to be roughly right (the right photo, about the right spot). Exact
+  sizes and Scale from this matter most for parts that go on the board.
