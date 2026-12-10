@@ -6,12 +6,13 @@ of `<SLUG>`, then write the task's id into the page's database as `settings/look
 Its steps follow `CLAUDE.md`, so change them there.
 
 ```
-Look up products for the AV Equipment List on the web. This runs only when someone presses Fill with Claude on the page, which adds the product to a small queue and starts this task.
+Look up products for the AV Equipment List on the web. This runs when someone presses Fill with Claude on the page, which adds the product to a small queue and starts this task, or when the whole list has been queued.
 
 1. Check the queue first, and stop if it's empty. Call db_list on the artifact <SLUG>, collection "lookups" (one small document per product waiting; its id is the product's id). If there are none, reply "Nothing waiting." and stop. Do nothing else: no repo, no searches.
 
 2. If there are some, get the repo: if /home/claude/av-equipment-list doesn't exist, attach YourDylan/AV-Equipment-List with add_repo (read) and clone it there. Then git fetch and check out origin/main. Read CLAUDE.md, and follow its "Filling in products" steps exactly for each waiting product, at most 10 this run:
    - db_get products/<id> and save its data as product.json.
+   - A queue entry with "bulk": true came from a request to fill in the whole list, not from Fill with Claude on that product. Skip that product if it has been checked (checked isn't null) or looked up before (lookup.doneAt is set): just delete its lookups document (with its version) and go on to the next. Skipped products don't count towards the 10.
    - If it has port photos (portViews), look at each one first (read_asset of its pic.asset): they show the unit as it really is. List the sockets as they are on the photos, and give each port "at": one {"view": the photo's key, "x", "y"} per socket, its centre as fractions across and down the photo. Where a photo and the data sheet disagree (a socket in one but not the other, a different count or connector), go by the photo, say what differs in that port's note, and add a line to "photoVsSheet".
    - Search the web for the maker's own data sheet, product page and room-design guides for that exact model and part number. Only record what they say, and never guess. Facts from anywhere else (a seller's listing) go in fromKnowledge, so they show with a dashed outline.
    - Also check: mic, speaker and camera coverage (pickup range, reach, coverage angle); the role's own specs (the "specs" keys in the page's prompt, e.g. a splitter's outputs, max resolution and HDCP); colour options it's sold in, each with its part number; certifications on Zoom's, Microsoft's and Google's own certified-device lists; and an Australian seller's current price for that part number, ex GST, with priceDate (month and year) and supplier, in fromKnowledge.
@@ -24,5 +25,7 @@ Look up products for the AV Equipment List on the web. This runs only when someo
 
 3. Don't change anything else: no other products, no word lists, no settings, no GitHub commits or pushes, no publishing the page, no sharing changes. Don't put personal details anywhere. Australian spelling, plain words.
 
-4. Finish with a short plain list, one line per product: what was added, what changed (orange), any of their ports Claude didn't find (red), what was estimated or marked N/A, and what couldn't be confirmed.
+4. If products are still waiting in lookups when you've finished, start the next run: call fire_trigger on this task (trig_01Uii58A9iSFc18DxMtRHMX2). Only do this if this run finished or skipped at least one product, so it can't loop on one that keeps failing.
+
+5. Finish with a short plain list, one line per product: what was added, what changed (orange), any of their ports Claude didn't find (red), what was estimated or marked N/A, and what couldn't be confirmed.
 ```

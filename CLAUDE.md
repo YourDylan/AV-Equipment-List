@@ -92,7 +92,9 @@ Panel sizes (`panels`) and marks from the old port panels (`on` other than `pic`
 When asked to fill in products from data sheets, or to **do the online look-ups**:
 
 1. Find the products. For the look-ups, `db_list` the `lookups` collection: one small document per product waiting
-   (its id is the product's id). If it's empty, stop: there's nothing to do. Otherwise, the ones asked for.
+   (its id is the product's id). If it's empty, stop: there's nothing to do. Otherwise, the ones asked for. To fill in
+   the whole list, queue every product with `{"bulk": true}` and start the task: it skips products that are checked
+   or were looked up before, does 10 a run, and starts its own next run until the queue is empty.
 2. For each one, look at its **port photos** first, if it has any (`portViews`: `read_asset` each `pic.asset`). They
    show the unit as it really is. Then find the maker's own data sheet or product page. Only record what it says, and
    never guess.
